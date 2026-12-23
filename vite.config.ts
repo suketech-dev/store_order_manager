@@ -34,6 +34,7 @@ export default defineConfig({
           'vendor-react': ['react', 'react-dom'],
           'vendor-icons': ['lucide-react'],
           'vendor-xlsx': ['xlsx'],
+          'vendor-zip': ['jszip'],
           'vendor-charts': ['recharts'],
         },
       },

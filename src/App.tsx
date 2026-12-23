@@ -13,6 +13,7 @@ import type { OrderPreset, OrderSnapshot, OrderTemplate, ParEntry, TabKey, Toast
 import {
   clearOriginalWorkbookCache,
   downloadBlankTemplateXlsx,
+  exportAllAsZipForD365FO,
   exportAllTemplatesXlsx,
   exportJsonBackup,
   exportOrderedCsv,
@@ -21,7 +22,8 @@ import {
   exportTemplateXlsx,
   importOrderFiles,
 } from './utils/excel';
-import { calcSuggestedQty, itemHasInvalidMult, itemTotal, roundUpToMultiple } from './utils/orderMath';
+import { calcSuggestedQty, itemTotal, roundUpToMultiple } from './utils/orderMath';
+import { runPreFlightValidation } from './utils/validator';
 import {
   clearOrderState,
   loadJsonPref,
@@ -55,7 +57,7 @@ export default function App() {
   const [parMap, setParMap] = useState<Record<string, ParEntry>>(() => loadParMap());
   const [snapshots, setSnapshots] = useState<OrderSnapshot[]>(() => loadSnapshots());
   const [historyOpen, setHistoryOpen] = useState(false);
-  const [exportModal, setExportModal] = useState<{ open: boolean; mode: 'current' | 'all' | 'separate' }>({ open: false, mode: 'current' });
+  const [exportModal, setExportModal] = useState<{ open: boolean; mode: 'current' | 'all' | 'separate' | 'zip' }>({ open: false, mode: 'current' });
 
   const [undoStack, setUndoStack] = useState<OrderTemplate[][]>([]);
   const [redoStack, setRedoStack] = useState<OrderTemplate[][]>([]);
@@ -425,22 +427,9 @@ export default function App() {
     setSnapshots(next);
   };
 
-  const exportSummaryStats = useMemo(() => {
+  const preFlightReport = useMemo(() => {
     const scope = exportModal.mode === 'current' ? (activeTemplate ? [activeTemplate] : []) : templates;
-    let orderedSkus = 0;
-    let totalUnits = 0;
-    let invalidCount = 0;
-    scope.forEach((t) => {
-      t.items.forEach((it) => {
-        const sum = itemTotal(it);
-        if (sum > 0) {
-          orderedSkus++;
-          totalUnits += sum;
-          if (itemHasInvalidMult(it)) invalidCount++;
-        }
-      });
-    });
-    return { templateCount: scope.length, orderedSkus, totalUnits, invalidCount };
+    return runPreFlightValidation(scope);
   }, [exportModal.mode, templates, activeTemplate]);
 
   const handleClearAllData = () => {
@@ -585,6 +574,10 @@ export default function App() {
               if (!hasData) return;
               setExportModal({ open: true, mode: 'separate' });
             }}
+            onExportZipForD365={() => {
+              if (!hasData) return;
+              setExportModal({ open: true, mode: 'zip' });
+            }}
             onExportCsv={() => {
               const fname = exportOrderedCsv(templates, storeCode);
               addToast(`ส่งออก ${fname} เรียบร้อยแล้ว`, 'success');
@@ -646,15 +639,30 @@ export default function App() {
       />
       <ExportSummaryModal
         open={exportModal.open}
-        title={exportModal.mode === 'separate' ? 'สรุปก่อนส่งออกแยกทุกไฟล์ (D365FO)' : exportModal.mode === 'all' ? 'สรุปก่อนส่งออกรวมทุก Template (.xlsx)' : `สรุปก่อนส่งออก ${activeTemplate?.id || ''} (.xlsx)`}
-        templateCount={exportSummaryStats.templateCount}
-        orderedSkus={exportSummaryStats.orderedSkus}
-        totalUnits={exportSummaryStats.totalUnits}
-        invalidCount={exportSummaryStats.invalidCount}
+        title={
+          exportModal.mode === 'zip'
+            ? 'ตรวจ Pre-Flight ก่อนดาวน์โหลด ZIP (D365FO)'
+            : exportModal.mode === 'separate'
+              ? 'สรุปก่อนส่งออกแยกทุกไฟล์ (D365FO)'
+              : exportModal.mode === 'all'
+                ? 'สรุปก่อนส่งออกรวมทุก Template (.xlsx)'
+                : `สรุปก่อนส่งออก ${activeTemplate?.id || ''} (.xlsx)`
+        }
+        confirmLabel={exportModal.mode === 'zip' ? 'ยืนยันดาวน์โหลด ZIP' : exportModal.mode === 'separate' ? 'ยืนยันส่งออกแยกไฟล์' : 'ยืนยันส่งออก Excel'}
+        report={preFlightReport}
         onClose={() => setExportModal((m) => ({ ...m, open: false }))}
         onConfirmExport={() => {
           setExportModal((m) => ({ ...m, open: false }));
-          if (exportModal.mode === 'separate') {
+          if (exportModal.mode === 'zip') {
+            void exportAllAsZipForD365FO(templates, storeCode, storeName).then((res) => {
+              addToast(
+                res.allPreserved
+                  ? `ดาวน์โหลด ${res.fileName} ครบ ${res.count} ไฟล์ (พร้อมนำเข้า D365FO)`
+                  : `ดาวน์โหลด ${res.fileName} แล้ว (ขาดไฟล์ต้นฉบับ ${res.missingOriginalCount} ไฟล์)`,
+                res.allPreserved ? 'success' : 'warning',
+              );
+            });
+          } else if (exportModal.mode === 'separate') {
             void exportSeparateTemplatesXlsx(templates, storeCode, storeName).then((res) => {
               addToast(
                 res.allPreserved

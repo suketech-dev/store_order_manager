@@ -1,3 +1,4 @@
+import JSZip from 'jszip';
 import * as XLSX from 'xlsx';
 import type { OrderItem, OrderTemplate } from '../types/order';
 import { itemTotal } from './orderMath';
@@ -24,6 +25,10 @@ export async function hydrateWorkbookCacheFromDb(): Promise<number> {
 
 export function hasOriginalWorkbook(tplId: string): boolean {
   return originalWorkbookCache.has(tplId);
+}
+
+export function getOriginalWorkbookEntry(tplId: string): { buffer: ArrayBuffer; sheetName: string } | undefined {
+  return originalWorkbookCache.get(tplId);
 }
 
 function patchOriginalWorkbookQtyOnly(
@@ -173,6 +178,13 @@ export function exportAllTemplatesXlsx(templates: OrderTemplate[], storeCode: st
 }
 
 
+export interface ZipExportResult {
+  fileName: string;
+  count: number;
+  allPreserved: boolean;
+  missingOriginalCount: number;
+}
+
 export async function exportSeparateTemplatesXlsx(
   templates: OrderTemplate[],
   storeCode: string,
@@ -187,6 +199,62 @@ export async function exportSeparateTemplatesXlsx(
     }
   }
   return { count: templates.length, allPreserved };
+}
+
+export async function exportAllAsZipForD365FO(
+  templates: OrderTemplate[],
+  storeCode: string,
+  storeName: string,
+): Promise<ZipExportResult> {
+  const zip = new JSZip();
+  const usedNames = new Set<string>();
+  let allPreserved = templates.length > 0;
+  let missingOriginalCount = 0;
+
+  const uniqueZipName = (rawName: string, fallbackId: string): string => {
+    const clean = (rawName || `${storeCode || 'Store'}_${fallbackId}.xlsx`).replace(/[\\/]/g, '_');
+    const dotIdx = clean.lastIndexOf('.');
+    const base = dotIdx > 0 ? clean.slice(0, dotIdx) : clean;
+    const ext = dotIdx > 0 ? clean.slice(dotIdx) : '.xlsx';
+    let candidate = `${base}${ext}`;
+    let counter = 2;
+    while (usedNames.has(candidate.toLowerCase())) {
+      candidate = `${base}_${counter}${ext}`;
+      counter++;
+    }
+    usedNames.add(candidate.toLowerCase());
+    return candidate;
+  };
+
+  templates.forEach((tpl) => {
+    const cached = originalWorkbookCache.get(tpl.id);
+    let wb: XLSX.WorkBook;
+    if (cached) {
+      wb = patchOriginalWorkbookQtyOnly(tpl, cached);
+    } else {
+      allPreserved = false;
+      missingOriginalCount++;
+      wb = XLSX.utils.book_new();
+      const ws = buildWorksheetForTemplate(tpl, storeCode, storeName);
+      XLSX.utils.book_append_sheet(wb, ws, 'Worksheet');
+    }
+    const out = XLSX.write(wb, { bookType: 'xlsx', type: 'array' }) as ArrayBuffer;
+    const entryName = uniqueZipName(tpl.file, tpl.id);
+    zip.file(entryName, out);
+  });
+
+  const blob = await zip.generateAsync({ type: 'blob', compression: 'DEFLATE', compressionOptions: { level: 6 } });
+  const now = new Date();
+  const stamp = `${now.getFullYear()}${String(now.getMonth() + 1).padStart(2, '0')}${String(now.getDate()).padStart(2, '0')}`;
+  const fname = `${storeCode || 'Store'}_D365FO_ExportSO_${stamp}.zip`;
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = fname;
+  a.click();
+  URL.revokeObjectURL(url);
+
+  return { fileName: fname, count: templates.length, allPreserved, missingOriginalCount };
 }
 
 export function exportOrderedCsv(templates: OrderTemplate[], storeCode: string): string {

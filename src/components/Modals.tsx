@@ -1,7 +1,8 @@
-import { AlertTriangle, Bookmark, Calculator, CheckCircle2, Clock, Download, History, Keyboard, Plus, RotateCcw, Trash2, X } from 'lucide-react';
+import { AlertTriangle, Bookmark, Calculator, CheckCircle2, Clock, Download, History, Keyboard, Plus, RotateCcw, ShieldCheck, Trash2, X, XCircle } from 'lucide-react';
 import { useState } from 'react';
 import type { OrderPreset, OrderSnapshot, OrderTemplate, ParEntry } from '../types/order';
 import { calcSuggestedQty } from '../utils/orderMath';
+import type { PreFlightReport } from '../utils/validator';
 
 export function ConfirmModal({
   open,
@@ -479,65 +480,117 @@ export function HistoryModal({
 export function ExportSummaryModal({
   open,
   title,
-  templateCount,
-  orderedSkus,
-  totalUnits,
-  invalidCount,
+  confirmLabel = 'ยืนยันส่งออก Excel',
+  report,
   onClose,
   onConfirmExport,
 }: {
   open: boolean;
   title: string;
-  templateCount: number;
-  orderedSkus: number;
-  totalUnits: number;
-  invalidCount: number;
+  confirmLabel?: string;
+  report: PreFlightReport;
   onClose: () => void;
   onConfirmExport: () => void;
 }) {
   if (!open) return null;
+
+  const badgeStyles =
+    report.overallStatus === 'pass'
+      ? 'bg-emerald-50 dark:bg-emerald-950/40 text-emerald-700 dark:text-emerald-300 border-emerald-200 dark:border-emerald-800'
+      : report.overallStatus === 'warn'
+        ? 'bg-amber-50 dark:bg-amber-950/40 text-amber-800 dark:text-amber-300 border-amber-300 dark:border-amber-800'
+        : 'bg-rose-50 dark:bg-rose-950/40 text-rose-800 dark:text-rose-300 border-rose-300 dark:border-rose-800';
+
+  const badgeText =
+    report.overallStatus === 'pass'
+      ? 'พร้อมนำเข้า D365FO'
+      : report.overallStatus === 'warn'
+        ? 'ควรตรวจสอบคำเตือน'
+        : 'พบข้อผิดพลาด';
+
   return (
     <div role="dialog" aria-modal="true" className="fixed inset-0 z-50 flex items-center justify-center bg-zinc-900/50 backdrop-blur-sm p-4" onClick={onClose}>
-      <div className="bg-white dark:bg-[#131b26] border border-zinc-200 dark:border-slate-700 rounded-2xl shadow-2xl w-full max-w-md overflow-hidden view-animate" onClick={(e) => e.stopPropagation()}>
-        <div className="px-5 py-4 border-b border-zinc-200 dark:border-slate-800 flex items-center justify-between">
-          <h3 className="text-base font-semibold text-zinc-900 dark:text-zinc-100">{title}</h3>
-          <button type="button" onClick={onClose} aria-label="ปิด" className="p-1 rounded-lg hover:bg-zinc-100 dark:hover:bg-slate-800">
+      <div className="bg-white dark:bg-[#131b26] border border-zinc-200 dark:border-slate-700 rounded-2xl shadow-2xl w-full max-w-lg max-h-[88vh] flex flex-col overflow-hidden view-animate" onClick={(e) => e.stopPropagation()}>
+        <div className="px-5 py-4 border-b border-zinc-200 dark:border-slate-800 flex items-center justify-between gap-2">
+          <div className="min-w-0">
+            <h3 className="text-base font-semibold text-zinc-900 dark:text-zinc-100 truncate">{title}</h3>
+          </div>
+          <button type="button" onClick={onClose} aria-label="ปิด" className="p-1 rounded-lg hover:bg-zinc-100 dark:hover:bg-slate-800 shrink-0">
             <X className="w-4 h-4" />
           </button>
         </div>
-        <div className="p-5 space-y-4">
+        <div className="p-5 space-y-4 overflow-y-auto scrollbar-thin">
           <div className="grid grid-cols-3 gap-2 text-center">
             <div className="rounded-xl bg-zinc-50 dark:bg-slate-900 border border-zinc-200 dark:border-slate-800 p-2.5">
               <div className="text-[11px] text-zinc-500">Templates</div>
-              <div className="text-lg font-bold tabular-nums">{templateCount}</div>
+              <div className="text-lg font-bold tabular-nums">{report.templateCount}</div>
             </div>
             <div className="rounded-xl bg-zinc-50 dark:bg-slate-900 border border-zinc-200 dark:border-slate-800 p-2.5">
               <div className="text-[11px] text-zinc-500">SKU ที่สั่ง</div>
-              <div className="text-lg font-bold tabular-nums">{orderedSkus}</div>
+              <div className="text-lg font-bold tabular-nums">{report.orderedSkus}</div>
             </div>
             <div className="rounded-xl bg-teal-50 dark:bg-teal-950/40 border border-teal-200 dark:border-teal-800 p-2.5">
               <div className="text-[11px] text-teal-700 dark:text-teal-300">รวมหน่วย</div>
-              <div className="text-lg font-bold text-teal-800 dark:text-teal-200 tabular-nums">{totalUnits.toLocaleString()}</div>
+              <div className="text-lg font-bold text-teal-800 dark:text-teal-200 tabular-nums">{report.totalUnits.toLocaleString()}</div>
             </div>
           </div>
-          {invalidCount > 0 ? (
-            <div className="flex items-start gap-2.5 rounded-xl border border-amber-300 dark:border-amber-800 bg-amber-50 dark:bg-amber-950/30 p-3 text-xs text-amber-900 dark:text-amber-200">
-              <AlertTriangle className="w-4 h-4 shrink-0 mt-0.5 text-amber-600" />
-              <div>
-                พบ <strong>{invalidCount} รายการ</strong> ที่ยอดสั่งไม่ลงตัวกับ Multiple Qty — สามารถกดยกเลิกเพื่อไปปัดยอดก่อน หรือยืนยันส่งออกต่อได้
-              </div>
+
+          <div className="rounded-xl border border-zinc-200 dark:border-slate-800 overflow-hidden">
+            <div className="px-3.5 py-2.5 bg-zinc-50 dark:bg-slate-900/70 border-b border-zinc-200 dark:border-slate-800 flex items-center justify-between gap-2">
+              <span className="text-xs font-semibold text-zinc-800 dark:text-zinc-200 inline-flex items-center gap-1.5">
+                <ShieldCheck className="w-4 h-4 text-teal-700 dark:text-teal-400" /> Excel Pre-Flight Validator
+              </span>
+              <span className={`px-2 py-0.5 rounded-full border text-[11px] font-semibold ${badgeStyles}`}>
+                {badgeText}
+              </span>
             </div>
-          ) : (
-            <div className="flex items-center gap-2 rounded-xl border border-emerald-200 dark:border-emerald-800 bg-emerald-50 dark:bg-emerald-950/30 p-3 text-xs text-emerald-800 dark:text-emerald-200">
-              <CheckCircle2 className="w-4 h-4 shrink-0 text-emerald-600" />
-              ยอดสั่งซื้อทุกรายการผ่านการตรวจสอบ Multiple Qty แล้ว
+            <div className="divide-y divide-zinc-100 dark:divide-slate-800">
+              {report.checks.map((chk) => (
+                <div key={chk.id} className="px-3.5 py-2.5 flex items-start gap-2.5 text-xs">
+                  {chk.status === 'pass' ? (
+                    <CheckCircle2 className="w-4 h-4 text-emerald-600 shrink-0 mt-0.5" />
+                  ) : chk.status === 'warn' ? (
+                    <AlertTriangle className="w-4 h-4 text-amber-600 shrink-0 mt-0.5" />
+                  ) : (
+                    <XCircle className="w-4 h-4 text-rose-600 shrink-0 mt-0.5" />
+                  )}
+                  <div className="min-w-0 flex-1">
+                    <div className="font-medium text-zinc-800 dark:text-zinc-100">{chk.label}</div>
+                    <div className="text-zinc-500 dark:text-slate-400 mt-0.5">{chk.detail}</div>
+                  </div>
+                </div>
+              ))}
+            </div>
+          </div>
+
+          {report.issues.length > 0 && (
+            <div className="rounded-xl border border-amber-200 dark:border-amber-900/60 bg-amber-50/70 dark:bg-amber-950/20 p-3 space-y-1.5">
+              <div className="text-[11px] font-semibold text-amber-900 dark:text-amber-200">
+                รายละเอียดที่พบ (แสดงสูงสุด {report.issues.length} รายการ)
+              </div>
+              <ul className="space-y-1 text-[11px] text-amber-900/90 dark:text-amber-200/90">
+                {report.issues.map((iss, idx) => (
+                  <li key={`${iss.templateId}-${iss.skuCode || 'tpl'}-${idx}`} className="flex items-start gap-1.5">
+                    <span className={`font-mono font-semibold shrink-0 ${iss.severity === 'fail' ? 'text-rose-700 dark:text-rose-300' : 'text-amber-700 dark:text-amber-300'}`}>
+                      [{iss.templateId}{iss.skuCode ? ` · ${iss.skuCode}` : ''}]
+                    </span>
+                    <span>{iss.message}</span>
+                  </li>
+                ))}
+              </ul>
             </div>
           )}
         </div>
         <div className="px-5 py-3 bg-zinc-50 dark:bg-slate-900/60 border-t border-zinc-200 dark:border-slate-800 flex justify-end gap-2">
           <button type="button" onClick={onClose} className="px-4 py-2 rounded-xl border border-zinc-300 dark:border-slate-700 text-sm font-medium">ยกเลิก</button>
-          <button type="button" onClick={onConfirmExport} className="px-4 py-2 rounded-xl bg-teal-700 hover:bg-teal-800 text-white text-sm font-medium inline-flex items-center gap-1.5">
-            <Download className="w-4 h-4" /> ยืนยันส่งออก Excel
+          <button
+            type="button"
+            onClick={onConfirmExport}
+            className={`px-4 py-2 rounded-xl text-white text-sm font-medium inline-flex items-center gap-1.5 ${
+              report.overallStatus === 'fail' ? 'bg-rose-600 hover:bg-rose-700' : 'bg-teal-700 hover:bg-teal-800'
+            }`}
+          >
+            <Download className="w-4 h-4" /> {confirmLabel}
           </button>
         </div>
       </div>

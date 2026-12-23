@@ -1,5 +1,11 @@
 # Changelog
 
+## [4.0.0] - 2026-12-24
+### Added
+- **One-Click ZIP Export สำหรับ D365FO (`src/utils/excel.ts`, `jszip`):** เพิ่มปุ่ม **"ดาวน์โหลดรวมเป็น ZIP (1 คลิกสำหรับ D365FO)"** ในแท็บนำเข้า/ส่งออก แพ็กทุก Template แยกเป็นไฟล์ `.xlsx` ตามชื่อต้นฉบับพร้อมคงโครงสร้าง XML ของ D365FO (แยก `vendor-zip` chunk ใน `vite.config.ts`)
+- **Excel Pre-Flight Validator (`src/utils/validator.ts`, `src/components/Modals.tsx`):** ตรวจสอบก่อนส่งออกอัตโนมัติใน `ExportSummaryModal` ครบ 4 ด้าน — (1) ไฟล์ต้นฉบับใน IndexedDB, (2) โครงสร้าง SO / Line / SKU ตรงต้นฉบับ 100%, (3) ค่า Qty เป็นจำนวนเต็ม 0–9 ไม่มีค่าติดลบ/ทศนิยม/NaN, และ (4) ความลงตัวของ Multiple Qty พร้อมแสดงตัวอย่างรายการที่ต้องระวัง
+- **PWA Offline Support (`public/manifest.webmanifest`, `public/sw.js`, `src/main.tsx`, `src/components/UpdateBanner.tsx`):** รองรับการติดตั้งเป็นแอป (Standalone) และเปิดใช้งานแบบออฟไลน์ได้ด้วย Service Worker โดยไม่แคช `/version.json` และ `/sw.js` เพื่อให้ Soft Update Banner แจ้งเตือนเวอร์ชันใหม่ได้แม่นยำ พร้อมป้ายสถานะโหมดออฟไลน์
+
 ## [3.4.0] - 2026-12-24
 ### Added
 - **IndexedDB Workbook Persistence (`src/utils/workbookDb.ts`):** บันทึกไฟล์ `.xlsx` ต้นฉบับจาก D365FO ลง `IndexedDB` อัตโนมัติ และกู้คืนกลับเข้าแคชเมื่อเปิดเว็บใหม่ ทำให้ปิดแท็บหรือรีเฟรชระหว่างวันจันทร์ได้โดยยังส่งออกด้วยไฟล์ต้นฉบับ 100%

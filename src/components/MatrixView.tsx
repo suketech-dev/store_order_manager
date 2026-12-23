@@ -569,20 +569,20 @@ export function MatrixView({
                 </tr>
               )}
             </tbody>
-            <tfoot className="sticky bottom-0 z-10 bg-zinc-900 text-white text-xs font-semibold">
+            <tfoot className="sticky bottom-0 z-10 bg-teal-50 dark:bg-[#13202a] text-teal-950 dark:text-teal-50 border-t-2 border-teal-200 dark:border-teal-800/80 text-xs font-semibold">
               <tr>
-                <td className="sticky-col-1 bg-zinc-900 px-2 py-2.5" />
-                <td className="sticky-col-2 bg-zinc-900 px-2.5 py-1.5">รวมตามตัวกรอง ({filteredEntries.length} รายการ)</td>
-                {showGroup && <td />}
-                {showNote && <td />}
-                <td />
+                <td className="sticky-col-1 bg-teal-50 dark:bg-[#13202a] px-2 py-2.5" />
+                <td className="sticky-col-2 bg-teal-50 dark:bg-[#13202a] px-2.5 py-2">รวมตามตัวกรอง ({filteredEntries.length} รายการ)</td>
+                {showGroup && <td className="bg-teal-50 dark:bg-[#13202a]" />}
+                {showNote && <td className="bg-teal-50 dark:bg-[#13202a]" />}
+                <td className="bg-teal-50 dark:bg-[#13202a]" />
                 {footerTotals.byDay.map((v, idx) => (
-                  <td key={idx} className="px-2 py-2.5 text-right tabular-nums">{v.toLocaleString()}</td>
+                  <td key={idx} className="bg-teal-50 dark:bg-[#13202a] px-2 py-2.5 text-right tabular-nums text-teal-900 dark:text-teal-100">{v.toLocaleString()}</td>
                 ))}
-                <td className="sticky-col-right bg-zinc-900 px-3 py-2.5 text-right tabular-nums border-l border-zinc-700 text-amber-300 text-sm font-bold">
+                <td className="sticky-col-right bg-teal-100 dark:bg-teal-950 px-3 py-2.5 text-right tabular-nums border-l border-teal-200 dark:border-teal-800 text-teal-900 dark:text-teal-300 text-sm font-bold">
                   {footerTotals.grand.toLocaleString()}
                 </td>
-                <td />
+                <td className="bg-teal-50 dark:bg-[#13202a]" />
               </tr>
             </tfoot>
           </table>

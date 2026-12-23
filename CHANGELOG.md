@@ -1,5 +1,9 @@
 # Changelog
 
+## [4.2.1] - 2026-12-24
+### Fixed
+- ปรับสีแถบสรุปท้ายตาราง (`<tfoot>` "รวมตามตัวกรอง") ใน `src/components/MatrixView.tsx` จากสีดำตัดเหลือง (`bg-zinc-900` / `text-amber-300`) เป็นโทน teal อ่อนที่เข้ากับธีมแอปทั้งโหมดสว่าง (`bg-teal-50` / `border-teal-200`) และโหมดมืด (`dark:bg-[#13202a]` / `dark:border-teal-800`) พร้อมพื้นหลังทึบทุกเซลล์ป้องกันตัวเลขซ้อนตอนเลื่อนตาราง
+
 ## [4.2.0] - 2026-12-24
 ### Added & Improved
 - **Dashboard Upgrade (`src/components/DashboardView.tsx` — build-dashboard):**

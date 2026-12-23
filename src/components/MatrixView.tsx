@@ -3,12 +3,16 @@ import {
   Calculator,
   Copy,
   Eraser,
+  History,
+  LayoutGrid,
   Layers,
+  Minus,
   Maximize2,
   Minimize2,
   Plus,
   Redo2,
   Search,
+  Table2,
   Undo2,
   Wand2,
 } from 'lucide-react';
@@ -35,6 +39,7 @@ interface MatrixViewProps {
   onClearTemplate: () => void;
   onOpenPresets: () => void;
   onOpenPar: () => void;
+  onOpenHistory: () => void;
   onUpdateQty: (tplId: string, skuCode: string, dayIdx: number, val: number) => void;
   onUpdateNote: (tplId: string, skuCode: string, note: string) => void;
   onCopyPrevDay: (tplId: string, dayIdx: number) => void;
@@ -62,6 +67,7 @@ export function MatrixView({
   onClearTemplate,
   onOpenPresets,
   onOpenPar,
+  onOpenHistory,
   onUpdateQty,
   onUpdateNote,
   onCopyPrevDay,
@@ -76,6 +82,10 @@ export function MatrixView({
   const [globalSearch, setGlobalSearch] = useState(false);
   const [page, setPage] = useState(1);
   const [pageSize, setPageSize] = useState(100);
+  const [viewMode, setViewMode] = useState<'table' | 'cards'>(() =>
+    typeof window !== 'undefined' && window.innerWidth < 768 ? 'cards' : 'table',
+  );
+  const [cardDayIdx, setCardDayIdx] = useState(0);
 
   const sortedTemplates = useMemo(() => sortTemplates(templates), [templates]);
 
@@ -277,6 +287,24 @@ export function MatrixView({
         </div>
 
         <div className="flex items-center gap-1.5 shrink-0">
+          <button
+            type="button"
+            onClick={() => setViewMode((m) => (m === 'table' ? 'cards' : 'table'))}
+            title="สลับมุมมองตาราง / การ์ดมือถือ"
+            className="h-9 px-2.5 rounded-lg border border-zinc-200 dark:border-slate-700 bg-zinc-50 dark:bg-slate-900 text-xs font-medium inline-flex items-center gap-1 whitespace-nowrap"
+          >
+            {viewMode === 'cards' ? <Table2 className="w-3.5 h-3.5" /> : <LayoutGrid className="w-3.5 h-3.5" />}
+            <span className="hidden sm:inline">{viewMode === 'cards' ? 'ตาราง' : 'การ์ด'}</span>
+          </button>
+          <button
+            type="button"
+            onClick={onOpenHistory}
+            title="ประวัติเวอร์ชันร่าง (Snapshots)"
+            className="h-9 px-2.5 rounded-lg border border-zinc-200 dark:border-slate-700 bg-zinc-50 dark:bg-slate-900 text-xs font-medium inline-flex items-center gap-1 whitespace-nowrap"
+          >
+            <History className="w-3.5 h-3.5" />
+            <span className="hidden sm:inline">ประวัติ</span>
+          </button>
           <button type="button" onClick={onToggleCompact} className="h-9 px-2.5 rounded-lg border border-zinc-200 dark:border-slate-700 bg-zinc-50 dark:bg-slate-900 text-xs font-medium inline-flex items-center gap-1 whitespace-nowrap">
             {compactMode ? <Maximize2 className="w-3.5 h-3.5" /> : <Minimize2 className="w-3.5 h-3.5" />}
             <span className="hidden sm:inline">{compactMode ? 'แสดงแถบ' : 'Compact'}</span>
@@ -303,6 +331,103 @@ export function MatrixView({
 
       {/* Table */}
       <div className="flex-1 min-h-[260px] flex flex-col bg-white dark:bg-[#131b26] border border-zinc-200 dark:border-slate-800 rounded-xl shadow-soft overflow-hidden">
+        {viewMode === 'cards' ? (
+          <div className="flex-1 min-h-0 overflow-auto p-2.5 space-y-2.5 scrollbar-thin">
+            <div className="sticky top-0 z-10 flex items-center gap-1.5 overflow-x-auto pb-2 bg-white/95 dark:bg-[#131b26]/95 backdrop-blur-sm">
+              <span className="text-[11px] text-zinc-500 whitespace-nowrap mr-1">วันส่ง:</span>
+              {headerTpl.days.map((d, idx) => (
+                <button
+                  key={idx}
+                  type="button"
+                  onClick={() => setCardDayIdx(idx)}
+                  className={`px-2.5 py-1 rounded-lg text-xs font-medium whitespace-nowrap border transition ${
+                    cardDayIdx === idx
+                      ? 'bg-teal-700 text-white border-teal-700'
+                      : 'bg-zinc-50 dark:bg-slate-900 border-zinc-200 dark:border-slate-700 text-zinc-700 dark:text-zinc-300'
+                  }`}
+                >
+                  {d.date ? d.date.slice(0, 5) : `D${idx + 1}`}
+                </button>
+              ))}
+            </div>
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2">
+              {slice.map(({ tpl, it }) => {
+                const safeDay = Math.min(cardDayIdx, Math.max(0, tpl.days.length - 1));
+                const step = Math.max(1, Number(it.m) || 1);
+                const qty = Number(it.q[safeDay]) || 0;
+                const total = itemTotal(it);
+                const cellBad = qty > 0 && step > 1 && qty % step !== 0;
+                return (
+                  <div
+                    key={`${tpl.id}-${it.c}-card`}
+                    className={`rounded-xl border p-3 bg-white dark:bg-slate-900/60 transition ${
+                      cellBad
+                        ? 'border-amber-400 bg-amber-50/40 dark:bg-amber-950/20'
+                        : qty > 0
+                        ? 'border-teal-300 dark:border-teal-700 bg-teal-50/30 dark:bg-teal-950/15'
+                        : 'border-zinc-200 dark:border-slate-800'
+                    }`}
+                  >
+                    <div className="flex items-start justify-between gap-2">
+                      <div className="min-w-0">
+                        <div className="flex items-center gap-1.5 text-[11px] font-mono text-zinc-500">
+                          {isGlobal && <span className="px-1.5 py-0.5 rounded bg-sky-100 text-sky-800 font-semibold">{tpl.id}</span>}
+                          <span>{it.c}</span>
+                          <span>· Mult {step}</span>
+                        </div>
+                        <div className="text-xs font-semibold text-zinc-900 dark:text-zinc-100 mt-0.5 leading-snug">{it.d}</div>
+                      </div>
+                      <div className="text-right shrink-0">
+                        <div className="text-[10px] text-zinc-400">รวมสัปดาห์</div>
+                        <div className={`text-sm font-bold tabular-nums ${total > 0 ? 'text-teal-700 dark:text-teal-400' : 'text-zinc-400'}`}>
+                          {total.toLocaleString()}
+                        </div>
+                      </div>
+                    </div>
+                    <div className="mt-3 flex items-center justify-between gap-2">
+                      <div className="inline-flex items-center gap-1.5">
+                        <button
+                          type="button"
+                          onClick={() => onUpdateQty(tpl.id, it.c, safeDay, Math.max(0, qty - step))}
+                          className="w-9 h-9 rounded-lg border border-zinc-300 dark:border-slate-700 bg-white dark:bg-slate-900 hover:bg-zinc-100 inline-flex items-center justify-center"
+                          aria-label="ลดจำนวน"
+                        >
+                          <Minus className="w-4 h-4" />
+                        </button>
+                        <input
+                          type="number"
+                          min={0}
+                          value={qty === 0 ? '' : qty}
+                          placeholder="0"
+                          onChange={(e) => onUpdateQty(tpl.id, it.c, safeDay, Math.max(0, Math.floor(Number(e.target.value) || 0)))}
+                          className={`qty-input h-9 text-sm font-semibold ${cellBad ? 'invalid-mult' : qty > 0 ? 'has-value' : ''}`}
+                        />
+                        <button
+                          type="button"
+                          onClick={() => onUpdateQty(tpl.id, it.c, safeDay, qty + step)}
+                          className="w-9 h-9 rounded-lg bg-teal-700 hover:bg-teal-800 text-white inline-flex items-center justify-center"
+                          aria-label="เพิ่มจำนวน"
+                        >
+                          <Plus className="w-4 h-4" />
+                        </button>
+                      </div>
+                      <button
+                        type="button"
+                        onClick={() => onFillRowWeek(tpl.id, it.c)}
+                        className="px-2.5 py-1.5 rounded-lg bg-zinc-100 dark:bg-slate-800 hover:bg-teal-100 text-[11px] font-medium"
+                      >
+                        เติมทั้งสัปดาห์
+                      </button>
+                    </div>
+                  </div>
+                );
+              })}
+            </div>
+            {slice.length === 0 && (
+              <div className="py-12 text-center text-sm text-zinc-400">ไม่พบรายการที่ตรงกับเงื่อนไขการค้นหา</div>
+            )}
+          </div>
+        ) : (
         <div className="flex-1 min-h-0 overflow-auto scrollbar-thin">
           <table className="w-full text-sm border-collapse min-w-[960px]">
             <thead className="sticky top-0 z-20 bg-zinc-50 dark:bg-slate-900 border-b border-zinc-200 dark:border-slate-800">
@@ -451,6 +576,7 @@ export function MatrixView({
             </tfoot>
           </table>
         </div>
+        )}
 
         {/* Pagination */}
         <div className="border-t border-zinc-200 dark:border-slate-800 px-3 py-1.5 bg-zinc-50 dark:bg-slate-900/60 shrink-0 flex flex-col sm:flex-row sm:items-center justify-between gap-1.5 text-[11px] text-zinc-600 dark:text-slate-400">

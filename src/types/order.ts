@@ -52,3 +52,12 @@ export interface PersistedOrderState {
   activeTemplateId: string;
   templates: OrderTemplate[];
 }
+
+export interface OrderSnapshot {
+  id: string;
+  label: string;
+  createdAt: string;
+  totalUnits: number;
+  orderedSkus: number;
+  templates: OrderTemplate[];
+}

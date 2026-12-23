@@ -50,7 +50,7 @@ export function Header({
             <h1 className="text-sm sm:text-base font-bold tracking-tight text-zinc-900 dark:text-zinc-100 truncate leading-tight">
               Store Order Management{' '}
               <span className="ml-1 text-[10px] font-semibold px-1.5 py-0.5 rounded-md bg-teal-50 dark:bg-teal-900/40 text-teal-700 dark:text-teal-300 border border-teal-200 dark:border-teal-700 align-middle">
-                v3.0
+                v3.1
               </span>
             </h1>
             <p className="text-xs text-zinc-500 dark:text-slate-400 truncate">{storeInfo}</p>

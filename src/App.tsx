@@ -5,10 +5,10 @@ import { EmptyState } from './components/EmptyState';
 import { ExportView } from './components/ExportView';
 import { Header } from './components/Header';
 import { MatrixView } from './components/MatrixView';
-import { AddSkuModal, ConfirmModal, ParModal, PresetsModal, ShortcutsModal } from './components/Modals';
+import { AddSkuModal, ConfirmModal, ExportSummaryModal, HistoryModal, ParModal, PresetsModal, ShortcutsModal } from './components/Modals';
 import { SettingsView } from './components/SettingsView';
 import { ToastContainer } from './components/Toast';
-import type { OrderPreset, OrderTemplate, ParEntry, TabKey, ToastMessage, ToastType } from './types/order';
+import type { OrderPreset, OrderSnapshot, OrderTemplate, ParEntry, TabKey, ToastMessage, ToastType } from './types/order';
 import {
   downloadBlankTemplateXlsx,
   exportAllTemplatesXlsx,
@@ -17,14 +17,16 @@ import {
   exportTemplateXlsx,
   importOrderFiles,
 } from './utils/excel';
-import { calcSuggestedQty, itemTotal, roundUpToMultiple, shiftTemplatesWeekDates } from './utils/orderMath';
+import { calcSuggestedQty, itemHasInvalidMult, itemTotal, roundUpToMultiple, shiftTemplatesWeekDates } from './utils/orderMath';
 import {
   clearOrderState,
   loadJsonPref,
   loadOrderState,
   loadParMap,
   loadPresets,
+  loadSnapshots,
   loadTheme,
+  saveSnapshots,
   saveJsonPref,
   saveOrderState,
   saveTheme,
@@ -47,6 +49,9 @@ export default function App() {
   );
   const [presets, setPresets] = useState<OrderPreset[]>(() => loadPresets());
   const [parMap, setParMap] = useState<Record<string, ParEntry>>(() => loadParMap());
+  const [snapshots, setSnapshots] = useState<OrderSnapshot[]>(() => loadSnapshots());
+  const [historyOpen, setHistoryOpen] = useState(false);
+  const [exportModal, setExportModal] = useState<{ open: boolean; mode: 'current' | 'all' }>({ open: false, mode: 'current' });
 
   const [undoStack, setUndoStack] = useState<OrderTemplate[][]>([]);
   const [redoStack, setRedoStack] = useState<OrderTemplate[][]>([]);
@@ -157,6 +162,8 @@ export default function App() {
       }
       if (e.key === 'Escape') {
         setShortcutsOpen(false);
+        setHistoryOpen(false);
+        setExportModal((m) => ({ ...m, open: false }));
         setAddSkuOpen(false);
         setPresetsOpen(false);
         setParOpen(false);
@@ -411,6 +418,54 @@ export default function App() {
     addToast(`นำยอดแนะนำจาก Par Level ลงตารางแล้ว (${applied} รายการ)`, 'success');
   };
 
+  const handleSaveSnapshot = (label: string) => {
+    const orderedSkus = templates.reduce((s, t) => s + t.items.filter((it) => itemTotal(it) > 0).length, 0);
+    const totalUnits = templates.reduce((s, t) => s + t.items.reduce((a, it) => a + itemTotal(it), 0), 0);
+    const snap: OrderSnapshot = {
+      id: `${Date.now()}`,
+      label,
+      createdAt: new Date().toLocaleString('th-TH', { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' }),
+      totalUnits,
+      orderedSkus,
+      templates: JSON.parse(JSON.stringify(templates)),
+    };
+    const next = [snap, ...snapshots].slice(0, 5);
+    const ok = saveSnapshots(next);
+    setSnapshots(next);
+    addToast(ok ? `บันทึก Snapshot "${label}" แล้ว` : 'พื้นที่จัดเก็บเต็ม กรุณาลบ Snapshot เก่า', ok ? 'success' : 'warning');
+  };
+
+  const handleRestoreSnapshot = (snap: OrderSnapshot) => {
+    pushHistory();
+    setTemplates(JSON.parse(JSON.stringify(snap.templates)));
+    setHistoryOpen(false);
+    addToast(`กู้คืน Snapshot "${snap.label}" แล้ว`, 'success');
+  };
+
+  const handleDeleteSnapshot = (id: string) => {
+    const next = snapshots.filter((s) => s.id !== id);
+    saveSnapshots(next);
+    setSnapshots(next);
+  };
+
+  const exportSummaryStats = useMemo(() => {
+    const scope = exportModal.mode === 'all' ? templates : activeTemplate ? [activeTemplate] : [];
+    let orderedSkus = 0;
+    let totalUnits = 0;
+    let invalidCount = 0;
+    scope.forEach((t) => {
+      t.items.forEach((it) => {
+        const sum = itemTotal(it);
+        if (sum > 0) {
+          orderedSkus++;
+          totalUnits += sum;
+          if (itemHasInvalidMult(it)) invalidCount++;
+        }
+      });
+    });
+    return { templateCount: scope.length, orderedSkus, totalUnits, invalidCount };
+  }, [exportModal.mode, templates, activeTemplate]);
+
   const handleClearAllData = () => {
     if (!hasData) {
       addToast('ระบบอยู่ในหน้าเปล่าอยู่แล้ว', 'info');
@@ -459,8 +514,7 @@ export default function App() {
         onOpenShortcuts={() => setShortcutsOpen(true)}
         onQuickExport={() => {
           if (!activeTemplate) return;
-          const fname = exportTemplateXlsx(activeTemplate, storeCode, storeName);
-          addToast(`ส่งออก ${fname} เรียบร้อยแล้ว`, 'success');
+          setExportModal({ open: true, mode: 'current' });
         }}
       />
 
@@ -512,6 +566,7 @@ export default function App() {
               onClearTemplate={handleClearTemplate}
               onOpenPresets={() => setPresetsOpen(true)}
               onOpenPar={() => setParOpen(true)}
+              onOpenHistory={() => setHistoryOpen(true)}
               onUpdateQty={handleUpdateQty}
               onUpdateNote={handleUpdateNote}
               onCopyPrevDay={handleCopyPrevDay}
@@ -544,12 +599,11 @@ export default function App() {
             hasData={hasData}
             onExportCurrentXlsx={() => {
               if (!activeTemplate) return;
-              const fname = exportTemplateXlsx(activeTemplate, storeCode, storeName);
-              addToast(`ส่งออก ${fname} เรียบร้อยแล้ว`, 'success');
+              setExportModal({ open: true, mode: 'current' });
             }}
             onExportAllXlsx={() => {
-              const fname = exportAllTemplatesXlsx(templates, storeCode, storeName);
-              addToast(`ส่งออก ${fname} เรียบร้อยแล้ว`, 'success');
+              if (!hasData) return;
+              setExportModal({ open: true, mode: 'all' });
             }}
             onExportCsv={() => {
               const fname = exportOrderedCsv(templates, storeCode);
@@ -612,6 +666,33 @@ export default function App() {
         onClose={() => setParOpen(false)}
         onUpdatePar={handleUpdatePar}
         onApplyPar={handleApplyPar}
+      />
+      <HistoryModal
+        open={historyOpen}
+        snapshots={snapshots}
+        onClose={() => setHistoryOpen(false)}
+        onSaveSnapshot={handleSaveSnapshot}
+        onRestoreSnapshot={handleRestoreSnapshot}
+        onDeleteSnapshot={handleDeleteSnapshot}
+      />
+      <ExportSummaryModal
+        open={exportModal.open}
+        title={exportModal.mode === 'all' ? 'สรุปก่อนส่งออกทุก Template (.xlsx)' : `สรุปก่อนส่งออก ${activeTemplate?.id || ''} (.xlsx)`}
+        templateCount={exportSummaryStats.templateCount}
+        orderedSkus={exportSummaryStats.orderedSkus}
+        totalUnits={exportSummaryStats.totalUnits}
+        invalidCount={exportSummaryStats.invalidCount}
+        onClose={() => setExportModal((m) => ({ ...m, open: false }))}
+        onConfirmExport={() => {
+          setExportModal((m) => ({ ...m, open: false }));
+          if (exportModal.mode === 'all') {
+            const fname = exportAllTemplatesXlsx(templates, storeCode, storeName);
+            addToast(`ส่งออก ${fname} เรียบร้อยแล้ว`, 'success');
+          } else if (activeTemplate) {
+            const fname = exportTemplateXlsx(activeTemplate, storeCode, storeName);
+            addToast(`ส่งออก ${fname} เรียบร้อยแล้ว`, 'success');
+          }
+        }}
       />
       <ShortcutsModal open={shortcutsOpen} onClose={() => setShortcutsOpen(false)} />
       <ConfirmModal

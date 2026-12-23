@@ -1,4 +1,4 @@
-import type { OrderPreset, ParEntry, PersistedOrderState } from '../types/order';
+import type { OrderPreset, OrderSnapshot, ParEntry, PersistedOrderState } from '../types/order';
 
 export const STORAGE_KEY = 'exportso_manager_v1';
 
@@ -76,4 +76,21 @@ export function saveTheme(theme: 'dark' | 'light'): void {
   } catch {
     // ignore
   }
+}
+
+export function loadSnapshots(): OrderSnapshot[] {
+  return loadJsonPref<OrderSnapshot[]>('snapshots', []);
+}
+
+export function saveSnapshots(list: OrderSnapshot[]): boolean {
+  let trimmed = list.slice(0, 5);
+  while (trimmed.length > 0) {
+    try {
+      localStorage.setItem(`${STORAGE_KEY}_snapshots`, JSON.stringify(trimmed));
+      return true;
+    } catch {
+      trimmed = trimmed.slice(0, trimmed.length - 1);
+    }
+  }
+  return false;
 }

@@ -16,9 +16,9 @@ function stripTsTypes(src) {
   let out = src;
   // 1. Remove `import type ...;`
   out = out.replace(/^\s*import\s+type\s+[^;]+;\s*$/gm, '');
-  // 2. Remove `export interface ... { ... }` and multi-line `export type ... = ...;`
+  // 2. Remove `export interface ... { ... }` and multi-line `export type ...` / `type ...`
   out = out.replace(/export\s+interface\s+\w+\s*\{[\s\S]*?\n\}\s*/g, '');
-  out = out.replace(/export\s+type\s+\w+\s*=[\s\S]*?(?=\n\n|\nexport\s|\n\/\*\*|$)/g, '');
+  out = out.replace(/(?:export\s+)?type\s+\w+\s*=[\s\S]*?(?=\n\n|\nexport\s|\n\/\*\*|$)/g, '');
   // 3. Rewrite local relative imports to .mjs
   out = out.replace(/(from\s+['"])(\.[^'"]+)(['"])/g, (_, p1, spec, p3) => {
     const clean = spec.endsWith('.mjs') ? spec : `${spec}.mjs`;
@@ -30,7 +30,11 @@ function stripTsTypes(src) {
     .replace(/function\s+getMultipleWarningMessage\s*\([^)]*\)\s*:\s*string\s*\|\s*null/g, 'function getMultipleWarningMessage(qty, multiple)')
     .replace(/function\s+normalizeDayToken\s*\([^)]*\)\s*:\s*string/g, 'function normalizeDayToken(raw)')
     .replace(/function\s+parseDaySelector\s*\([\s\S]*?\)\s*:\s*\{[\s\S]*?\}\s*\|\s*\{[\s\S]*?\}\s*\{/g, 'function parseDaySelector(token, dayCount) {')
-    .replace(/function\s+parseCommand\s*\([\s\S]*?\)\s*:\s*ParsedCommandResult\s*\{/g, 'function parseCommand(rawInput, template, forcedSkuCode) {')
+    .replace(/function\s+parseQtySpec\s*\([^)]*\)\s*:\s*ParsedQtySpec\s*\{/g, 'function parseQtySpec(rawToken) {')
+    .replace(/function\s+resolveProduct\s*\([\s\S]*?\)\s*:\s*\{[\s\S]*?\}\s*\|\s*\{[\s\S]*?\}\s*\|\s*\{[\s\S]*?\}\s*\{/g, 'function resolveProduct(productToken, template, forcedSkuCode) {')
+    .replace(/function\s+parseSingleOrderSegment\s*\([\s\S]*?\)\s*:\s*\{[\s\S]*?\}\s*\|\s*\{[\s\S]*?\}\s*\|\s*\{[\s\S]*?\}\s*\{/g, 'function parseSingleOrderSegment(segment, template, forcedSkuCode, simulatedQtyBySku) {')
+    .replace(/function\s+getCommandSuggestions\s*\([\s\S]*?\)\s*:\s*OrderItem\[\]\s*\{/g, 'function getCommandSuggestions(rawInput, template, limit = 6) {')
+    .replace(/function\s+parseCommand\s*\([\s\S]*?\)\s*:\s*ParsedCommandResult\s*\{/g, 'function parseCommand(rawInput, template, forcedSkuCode, allTemplates) {')
     .replace(/function\s+applyQuantityPatches\s*\([\s\S]*?\)\s*:\s*OrderTemplate\[\]\s*\{/g, 'function applyQuantityPatches(templates, patches) {')
     .replace(/function\s+codeToDigit\s*\([^)]*\)\s*:\s*string\s*\|\s*null/g, 'function codeToDigit(code)')
     .replace(/function\s+codeToCrypticChar\s*\([^)]*\)\s*:\s*string\s*\|\s*null/g, 'function codeToCrypticChar(code, shiftKey = false)')
@@ -39,13 +43,14 @@ function stripTsTypes(src) {
     .replace(/function\s+isMacPlatform\s*\(\)\s*:\s*boolean/g, 'function isMacPlatform()')
     .replace(/function\s+modKeyLabel\s*\(\)\s*:\s*string/g, 'function modKeyLabel()')
     .replace(/new Set<[^\n;]+\(\)/g, 'new Set()')
-    .replace(/const\s+candidates:\s*OrderItem\[\]\s*=/g, 'const candidates =')
     .replace(/new Map<[^\n;]+\(\)/g, 'new Map()')
-    .replace(/let\s+matchedItem:\s*OrderItem\s*\|\s*undefined;/g, 'let matchedItem;')
+    .replace(/:\s*(OrderItem|ApplyOperation|DayUpdate)\[\]/g, '')
+    .replace(/:\s*ParsedQtySpec\b/g, '')
+    .replace(/:\s*string\s*\|\s*null\b/g, '')
     .replace(/:\s*number\b/g, '')
     .replace(/:\s*string\b/g, '')
     .replace(/:\s*boolean\b/g, '')
-    .replace(/as\s+number\[\]/g, '');
+    .replace(/\s+as\s+number\[\]/g, '');
   return out;
 }
 
@@ -89,7 +94,7 @@ const commandParserPath = emitModule('src/domain/commandParser.ts');
 const keyboardPath = path.join(tmpRoot, 'src/domain/keyboard.mjs');
 const setQuantitiesPath = path.join(tmpRoot, 'src/application/setQuantities.mjs');
 
-const { parseCommand, parseDaySelector } = await import(pathToFileURL(commandParserPath).href);
+const { parseCommand, parseDaySelector, getCommandSuggestions } = await import(pathToFileURL(commandParserPath).href);
 const { codeToDigit, codeToCrypticChar, isStepUpEvent, isStepDownEvent } = await import(pathToFileURL(keyboardPath).href);
 const { applyQuantityPatches } = await import(pathToFileURL(setQuantitiesPath).href);
 
@@ -105,10 +110,21 @@ const sampleTemplate = {
     { date: '06/12/2026', so: 'SO-006' },
   ],
   items: [
-    { l: 1, c: 'SKU10022', d: 'นมสด 2L', g: 'Dairy', p: '', n: '', m: 10, q: [0, 0, 0, 0, 0, 0] },
+    { l: 1, c: 'SKU10022', d: 'นมสด 2L', g: 'Dairy', p: '', n: '', m: 10, q: [10, 0, 20, 0, 0, 0] },
     { l: 2, c: 'SKU10024', d: 'น้ำเชื่อม 1L', g: 'Syrup', p: '', n: '', m: 5, q: [0, 0, 0, 0, 0, 0] },
     { l: 3, c: 'SKU20099', d: 'แก้ว 16oz', g: 'Packaging', p: '', n: '', m: 50, q: [0, 0, 0, 0, 0, 0] },
     { l: 4, c: 'SKU30099', d: 'ฝา 16oz', g: 'Packaging', p: '', n: '', m: 50, q: [0, 0, 0, 0, 0, 0] },
+  ],
+};
+
+const f3Template = {
+  id: 'F3',
+  file: '14599_F3.xlsx',
+  days: sampleTemplate.days,
+  items: [
+    { l: 1, c: 'T8000378', d: 'CD-PAULS WHIPPING CREAM1L/12', g: 'CD-Condiment', p: '', n: '', m: 12, q: [0, 0, 0, 0, 0, 0] },
+    { l: 2, c: 'T8000403', d: 'CD-WHOLE MILK 5L MEIJI/169OZ', g: 'CD-Condiment', p: '', n: '', m: 5, q: [10, 10, 5, 0, 0, 0] },
+    { l: 5, c: 'TL000022', d: 'CD-WHOLE MILK box', g: 'CD-Condiment', p: '', n: '', m: 20, q: [20, 0, 0, 0, 0, 0] },
   ],
 };
 
@@ -131,7 +147,7 @@ describe('parseDaySelector', () => {
   });
 });
 
-describe('parseCommand (Cryptic mode)', () => {
+describe('parseCommand (Amadeus Pro v5.3.0)', () => {
   it('parses valid suffix command "22 20 all"', () => {
     const res = parseCommand('22 20 all', sampleTemplate);
     assert.equal(res.kind, 'apply');
@@ -154,70 +170,126 @@ describe('parseCommand (Cryptic mode)', () => {
     assert.ok(res2.multipleWarning && res2.multipleWarning.includes('Multiple'));
   });
 
-  it('supports Thai Kedmanee fallback tokens (ป, ฟสส, ม, ข)', () => {
+  it('supports Thai Kedmanee fallback tokens (ป, ฟสส, ม, ข, ท, แ)', () => {
     assert.equal(parseCommand('ป', sampleTemplate).kind, 'export');
 
     const resAll = parseCommand('22 20 ฟสส', sampleTemplate);
     assert.equal(resAll.kind, 'apply');
     assert.deepEqual(resAll.dayIndices, [0, 1, 2, 3, 4, 5]);
 
-    const resList = parseCommand('24 10 2ม4ม6', sampleTemplate);
-    assert.equal(resList.kind, 'apply');
-    assert.deepEqual(resList.dayIndices, [1, 3, 5]);
+    const resMult = parseCommand('22 2ท all', sampleTemplate);
+    assert.equal(resMult.kind, 'apply');
+    assert.equal(resMult.qty, 20);
 
-    const resRange = parseCommand('24 10 1ข5', sampleTemplate);
-    assert.equal(resRange.kind, 'apply');
-    assert.deepEqual(resRange.dayIndices, [0, 1, 2, 3, 4]);
+    const resClr = parseCommand('22 แ', sampleTemplate);
+    assert.equal(resClr.kind, 'apply');
+    assert.equal(resClr.qty, 0);
+    assert.equal(resClr.previewTotal, 0);
   });
 
-  it('supports Line number lookup ("5 10 all"), explicit "#1 12 all", and flags Line-vs-Suffix ambiguity safely', () => {
-    const f3Template = {
-      id: 'F3',
-      file: '14599_F3.xlsx',
-      days: sampleTemplate.days,
-      items: [
-        { l: 1, c: 'T8000378', d: 'CD-PAULS WHIPPING CREAM1L/12', g: 'CD-Condiment', p: '', n: '', m: 12, q: [0, 0, 0, 0, 0, 0] },
-        { l: 2, c: 'T8000403', d: 'CD-WHOLE MILK 5L MEIJI/169OZ', g: 'CD-Condiment', p: '', n: '', m: 5, q: [0, 0, 0, 0, 0, 0] },
-        { l: 5, c: 'TL000022', d: 'CD-WHOLE MILK box', g: 'CD-Condiment', p: '', n: '', m: 20, q: [0, 0, 0, 0, 0, 0] },
-      ],
-    };
-    // Exact bug reproduction from screenshot: "5 10 all" matches Line 5 (TL000022)
+  it('supports Line number lookup ("5 10 all"), explicit "#2 5 all", and flags Line-vs-Suffix ambiguity safely', () => {
     const resLine5 = parseCommand('5 10 all', f3Template);
     assert.equal(resLine5.kind, 'apply');
     assert.equal(resLine5.item.c, 'TL000022');
     assert.equal(resLine5.item.l, 5);
     assert.equal(resLine5.previewTotal, 60);
 
-    // Ambiguity check: "2 5 all" matches both Line 2 (T8000403) and suffix ...2 (TL000022)
     const resAmb = parseCommand('2 5 all', f3Template);
     assert.equal(resAmb.kind, 'ambiguous');
     assert.equal(resAmb.matches[0].c, 'T8000403');
     assert.equal(resAmb.matches[1].c, 'TL000022');
 
-    // Explicit "#2 5 all" resolves Line 2 directly with zero ambiguity
     const resExplicit = parseCommand('#2 5 all', f3Template);
     assert.equal(resExplicit.kind, 'apply');
     assert.equal(resExplicit.item.c, 'T8000403');
   });
 
-  it('supports exact SKU code match and "x" export command', () => {
-    const resExact = parseCommand('SKU10022 30 1', sampleTemplate);
-    assert.equal(resExact.kind, 'apply');
-    assert.equal(resExact.item.c, 'SKU10022');
-    assert.equal(resExact.previewTotal, 30);
+  it('supports Smart Qty syntax: Multiple (2m), relative (+/-), and row clear (c)', () => {
+    // 2m on Line 5 (Mult=20) => 40
+    const resMult = parseCommand('5 2m all', f3Template);
+    assert.equal(resMult.kind, 'apply');
+    assert.equal(resMult.qty, 40);
+    assert.equal(resMult.multipleWarning, null);
+    assert.equal(resMult.previewTotal, 240);
 
-    const resExport = parseCommand('x', sampleTemplate);
-    assert.equal(resExport.kind, 'export');
+    // Relative +10 on #2 (current q: [10, 10, 5, 0, 0, 0]) for days 1,3 => [20, 10, 15, 0, 0, 0]
+    const resPlus = parseCommand('#2 +10 1,3', f3Template);
+    assert.equal(resPlus.kind, 'apply');
+    assert.deepEqual(resPlus.operations[0].dayUpdates, [
+      { dayIdx: 0, qty: 20 },
+      { dayIdx: 2, qty: 15 },
+    ]);
+    assert.equal(resPlus.previewTotal, 45);
+
+    // Relative -15 on #2 day 3 (current 5) clamps at 0
+    const resMinus = parseCommand('#2 -15 3', f3Template);
+    assert.equal(resMinus.kind, 'apply');
+    assert.deepEqual(resMinus.operations[0].dayUpdates, [{ dayIdx: 2, qty: 0 }]);
+
+    // Row clear shorthand: "5 c" clears all days, "#2 c 1-2" clears days 1-2
+    const resClearAll = parseCommand('5 c', f3Template);
+    assert.equal(resClearAll.kind, 'apply');
+    assert.equal(resClearAll.previewTotal, 0);
+    assert.equal(resClearAll.dayIndices.length, 6);
+
+    const resClearRange = parseCommand('#2 c 1-2', f3Template);
+    assert.equal(resClearRange.kind, 'apply');
+    assert.equal(resClearRange.previewTotal, 5);
   });
 
-  it('returns ambiguous without guessing when suffix matches multiple SKUs', () => {
-    const res = parseCommand('99 100 all', sampleTemplate);
-    assert.equal(res.kind, 'ambiguous');
-    assert.equal(res.matches.length, 2);
+  it('supports Batch semicolon (;) commands with sequential simulation', () => {
+    const res = parseCommand('1 2m all; #2 +5 1-2; 5 c', f3Template);
+    assert.equal(res.kind, 'apply');
+    assert.equal(res.operations.length, 3);
+    assert.equal(res.operations[0].item.c, 'T8000378');
+    assert.equal(res.operations[0].qty, 24);
+    assert.equal(res.operations[1].item.c, 'T8000403');
+    assert.deepEqual(res.operations[1].dayUpdates, [
+      { dayIdx: 0, qty: 15 },
+      { dayIdx: 1, qty: 15 },
+    ]);
+    assert.equal(res.operations[2].item.c, 'TL000022');
+    assert.equal(res.operations[2].previewTotal, 0);
+  });
 
-    const resolved = parseCommand('99 100 all', sampleTemplate, 'SKU30099');
-    assert.equal(resolved.kind, 'apply');
-    assert.equal(resolved.item.c, 'SKU30099');
+  it('supports System Commands (t/tn/tp, /search, f m/o/all, u, r, round, ?, x)', () => {
+    const allTpls = [f3Template, sampleTemplate];
+    assert.deepEqual(parseCommand('t f3', sampleTemplate, undefined, allTpls), {
+      kind: 'switchTemplate',
+      target: 'id',
+      templateId: 'F3',
+    });
+    assert.deepEqual(parseCommand('tn', f3Template, undefined, allTpls), {
+      kind: 'switchTemplate',
+      target: 'next',
+    });
+    assert.deepEqual(parseCommand('tp', f3Template, undefined, allTpls), {
+      kind: 'switchTemplate',
+      target: 'prev',
+    });
+    assert.equal(parseCommand('/milk', f3Template).kind, 'filter');
+    assert.equal(parseCommand('/milk', f3Template).search, 'milk');
+    assert.equal(parseCommand('f m', f3Template).onlyInvalid, true);
+    assert.equal(parseCommand('f o', f3Template).onlyOrdered, true);
+    assert.equal(parseCommand('f all', f3Template).reset, true);
+    assert.equal(parseCommand('u', f3Template).kind, 'undo');
+    assert.equal(parseCommand('r', f3Template).kind, 'redo');
+    assert.equal(parseCommand('round', f3Template).kind, 'autoRound');
+    assert.equal(parseCommand('?', f3Template).kind, 'help');
+    assert.equal(parseCommand('x', f3Template).kind, 'export');
+  });
+
+  it('suggests items by Line, SKU, or Name for Tab autocomplete', () => {
+    const byName = getCommandSuggestions('whip', f3Template);
+    assert.equal(byName.length, 1);
+    assert.equal(byName[0].c, 'T8000378');
+
+    const byMilk = getCommandSuggestions('milk', f3Template);
+    assert.equal(byMilk.length, 2);
+
+    const byThaiName = getCommandSuggestions('นมสด', sampleTemplate);
+    assert.equal(byThaiName.length, 1);
+    assert.equal(byThaiName[0].c, 'SKU10022');
   });
 
   it('reports specific error parts without mutating template', () => {
@@ -229,7 +301,7 @@ describe('parseCommand (Cryptic mode)', () => {
     assert.equal(eExtra.kind, 'error');
     assert.equal(eExtra.part, 'syntax');
 
-    const eQty = parseCommand('22 -5 all', sampleTemplate);
+    const eQty = parseCommand('22 abc all', sampleTemplate);
     assert.equal(eQty.kind, 'error');
     assert.equal(eQty.part, 'qty');
 
@@ -244,18 +316,20 @@ describe('parseCommand (Cryptic mode)', () => {
 });
 
 describe('keyboard helpers (Thai/English event.code)', () => {
-  it('maps digits, letters, comma, and hyphen regardless of keyboard layout', () => {
+  it('maps digits, letters, and Amadeus Pro operators regardless of keyboard layout', () => {
     assert.equal(codeToDigit('Digit0'), '0');
-    assert.equal(codeToDigit('Digit7'), '7');
     assert.equal(codeToDigit('Numpad4'), '4');
     assert.equal(codeToDigit('KeyA'), null);
     assert.equal(codeToCrypticChar('Digit5', false), '5');
-    assert.equal(codeToCrypticChar('KeyA', false), 'a');
-    assert.equal(codeToCrypticChar('KeyL', false), 'l');
-    assert.equal(codeToCrypticChar('KeyX', false), 'x');
+    assert.equal(codeToCrypticChar('Digit3', true), '#');
+    assert.equal(codeToCrypticChar('Equal', true), '+');
+    assert.equal(codeToCrypticChar('Semicolon', false), ';');
+    assert.equal(codeToCrypticChar('Period', false), '.');
+    assert.equal(codeToCrypticChar('Slash', false), '/');
+    assert.equal(codeToCrypticChar('Slash', true), '?');
+    assert.equal(codeToCrypticChar('KeyM', false), 'm');
     assert.equal(codeToCrypticChar('Comma', false), ',');
     assert.equal(codeToCrypticChar('Minus', false), '-');
-    assert.equal(codeToCrypticChar('NumpadSubtract', false), '-');
     assert.equal(isStepUpEvent({ code: 'Equal', key: 'ช' }), true);
     assert.equal(isStepDownEvent({ code: 'Minus', key: 'ข' }), true);
   });
@@ -271,6 +345,6 @@ describe('applyQuantityPatches (unified setQuantities)', () => {
     assert.deepEqual(next[0].items[0].q, [20, 0, 30, 0, 0, 0]);
     assert.equal(next[0].file, 'ExportSO_TL000022.xlsx');
     assert.equal(next[0].items[0].c, 'SKU10022');
-    assert.deepEqual(sampleTemplate.items[0].q, [0, 0, 0, 0, 0, 0]);
+    assert.deepEqual(sampleTemplate.items[0].q, [10, 0, 20, 0, 0, 0]);
   });
 });

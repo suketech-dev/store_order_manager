@@ -4,9 +4,41 @@ import { getMultipleWarningMessage } from '../validators/cellRules';
 
 export type CommandErrorPart = 'syntax' | 'product' | 'qty' | 'days';
 
+export interface DayUpdate {
+  dayIdx: number;
+  qty: number;
+}
+
+export interface ApplyOperation {
+  item: OrderItem;
+  qty: number;
+  dayIndices: number[];
+  dayUpdates: DayUpdate[];
+  multipleWarning: string | null;
+  previewTotal: number;
+  qtyLabel: string;
+}
+
 export type ParsedCommandResult =
   | { kind: 'empty' }
   | { kind: 'export' }
+  | { kind: 'help' }
+  | { kind: 'undo' }
+  | { kind: 'redo' }
+  | { kind: 'autoRound' }
+  | {
+      kind: 'switchTemplate';
+      target: 'next' | 'prev' | 'id';
+      templateId?: string;
+    }
+  | {
+      kind: 'filter';
+      search?: string;
+      onlyOrdered?: boolean;
+      onlyInvalid?: boolean;
+      reset?: boolean;
+      label: string;
+    }
   | {
       kind: 'apply';
       item: OrderItem;
@@ -14,6 +46,7 @@ export type ParsedCommandResult =
       dayIndices: number[];
       multipleWarning: string | null;
       previewTotal: number;
+      operations: ApplyOperation[];
     }
   | {
       kind: 'ambiguous';
@@ -40,7 +73,7 @@ function normalizeDayToken(raw: string): string {
 
 /**
  * Parses day selector token:
- * - "all" -> [0, 1, ..., dayCount - 1]
+ * - "all" or "*" -> [0, 1, ..., dayCount - 1]
  * - "3" -> [2]
  * - "2,4,6" or "2, 4, 6" -> [1, 3, 5]
  * - "1-5" or "1 - 5" -> [0, 1, 2, 3, 4]
@@ -93,149 +126,413 @@ export function parseDaySelector(
   return { ok: true, indices: Array.from(indexSet).sort((a, b) => a - b) };
 }
 
+type ParsedQtySpec =
+  | { ok: true; mode: 'set'; value: number; isMult: boolean; rawMultCount?: number }
+  | { ok: true; mode: 'delta'; delta: number; isMult: boolean; rawMultCount?: number }
+  | { ok: false; message: string };
+
 /**
- * Pure parser for Cryptic command mode:
- * - "x" (or Thai "ป") -> open export review modal
- * - "<product> <qty> <days>" where <product> accepts:
- *   1. Explicit line number: "#5" (matches Line 5 directly, zero ambiguity)
- *   2. Exact SKU code: "TL000022"
- *   3. Line number OR SKU suffix: "5" (Line 5), "22" (ends with 22)
- * Searches ONLY inside the active template and never guesses on ambiguous matches.
+ * Parses smart quantity tokens:
+ * - Exact integer: "10", "0"
+ * - Multiple shorthand: "2m", "3m" (multiplied by item.m)
+ * - Relative delta: "+10", "-5", "+2m", "-1m"
  */
-export function parseCommand(
-  rawInput: string,
-  template: OrderTemplate | null,
+function parseQtySpec(rawToken: string): ParsedQtySpec {
+  const clean = rawToken.trim().toLowerCase().replace(/ท/g, 'm');
+  if (/^\d+$/.test(clean)) {
+    return { ok: true, mode: 'set', value: parseInt(clean, 10), isMult: false };
+  }
+  const multMatch = /^(\d+)m$/.exec(clean);
+  if (multMatch) {
+    return { ok: true, mode: 'set', value: parseInt(multMatch[1], 10), isMult: true, rawMultCount: parseInt(multMatch[1], 10) };
+  }
+  const deltaMatch = /^([+-])(\d+)(m)?$/.exec(clean);
+  if (deltaMatch) {
+    const sign = deltaMatch[1] === '-' ? -1 : 1;
+    const mag = parseInt(deltaMatch[2], 10);
+    const isMult = Boolean(deltaMatch[3]);
+    return { ok: true, mode: 'delta', delta: sign * mag, isMult, rawMultCount: isMult ? sign * mag : undefined };
+  }
+  return {
+    ok: false,
+    message: `จำนวน "${rawToken}" ไม่ถูกต้อง — ใช้ตัวเลข (10), พหุคูณ (2m), เพิ่ม/ลด (+10, -5) หรือล้างแถว (c)`,
+  };
+}
+
+function resolveProduct(
+  productToken: string,
+  template: OrderTemplate,
   forcedSkuCode?: string,
-): ParsedCommandResult {
-  const trimmed = rawInput.trim();
-  if (!trimmed) return { kind: 'empty' };
-
-  const lowerTrimmed = trimmed.toLowerCase();
-  if (lowerTrimmed === 'x' || lowerTrimmed === 'ป') {
-    return { kind: 'export' };
+): { ok: true; item: OrderItem } | { ok: false; kind: 'ambiguous'; matches: OrderItem[] } | { ok: false; kind: 'error'; message: string } {
+  if (forcedSkuCode) {
+    const found = template.items.find((it) => it.c === forcedSkuCode);
+    if (found) return { ok: true, item: found };
   }
 
-  if (!template) {
-    return { kind: 'error', part: 'syntax', message: 'ยังไม่ได้โหลดไฟล์ Template' };
+  // 1. Explicit Line prefix: "#5" matches Line 5 strictly without suffix ambiguity
+  if (/^#\d+$/.test(productToken)) {
+    const lineNo = parseInt(productToken.slice(1), 10);
+    const lineItem = template.items.find((it) => Number(it.l) === lineNo);
+    if (!lineItem) {
+      return { ok: false, kind: 'error', message: `ไม่พบแถว Line #${lineNo} ใน Template ${template.id}` };
+    }
+    return { ok: true, item: lineItem };
   }
 
-  const rawTokens = trimmed.split(/\s+/);
-  if (rawTokens.length < 3) {
+  const qLower = productToken.toLowerCase();
+  // 2. Exact SKU code match
+  const exact = template.items.find((it) => it.c.toLowerCase() === qLower);
+  if (exact) return { ok: true, item: exact };
+
+  // 3. Combine Line number match (when purely numeric) + SKU suffix matches (deduped)
+  const candidates: OrderItem[] = [];
+  const seenCodes = new Set<string>();
+
+  if (/^\d+$/.test(productToken)) {
+    const lineNo = parseInt(productToken, 10);
+    const lineItem = template.items.find((it) => Number(it.l) === lineNo);
+    if (lineItem) {
+      candidates.push(lineItem);
+      seenCodes.add(lineItem.c);
+    }
+  }
+
+  for (const it of template.items) {
+    if (!seenCodes.has(it.c) && it.c.toLowerCase().endsWith(qLower)) {
+      candidates.push(it);
+      seenCodes.add(it.c);
+    }
+  }
+
+  if (candidates.length === 0) {
+    return { ok: false, kind: 'error', message: `ไม่พบแถวหรือรหัสสินค้า "${productToken}" ใน Template ${template.id}` };
+  }
+  if (candidates.length > 1) {
+    return { ok: false, kind: 'ambiguous', matches: candidates };
+  }
+  return { ok: true, item: candidates[0] };
+}
+
+function parseSingleOrderSegment(
+  segment: string,
+  template: OrderTemplate,
+  forcedSkuCode?: string,
+  simulatedQtyBySku?: Map<string, number[]>,
+): { ok: true; op: ApplyOperation } | { ok: false; kind: 'ambiguous'; query: string; matches: OrderItem[]; qty: number; dayIndices: number[] } | { ok: false; kind: 'error'; part: CommandErrorPart; message: string } {
+  const rawTokens = segment.trim().split(/\s+/);
+  if (rawTokens.length < 2) {
     return {
+      ok: false,
       kind: 'error',
       part: 'syntax',
-      message: 'รูปแบบคำสั่งไม่ครบ: ใช้ "<เลขแถวหรือรหัส> <จำนวน> <วัน>" เช่น 5 10 all, #5 10 all หรือ 22 20 all',
+      message: 'รูปแบบคำสั่งไม่ครบ: ใช้ "<เลขแถว/รหัส> <จำนวน|2m|+10|c> <วัน>" เช่น 5 2m all หรือ 5 c',
     };
   }
 
   const productToken = rawTokens[0];
-  const qtyToken = rawTokens[1];
-  const dayToken = rawTokens.slice(2).join(' ');
+  const qtyTokenRaw = rawTokens[1];
+  const qtyTokenLower = qtyTokenRaw.toLowerCase();
+
+  // Clear shorthand: "<product> c" or "<product> clr [days]"
+  const isClearShorthand = qtyTokenLower === 'c' || qtyTokenLower === 'clr' || qtyTokenLower === 'แ';
+  let dayToken = '';
+  let qtySpec: ParsedQtySpec;
+
+  if (isClearShorthand) {
+    dayToken = rawTokens.length >= 3 ? rawTokens.slice(2).join(' ') : 'all';
+    qtySpec = { ok: true, mode: 'set', value: 0, isMult: false };
+  } else {
+    if (rawTokens.length < 3) {
+      return {
+        ok: false,
+        kind: 'error',
+        part: 'syntax',
+        message: 'รูปแบบคำสั่งไม่ครบ: ใช้ "<เลขแถวหรือรหัส> <จำนวน> <วัน>" เช่น 5 10 all, 5 2m all หรือ 22 +10 1-5',
+      };
+    }
+    dayToken = rawTokens.slice(2).join(' ');
+    qtySpec = parseQtySpec(qtyTokenRaw);
+  }
+
   const normalizedDayToken = normalizeDayToken(dayToken);
   if (/\s/.test(normalizedDayToken)) {
     return {
+      ok: false,
       kind: 'error',
       part: 'syntax',
       message: 'รูปแบบคำสั่งเกินจำนวนส่วนที่กำหนด: ใช้ "<เลขแถวหรือรหัส> <จำนวน> <วัน>" เช่น 24 10 2,4,6',
     };
   }
 
-  // Validate qty first (must be integer >= 0)
-  if (!/^\d+$/.test(qtyToken)) {
-    return {
-      kind: 'error',
-      part: 'qty',
-      message: `จำนวน "${qtyToken}" ไม่ถูกต้อง — ต้องเป็นจำนวนเต็มตั้งแต่ 0 ขึ้นไป`,
-    };
+  if (!qtySpec.ok) {
+    return { ok: false, kind: 'error', part: 'qty', message: qtySpec.message };
   }
-  const qty = parseInt(qtyToken, 10);
 
-  // Validate day selector
   const dayRes = parseDaySelector(normalizedDayToken, template.days.length);
   if (!dayRes.ok) {
-    return { kind: 'error', part: 'days', message: dayRes.message };
+    return { ok: false, kind: 'error', part: 'days', message: dayRes.message };
   }
 
-  // Resolve product strictly within active template
-  let matchedItem: OrderItem | undefined;
-  if (forcedSkuCode) {
-    matchedItem = template.items.find((it) => it.c === forcedSkuCode);
+  const prodRes = resolveProduct(productToken, template, forcedSkuCode);
+  if (!prodRes.ok) {
+    if (prodRes.kind === 'ambiguous') {
+      const approxQty = qtySpec.mode === 'set' ? qtySpec.value : Math.abs(qtySpec.delta);
+      return {
+        ok: false,
+        kind: 'ambiguous',
+        query: productToken,
+        matches: prodRes.matches,
+        qty: approxQty,
+        dayIndices: dayRes.indices,
+      };
+    }
+    return { ok: false, kind: 'error', part: 'product', message: prodRes.message };
   }
 
-  if (!matchedItem) {
-    // 1. Explicit Line prefix: "#5" matches Line 5 strictly without suffix ambiguity
-    if (/^#\d+$/.test(productToken)) {
-      const lineNo = parseInt(productToken.slice(1), 10);
-      const lineItem = template.items.find((it) => Number(it.l) === lineNo);
-      if (!lineItem) {
-        return {
-          kind: 'error',
-          part: 'product',
-          message: `ไม่พบแถว Line #${lineNo} ใน Template ${template.id}`,
-        };
+  const item = prodRes.item;
+  const multStep = Math.max(1, Number(item.m) || 1);
+  const baseQ = simulatedQtyBySku?.get(item.c) ? [...(simulatedQtyBySku.get(item.c) as number[])] : [...item.q];
+  const dayUpdates: DayUpdate[] = [];
+  let firstWarning: string | null = null;
+  let representativeQty = 0;
+  let qtyLabel = '';
+
+  if (qtySpec.mode === 'set') {
+    const finalQty = qtySpec.isMult ? qtySpec.value * multStep : qtySpec.value;
+    representativeQty = finalQty;
+    qtyLabel = isClearShorthand
+      ? '0 (ล้าง)'
+      : qtySpec.isMult
+        ? `${finalQty.toLocaleString()} (${qtySpec.rawMultCount}×M${multStep})`
+        : finalQty.toLocaleString();
+    for (const dIdx of dayRes.indices) {
+      baseQ[dIdx] = finalQty;
+      dayUpdates.push({ dayIdx: dIdx, qty: finalQty });
+    }
+    firstWarning = getMultipleWarningMessage(finalQty, item.m);
+  } else {
+    const deltaVal = qtySpec.isMult ? qtySpec.delta * multStep : qtySpec.delta;
+    const signStr = deltaVal >= 0 ? '+' : '';
+    qtyLabel = qtySpec.isMult
+      ? `${signStr}${deltaVal.toLocaleString()} (${qtySpec.rawMultCount && qtySpec.rawMultCount > 0 ? '+' : ''}${qtySpec.rawMultCount}×M${multStep})`
+      : `${signStr}${deltaVal.toLocaleString()}`;
+    for (const dIdx of dayRes.indices) {
+      const cur = Number(baseQ[dIdx]) || 0;
+      const nextVal = Math.max(0, cur + deltaVal);
+      baseQ[dIdx] = nextVal;
+      dayUpdates.push({ dayIdx: dIdx, qty: nextVal });
+      if (!firstWarning) {
+        firstWarning = getMultipleWarningMessage(nextVal, item.m);
       }
-      matchedItem = lineItem;
-    } else {
-      const qLower = productToken.toLowerCase();
-      // 2. Exact SKU code match
-      const exact = template.items.find((it) => it.c.toLowerCase() === qLower);
-      if (exact) {
-        matchedItem = exact;
-      } else {
-        // 3. Combine Line number match (when purely numeric) + SKU suffix matches (deduped)
-        const candidates: OrderItem[] = [];
-        const seenCodes = new Set<string>();
+    }
+    representativeQty = dayUpdates[0]?.qty ?? 0;
+  }
 
-        if (/^\d+$/.test(productToken)) {
-          const lineNo = parseInt(productToken, 10);
-          const lineItem = template.items.find((it) => Number(it.l) === lineNo);
-          if (lineItem) {
-            candidates.push(lineItem);
-            seenCodes.add(lineItem.c);
-          }
-        }
+  if (simulatedQtyBySku) {
+    simulatedQtyBySku.set(item.c, baseQ);
+  }
 
-        for (const it of template.items) {
-          if (!seenCodes.has(it.c) && it.c.toLowerCase().endsWith(qLower)) {
-            candidates.push(it);
-            seenCodes.add(it.c);
-          }
-        }
+  const previewTotal = itemTotal({ ...item, q: baseQ });
+  return {
+    ok: true,
+    op: {
+      item,
+      qty: representativeQty,
+      dayIndices: dayRes.indices,
+      dayUpdates,
+      multipleWarning: firstWarning,
+      previewTotal,
+      qtyLabel,
+    },
+  };
+}
 
-        if (candidates.length === 0) {
-          return {
-            kind: 'error',
-            part: 'product',
-            message: `ไม่พบแถวหรือรหัสสินค้า "${productToken}" ใน Template ${template.id}`,
-          };
-        }
-        if (candidates.length > 1) {
-          return {
-            kind: 'ambiguous',
-            query: productToken,
-            matches: candidates,
-            qty,
-            dayIndices: dayRes.indices,
-          };
-        }
-        matchedItem = candidates[0];
-      }
+/**
+ * Suggests matching items by Line number, SKU code, or product name for Tab autocomplete.
+ */
+export function getCommandSuggestions(
+  rawInput: string,
+  template: OrderTemplate | null,
+  limit = 6,
+): OrderItem[] {
+  if (!template) return [];
+  const trimmed = rawInput.trim();
+  if (!trimmed || trimmed.includes(' ') || trimmed.includes(';')) return [];
+  if (/^[/?#]/.test(trimmed)) return [];
+
+  const q = trimmed.toLowerCase();
+  // Skip reserved 1-letter system commands
+  if (['x', 'u', 'r', 't', 'f', 'ป'].includes(q)) return [];
+
+  const exactLine: OrderItem[] = [];
+  const skuMatches: OrderItem[] = [];
+  const nameMatches: OrderItem[] = [];
+  const seen = new Set<string>();
+
+  for (const it of template.items) {
+    if (/^\d+$/.test(q) && Number(it.l) === parseInt(q, 10)) {
+      exactLine.push(it);
+      seen.add(it.c);
+    }
+  }
+  for (const it of template.items) {
+    if (!seen.has(it.c) && it.c.toLowerCase().includes(q)) {
+      skuMatches.push(it);
+      seen.add(it.c);
+    }
+  }
+  for (const it of template.items) {
+    if (!seen.has(it.c) && (`${it.d} ${it.g}`).toLowerCase().includes(q)) {
+      nameMatches.push(it);
+      seen.add(it.c);
     }
   }
 
-  const simulatedQ = [...matchedItem.q];
-  dayRes.indices.forEach((dIdx) => {
-    simulatedQ[dIdx] = qty;
-  });
-  const previewTotal = itemTotal({ ...matchedItem, q: simulatedQ });
-  const multipleWarning = getMultipleWarningMessage(qty, matchedItem.m);
+  return [...exactLine, ...skuMatches, ...nameMatches].slice(0, limit);
+}
 
+/**
+ * Pure parser for Amadeus Pro Cryptic Command Mode (v5.3.0):
+ * - System commands: x (export), ? (help), u/undo, r/redo, round, t <id>/tn/tp, /<text>, f m/o/all
+ * - Smart Qty: "<product> <qty|2m|+10|-5> <days>", "<product> c [days]"
+ * - Batch mode: separate multiple commands with ";" (e.g. "1 12 all; 2 2m 1-5; 5 c")
+ */
+export function parseCommand(
+  rawInput: string,
+  template: OrderTemplate | null,
+  forcedSkuCode?: string,
+  allTemplates?: OrderTemplate[],
+): ParsedCommandResult {
+  const trimmed = rawInput.trim();
+  if (!trimmed) return { kind: 'empty' };
+
+  const lowerTrimmed = trimmed.toLowerCase();
+
+  // 1. System commands
+  if (lowerTrimmed === 'x' || lowerTrimmed === 'ป') return { kind: 'export' };
+  if (lowerTrimmed === '?' || lowerTrimmed === 'help') return { kind: 'help' };
+  if (lowerTrimmed === 'u' || lowerTrimmed === 'undo') return { kind: 'undo' };
+  if (lowerTrimmed === 'r' || lowerTrimmed === 'redo') return { kind: 'redo' };
+  if (lowerTrimmed === 'round') return { kind: 'autoRound' };
+  if (lowerTrimmed === 'tn') return { kind: 'switchTemplate', target: 'next' };
+  if (lowerTrimmed === 'tp') return { kind: 'switchTemplate', target: 'prev' };
+
+  // Switch template by ID: "t f3", "t a1.6"
+  if (/^t\s+\S+$/i.test(trimmed)) {
+    const targetRaw = trimmed.split(/\s+/)[1].toLowerCase();
+    if (allTemplates && allTemplates.length > 0) {
+      const exact = allTemplates.find((t) => t.id.toLowerCase() === targetRaw);
+      const prefix = exact || allTemplates.find((t) => t.id.toLowerCase().startsWith(targetRaw));
+      if (!prefix) {
+        return {
+          kind: 'error',
+          part: 'syntax',
+          message: `ไม่พบ Template "${targetRaw.toUpperCase()}" (ที่มีอยู่: ${allTemplates.map((t) => t.id).join(', ')})`,
+        };
+      }
+      return { kind: 'switchTemplate', target: 'id', templateId: prefix.id };
+    }
+    return { kind: 'switchTemplate', target: 'id', templateId: targetRaw.toUpperCase() };
+  }
+
+  // Quick search filter: "/milk" or "/" to clear search
+  if (trimmed.startsWith('/')) {
+    const q = trimmed.slice(1).trim();
+    return {
+      kind: 'filter',
+      search: q,
+      label: q ? `ค้นหา "${q}" ในตาราง` : 'ล้างคำค้นหาในตาราง',
+    };
+  }
+
+  // Quick filter flags: "f all", "f m", "f o"
+  if (/^f(\s+\S+)?$/i.test(trimmed)) {
+    const arg = (trimmed.split(/\s+/)[1] || '').toLowerCase();
+    if (arg === 'all' || arg === 'clear' || arg === '0' || arg === '') {
+      return { kind: 'filter', reset: true, label: 'ล้างตัวกรองทั้งหมด (แสดงทุกรายการ)' };
+    }
+    if (arg === 'm' || arg === 'mult' || arg === 'invalid') {
+      return { kind: 'filter', onlyInvalid: true, onlyOrdered: false, label: 'กรองเฉพาะรายการที่ Multiple ผิด' };
+    }
+    if (arg === 'o' || arg === 'ord' || arg === 'ordered') {
+      return { kind: 'filter', onlyOrdered: true, onlyInvalid: false, label: 'กรองเฉพาะรายการที่สั่งแล้ว (> 0)' };
+    }
+    return {
+      kind: 'error',
+      part: 'syntax',
+      message: `ไม่รู้จักตัวกรอง "f ${arg}" — ใช้ f m (Multiple ผิด), f o (เฉพาะที่สั่ง) หรือ f all (ล้างตัวกรอง)`,
+    };
+  }
+
+  if (!template) {
+    return { kind: 'error', part: 'syntax', message: 'ยังไม่ได้โหลดไฟล์ Template' };
+  }
+
+  // 2. Batch or single order commands separated by ";"
+  const segments = trimmed
+    .split(';')
+    .map((s) => s.trim())
+    .filter((s) => s.length > 0);
+
+  if (segments.length === 0) return { kind: 'empty' };
+
+  if (segments.length === 1) {
+    const res = parseSingleOrderSegment(segments[0], template, forcedSkuCode);
+    if (!res.ok) {
+      if (res.kind === 'ambiguous') {
+        return {
+          kind: 'ambiguous',
+          query: res.query,
+          matches: res.matches,
+          qty: res.qty,
+          dayIndices: res.dayIndices,
+        };
+      }
+      return { kind: 'error', part: res.part, message: res.message };
+    }
+    return {
+      kind: 'apply',
+      item: res.op.item,
+      qty: res.op.qty,
+      dayIndices: res.op.dayIndices,
+      multipleWarning: res.op.multipleWarning,
+      previewTotal: res.op.previewTotal,
+      operations: [res.op],
+    };
+  }
+
+  // Multi-command batch mode
+  const operations: ApplyOperation[] = [];
+  const simulatedQtyBySku = new Map<string, number[]>();
+
+  for (let i = 0; i < segments.length; i++) {
+    const res = parseSingleOrderSegment(segments[i], template, undefined, simulatedQtyBySku);
+    if (!res.ok) {
+      if (res.kind === 'ambiguous') {
+        return {
+          kind: 'error',
+          part: 'product',
+          message: `[คำสั่งที่ ${i + 1}] "${res.query}" ตรงหลายรายการ — ในโหมดหลายคำสั่งกรุณาระบุ #Line เช่น #${res.matches[0].l}`,
+        };
+      }
+      return {
+        kind: 'error',
+        part: res.part,
+        message: `[คำสั่งที่ ${i + 1}] ${res.message}`,
+      };
+    }
+    operations.push(res.op);
+  }
+
+  const first = operations[0];
+  const anyWarning = operations.find((op) => op.multipleWarning)?.multipleWarning ?? null;
   return {
     kind: 'apply',
-    item: matchedItem,
-    qty,
-    dayIndices: dayRes.indices,
-    multipleWarning,
-    previewTotal,
+    item: first.item,
+    qty: first.qty,
+    dayIndices: first.dayIndices,
+    multipleWarning: anyWarning,
+    previewTotal: first.previewTotal,
+    operations,
   };
 }

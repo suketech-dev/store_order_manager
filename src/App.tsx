@@ -2,7 +2,7 @@ import { UploadCloud } from 'lucide-react';
 import { Suspense, lazy, useCallback, useEffect, useMemo, useRef, useState } from 'react';
 const DashboardView = lazy(() => import('./components/DashboardView').then((m) => ({ default: m.DashboardView })));
 import { applyQuantityPatches, type QuantityPatch } from './application/setQuantities';
-import { CommandDialog } from './components/CommandDialog';
+import { CommandDialog, type CommandFilterPayload, type CommandPreviewTarget } from './components/CommandDialog';
 import { EmptyState } from './components/EmptyState';
 import { ExportView } from './components/ExportView';
 import { Header } from './components/Header';
@@ -84,6 +84,10 @@ export default function App() {
   const [parOpen, setParOpen] = useState(false);
   const [shortcutsOpen, setShortcutsOpen] = useState(false);
   const [commandOpen, setCommandOpen] = useState(false);
+  const [cmdPreview, setCmdPreview] = useState<CommandPreviewTarget | null>(null);
+  const [cmdFlashCells, setCmdFlashCells] = useState<string[]>([]);
+  const [externalFilter, setExternalFilter] = useState<(CommandFilterPayload & { seq: number }) | null>(null);
+  const flashTimerRef = useRef<number | null>(null);
   const [confirmState, setConfirmState] = useState<{
     open: boolean;
     title: string;
@@ -676,6 +680,9 @@ export default function App() {
               commandOpen={commandOpen}
               onOpenCommandPalette={() => setCommandOpen((o) => !o)}
               searchInputRef={searchInputRef}
+              cmdPreview={cmdPreview}
+              cmdFlashCells={cmdFlashCells}
+              externalFilter={externalFilter}
             />
           ))}
 
@@ -738,20 +745,64 @@ export default function App() {
         <CommandDialog
           open={commandOpen}
           template={activeTemplate}
-          onClose={() => setCommandOpen(false)}
-          onApplyCommand={({ item, qty, dayIndices }) => {
-            if (!activeTemplate) return;
-            const patches: QuantityPatch[] = dayIndices.map((dayIdx) => ({
-              tplId: activeTemplate.id,
-              skuCode: item.c,
-              dayIdx,
-              qty,
-            }));
-            setQuantities(patches, {
-              recordHistory: true,
-              toastMessage: `ตั้งค่า ${item.c} = ${qty.toLocaleString()} (${dayIndices.length} วัน) แล้ว`,
-            });
+          templates={templates}
+          onClose={() => {
+            setCommandOpen(false);
+            setCmdPreview(null);
           }}
+          onPreviewChange={setCmdPreview}
+          onApplyOperations={(operations) => {
+            if (!activeTemplate || operations.length === 0) return;
+            const patches: QuantityPatch[] = [];
+            const flashKeys: string[] = [];
+            for (const op of operations) {
+              for (const upd of op.dayUpdates) {
+                patches.push({
+                  tplId: activeTemplate.id,
+                  skuCode: op.item.c,
+                  dayIdx: upd.dayIdx,
+                  qty: upd.qty,
+                });
+                flashKeys.push(`${activeTemplate.id}-${op.item.c}-${upd.dayIdx}`);
+              }
+            }
+            const toastMsg =
+              operations.length === 1
+                ? `ตั้งค่า L${operations[0].item.l} ${operations[0].item.c} = ${operations[0].qtyLabel} (${operations[0].dayIndices.length} วัน) แล้ว`
+                : `บันทึกชุดคำสั่ง ${operations.length} รายการ (${patches.length} ช่อง) แล้ว`;
+            setQuantities(patches, { recordHistory: true, toastMessage: toastMsg });
+            setCmdFlashCells(flashKeys);
+            if (flashTimerRef.current) window.clearTimeout(flashTimerRef.current);
+            flashTimerRef.current = window.setTimeout(() => setCmdFlashCells([]), 900);
+          }}
+          onSwitchTemplate={(target, templateId) => {
+            if (templates.length === 0) return;
+            const ordered = sortTemplates(templates);
+            if (target === 'id' && templateId) {
+              setActiveTemplateId(templateId);
+              setActiveTab('matrix');
+              addToast(`สลับไปยัง Template ${templateId} แล้ว`, 'info');
+              return;
+            }
+            const curIdx = ordered.findIndex((t) => t.id === (activeTemplate?.id || ''));
+            if (curIdx !== -1) {
+              const nextIdx =
+                target === 'next'
+                  ? (curIdx + 1) % ordered.length
+                  : (curIdx - 1 + ordered.length) % ordered.length;
+              setActiveTemplateId(ordered[nextIdx].id);
+              setActiveTab('matrix');
+              addToast(`สลับไปยัง Template ${ordered[nextIdx].id} แล้ว`, 'info');
+            }
+          }}
+          onApplyFilter={(filter) => {
+            setActiveTab('matrix');
+            setExternalFilter({ ...filter, seq: Date.now() });
+            addToast(filter.label, 'info');
+          }}
+          onUndo={handleUndo}
+          onRedo={handleRedo}
+          onAutoRound={handleAutoRound}
           onTriggerExport={() => {
             if (!hasData) return;
             setExportModal({ open: true, mode: 'zip' });

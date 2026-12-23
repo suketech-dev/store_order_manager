@@ -20,6 +20,7 @@ import {
 } from 'lucide-react';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import type { QuantityPatch } from '../application/setQuantities';
+import type { CommandFilterPayload, CommandPreviewTarget } from './CommandDialog';
 import { codeToDigit, isStepDownEvent, isStepUpEvent, modKeyLabel } from '../domain/keyboard';
 import type { OrderItem, OrderTemplate } from '../types/order';
 import { itemHasInvalidMult, itemTotal, sortTemplates } from '../utils/orderMath';
@@ -51,6 +52,9 @@ interface MatrixViewProps {
   commandOpen: boolean;
   onOpenCommandPalette: () => void;
   searchInputRef: React.RefObject<HTMLInputElement>;
+  cmdPreview?: CommandPreviewTarget | null;
+  cmdFlashCells?: string[];
+  externalFilter?: (CommandFilterPayload & { seq: number }) | null;
 }
 
 export function MatrixView({
@@ -80,6 +84,9 @@ export function MatrixView({
   commandOpen,
   onOpenCommandPalette,
   searchInputRef,
+  cmdPreview = null,
+  cmdFlashCells = [],
+  externalFilter = null,
 }: MatrixViewProps) {
   const [search, setSearch] = useState('');
   const [groupFilter, setGroupFilter] = useState('');
@@ -143,6 +150,44 @@ export function MatrixView({
     setActiveCell({ row: 0, col: 0 });
     cellUndoRecordedRef.current = null;
   }, [activeTemplate.id, safePage]);
+
+  // Apply filter commands triggered from Amadeus Pro Command Bar (/, f m, f o, f all)
+  useEffect(() => {
+    if (!externalFilter) return;
+    if (externalFilter.reset) {
+      setSearch('');
+      setGroupFilter('');
+      setOnlyOrdered(false);
+      setOnlyInvalid(false);
+    } else {
+      if (externalFilter.search !== undefined) setSearch(externalFilter.search);
+      if (externalFilter.onlyOrdered !== undefined) setOnlyOrdered(externalFilter.onlyOrdered);
+      if (externalFilter.onlyInvalid !== undefined) setOnlyInvalid(externalFilter.onlyInvalid);
+    }
+    setPage(1);
+  }, [externalFilter]);
+
+  // Table Live Sync: auto-jump pagination & smooth-scroll to targeted SKU while typing command
+  useEffect(() => {
+    const targetSku = cmdPreview?.primarySku;
+    if (!targetSku) return;
+    const matchIdx = filteredEntries.findIndex(
+      (entry) => entry.tpl.id === activeTemplate.id && entry.it.c === targetSku,
+    );
+    if (matchIdx === -1) return;
+    const targetPage = Math.floor(matchIdx / pageSize) + 1;
+    if (targetPage !== safePage) {
+      setPage(targetPage);
+    }
+    requestAnimationFrame(() => {
+      const rowEl = document.querySelector<HTMLElement>(`tr[data-sku="${CSS.escape(targetSku)}"]`);
+      rowEl?.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    });
+  }, [cmdPreview?.primarySku, filteredEntries, activeTemplate.id, pageSize, safePage]);
+
+  const cmdPreviewSkuSet = useMemo(() => new Set(cmdPreview?.skuCodes ?? []), [cmdPreview]);
+  const cmdPreviewDaySet = useMemo(() => new Set(cmdPreview?.dayIndices ?? []), [cmdPreview]);
+  const cmdFlashSet = useMemo(() => new Set(cmdFlashCells), [cmdFlashCells]);
 
   const orderedSkus = activeTemplate.items.filter((it) => itemTotal(it) > 0).length;
   const totalUnits = activeTemplate.items.reduce((s, it) => s + itemTotal(it), 0);
@@ -673,20 +718,26 @@ export function MatrixView({
                 const total = itemTotal(it);
                 const bad = itemHasInvalidMult(it);
                 const isActiveRow = activeCell.row === rowIdx;
-                const stickyBg = isActiveRow
-                  ? 'bg-teal-50 dark:bg-[#13262e]'
-                  : bad
-                    ? 'bg-amber-50 dark:bg-[#241e13]'
-                    : 'bg-white dark:bg-[#131b26]';
+                const isCmdTargetRow = tpl.id === activeTemplate.id && cmdPreviewSkuSet.has(it.c);
+                const stickyBg = isCmdTargetRow
+                  ? 'bg-cyan-50 dark:bg-[#0e2a36]'
+                  : isActiveRow
+                    ? 'bg-teal-50 dark:bg-[#13262e]'
+                    : bad
+                      ? 'bg-amber-50 dark:bg-[#241e13]'
+                      : 'bg-white dark:bg-[#131b26]';
                 return (
                   <tr
                     key={`${tpl.id}-${it.c}`}
+                    data-sku={it.c}
                     className={`transition-colors ${
-                      isActiveRow
-                        ? 'bg-teal-50 dark:bg-[#13262e]'
-                        : bad
-                        ? 'bg-amber-50 dark:bg-[#241e13]'
-                        : 'bg-white dark:bg-[#131b26] hover:bg-zinc-50 dark:hover:bg-slate-800/40'
+                      isCmdTargetRow
+                        ? 'bg-cyan-50 dark:bg-[#0e2a36] ring-1 ring-inset ring-cyan-400/70'
+                        : isActiveRow
+                          ? 'bg-teal-50 dark:bg-[#13262e]'
+                          : bad
+                            ? 'bg-amber-50 dark:bg-[#241e13]'
+                            : 'bg-white dark:bg-[#131b26] hover:bg-zinc-50 dark:hover:bg-slate-800/40'
                     }`}
                   >
                     <td className={`sticky-col-1 px-1.5 py-1 text-center text-[11px] tabular-nums ${stickyBg} ${isActiveRow ? 'text-teal-700 dark:text-teal-300 font-semibold' : 'text-zinc-400'}`}>
@@ -721,6 +772,8 @@ export function MatrixView({
                       const cellBad = v > 0 && it.m > 1 && v % it.m !== 0;
                       const isRovingTarget = activeCell.row === rowIdx && activeCell.col === colIdx;
                       const cellKey = `${tpl.id}-${it.c}-${colIdx}`;
+                      const isCmdTargetCell = isCmdTargetRow && cmdPreviewDaySet.has(colIdx);
+                      const isCmdFlashCell = cmdFlashSet.has(cellKey);
                       return (
                         <td key={colIdx} className="px-1 py-1 text-center">
                           <input
@@ -739,7 +792,13 @@ export function MatrixView({
                             }}
                             onKeyDown={(e) => handleCellKeyDown(e, rowIdx, colIdx, tpl, it, v)}
                             onChange={(e) => commitSingleCellEdit(tpl.id, it.c, colIdx, sanitizeDigits(e.target.value), cellKey)}
-                            className={`qty-input ${cellBad ? 'invalid-mult' : v > 0 ? 'has-value' : ''}`}
+                            className={`qty-input transition-all duration-300 ${cellBad ? 'invalid-mult' : v > 0 ? 'has-value' : ''} ${
+                              isCmdFlashCell
+                                ? '!bg-emerald-500/25 !border-emerald-400 ring-2 ring-emerald-400/70'
+                                : isCmdTargetCell
+                                  ? 'ring-2 ring-cyan-400 dark:ring-cyan-400'
+                                  : ''
+                            }`}
                           />
                         </td>
                       );

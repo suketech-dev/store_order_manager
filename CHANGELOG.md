@@ -1,5 +1,14 @@
 # Changelog
 
+## [5.3.0] - 2026-12-24
+### Added
+- **Amadeus Pro Command Mode (4 Major Upgrades)**:
+  1. **Table Live Sync**: Auto-scroll, cross-page pagination jump, real-time cyan row/cell highlight while typing commands, and 900ms emerald commit flash on updated cells.
+  2. **Smart Qty Syntax**: Multiple shorthand (`5 2m all`), relative +/- delta (`5 +10 1,3,5`, `5 -5 all` clamped at 0), row clear shorthand (`5 c` / `5 c 1-3`), and semicolon batch mode (`1 12 all; 2 2m 1-5; 5 c`) with single-step Undo.
+  3. **System Commands**: Template switching (`t f3`, `tn`, `tp`), quick table search (`/milk`, `/`), filters (`f m`, `f o`, `f all`), quick actions (`u`, `r`, `round`), and toggleable `?` cheatsheet drawer.
+  4. **Search-by-Name + Tab Autocomplete**: Live suggestions by Line, SKU, or product name with `↑/↓` navigation and `Tab` completion to `#Line`, while preserving free Thai typing after `/`.
+- Expanded unit test suite to 13/13 passing tests covering all Amadeus Pro syntax, keyboard layout operators, and atomic patches.
+
 ## [5.2.1] - 2026-12-24
 ### Fixed (Cryptic Command Mode — Line Number Lookup)
 - **รองรับการพิมพ์เลขแถว (`Line`) ใน Cryptic Mode (`src/domain/commandParser.ts`, `src/domain/keyboard.ts`, `src/components/CommandDialog.tsx`):**

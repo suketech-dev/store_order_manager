@@ -1,5 +1,10 @@
 # Changelog
 
+## [3.2.0] - 2026-12-24
+### Added
+- **Soft Update Banner** (`src/components/UpdateBanner.tsx`): ตรวจสอบ `/version.json` อัตโนมัติตอนเปิดเว็บ, ทุก 10 นาที และเมื่อกลับเข้าแท็บ (`visibilitychange`) เพื่อแจ้งเตือนให้รีเฟรชเมื่อมีเวอร์ชันใหม่โดยไม่บล็อกการทำงาน
+- **Auto `version.json` Generator** (`vite.config.ts` & `src/vite-env.d.ts`): สร้าง `dist/version.json` และฝัง `__APP_VERSION__` จาก `package.json` อัตโนมัติทุกครั้งที่ build (พร้อมตั้งค่า `Cache-Control: no-store` ใน `vercel.json`)
+
 ## [3.1.1] - 2026-12-24
 ### Fixed
 - ย่อ placeholder ช่องค้นหาใน `MatrixView` เป็น `"ค้นหา SKU / ชื่อ..."` เพื่อไม่ให้โดนตัดท้าย

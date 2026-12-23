@@ -8,6 +8,7 @@ import { MatrixView } from './components/MatrixView';
 import { AddSkuModal, ConfirmModal, ExportSummaryModal, HistoryModal, ParModal, PresetsModal, ShortcutsModal } from './components/Modals';
 import { SettingsView } from './components/SettingsView';
 import { ToastContainer } from './components/Toast';
+import { UpdateBanner } from './components/UpdateBanner';
 import type { OrderPreset, OrderSnapshot, OrderTemplate, ParEntry, TabKey, ToastMessage, ToastType } from './types/order';
 import {
   downloadBlankTemplateXlsx,
@@ -702,6 +703,7 @@ export default function App() {
         onCancel={() => setConfirmState((c) => ({ ...c, open: false }))}
         onConfirm={confirmState.onConfirm}
       />
+      <UpdateBanner />
       <ToastContainer toasts={toasts} />
     </div>
   );

@@ -1,0 +1,627 @@
+import { UploadCloud } from 'lucide-react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { DashboardView } from './components/DashboardView';
+import { EmptyState } from './components/EmptyState';
+import { ExportView } from './components/ExportView';
+import { Header } from './components/Header';
+import { MatrixView } from './components/MatrixView';
+import { AddSkuModal, ConfirmModal, ParModal, PresetsModal, ShortcutsModal } from './components/Modals';
+import { SettingsView } from './components/SettingsView';
+import { ToastContainer } from './components/Toast';
+import type { OrderPreset, OrderTemplate, ParEntry, TabKey, ToastMessage, ToastType } from './types/order';
+import {
+  downloadBlankTemplateXlsx,
+  exportAllTemplatesXlsx,
+  exportJsonBackup,
+  exportOrderedCsv,
+  exportTemplateXlsx,
+  importOrderFiles,
+} from './utils/excel';
+import { calcSuggestedQty, itemTotal, roundUpToMultiple, shiftTemplatesWeekDates } from './utils/orderMath';
+import {
+  clearOrderState,
+  loadJsonPref,
+  loadOrderState,
+  loadParMap,
+  loadPresets,
+  loadTheme,
+  saveJsonPref,
+  saveOrderState,
+  saveTheme,
+} from './utils/storage';
+
+const MAX_HISTORY = 30;
+
+export default function App() {
+  const initial = useMemo(() => loadOrderState(), []);
+  const [templates, setTemplates] = useState<OrderTemplate[]>(initial?.templates ?? []);
+  const [storeCode, setStoreCode] = useState<string>(initial?.storeCode ?? '');
+  const [storeName, setStoreName] = useState<string>(initial?.storeName ?? '');
+  const [activeTemplateId, setActiveTemplateId] = useState<string>(initial?.activeTemplateId ?? '');
+  const [activeTab, setActiveTab] = useState<TabKey>('matrix');
+
+  const [dark, setDark] = useState<boolean>(() => loadTheme() === 'dark');
+  const [compactMode, setCompactMode] = useState<boolean>(() => loadJsonPref('compact', false));
+  const [colPrefs, setColPrefs] = useState<{ group: boolean; note: boolean }>(() =>
+    loadJsonPref('cols', { group: true, note: true }),
+  );
+  const [presets, setPresets] = useState<OrderPreset[]>(() => loadPresets());
+  const [parMap, setParMap] = useState<Record<string, ParEntry>>(() => loadParMap());
+
+  const [undoStack, setUndoStack] = useState<OrderTemplate[][]>([]);
+  const [redoStack, setRedoStack] = useState<OrderTemplate[][]>([]);
+
+  const [toasts, setToasts] = useState<ToastMessage[]>([]);
+  const [addSkuOpen, setAddSkuOpen] = useState(false);
+  const [presetsOpen, setPresetsOpen] = useState(false);
+  const [parOpen, setParOpen] = useState(false);
+  const [shortcutsOpen, setShortcutsOpen] = useState(false);
+  const [confirmState, setConfirmState] = useState<{
+    open: boolean;
+    title: string;
+    message: string;
+    onConfirm: () => void;
+  }>({ open: false, title: '', message: '', onConfirm: () => {} });
+
+  const [dragOverlay, setDragOverlay] = useState(false);
+  const dragDepthRef = useRef(0);
+  const fileInputRef = useRef<HTMLInputElement>(null);
+  const searchInputRef = useRef<HTMLInputElement>(null);
+
+  const hasData = templates.length > 0;
+  const activeTemplate = useMemo(
+    () => templates.find((t) => t.id === activeTemplateId) || templates[0] || null,
+    [templates, activeTemplateId],
+  );
+
+  const addToast = useCallback((message: string, type: ToastType = 'info') => {
+    const id = `${Date.now()}-${Math.random().toString(36).slice(2, 7)}`;
+    setToasts((prev) => [...prev, { id, message, type }]);
+    setTimeout(() => {
+      setToasts((prev) => prev.filter((t) => t.id !== id));
+    }, 3200);
+  }, []);
+
+  useEffect(() => {
+    document.documentElement.classList.toggle('dark', dark);
+    saveTheme(dark ? 'dark' : 'light');
+  }, [dark]);
+
+  useEffect(() => {
+    if (!hasData) return;
+    const ok = saveOrderState({ storeCode, storeName, activeTemplateId, templates });
+    if (!ok) {
+      addToast('ไม่สามารถบันทึกลงเบราว์เซอร์ได้ กรุณาสำรองไฟล์ JSON/Excel', 'warning');
+    }
+  }, [templates, storeCode, storeName, activeTemplateId, hasData, addToast]);
+
+  const pushHistory = useCallback(() => {
+    setUndoStack((prev) => [...prev.slice(-(MAX_HISTORY - 1)), JSON.parse(JSON.stringify(templates))]);
+    setRedoStack([]);
+  }, [templates]);
+
+  const handleUndo = useCallback(() => {
+    if (undoStack.length === 0) return;
+    const prev = undoStack[undoStack.length - 1];
+    setRedoStack((r) => [...r, JSON.parse(JSON.stringify(templates))]);
+    setUndoStack((u) => u.slice(0, -1));
+    setTemplates(prev);
+    addToast('ย้อนกลับการแก้ไขล่าสุดแล้ว', 'info');
+  }, [undoStack, templates, addToast]);
+
+  const handleRedo = useCallback(() => {
+    if (redoStack.length === 0) return;
+    const next = redoStack[redoStack.length - 1];
+    setUndoStack((u) => [...u, JSON.parse(JSON.stringify(templates))]);
+    setRedoStack((r) => r.slice(0, -1));
+    setTemplates(next);
+    addToast('ทำซ้ำการแก้ไขแล้ว', 'info');
+  }, [redoStack, templates, addToast]);
+
+  const handleImportFiles = useCallback(
+    async (files: FileList | File[]) => {
+      const res = await importOrderFiles(files, templates, storeCode, storeName);
+      if (res.importedCount === 0) {
+        addToast('ไม่พบโครงสร้างตาราง ExportSO หรือ JSON ที่รองรับ', 'warning');
+        return;
+      }
+      setTemplates(res.templates);
+      setStoreCode(res.storeCode);
+      setStoreName(res.storeName);
+      setActiveTemplateId(res.activeTemplateId || res.templates[0]?.id || '');
+      setUndoStack([]);
+      setRedoStack([]);
+      setActiveTab('matrix');
+      const baseMsg = res.isJsonReplace
+        ? `นำเข้าข้อมูลสำเร็จ ${res.importedCount} Templates`
+        : `นำเข้าไฟล์ Excel สำเร็จ ${res.importedCount} Templates`;
+      addToast(res.failedFiles > 0 ? `${baseMsg} (ข้าม ${res.failedFiles} ไฟล์)` : baseMsg, res.failedFiles > 0 ? 'warning' : 'success');
+    },
+    [templates, storeCode, storeName, addToast],
+  );
+
+  // Global keyboard shortcuts
+  useEffect(() => {
+    const onKeyDown = (e: KeyboardEvent) => {
+      const tag = document.activeElement?.tagName;
+      const typing = tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT';
+      if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'z' && !e.shiftKey) {
+        e.preventDefault();
+        handleUndo();
+        return;
+      }
+      if ((e.ctrlKey || e.metaKey) && (e.key.toLowerCase() === 'y' || (e.shiftKey && e.key.toLowerCase() === 'z'))) {
+        e.preventDefault();
+        handleRedo();
+        return;
+      }
+      if (e.key === 'Escape') {
+        setShortcutsOpen(false);
+        setAddSkuOpen(false);
+        setPresetsOpen(false);
+        setParOpen(false);
+        setConfirmState((c) => ({ ...c, open: false }));
+        return;
+      }
+      if (typing) return;
+      if (e.key === '?') {
+        e.preventDefault();
+        setShortcutsOpen(true);
+      } else if (e.key === '/' && hasData && activeTab === 'matrix') {
+        e.preventDefault();
+        searchInputRef.current?.focus();
+      }
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, [handleUndo, handleRedo, hasData, activeTab]);
+
+  // Global drag-and-drop overlay
+  useEffect(() => {
+    const onDragEnter = (e: DragEvent) => {
+      if (!e.dataTransfer?.types?.includes('Files')) return;
+      e.preventDefault();
+      dragDepthRef.current++;
+      setDragOverlay(true);
+    };
+    const onDragOver = (e: DragEvent) => {
+      if (!e.dataTransfer?.types?.includes('Files')) return;
+      e.preventDefault();
+    };
+    const onDragLeave = (e: DragEvent) => {
+      if (!e.dataTransfer?.types?.includes('Files')) return;
+      dragDepthRef.current = Math.max(0, dragDepthRef.current - 1);
+      if (dragDepthRef.current === 0) setDragOverlay(false);
+    };
+    const onDrop = (e: DragEvent) => {
+      if (!e.dataTransfer?.files?.length) return;
+      e.preventDefault();
+      dragDepthRef.current = 0;
+      setDragOverlay(false);
+      void handleImportFiles(e.dataTransfer.files);
+    };
+    window.addEventListener('dragenter', onDragEnter);
+    window.addEventListener('dragover', onDragOver);
+    window.addEventListener('dragleave', onDragLeave);
+    window.addEventListener('drop', onDrop);
+    return () => {
+      window.removeEventListener('dragenter', onDragEnter);
+      window.removeEventListener('dragover', onDragOver);
+      window.removeEventListener('dragleave', onDragLeave);
+      window.removeEventListener('drop', onDrop);
+    };
+  }, [handleImportFiles]);
+
+  const storeInfoText = useMemo(() => {
+    if (!hasData) return 'ยังไม่ได้โหลดไฟล์ · อัปโหลด Excel (.xlsx) หรือ JSON เพื่อเริ่มต้น';
+    const ref = templates.find((t) => t.days.length >= 7) || templates[0];
+    const dStart = ref?.days?.[0]?.date || '';
+    const dEnd = ref?.days?.[ref.days.length - 1]?.date || '';
+    const dateRange = dStart && dEnd ? ` · ${dStart.slice(0, 5)}–${dEnd}` : '';
+    const label = [storeCode ? `Code Sun: ${storeCode}` : '', storeName].filter(Boolean).join(' · ');
+    return (label || `${templates.length} Templates`) + dateRange;
+  }, [hasData, templates, storeCode, storeName]);
+
+  const mutateTemplate = (tplId: string, updater: (tpl: OrderTemplate) => OrderTemplate) => {
+    setTemplates((prev) => prev.map((t) => (t.id === tplId ? updater(t) : t)));
+  };
+
+  const handleUpdateQty = (tplId: string, skuCode: string, dayIdx: number, val: number) => {
+    mutateTemplate(tplId, (tpl) => ({
+      ...tpl,
+      items: tpl.items.map((it) => {
+        if (it.c !== skuCode) return it;
+        const q = [...it.q];
+        q[dayIdx] = val;
+        return { ...it, q };
+      }),
+    }));
+  };
+
+  const handleUpdateNote = (tplId: string, skuCode: string, note: string) => {
+    mutateTemplate(tplId, (tpl) => ({
+      ...tpl,
+      items: tpl.items.map((it) => (it.c === skuCode ? { ...it, n: note } : it)),
+    }));
+  };
+
+  const handleUpdateSoNumber = (tplId: string, dayIdx: number, so: string) => {
+    mutateTemplate(tplId, (tpl) => ({
+      ...tpl,
+      days: tpl.days.map((d, i) => (i === dayIdx ? { ...d, so } : d)),
+    }));
+  };
+
+  const handleCopyPrevDay = (tplId: string, dayIdx: number) => {
+    if (dayIdx <= 0) return;
+    pushHistory();
+    mutateTemplate(tplId, (tpl) => ({
+      ...tpl,
+      items: tpl.items.map((it) => {
+        const q = [...it.q];
+        q[dayIdx] = Number(q[dayIdx - 1]) || 0;
+        return { ...it, q };
+      }),
+    }));
+    addToast('คัดลอกยอดจากวันก่อนหน้าเรียบร้อยแล้ว', 'success');
+  };
+
+  const handleFillRowWeek = (tplId: string, skuCode: string) => {
+    pushHistory();
+    mutateTemplate(tplId, (tpl) => ({
+      ...tpl,
+      items: tpl.items.map((it) => {
+        if (it.c !== skuCode) return it;
+        const firstVal = it.q.find((v) => v > 0) || it.m || 1;
+        return { ...it, q: tpl.days.map(() => firstVal) };
+      }),
+    }));
+  };
+
+  const handleClearRow = (tplId: string, skuCode: string) => {
+    pushHistory();
+    mutateTemplate(tplId, (tpl) => ({
+      ...tpl,
+      items: tpl.items.map((it) => (it.c === skuCode ? { ...it, q: tpl.days.map(() => 0) } : it)),
+    }));
+  };
+
+  const handleAutoRound = () => {
+    if (!activeTemplate) return;
+    pushHistory();
+    let changed = 0;
+    mutateTemplate(activeTemplate.id, (tpl) => ({
+      ...tpl,
+      items: tpl.items.map((it) => {
+        if (it.m <= 1) return it;
+        const q = it.q.map((v) => {
+          if (v > 0 && v % it.m !== 0) {
+            changed++;
+            return roundUpToMultiple(v, it.m);
+          }
+          return v;
+        });
+        return { ...it, q };
+      }),
+    }));
+    addToast(changed > 0 ? `ปัดยอดขึ้นตาม Multiple แล้ว ${changed} ช่อง` : 'ยอดทั้งหมดลงตัวกับ Multiple แล้ว', 'success');
+  };
+
+  const handleClearTemplate = () => {
+    if (!activeTemplate) return;
+    setConfirmState({
+      open: true,
+      title: `ล้างจำนวนทั้งหมดใน ${activeTemplate.id}`,
+      message: 'ต้องการล้างตัวเลขสั่งซื้อทั้งหมดใน Template นี้ให้เป็น 0 ใช่หรือไม่? (กด Undo ย้อนกลับได้)',
+      onConfirm: () => {
+        setConfirmState((c) => ({ ...c, open: false }));
+        pushHistory();
+        mutateTemplate(activeTemplate.id, (tpl) => ({
+          ...tpl,
+          items: tpl.items.map((it) => ({ ...it, q: tpl.days.map(() => 0) })),
+        }));
+        addToast(`ล้างจำนวนใน ${activeTemplate.id} แล้ว`, 'success');
+      },
+    });
+  };
+
+  const handleAddSku = (payload: { code: string; desc: string; group: string; promo: string; note: string; mult: number }) => {
+    if (!activeTemplate) return;
+    pushHistory();
+    mutateTemplate(activeTemplate.id, (tpl) => ({
+      ...tpl,
+      items: [
+        ...tpl.items,
+        {
+          l: tpl.items.length + 1,
+          c: payload.code,
+          d: payload.desc,
+          g: payload.group,
+          p: payload.promo,
+          n: payload.note,
+          m: payload.mult,
+          q: tpl.days.map(() => 0),
+        },
+      ],
+    }));
+    addToast(`เพิ่มสินค้า ${payload.code} เข้า ${activeTemplate.id} แล้ว`, 'success');
+  };
+
+  const handleSavePreset = (name: string) => {
+    if (!activeTemplate) return;
+    const items: Record<string, number[]> = {};
+    activeTemplate.items.forEach((it) => {
+      if (itemTotal(it) > 0) items[it.c] = [...it.q];
+    });
+    const next: OrderPreset[] = [
+      {
+        id: `${Date.now()}`,
+        name,
+        templateId: activeTemplate.id,
+        createdAt: new Date().toLocaleDateString('th-TH'),
+        items,
+      },
+      ...presets,
+    ];
+    setPresets(next);
+    saveJsonPref('presets', next);
+    addToast(`บันทึกชุดสั่ง "${name}" แล้ว`, 'success');
+  };
+
+  const handleLoadPreset = (preset: OrderPreset) => {
+    if (!activeTemplate) return;
+    pushHistory();
+    mutateTemplate(activeTemplate.id, (tpl) => ({
+      ...tpl,
+      items: tpl.items.map((it) => {
+        const saved = preset.items[it.c];
+        if (!saved) return it;
+        return { ...it, q: tpl.days.map((_, i) => Number(saved[i]) || 0) };
+      }),
+    }));
+    setPresetsOpen(false);
+    addToast(`โหลดชุดสั่ง "${preset.name}" เรียบร้อยแล้ว`, 'success');
+  };
+
+  const handleDeletePreset = (id: string) => {
+    const next = presets.filter((p) => p.id !== id);
+    setPresets(next);
+    saveJsonPref('presets', next);
+  };
+
+  const handleUpdatePar = (code: string, patch: Partial<ParEntry>) => {
+    setParMap((prev) => {
+      const next = { ...prev, [code]: { par: prev[code]?.par ?? 0, onHand: prev[code]?.onHand ?? 0, ...patch } };
+      saveJsonPref('par', next);
+      return next;
+    });
+  };
+
+  const handleApplyPar = (dayIdx: number) => {
+    if (!activeTemplate) return;
+    pushHistory();
+    let applied = 0;
+    mutateTemplate(activeTemplate.id, (tpl) => ({
+      ...tpl,
+      items: tpl.items.map((it) => {
+        const entry = parMap[it.c];
+        if (!entry) return it;
+        const sug = calcSuggestedQty(entry.par, entry.onHand, it.m);
+        if (sug <= 0) return it;
+        applied++;
+        const q = [...it.q];
+        q[dayIdx] = sug;
+        return { ...it, q };
+      }),
+    }));
+    setParOpen(false);
+    addToast(`นำยอดแนะนำจาก Par Level ลงตารางแล้ว (${applied} รายการ)`, 'success');
+  };
+
+  const handleClearAllData = () => {
+    if (!hasData) {
+      addToast('ระบบอยู่ในหน้าเปล่าอยู่แล้ว', 'info');
+      return;
+    }
+    setConfirmState({
+      open: true,
+      title: 'ล้างข้อมูลทั้งหมด',
+      message: 'ต้องการล้างข้อมูลใบสั่งซื้อที่นำเข้าทั้งหมดและกลับสู่หน้าเปล่าใช่หรือไม่?',
+      onConfirm: () => {
+        setConfirmState((c) => ({ ...c, open: false }));
+        setTemplates([]);
+        setStoreCode('');
+        setStoreName('');
+        setActiveTemplateId('');
+        setUndoStack([]);
+        setRedoStack([]);
+        clearOrderState();
+        setActiveTab('matrix');
+        addToast('ล้างข้อมูลทั้งหมดและกลับสู่หน้าเปล่าแล้ว', 'success');
+      },
+    });
+  };
+
+  return (
+    <div className="h-screen flex flex-col overflow-hidden">
+      <input
+        ref={fileInputRef}
+        type="file"
+        accept=".xlsx,.xls,.json"
+        multiple
+        className="hidden"
+        onChange={(e) => {
+          if (e.target.files?.length) void handleImportFiles(e.target.files);
+          e.target.value = '';
+        }}
+      />
+
+      <Header
+        activeTab={activeTab}
+        onChangeTab={setActiveTab}
+        storeInfo={storeInfoText}
+        hasData={hasData}
+        dark={dark}
+        onToggleTheme={() => setDark((d) => !d)}
+        onOpenShortcuts={() => setShortcutsOpen(true)}
+        onQuickExport={() => {
+          if (!activeTemplate) return;
+          const fname = exportTemplateXlsx(activeTemplate, storeCode, storeName);
+          addToast(`ส่งออก ${fname} เรียบร้อยแล้ว`, 'success');
+        }}
+      />
+
+      <main className="flex-1 min-h-0 w-full px-3 sm:px-5 py-3 flex flex-col overflow-y-auto">
+        {activeTab === 'matrix' &&
+          (!hasData || !activeTemplate ? (
+            <EmptyState
+              onPickFiles={() => fileInputRef.current?.click()}
+              onDropFiles={(files) => void handleImportFiles(files)}
+              onDownloadBlank={() => {
+                downloadBlankTemplateXlsx();
+                addToast('ดาวน์โหลดเทมเพลตเปล่า ExportSO_Blank_Template.xlsx แล้ว', 'success');
+              }}
+            />
+          ) : (
+            <MatrixView
+              templates={templates}
+              activeTemplate={activeTemplate}
+              onSelectTemplate={setActiveTemplateId}
+              compactMode={compactMode}
+              onToggleCompact={() => {
+                setCompactMode((v) => {
+                  saveJsonPref('compact', !v);
+                  return !v;
+                });
+              }}
+              showGroup={colPrefs.group}
+              showNote={colPrefs.note}
+              onToggleGroup={() => {
+                setColPrefs((prev) => {
+                  const next = { ...prev, group: !prev.group };
+                  saveJsonPref('cols', next);
+                  return next;
+                });
+              }}
+              onToggleNote={() => {
+                setColPrefs((prev) => {
+                  const next = { ...prev, note: !prev.note };
+                  saveJsonPref('cols', next);
+                  return next;
+                });
+              }}
+              canUndo={undoStack.length > 0}
+              canRedo={redoStack.length > 0}
+              onUndo={handleUndo}
+              onRedo={handleRedo}
+              onAutoRound={handleAutoRound}
+              onOpenAddSku={() => setAddSkuOpen(true)}
+              onClearTemplate={handleClearTemplate}
+              onOpenPresets={() => setPresetsOpen(true)}
+              onOpenPar={() => setParOpen(true)}
+              onUpdateQty={handleUpdateQty}
+              onUpdateNote={handleUpdateNote}
+              onUpdateSoNumber={handleUpdateSoNumber}
+              onCopyPrevDay={handleCopyPrevDay}
+              onFillRowWeek={handleFillRowWeek}
+              onClearRow={handleClearRow}
+              searchInputRef={searchInputRef}
+            />
+          ))}
+
+        {activeTab === 'dashboard' && (
+          <DashboardView
+            templates={templates}
+            onJumpToTemplate={(tplId) => {
+              setActiveTemplateId(tplId);
+              setActiveTab('matrix');
+            }}
+          />
+        )}
+
+        {activeTab === 'export' && (
+          <ExportView
+            hasData={hasData}
+            onExportCurrentXlsx={() => {
+              if (!activeTemplate) return;
+              const fname = exportTemplateXlsx(activeTemplate, storeCode, storeName);
+              addToast(`ส่งออก ${fname} เรียบร้อยแล้ว`, 'success');
+            }}
+            onExportAllXlsx={() => {
+              const fname = exportAllTemplatesXlsx(templates, storeCode, storeName);
+              addToast(`ส่งออก ${fname} เรียบร้อยแล้ว`, 'success');
+            }}
+            onExportCsv={() => {
+              const fname = exportOrderedCsv(templates, storeCode);
+              addToast(`ส่งออก ${fname} เรียบร้อยแล้ว`, 'success');
+            }}
+            onExportJson={() => {
+              const fname = exportJsonBackup(templates, storeCode, storeName);
+              addToast(`สำรองข้อมูล ${fname} เรียบร้อยแล้ว`, 'success');
+            }}
+            onPickFiles={() => fileInputRef.current?.click()}
+            onClearAll={handleClearAllData}
+          />
+        )}
+
+        {activeTab === 'settings' && (
+          <SettingsView
+            storeCode={storeCode}
+            storeName={storeName}
+            templates={templates}
+            onSaveStore={(code, name) => {
+              setStoreCode(code);
+              setStoreName(name);
+              addToast('บันทึกข้อมูลสาขาเรียบร้อยแล้ว', 'success');
+            }}
+            onShiftWeek={(startDateStr) => {
+              pushHistory();
+              setTemplates((prev) => shiftTemplatesWeekDates(prev, startDateStr));
+              addToast(`อัปเดตวันที่รอบสัปดาห์ใหม่ครบทั้ง ${templates.length} Templates แล้ว`, 'success');
+            }}
+          />
+        )}
+      </main>
+
+      {dragOverlay && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-teal-950/60 backdrop-blur-sm pointer-events-none p-6">
+          <div className="w-full max-w-lg rounded-3xl border-2 border-dashed border-teal-300 bg-white dark:bg-[#131b26] p-10 text-center shadow-2xl">
+            <div className="w-16 h-16 mx-auto rounded-2xl bg-teal-100 text-teal-700 flex items-center justify-center mb-4">
+              <UploadCloud className="w-8 h-8" />
+            </div>
+            <div className="text-xl font-bold text-zinc-900 dark:text-zinc-100">วางไฟล์เพื่อนำเข้าทันที</div>
+            <div className="text-sm text-zinc-500 mt-1">รองรับ .xlsx, .xls และ .json (หลายไฟล์พร้อมกัน)</div>
+          </div>
+        </div>
+      )}
+
+      <AddSkuModal open={addSkuOpen} templateId={activeTemplate?.id || ''} onClose={() => setAddSkuOpen(false)} onAdd={handleAddSku} />
+      <PresetsModal
+        open={presetsOpen}
+        template={activeTemplate}
+        presets={presets}
+        onClose={() => setPresetsOpen(false)}
+        onSavePreset={handleSavePreset}
+        onLoadPreset={handleLoadPreset}
+        onDeletePreset={handleDeletePreset}
+      />
+      <ParModal
+        open={parOpen}
+        template={activeTemplate}
+        parMap={parMap}
+        onClose={() => setParOpen(false)}
+        onUpdatePar={handleUpdatePar}
+        onApplyPar={handleApplyPar}
+      />
+      <ShortcutsModal open={shortcutsOpen} onClose={() => setShortcutsOpen(false)} />
+      <ConfirmModal
+        open={confirmState.open}
+        title={confirmState.title}
+        message={confirmState.message}
+        onCancel={() => setConfirmState((c) => ({ ...c, open: false }))}
+        onConfirm={confirmState.onConfirm}
+      />
+      <ToastContainer toasts={toasts} />
+    </div>
+  );
+}

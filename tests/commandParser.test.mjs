@@ -42,6 +42,8 @@ function stripTsTypes(src) {
     .replace(/function\s+isStepDownEvent\s*\([^)]*\)\s*:\s*boolean/g, 'function isStepDownEvent(e)')
     .replace(/function\s+isMacPlatform\s*\(\)\s*:\s*boolean/g, 'function isMacPlatform()')
     .replace(/function\s+modKeyLabel\s*\(\)\s*:\s*string/g, 'function modKeyLabel()')
+    .replace(/function\s+getThaiWeekdayShort\s*\([^)]*\)\s*:\s*string/g, 'function getThaiWeekdayShort(dateStr)')
+    .replace(/\s+as\s+const/g, '')
     .replace(/new Set<[^\n;]+\(\)/g, 'new Set()')
     .replace(/new Map<[^\n;]+\(\)/g, 'new Map()')
     .replace(/:\s*(OrderItem|ApplyOperation|DayUpdate)\[\]/g, '')
@@ -66,6 +68,7 @@ function emitModule(relPath) {
 }
 
 emitModule('src/domain/keyboard.ts');
+emitModule('src/domain/dateLabel.ts');
 emitModule('src/application/setQuantities.ts');
 
 const orderMathDst = path.join(tmpRoot, 'src/utils/orderMath.mjs');
@@ -97,6 +100,7 @@ const setQuantitiesPath = path.join(tmpRoot, 'src/application/setQuantities.mjs'
 const { parseCommand, parseDaySelector, getCommandSuggestions } = await import(pathToFileURL(commandParserPath).href);
 const { codeToDigit, codeToCrypticChar, isStepUpEvent, isStepDownEvent } = await import(pathToFileURL(keyboardPath).href);
 const { applyQuantityPatches } = await import(pathToFileURL(setQuantitiesPath).href);
+const { getThaiWeekdayShort } = await import(pathToFileURL(path.join(tmpRoot, 'src/domain/dateLabel.mjs')).href);
 
 const sampleTemplate = {
   id: 'TL000022',
@@ -351,5 +355,20 @@ describe('applyQuantityPatches (unified setQuantities)', () => {
     assert.equal(next[0].file, 'ExportSO_TL000022.xlsx');
     assert.equal(next[0].items[0].c, 'SKU10022');
     assert.deepEqual(sampleTemplate.items[0].q, [10, 0, 20, 0, 0, 0]);
+  });
+});
+
+describe('getThaiWeekdayShort (table header weekday labels)', () => {
+  it('parses DD/MM/YYYY, Buddhist Era, and ISO dates into Thai short weekdays', () => {
+    assert.equal(getThaiWeekdayShort('28/10/2024'), 'จ.');
+    assert.equal(getThaiWeekdayShort('29/10/2024'), 'อ.');
+    assert.equal(getThaiWeekdayShort('30/10/2024'), 'พ.');
+    assert.equal(getThaiWeekdayShort('31/10/2024'), 'พฤ.');
+    assert.equal(getThaiWeekdayShort('01/11/2024'), 'ศ.');
+    assert.equal(getThaiWeekdayShort('02/11/2024'), 'ส.');
+    assert.equal(getThaiWeekdayShort('03/11/2024'), 'อา.');
+    assert.equal(getThaiWeekdayShort('28/10/2567'), 'จ.');
+    assert.equal(getThaiWeekdayShort('2024-10-28'), 'จ.');
+    assert.equal(getThaiWeekdayShort(''), '');
   });
 });

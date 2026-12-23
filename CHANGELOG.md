@@ -1,5 +1,11 @@
 # Changelog
 
+## [5.7.0] - 2026-12-24
+### Added & Changed
+- **Weekday Badges on Date Column Headers (`getThaiWeekdayShort`)**: Automatically parses `DD/MM/YYYY`, Buddhist Era (`2567`), and ISO dates to display Thai weekday labels (`จ.`, `อ.`, `พ.`, `พฤ.`, `ศ.`, `ส.`, `อา.`) beside every date column in both Normal Mode and Order Terminal Mode (`#1 จ. 28/10`).
+- **Promo / Note Column Visible in Cryptic Command Mode**: Keeps the `Promo / Note` column visible in compact single-line format during Order Terminal Mode so store promo/pack notes remain visible while ordering.
+- **Vercel Geist Monochrome Design System**: Refined Order Terminal Mode to pure Vercel Geist dark tokens (`#000000` canvas, `#0A0A0A` surfaces, `#111111` elevated pills/inputs, `#262626` hairline borders, `#EDEDED`/`#A1A1A1` typography, and `rounded-md` subtle geometry).
+
 ## [5.6.0] - 2026-12-24
 ### Added & Changed
 - **Pure Monochrome Amadeus Order Terminal (100% Keyboard-Only Mode)**:

@@ -118,13 +118,13 @@ html.dark .scrollbar-thin::-webkit-scrollbar-track { background: #0f1620; }
 html.dark .scrollbar-thin::-webkit-scrollbar-thumb { background: #334155; }
 
 /* ============================================================================
-   AMADEUS MONOCHROME ORDER TERMINAL (v5.6.0 — 100% Keyboard-Only Mode)
+   VERCEL GEIST MONOCHROME ORDER TERMINAL (v5.7.0 — 100% Keyboard-Only Mode)
    ============================================================================ */
 .amadeus-terminal {
-  background-color: #07090b !important;
+  background-color: #000000 !important;
   background-image: none !important;
-  color: #e2e8f0 !important;
-  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, 'Noto Sans Thai', monospace;
+  color: #ededed !important;
+  font-family: 'Inter', 'Noto Sans Thai', -apple-system, BlinkMacSystemFont, sans-serif;
   cursor: none !important;
   user-select: none !important;
 }
@@ -138,25 +138,26 @@ html.dark .scrollbar-thin::-webkit-scrollbar-thumb { background: #334155; }
 }
 
 .amadeus-terminal .qty-input {
-  background: #0b0e12 !important;
-  border-color: #262e38 !important;
-  color: #f8fafc !important;
-  border-radius: 3px !important;
+  background: #000000 !important;
+  border-color: #262626 !important;
+  color: #ededed !important;
+  border-radius: 6px !important;
+  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace !important;
 }
 
 .amadeus-terminal .qty-input::placeholder {
-  color: #64748b !important;
+  color: #525252 !important;
 }
 
 .amadeus-terminal .qty-input.has-value {
-  background: #1a2029 !important;
-  border-color: #e2e8f0 !important;
+  background: #141414 !important;
+  border-color: #737373 !important;
   color: #ffffff !important;
   font-weight: 700 !important;
 }
 
 .amadeus-terminal .qty-input.invalid-mult {
-  background: #171717 !important;
+  background: #141414 !important;
   border: 1px dashed #ffffff !important;
   color: #ffffff !important;
   font-weight: 700 !important;
@@ -164,12 +165,12 @@ html.dark .scrollbar-thin::-webkit-scrollbar-thumb { background: #334155; }
 
 .amadeus-terminal .terminal-flash-cell {
   background: #ffffff !important;
-  color: #07090b !important;
+  color: #000000 !important;
   border-color: #ffffff !important;
   box-shadow: 0 0 0 2px #ffffff !important;
 }
 
 .amadeus-terminal .terminal-target-cell {
   border-color: #ffffff !important;
-  box-shadow: 0 0 0 2px rgba(255, 255, 255, 0.85) !important;
+  box-shadow: 0 0 0 1.5px #ffffff !important;
 }

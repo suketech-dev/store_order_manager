@@ -432,11 +432,11 @@ export function CommandDialog({
     <section
       role="region"
       aria-label="Amadeus Monochrome Order Terminal Prompt"
-      className="shrink-0 z-30 border-t-2 border-zinc-200 bg-[#050709] text-zinc-100 font-mono print:hidden"
+      className="shrink-0 z-30 border-t border-[#262626] bg-[#000000] text-zinc-100 font-mono print:hidden"
     >
       {/* Fallback compact help drawer for screens < lg */}
       {showHelp && (
-        <div className="terminal-mouse-lock px-3 py-2 border-b border-[#232a32] bg-[#0a0d11] text-[11px] text-zinc-300 grid grid-cols-1 sm:grid-cols-3 gap-2">
+        <div className="terminal-mouse-lock px-3 py-2 border-b border-[#262626] bg-[#0a0a0a] text-[11px] text-zinc-300 grid grid-cols-1 sm:grid-cols-3 gap-2">
           <div>
             <span className="text-white font-bold">สั่งยอด:</span> 5 10 all · #2 2m 1-5 · 5 +10 1,3 · 5 c · a; b
           </div>
@@ -451,14 +451,14 @@ export function CommandDialog({
 
       {/* Live Preview / Status Strip (Monochrome — appears only when typing or matching) */}
       {(parsed.kind !== 'empty' || suggestions.length > 0) && (
-        <div className="terminal-mouse-lock px-3 sm:px-4 py-1.5 border-b border-[#232a32] bg-[#0c1015] text-xs">
+        <div className="terminal-mouse-lock px-3 sm:px-4 py-1.5 border-b border-[#262626] bg-[#0a0a0a] text-xs">
           {parsed.kind === 'export' && (
             <div className="flex items-center justify-between gap-2 text-white">
               <span className="inline-flex items-center gap-2 font-bold">
                 <Download className="w-3.5 h-3.5 shrink-0" />
                 [EXPORT] เปิดหน้าตรวจสอบ Pre-Flight และส่งออกไฟล์ D365FO ZIP
               </span>
-              <span className="text-[10px] px-1.5 py-0.5 bg-white text-black font-bold">ENTER</span>
+              <span className="text-[10px] px-1.5 py-0.5 bg-white text-black font-semibold rounded-md">ENTER</span>
             </div>
           )}
 
@@ -468,7 +468,7 @@ export function CommandDialog({
                 <HelpCircle className="w-3.5 h-3.5 shrink-0" />
                 [REF] ซ่อน / แสดงแถบโพยคำสั่งด้านขวา
               </span>
-              <span className="text-[10px] px-1.5 py-0.5 bg-white text-black font-bold">ENTER</span>
+              <span className="text-[10px] px-1.5 py-0.5 bg-white text-black font-semibold rounded-md">ENTER</span>
             </div>
           )}
 
@@ -477,7 +477,7 @@ export function CommandDialog({
               <span className="inline-flex items-center gap-2 font-bold">
                 <Undo2 className="w-3.5 h-3.5 shrink-0" /> [UNDO] ย้อนกลับการแก้ไขล่าสุด
               </span>
-              <span className="text-[10px] px-1.5 py-0.5 bg-white text-black font-bold">ENTER</span>
+              <span className="text-[10px] px-1.5 py-0.5 bg-white text-black font-semibold rounded-md">ENTER</span>
             </div>
           )}
 
@@ -486,7 +486,7 @@ export function CommandDialog({
               <span className="inline-flex items-center gap-2 font-bold">
                 <Redo2 className="w-3.5 h-3.5 shrink-0" /> [REDO] ทำซ้ำการแก้ไข
               </span>
-              <span className="text-[10px] px-1.5 py-0.5 bg-white text-black font-bold">ENTER</span>
+              <span className="text-[10px] px-1.5 py-0.5 bg-white text-black font-semibold rounded-md">ENTER</span>
             </div>
           )}
 
@@ -495,7 +495,7 @@ export function CommandDialog({
               <span className="inline-flex items-center gap-2 font-bold">
                 <Wand2 className="w-3.5 h-3.5 shrink-0" /> [ROUND] ปัดยอดขึ้นตาม Multiple ที่ผิดทั้งหมดใน {template?.id}
               </span>
-              <span className="text-[10px] px-1.5 py-0.5 bg-white text-black font-bold">ENTER</span>
+              <span className="text-[10px] px-1.5 py-0.5 bg-white text-black font-semibold rounded-md">ENTER</span>
             </div>
           )}
 
@@ -505,7 +505,7 @@ export function CommandDialog({
                 <Navigation className="w-3.5 h-3.5 shrink-0" />
                 [JUMP] ไปยังแถว L{parsed.lineNo} · {parsed.item.c} — {parsed.item.d}
               </span>
-              <span className="text-[10px] px-1.5 py-0.5 bg-white text-black font-bold">ENTER</span>
+              <span className="text-[10px] px-1.5 py-0.5 bg-white text-black font-semibold rounded-md">ENTER</span>
             </div>
           )}
 
@@ -515,7 +515,7 @@ export function CommandDialog({
                 <Navigation className="w-3.5 h-3.5 shrink-0" />
                 {parsed.direction === 'next' ? '[PAGE] ไปหน้าถัดไป' : '[PAGE] ย้อนกลับหน้าก่อนหน้า'}
               </span>
-              <span className="text-[10px] px-1.5 py-0.5 bg-white text-black font-bold">ENTER</span>
+              <span className="text-[10px] px-1.5 py-0.5 bg-white text-black font-semibold rounded-md">ENTER</span>
             </div>
           )}
 
@@ -529,7 +529,7 @@ export function CommandDialog({
                     ? '[TPL] สลับไปยัง Template ก่อนหน้า'
                     : `[TPL] สลับไปยัง Template ${parsed.templateId}`}
               </span>
-              <span className="text-[10px] px-1.5 py-0.5 bg-white text-black font-bold">ENTER</span>
+              <span className="text-[10px] px-1.5 py-0.5 bg-white text-black font-semibold rounded-md">ENTER</span>
             </div>
           )}
 
@@ -538,7 +538,7 @@ export function CommandDialog({
               <span className="inline-flex items-center gap-2 font-bold">
                 <Filter className="w-3.5 h-3.5 shrink-0" /> [FILTER] {parsed.label}
               </span>
-              <span className="text-[10px] px-1.5 py-0.5 bg-white text-black font-bold">ENTER</span>
+              <span className="text-[10px] px-1.5 py-0.5 bg-white text-black font-semibold rounded-md">ENTER</span>
             </div>
           )}
 
@@ -546,7 +546,7 @@ export function CommandDialog({
             <div className="space-y-1.5 py-0.5">
               <div className="text-zinc-200 font-bold flex items-center justify-between gap-2">
                 <span>[MATCH {suggestions.length}] กด ↑/↓ เลือก · กด TAB เติม #Line</span>
-                <span className="text-[10px] px-1.5 py-0.5 bg-white text-black font-bold">TAB</span>
+                <span className="text-[10px] px-1.5 py-0.5 bg-white text-black font-semibold rounded-md">TAB</span>
               </div>
               <div className="max-h-32 overflow-y-auto grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-1 scrollbar-thin">
                 {suggestions.map((m, idx) => (
@@ -557,8 +557,8 @@ export function CommandDialog({
                     }}
                     className={`px-2 py-1 border text-xs flex items-center justify-between gap-2 ${
                       idx === suggestionIdx
-                        ? 'border-white bg-white text-black font-bold'
-                        : 'border-[#232a32] bg-[#080a0c] text-zinc-300'
+                        ? 'border-white bg-white text-black font-semibold rounded-md'
+                        : 'border-[#262626] bg-[#000000] rounded-md text-zinc-300'
                     }`}
                   >
                     <div className="min-w-0 truncate">
@@ -598,8 +598,8 @@ export function CommandDialog({
                     }}
                     className={`px-2 py-1 border text-xs flex items-center justify-between gap-2 ${
                       idx === ambiguousIdx
-                        ? 'border-white bg-white text-black font-bold'
-                        : 'border-[#232a32] bg-[#080a0c] text-zinc-300'
+                        ? 'border-white bg-white text-black font-semibold rounded-md'
+                        : 'border-[#262626] bg-[#000000] rounded-md text-zinc-300'
                     }`}
                   >
                     <div className="min-w-0 truncate">
@@ -658,7 +658,7 @@ export function CommandDialog({
                 {parsed.operations.map((op, idx) => (
                   <span
                     key={`${op.item.c}-${idx}`}
-                    className="px-1.5 py-0.5 bg-[#141920] border border-zinc-600 text-[11px] tabular-nums text-zinc-100"
+                    className="px-1.5 py-0.5 bg-[#111111] rounded-md border border-zinc-600 text-[11px] tabular-nums text-zinc-100"
                   >
                     L{op.item.l}={op.qtyLabel} ({op.dayIndices.length}D)
                   </span>
@@ -669,7 +669,7 @@ export function CommandDialog({
                   </span>
                 )}
               </div>
-              <span className="text-[10px] px-1.5 py-0.5 bg-white text-black font-bold shrink-0">
+              <span className="text-[10px] px-1.5 py-0.5 bg-white text-black font-semibold rounded-md shrink-0">
                 ENTER COMMIT
               </span>
             </div>
@@ -680,7 +680,7 @@ export function CommandDialog({
       {/* Razor-Thin Monochrome Amadeus Command Prompt (100% Keyboard) */}
       <div className="px-3 sm:px-4 py-1.5 flex items-center gap-2">
         {template && (
-          <span className="text-[11px] font-bold px-2 py-0.5 bg-white text-black shrink-0 tracking-wide">
+          <span className="text-[11px] font-bold px-2 py-0.5 bg-white text-black shrink-0 tracking-wide rounded-md">
             {template.id}
           </span>
         )}
@@ -717,10 +717,10 @@ export function CommandDialog({
             PgUp/PgDn เลื่อน · {modKeyLabel()}+Z Undo
           </span>
         )}
-        <span className="hidden sm:inline text-[10px] px-1.5 py-0.5 border border-zinc-600 text-zinc-300 shrink-0">
+        <span className="hidden sm:inline text-[10px] px-1.5 py-0.5 border border-[#333333] bg-[#111111] text-[#a1a1a1] rounded-md shrink-0">
           ? REF
         </span>
-        <span className="hidden sm:inline text-[10px] px-1.5 py-0.5 border border-zinc-600 text-zinc-300 shrink-0">
+        <span className="hidden sm:inline text-[10px] px-1.5 py-0.5 border border-[#333333] bg-[#111111] text-[#a1a1a1] rounded-md shrink-0">
           ESC EXIT
         </span>
       </div>

@@ -730,12 +730,6 @@ export default function App() {
               externalFilter={externalFilter}
               externalJumpSku={externalJumpSku}
               externalPageNav={externalPageNav}
-              showCheatsheetRail={showCheatsheetRail}
-              onToggleCheatsheetRail={() => setShowCheatsheetRail((v) => !v)}
-              onQuickExportZip={() => {
-                if (!hasData) return;
-                setExportModal({ open: true, mode: 'zip' });
-              }}
             />
           ))}
 

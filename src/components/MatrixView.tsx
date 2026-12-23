@@ -41,7 +41,6 @@ interface MatrixViewProps {
   onOpenPar: () => void;
   onOpenHistory: () => void;
   onUpdateQty: (tplId: string, skuCode: string, dayIdx: number, val: number) => void;
-  onUpdateNote: (tplId: string, skuCode: string, note: string) => void;
   onCopyPrevDay: (tplId: string, dayIdx: number) => void;
   onFillRowWeek: (tplId: string, skuCode: string) => void;
   onClearRow: (tplId: string, skuCode: string) => void;
@@ -69,7 +68,6 @@ export function MatrixView({
   onOpenPar,
   onOpenHistory,
   onUpdateQty,
-  onUpdateNote,
   onCopyPrevDay,
   onFillRowWeek,
   onClearRow,
@@ -145,6 +143,20 @@ export function MatrixView({
     return { byDay, grand };
   }, [filteredEntries, headerTpl.days.length]);
 
+  const sanitizeDigits = (raw: string): number => {
+    const digits = raw.replace(/\D/g, '');
+    return digits ? parseInt(digits, 10) : 0;
+  };
+
+  const allowDigitsOnlyKeyDown = (e: React.KeyboardEvent<HTMLInputElement>) => {
+    if (e.ctrlKey || e.metaKey || e.altKey) return;
+    const navKeys = ['Backspace', 'Delete', 'Tab', 'Escape', 'Enter', 'ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight', 'Home', 'End'];
+    if (navKeys.includes(e.key)) return;
+    if (!/^[0-9]$/.test(e.key)) {
+      e.preventDefault();
+    }
+  };
+
   const handleCellKeyDown = (e: React.KeyboardEvent<HTMLInputElement>, rowIdx: number, colIdx: number) => {
     const move = (r: number, c: number) => {
       const target = document.querySelector<HTMLInputElement>(`input[data-cell="${r}-${c}"]`);
@@ -165,6 +177,8 @@ export function MatrixView({
     } else if (e.key === 'ArrowLeft') {
       e.preventDefault();
       move(rowIdx, colIdx - 1);
+    } else {
+      allowDigitsOnlyKeyDown(e);
     }
   };
 
@@ -395,11 +409,14 @@ export function MatrixView({
                           <Minus className="w-4 h-4" />
                         </button>
                         <input
-                          type="number"
-                          min={0}
-                          value={qty === 0 ? '' : qty}
+                          type="text"
+                          inputMode="numeric"
+                          pattern="[0-9]*"
+                          autoComplete="off"
+                          value={qty === 0 ? '' : String(qty)}
                           placeholder="0"
-                          onChange={(e) => onUpdateQty(tpl.id, it.c, safeDay, Math.max(0, Math.floor(Number(e.target.value) || 0)))}
+                          onKeyDown={allowDigitsOnlyKeyDown}
+                          onChange={(e) => onUpdateQty(tpl.id, it.c, safeDay, sanitizeDigits(e.target.value))}
                           className={`qty-input h-9 text-sm font-semibold ${cellBad ? 'invalid-mult' : qty > 0 ? 'has-value' : ''}`}
                         />
                         <button
@@ -500,15 +517,11 @@ export function MatrixView({
                     </td>
                     {showGroup && <td className="px-2 py-2 text-xs text-zinc-500 dark:text-slate-400 whitespace-nowrap">{it.g}</td>}
                     {showNote && (
-                      <td className="px-2 py-2 min-w-[140px]">
-                        {it.p && <div className="text-[10px] text-amber-700 dark:text-amber-400 font-medium mb-0.5 truncate max-w-[140px]">{it.p}</div>}
-                        <input
-                          type="text"
-                          value={it.n}
-                          placeholder="หมายเหตุ..."
-                          onChange={(e) => onUpdateNote(tpl.id, it.c, e.target.value)}
-                          className="note-input w-full text-[11px] px-1.5 py-0.5 rounded border border-zinc-200 dark:border-slate-700 bg-white dark:bg-slate-900 focus:outline-none focus:border-teal-600"
-                        />
+                      <td className="px-2 py-1 min-w-[130px]">
+                        {it.p && <div className="text-[10px] text-amber-700 dark:text-amber-400 font-medium truncate max-w-[160px]" title={it.p}>{it.p}</div>}
+                        <div className="text-[11px] text-zinc-500 dark:text-slate-400 truncate max-w-[160px]" title={it.n || ''}>
+                          {it.n || (it.p ? '' : '—')}
+                        </div>
                       </td>
                     )}
                     <td className="px-2 py-2 text-right text-xs text-zinc-500 tabular-nums">{it.m}</td>
@@ -522,15 +535,14 @@ export function MatrixView({
                         <td key={colIdx} className="px-1 py-1 text-center">
                           <input
                             data-cell={`${rowIdx}-${colIdx}`}
-                            type="number"
-                            min={0}
-                            value={v === 0 ? '' : v}
+                            type="text"
+                            inputMode="numeric"
+                            pattern="[0-9]*"
+                            autoComplete="off"
+                            value={v === 0 ? '' : String(v)}
                             placeholder="0"
                             onKeyDown={(e) => handleCellKeyDown(e, rowIdx, colIdx)}
-                            onChange={(e) => {
-                              const next = Math.max(0, Math.floor(Number(e.target.value) || 0));
-                              onUpdateQty(tpl.id, it.c, colIdx, next);
-                            }}
+                            onChange={(e) => onUpdateQty(tpl.id, it.c, colIdx, sanitizeDigits(e.target.value))}
                             className={`qty-input ${cellBad ? 'invalid-mult' : v > 0 ? 'has-value' : ''}`}
                           />
                         </td>

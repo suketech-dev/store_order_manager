@@ -246,13 +246,6 @@ export default function App() {
     }));
   };
 
-  const handleUpdateNote = (tplId: string, skuCode: string, note: string) => {
-    mutateTemplate(tplId, (tpl) => ({
-      ...tpl,
-      items: tpl.items.map((it) => (it.c === skuCode ? { ...it, n: note } : it)),
-    }));
-  };
-
   const handleCopyPrevDay = (tplId: string, dayIdx: number) => {
     if (dayIdx <= 0) return;
     pushHistory();
@@ -569,7 +562,6 @@ export default function App() {
               onOpenPar={() => setParOpen(true)}
               onOpenHistory={() => setHistoryOpen(true)}
               onUpdateQty={handleUpdateQty}
-              onUpdateNote={handleUpdateNote}
               onCopyPrevDay={handleCopyPrevDay}
               onFillRowWeek={handleFillRowWeek}
               onClearRow={handleClearRow}

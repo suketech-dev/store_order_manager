@@ -39,6 +39,7 @@ function stripTsTypes(src) {
     .replace(/function\s+isMacPlatform\s*\(\)\s*:\s*boolean/g, 'function isMacPlatform()')
     .replace(/function\s+modKeyLabel\s*\(\)\s*:\s*string/g, 'function modKeyLabel()')
     .replace(/new Set<[^\n;]+\(\)/g, 'new Set()')
+    .replace(/const\s+candidates:\s*OrderItem\[\]\s*=/g, 'const candidates =')
     .replace(/new Map<[^\n;]+\(\)/g, 'new Map()')
     .replace(/let\s+matchedItem:\s*OrderItem\s*\|\s*undefined;/g, 'let matchedItem;')
     .replace(/:\s*number\b/g, '')
@@ -167,6 +168,36 @@ describe('parseCommand (Cryptic mode)', () => {
     const resRange = parseCommand('24 10 1ข5', sampleTemplate);
     assert.equal(resRange.kind, 'apply');
     assert.deepEqual(resRange.dayIndices, [0, 1, 2, 3, 4]);
+  });
+
+  it('supports Line number lookup ("5 10 all"), explicit "#1 12 all", and flags Line-vs-Suffix ambiguity safely', () => {
+    const f3Template = {
+      id: 'F3',
+      file: '14599_F3.xlsx',
+      days: sampleTemplate.days,
+      items: [
+        { l: 1, c: 'T8000378', d: 'CD-PAULS WHIPPING CREAM1L/12', g: 'CD-Condiment', p: '', n: '', m: 12, q: [0, 0, 0, 0, 0, 0] },
+        { l: 2, c: 'T8000403', d: 'CD-WHOLE MILK 5L MEIJI/169OZ', g: 'CD-Condiment', p: '', n: '', m: 5, q: [0, 0, 0, 0, 0, 0] },
+        { l: 5, c: 'TL000022', d: 'CD-WHOLE MILK box', g: 'CD-Condiment', p: '', n: '', m: 20, q: [0, 0, 0, 0, 0, 0] },
+      ],
+    };
+    // Exact bug reproduction from screenshot: "5 10 all" matches Line 5 (TL000022)
+    const resLine5 = parseCommand('5 10 all', f3Template);
+    assert.equal(resLine5.kind, 'apply');
+    assert.equal(resLine5.item.c, 'TL000022');
+    assert.equal(resLine5.item.l, 5);
+    assert.equal(resLine5.previewTotal, 60);
+
+    // Ambiguity check: "2 5 all" matches both Line 2 (T8000403) and suffix ...2 (TL000022)
+    const resAmb = parseCommand('2 5 all', f3Template);
+    assert.equal(resAmb.kind, 'ambiguous');
+    assert.equal(resAmb.matches[0].c, 'T8000403');
+    assert.equal(resAmb.matches[1].c, 'TL000022');
+
+    // Explicit "#2 5 all" resolves Line 2 directly with zero ambiguity
+    const resExplicit = parseCommand('#2 5 all', f3Template);
+    assert.equal(resExplicit.kind, 'apply');
+    assert.equal(resExplicit.item.c, 'T8000403');
   });
 
   it('supports exact SKU code match and "x" export command', () => {

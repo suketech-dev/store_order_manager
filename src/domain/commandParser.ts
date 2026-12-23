@@ -96,8 +96,11 @@ export function parseDaySelector(
 /**
  * Pure parser for Cryptic command mode:
  * - "x" (or Thai "ป") -> open export review modal
- * - "<product> <qty> <days>" -> e.g. "22 20 all", "TL000024 10 2, 4, 6", "24 12 1 - 5"
- * Searches ONLY inside the active template and never guesses on ambiguous suffixes.
+ * - "<product> <qty> <days>" where <product> accepts:
+ *   1. Explicit line number: "#5" (matches Line 5 directly, zero ambiguity)
+ *   2. Exact SKU code: "TL000022"
+ *   3. Line number OR SKU suffix: "5" (Line 5), "22" (ends with 22)
+ * Searches ONLY inside the active template and never guesses on ambiguous matches.
  */
 export function parseCommand(
   rawInput: string,
@@ -121,7 +124,7 @@ export function parseCommand(
     return {
       kind: 'error',
       part: 'syntax',
-      message: 'รูปแบบคำสั่งไม่ครบ: ใช้ "<สินค้า> <จำนวน> <วัน>" เช่น 22 20 all หรือพิมพ์ x เพื่อส่งออก',
+      message: 'รูปแบบคำสั่งไม่ครบ: ใช้ "<เลขแถวหรือรหัส> <จำนวน> <วัน>" เช่น 5 10 all, #5 10 all หรือ 22 20 all',
     };
   }
 
@@ -133,7 +136,7 @@ export function parseCommand(
     return {
       kind: 'error',
       part: 'syntax',
-      message: 'รูปแบบคำสั่งเกินจำนวนส่วนที่กำหนด: ใช้ "<สินค้า> <จำนวน> <วัน>" เช่น 24 10 2,4,6',
+      message: 'รูปแบบคำสั่งเกินจำนวนส่วนที่กำหนด: ใช้ "<เลขแถวหรือรหัส> <จำนวน> <วัน>" เช่น 24 10 2,4,6',
     };
   }
 
@@ -160,29 +163,63 @@ export function parseCommand(
   }
 
   if (!matchedItem) {
-    const qLower = productToken.toLowerCase();
-    const exact = template.items.find((it) => it.c.toLowerCase() === qLower);
-    if (exact) {
-      matchedItem = exact;
-    } else {
-      const suffixMatches = template.items.filter((it) => it.c.toLowerCase().endsWith(qLower));
-      if (suffixMatches.length === 0) {
+    // 1. Explicit Line prefix: "#5" matches Line 5 strictly without suffix ambiguity
+    if (/^#\d+$/.test(productToken)) {
+      const lineNo = parseInt(productToken.slice(1), 10);
+      const lineItem = template.items.find((it) => Number(it.l) === lineNo);
+      if (!lineItem) {
         return {
           kind: 'error',
           part: 'product',
-          message: `ไม่พบรหัสสินค้า "${productToken}" ใน Template ${template.id}`,
+          message: `ไม่พบแถว Line #${lineNo} ใน Template ${template.id}`,
         };
       }
-      if (suffixMatches.length > 1) {
-        return {
-          kind: 'ambiguous',
-          query: productToken,
-          matches: suffixMatches,
-          qty,
-          dayIndices: dayRes.indices,
-        };
+      matchedItem = lineItem;
+    } else {
+      const qLower = productToken.toLowerCase();
+      // 2. Exact SKU code match
+      const exact = template.items.find((it) => it.c.toLowerCase() === qLower);
+      if (exact) {
+        matchedItem = exact;
+      } else {
+        // 3. Combine Line number match (when purely numeric) + SKU suffix matches (deduped)
+        const candidates: OrderItem[] = [];
+        const seenCodes = new Set<string>();
+
+        if (/^\d+$/.test(productToken)) {
+          const lineNo = parseInt(productToken, 10);
+          const lineItem = template.items.find((it) => Number(it.l) === lineNo);
+          if (lineItem) {
+            candidates.push(lineItem);
+            seenCodes.add(lineItem.c);
+          }
+        }
+
+        for (const it of template.items) {
+          if (!seenCodes.has(it.c) && it.c.toLowerCase().endsWith(qLower)) {
+            candidates.push(it);
+            seenCodes.add(it.c);
+          }
+        }
+
+        if (candidates.length === 0) {
+          return {
+            kind: 'error',
+            part: 'product',
+            message: `ไม่พบแถวหรือรหัสสินค้า "${productToken}" ใน Template ${template.id}`,
+          };
+        }
+        if (candidates.length > 1) {
+          return {
+            kind: 'ambiguous',
+            query: productToken,
+            matches: candidates,
+            qty,
+            dayIndices: dayRes.indices,
+          };
+        }
+        matchedItem = candidates[0];
       }
-      matchedItem = suffixMatches[0];
     }
   }
 

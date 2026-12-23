@@ -183,7 +183,7 @@ export function CommandDialog({
                 <Terminal className="w-3.5 h-3.5" /> CRYPTIC MODE
               </span>
               <span>
-                <code className="font-mono text-zinc-200">22 20 all</code> ทุกวัน
+                <code className="font-mono text-zinc-200">5 10 all</code> เลขแถว/ท้ายรหัส
               </span>
               <span>
                 <code className="font-mono text-zinc-200">24 10 2,4,6</code> ระบุวัน
@@ -230,7 +230,7 @@ export function CommandDialog({
           <div className="space-y-1.5 py-0.5">
             <div className="text-amber-300 font-semibold flex items-center gap-1.5">
               <AlertTriangle className="w-3.5 h-3.5 shrink-0" />
-              เลขท้าย &ldquo;{parsed.query}&rdquo; ตรงกับ {parsed.matches.length} รายการ — กด ↑/↓ เพื่อเลือก แล้วกด Enter
+              &ldquo;{parsed.query}&rdquo; ตรงกับ {parsed.matches.length} รายการ (เลขแถว / ท้ายรหัส) — กด ↑/↓ เพื่อเลือก แล้วกด Enter
             </div>
             <div className="max-h-36 overflow-y-auto grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-1 scrollbar-thin">
               {parsed.matches.map((m, idx) => (
@@ -248,7 +248,7 @@ export function CommandDialog({
                   }`}
                 >
                   <div className="min-w-0 truncate">
-                    <span className="font-mono font-semibold text-teal-400 mr-1.5">{m.c}</span>
+                    <span className="font-mono text-[10px] px-1 py-0.5 rounded bg-zinc-800 text-zinc-300 mr-1.5">L{m.l}</span><span className="font-mono font-semibold text-teal-400 mr-1.5">{m.c}</span>
                     <span>{m.d}</span>
                   </div>
                   <span className="text-[10px] text-zinc-400 shrink-0 tabular-nums">M:{m.m}</span>
@@ -263,6 +263,7 @@ export function CommandDialog({
             <div className="flex flex-wrap items-center gap-x-2.5 gap-y-1 min-w-0">
               <span className="inline-flex items-center gap-1.5 font-mono font-bold text-emerald-400">
                 <CheckCircle2 className="w-3.5 h-3.5 shrink-0" />
+                <span className="text-[10px] px-1 py-0.5 rounded bg-emerald-950 border border-emerald-700 text-emerald-300">L{parsed.item.l}</span>
                 {parsed.item.c}
               </span>
               <span className="text-zinc-100 font-medium truncate max-w-[260px] sm:max-w-[360px]">
@@ -317,7 +318,7 @@ export function CommandDialog({
           onKeyDown={handleKeyDown}
           autoComplete="off"
           spellCheck={false}
-          placeholder="พิมพ์คำสั่งด่วน เช่น 22 20 all หรือ 24 10 2,4,6 แล้วกด Enter (คีย์ต่อเนื่องได้ทันที · Esc เพื่อปิด)"
+          placeholder="พิมพ์คำสั่งด่วน เช่น 5 10 all, #5 10 all หรือ 22 20 all แล้วกด Enter (Esc เพื่อปิด)"
           className="flex-1 bg-transparent text-sm sm:text-base font-mono text-white placeholder:font-sans placeholder:text-zinc-500 focus:outline-none min-w-0"
         />
         <span className="hidden lg:inline text-[11px] text-zinc-500 shrink-0">

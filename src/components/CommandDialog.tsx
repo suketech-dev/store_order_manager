@@ -678,7 +678,7 @@ export function CommandDialog({
       )}
 
       {/* Razor-Thin Monochrome Amadeus Command Prompt (100% Keyboard) */}
-      <div className="px-3 sm:px-4 py-1.5 flex items-center gap-2">
+      <div className="px-3.5 py-2 flex items-center gap-2.5">
         {template && (
           <span className="text-[11px] font-bold px-2 py-0.5 bg-white text-black shrink-0 tracking-wide rounded-md">
             {template.id}
@@ -701,8 +701,8 @@ export function CommandDialog({
           }}
           autoComplete="off"
           spellCheck={false}
-          placeholder="ORDER TERMINAL (100% KEYBOARD) · พิมพ์คำสั่ง เช่น 5 2m all, g 45, t f1.8 หรือ ? โพย"
-          className="flex-1 bg-transparent text-sm sm:text-base font-mono text-white placeholder:text-zinc-500 focus:outline-none min-w-0 caret-white"
+          placeholder="พิมพ์คำสั่ง เช่น 5 2m all · 2 +10 1,3 · g 45 · t f1.8 · /milk"
+          className="flex-1 bg-transparent text-[13px] font-mono text-white placeholder:text-[#737373] focus:outline-none min-w-0 caret-white"
         />
         {mouseBlockedNotice ? (
           <span className="text-[10px] font-bold px-2 py-0.5 bg-white text-black shrink-0 uppercase tracking-wider">

@@ -1,5 +1,12 @@
 # Changelog
 
+## [5.8.1] - 2026-12-24
+### Polished (Design Critique & WCAG 2.1 AA Craft Pass)
+- **Fixed-Width SKU Rail (`w-[66px]`)**: Aligns all product descriptions into a straight vertical column and expands `Promo / Note` width (`140px–220px`) to prevent premature note truncation.
+- **Pixel-Aligned Numeric Columns**: Matched right padding (`10px`) between `.qty-input` cells and footer day totals so every digit aligns cleanly from top to bottom.
+- **Balanced 32px Row Rhythm & Ordered-Row Accent**: Upgraded Order Terminal row height to `32px` with a subtle 2px white left indicator on ordered rows (`total > 0`) for instant visual scanning.
+- **WCAG 2.1 AA Typography & Prompt Refinement**: Raised muted labels (`SO Number #8a8a8a`, `Mult #a1a1a1`, `0 #525252`) and refined the bottom command prompt (`13px` crisp mono with concise placeholder).
+
 ## [5.8.0] - 2026-12-24
 ### Changed & Fixed (Ultra-Clean Tabular Order Terminal)
 - **Zero-Overflow 7-Day Grid Fit**: Compacted column widths (`Line 38px`, `Day #1–#7 62px`, `Mult 38px`, `รวม 52px`) and slimmed `CMD REF` rail (`196px–210px`) so all 7 delivery days (`#1`–`#7`), `Promo / Note`, and `รวม` fit cleanly on screen with zero horizontal clipping.

@@ -141,8 +141,8 @@ html.dark .scrollbar-thin::-webkit-scrollbar-thumb { background: #334155; }
 .amadeus-terminal .qty-input {
   width: 100% !important;
   min-width: 44px;
-  height: 26px !important;
-  padding: 0 6px !important;
+  height: 32px !important;
+  padding: 0 10px !important;
   background: transparent !important;
   border: 1px solid transparent !important;
   border-radius: 0 !important;
@@ -152,11 +152,11 @@ html.dark .scrollbar-thin::-webkit-scrollbar-thumb { background: #334155; }
 }
 
 .amadeus-terminal .qty-input::placeholder {
-  color: #404040 !important;
+  color: #525252 !important;
 }
 
 .amadeus-terminal .qty-input.has-value {
-  background: #141414 !important;
+  background: #161616 !important;
   border-color: transparent !important;
   color: #ffffff !important;
   font-weight: 700 !important;
@@ -194,7 +194,7 @@ html.dark .scrollbar-thin::-webkit-scrollbar-thumb { background: #334155; }
 }
 
 .amadeus-terminal .sticky-col-2 {
-  left: 38px !important;
+  left: 40px !important;
 }
 
 .amadeus-terminal .sticky-col-right {

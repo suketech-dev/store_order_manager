@@ -24,7 +24,7 @@ export function CommandCheatsheetRail({ recentCommands }: CommandCheatsheetRailP
         </span>
       </div>
 
-      <div className="flex-1 min-h-0 overflow-y-auto px-2.5 py-2 space-y-2.5 scrollbar-thin">
+      <div className="flex-1 min-h-0 overflow-y-auto px-3 py-2.5 space-y-3 scrollbar-thin">
         {/* Order & Smart Qty */}
         <section className="space-y-1">
           <div className="text-[10px] font-bold uppercase tracking-wider text-[#a1a1a1] border-b border-[#1f1f1f] pb-0.5">

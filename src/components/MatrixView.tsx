@@ -454,7 +454,7 @@ export function MatrixView({
           <table className={`w-full text-sm border-collapse ${isFocusMode ? "terminal-grid-table table-auto" : "min-w-[960px]"}`}>
             <thead className={`sticky top-0 z-20 border-b ${isFocusMode ? "bg-[#0a0a0a] border-[#262626]" : "bg-zinc-50 dark:bg-slate-900 border-zinc-200 dark:border-slate-800"}`}>
               <tr className={`border-b ${isFocusMode ? "text-[10px] bg-[#050505] text-[#737373] border-[#1f1f1f]" : "text-[11px] bg-zinc-100 dark:bg-slate-800 text-zinc-500 dark:text-slate-400 border-zinc-200 dark:border-slate-700"}`}>
-                <th className={`sticky-col-1 px-1 py-1 text-center ${isFocusMode ? "w-[38px] bg-[#050505]" : "w-[44px] bg-zinc-100 dark:bg-slate-800"}`}>#</th>
+                <th className={`sticky-col-1 px-1 py-1 text-center ${isFocusMode ? "w-[40px] bg-[#050505]" : "w-[44px] bg-zinc-100 dark:bg-slate-800"}`}>#</th>
                 <th className={`sticky-col-2 px-2 py-1 text-left font-normal ${isFocusMode ? "min-w-[175px] bg-[#050505]" : "min-w-[200px] bg-zinc-100 dark:bg-slate-800"}`}>SO Number</th>
                 {effShowGroup && <th className="px-2 py-1" />}
                 {effShowNote && <th className="px-2 py-1" />}
@@ -469,7 +469,7 @@ export function MatrixView({
                     {isFocusMode ? (
                       <span
                         title="SO Number ถูกล็อกไม่ให้แก้ไข"
-                        className="block truncate text-[9.5px] font-mono font-normal text-[#888888] tabular-nums"
+                        className="block truncate text-[9.5px] font-mono font-normal text-[#8a8a8a] tracking-tight tabular-nums"
                       >
                         {d.so || '—'}
                       </span>
@@ -487,11 +487,11 @@ export function MatrixView({
                 <th className={`sticky-col-right px-2 py-1 ${isFocusMode ? "bg-[#050505]" : "bg-zinc-100 dark:bg-slate-800"}`} />
               </tr>
               <tr className={`text-[11px] font-semibold ${isFocusMode ? "bg-[#0a0a0a] text-[#ededed]" : "bg-zinc-50 dark:bg-slate-900 text-zinc-700 dark:text-zinc-200"}`}>
-                <th className={`sticky-col-1 px-1 py-1.5 text-center ${isFocusMode ? "w-[38px] bg-[#0a0a0a] text-[#888888] font-mono text-[10px]" : "w-[44px] bg-zinc-50 dark:bg-slate-900"}`}>Line</th>
+                <th className={`sticky-col-1 px-1 py-1.5 text-center ${isFocusMode ? "w-[40px] bg-[#0a0a0a] text-[#a1a1a1] font-mono text-[10px]" : "w-[44px] bg-zinc-50 dark:bg-slate-900"}`}>Line</th>
                 <th className={`sticky-col-2 px-2 py-1.5 text-left ${isFocusMode ? "min-w-[175px] bg-[#0a0a0a]" : "min-w-[200px] bg-zinc-50 dark:bg-slate-900"}`}>รหัส / ชื่อสินค้า</th>
                 {effShowGroup && <th className="px-2 py-2 text-left">Group</th>}
-                {effShowNote && <th className={`px-2 ${isFocusMode ? 'py-1.5 min-w-[96px]' : 'py-2 min-w-[140px]'} text-left`}>Promo / Note</th>}
-                <th className={`${isFocusMode ? 'px-1.5 py-1.5 w-[38px] text-[#888888]' : 'px-2 py-2'} text-right`}>Mult</th>
+                {effShowNote && <th className={`px-2 ${isFocusMode ? 'py-1.5 px-2.5 min-w-[140px]' : 'py-2 min-w-[140px]'} text-left`}>Promo / Note</th>}
+                <th className={`${isFocusMode ? 'px-2 py-1.5 w-[42px] text-[#a1a1a1]' : 'px-2 py-2'} text-right`}>Mult</th>
                 {headerTpl.days.map((d, idx) => {
                   const isActiveCol = !isFocusMode && activeCell.col === idx;
                   const weekday = getThaiWeekdayShort(d.date);
@@ -582,14 +582,14 @@ export function MatrixView({
                               : 'bg-white dark:bg-[#131b26] hover:bg-zinc-50 dark:hover:bg-slate-800/40'
                     }`}
                   >
-                    <td className={`sticky-col-1 px-1.5 py-1 text-center text-[11px] tabular-nums ${stickyBg} ${isActiveRow ? 'text-teal-700 dark:text-teal-300 font-semibold' : 'text-zinc-500 dark:text-slate-300'}`}>
+                    <td className={`sticky-col-1 px-1.5 ${isFocusMode ? 'py-1.5 font-mono text-[11px]' : 'py-1 text-[11px]'} text-center tabular-nums ${stickyBg} ${isFocusMode ? (total > 0 ? 'text-white font-semibold shadow-[inset_2px_0_0_#ffffff]' : 'text-[#8a8a8a]') : isActiveRow ? 'text-teal-700 dark:text-teal-300 font-semibold' : 'text-zinc-500 dark:text-slate-300'}`}>
                       {it.l}
                     </td>
-                    <td className={`sticky-col-2 px-2.5 ${isFocusMode ? 'py-1 min-w-[175px] max-w-[250px]' : 'py-1 min-w-[200px]'} ${stickyBg}`}>
+                    <td className={`sticky-col-2 px-2.5 ${isFocusMode ? 'py-1.5 px-2.5 min-w-[220px] max-w-[300px]' : 'py-1 min-w-[200px]'} ${stickyBg}`}>
                       {isFocusMode ? (
-                        <div className="flex items-baseline gap-1.5 min-w-0">
-                          <span className="font-mono text-[10px] text-zinc-600 dark:text-slate-300 shrink-0">{it.c}</span>
-                          <span className="text-xs font-medium text-zinc-800 dark:text-zinc-100 truncate" title={it.d}>{it.d}</span>
+                        <div className="flex items-center gap-2.5 min-w-0">
+                          <span className="font-mono text-[11px] text-[#8a8a8a] w-[66px] shrink-0 tabular-nums">{it.c}</span>
+                          <span className={`text-[12.5px] truncate ${total > 0 ? 'font-semibold text-white' : 'font-normal text-[#e5e5e5]'}`} title={it.d}>{it.d}</span>
                         </div>
                       ) : (
                         <>
@@ -607,7 +607,7 @@ export function MatrixView({
                     </td>
                     {effShowGroup && <td className="px-2 py-2 text-xs text-zinc-500 dark:text-slate-400 whitespace-nowrap">{it.g}</td>}
                     {effShowNote && (
-                      <td className={`px-2 ${isFocusMode ? 'py-1 min-w-[96px] max-w-[138px]' : 'py-1 min-w-[130px]'}`}>
+                      <td className={`px-2 ${isFocusMode ? 'py-1.5 px-2.5 min-w-[140px] max-w-[220px]' : 'py-1 min-w-[130px]'}`}>
                         {isFocusMode ? (
                           <div
                             className="text-[11px] text-[#a1a1a1] truncate"
@@ -632,7 +632,7 @@ export function MatrixView({
                         )}
                       </td>
                     )}
-                    <td className={`${isFocusMode ? "px-1.5 py-1 text-[11px] font-mono text-[#888888]" : "px-2 py-2 text-xs text-zinc-500"} text-right tabular-nums`}>{it.m}</td>
+                    <td className={`${isFocusMode ? "px-2 py-1.5 text-[11px] font-mono text-[#a1a1a1]" : "px-2 py-2 text-xs text-zinc-500"} text-right tabular-nums`}>{it.m}</td>
                     {headerTpl.days.map((_, colIdx) => {
                       if (colIdx >= tpl.days.length) {
                         return <td key={colIdx} className="px-1.5 py-2 text-center text-zinc-300">—</td>;
@@ -686,7 +686,7 @@ export function MatrixView({
                         </button>
                       </td>
                     )}
-                    <td className={`sticky-col-right ${isFocusMode ? "px-2 py-1 text-xs font-mono" : "px-3 py-2"} text-right tabular-nums font-bold border-l ${isFocusMode ? "border-[#262626]" : "border-zinc-200 dark:border-slate-700"} ${stickyBg} ${isFocusMode ? (total > 0 ? 'text-white' : 'text-[#404040]') : (total > 0 ? 'text-teal-700 dark:text-teal-400' : 'text-zinc-400 dark:text-slate-400')}`}>
+                    <td className={`sticky-col-right ${isFocusMode ? "px-2.5 py-1.5 text-xs font-mono" : "px-3 py-2"} text-right tabular-nums font-bold border-l ${isFocusMode ? "border-[#262626]" : "border-zinc-200 dark:border-slate-700"} ${stickyBg} ${isFocusMode ? (total > 0 ? 'text-white' : 'text-[#525252]') : (total > 0 ? 'text-teal-700 dark:text-teal-400' : 'text-zinc-400 dark:text-slate-400')}`}>
                       {total.toLocaleString()}
                     </td>
                   </tr>
@@ -707,17 +707,17 @@ export function MatrixView({
             }`}>
               <tr>
                 <td className={`sticky-col-1 px-2 ${isFocusMode ? 'bg-[#0a0a0a] py-1.5' : 'bg-teal-50 dark:bg-[#13202a] py-2.5'}`} />
-                <td className={`sticky-col-2 px-2.5 ${isFocusMode ? 'bg-[#0a0a0a] py-1.5' : 'bg-teal-50 dark:bg-[#13202a] py-2'}`}>รวมตามตัวกรอง ({filteredEntries.length} รายการ)</td>
+                <td className={`sticky-col-2 px-2.5 ${isFocusMode ? 'bg-[#0a0a0a] px-2.5 py-2 text-[#a1a1a1] font-medium' : 'bg-teal-50 dark:bg-[#13202a] py-2'}`}>รวมตามตัวกรอง ({filteredEntries.length} รายการ)</td>
                 {effShowGroup && <td className={isFocusMode ? 'bg-[#0a0a0a]' : 'bg-teal-50 dark:bg-[#13202a]'} />}
                 {effShowNote && <td className={isFocusMode ? 'bg-[#0a0a0a]' : 'bg-teal-50 dark:bg-[#13202a]'} />}
                 <td className={isFocusMode ? 'bg-[#0a0a0a]' : 'bg-teal-50 dark:bg-[#13202a]'} />
                 {footerTotals.byDay.map((v, idx) => (
-                  <td key={idx} className={`text-right tabular-nums ${isFocusMode ? 'bg-[#0a0a0a] px-1.5 py-1.5 font-mono text-[#ededed]' : 'bg-teal-50 dark:bg-[#13202a] px-2 py-2.5 text-teal-900 dark:text-teal-100'}`}>{v.toLocaleString()}</td>
+                  <td key={idx} className={`text-right tabular-nums ${isFocusMode ? 'bg-[#0a0a0a] px-2.5 py-2 font-mono text-[#ededed]' : 'bg-teal-50 dark:bg-[#13202a] px-2 py-2.5 text-teal-900 dark:text-teal-100'}`}>{v.toLocaleString()}</td>
                 ))}
                 {!isFocusMode && <td className="bg-teal-50 dark:bg-[#13202a]" />}
                 <td className={`sticky-col-right text-right tabular-nums border-l font-bold ${
                   isFocusMode
-                    ? '!bg-white !text-black border-white px-2 py-1.5 text-xs font-mono'
+                    ? '!bg-white !text-black border-white px-2.5 py-2 text-xs font-mono'
                     : 'px-3 bg-teal-100 dark:bg-teal-950 border-teal-200 dark:border-teal-800 text-teal-900 dark:text-teal-300 py-2.5 text-sm'
                 }`}>
                   {footerTotals.grand.toLocaleString()}

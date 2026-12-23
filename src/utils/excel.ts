@@ -23,10 +23,6 @@ export async function hydrateWorkbookCacheFromDb(): Promise<number> {
   return entries.size;
 }
 
-export function hasOriginalWorkbook(tplId: string): boolean {
-  return originalWorkbookCache.has(tplId);
-}
-
 export function getOriginalWorkbookEntry(tplId: string): { buffer: ArrayBuffer; sheetName: string } | undefined {
   return originalWorkbookCache.get(tplId);
 }
@@ -295,42 +291,6 @@ export function exportJsonBackup(templates: OrderTemplate[], storeCode: string, 
   a.click();
   URL.revokeObjectURL(url);
   return fname;
-}
-
-export function downloadBlankTemplateXlsx(): void {
-  const today = new Date();
-  const days = Array.from({ length: 7 }, (_, i) => {
-    const d = new Date(today);
-    d.setDate(today.getDate() + i);
-    const dd = String(d.getDate()).padStart(2, '0');
-    const mm = String(d.getMonth() + 1).padStart(2, '0');
-    return { date: `${dd}/${mm}/${d.getFullYear()}`, so: `SO0000${i + 1}` };
-  });
-
-  const sampleTemplate: OrderTemplate = {
-    id: 'TPL1',
-    file: 'ExportSO_Blank_Template.xlsx',
-    storeCode: '00000',
-    storeName: 'Sample Store',
-    days,
-    items: [
-      {
-        l: 1,
-        c: 'SKU001',
-        d: 'ตัวอย่างสินค้า (แก้ได้)',
-        g: 'General',
-        p: '',
-        n: '',
-        m: 10,
-        q: days.map(() => 0),
-      },
-    ],
-  };
-
-  const wb = XLSX.utils.book_new();
-  const ws = buildWorksheetForTemplate(sampleTemplate, '00000', 'Sample Store');
-  XLSX.utils.book_append_sheet(wb, ws, 'Worksheet');
-  XLSX.writeFile(wb, 'ExportSO_Blank_Template.xlsx');
 }
 
 export async function importOrderFiles(

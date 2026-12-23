@@ -5,7 +5,6 @@ import {
   Keyboard,
   Moon,
   PackageCheck,
-  Settings,
   Sun,
   Table2,
 } from 'lucide-react';
@@ -26,7 +25,6 @@ const NAV_ITEMS: { key: TabKey; label: string; icon: typeof Table2 }[] = [
   { key: 'matrix', label: 'ตารางสั่งซื้อ', icon: Table2 },
   { key: 'dashboard', label: 'แดชบอร์ด', icon: BarChart3 },
   { key: 'export', label: 'นำเข้า / ส่งออก', icon: FileSpreadsheet },
-  { key: 'settings', label: 'ตั้งค่าสาขา', icon: Settings },
 ];
 
 export function Header({

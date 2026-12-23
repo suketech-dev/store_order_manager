@@ -6,13 +6,11 @@ import { ExportView } from './components/ExportView';
 import { Header } from './components/Header';
 import { MatrixView } from './components/MatrixView';
 import { ConfirmModal, ExportSummaryModal, HistoryModal, ParModal, PresetsModal, ShortcutsModal } from './components/Modals';
-import { SettingsView } from './components/SettingsView';
 import { ToastContainer } from './components/Toast';
 import { UpdateBanner } from './components/UpdateBanner';
 import type { OrderPreset, OrderSnapshot, OrderTemplate, ParEntry, TabKey, ToastMessage, ToastType } from './types/order';
 import {
   clearOriginalWorkbookCache,
-  downloadBlankTemplateXlsx,
   exportAllAsZipForD365FO,
   exportAllTemplatesXlsx,
   exportJsonBackup,
@@ -491,10 +489,6 @@ export default function App() {
             <EmptyState
               onPickFiles={() => fileInputRef.current?.click()}
               onDropFiles={(files) => void handleImportFiles(files)}
-              onDownloadBlank={() => {
-                downloadBlankTemplateXlsx();
-                addToast('ดาวน์โหลดเทมเพลตเปล่า ExportSO_Blank_Template.xlsx แล้ว', 'success');
-              }}
             />
           ) : (
             <MatrixView
@@ -562,6 +556,9 @@ export default function App() {
         {activeTab === 'export' && (
           <ExportView
             hasData={hasData}
+            storeCode={storeCode}
+            storeName={storeName}
+            templates={templates}
             onExportCurrentXlsx={() => {
               if (!activeTemplate) return;
               setExportModal({ open: true, mode: 'current' });
@@ -591,13 +588,6 @@ export default function App() {
           />
         )}
 
-        {activeTab === 'settings' && (
-          <SettingsView
-            storeCode={storeCode}
-            storeName={storeName}
-            templates={templates}
-          />
-        )}
       </main>
 
       {dragOverlay && (

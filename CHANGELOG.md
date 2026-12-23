@@ -1,5 +1,12 @@
 # Changelog
 
+## [4.0.1] - 2026-12-24
+### Removed & Refactored
+- ลบ `AddSkuModal` (dead code ~90 บรรทัด) และไอคอน `Plus` ที่ไม่ได้ใช้งานออกจาก `src/components/Modals.tsx`
+- ลบ `downloadBlankTemplateXlsx()` และปุ่มโหลดเทมเพลตเปล่าจำลองออกจาก `src/utils/excel.ts` และ `src/components/EmptyState.tsx` เพื่อกันไฟล์จำลองหลุดเข้า D365FO
+- ลบ `hasOriginalWorkbook()` ที่ถูกแทนที่ด้วย `getOriginalWorkbookEntry()` ใน `src/utils/excel.ts`
+- ยุบแท็บ **"ตั้งค่าสาขา"** (`SettingsView.tsx`) ซึ่งอ่านอย่างเดียวทั้งหมด แล้วนำตารางสถานะไฟล์ต้นฉบับ D365FO (พร้อม/ไม่พบใน IndexedDB) ไปรวมไว้ในแท็บ **"นำเข้า / ส่งออก"** (`ExportView.tsx`) ทำให้เมนูเหลือ 3 ขั้นตอนตรงตาม flow วันจันทร์ (`ตารางสั่งซื้อ` → `แดชบอร์ด` → `นำเข้า / ส่งออก`)
+
 ## [4.0.0] - 2026-12-24
 ### Added
 - **One-Click ZIP Export สำหรับ D365FO (`src/utils/excel.ts`, `jszip`):** เพิ่มปุ่ม **"ดาวน์โหลดรวมเป็น ZIP (1 คลิกสำหรับ D365FO)"** ในแท็บนำเข้า/ส่งออก แพ็กทุก Template แยกเป็นไฟล์ `.xlsx` ตามชื่อต้นฉบับพร้อมคงโครงสร้าง XML ของ D365FO (แยก `vendor-zip` chunk ใน `vite.config.ts`)

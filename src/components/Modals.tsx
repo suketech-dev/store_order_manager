@@ -1,4 +1,4 @@
-import { AlertTriangle, Bookmark, Calculator, CheckCircle2, Clock, Download, History, Keyboard, Plus, RotateCcw, ShieldCheck, Trash2, X, XCircle } from 'lucide-react';
+import { AlertTriangle, Bookmark, Calculator, CheckCircle2, Clock, Download, History, Keyboard, RotateCcw, ShieldCheck, Trash2, X, XCircle } from 'lucide-react';
 import { useState } from 'react';
 import type { OrderPreset, OrderSnapshot, OrderTemplate, ParEntry } from '../types/order';
 import { calcSuggestedQty } from '../utils/orderMath';
@@ -92,97 +92,6 @@ export function ShortcutsModal({ open, onClose }: { open: boolean; onClose: () =
               </kbd>
             </div>
           ))}
-        </div>
-      </div>
-    </div>
-  );
-}
-
-export function AddSkuModal({
-  open,
-  templateId,
-  onClose,
-  onAdd,
-}: {
-  open: boolean;
-  templateId: string;
-  onClose: () => void;
-  onAdd: (payload: { code: string; desc: string; group: string; promo: string; note: string; mult: number }) => void;
-}) {
-  const [code, setCode] = useState('');
-  const [desc, setDesc] = useState('');
-  const [group, setGroup] = useState('General');
-  const [promo, setPromo] = useState('');
-  const [note, setNote] = useState('');
-  const [mult, setMult] = useState(1);
-
-  if (!open) return null;
-
-  const submit = () => {
-    if (!code.trim() || !desc.trim()) return;
-    onAdd({ code: code.trim(), desc: desc.trim(), group: group.trim() || 'General', promo: promo.trim(), note: note.trim(), mult: Math.max(1, Number(mult) || 1) });
-    setCode('');
-    setDesc('');
-    setPromo('');
-    setNote('');
-    setMult(1);
-    onClose();
-  };
-
-  return (
-    <div
-      role="dialog"
-      aria-modal="true"
-      className="fixed inset-0 z-50 flex items-center justify-center bg-zinc-900/50 backdrop-blur-sm p-4"
-      onClick={onClose}
-    >
-      <div
-        className="bg-white dark:bg-[#131b26] border border-zinc-200 dark:border-slate-700 rounded-2xl shadow-2xl w-full max-w-md overflow-hidden view-animate"
-        onClick={(e) => e.stopPropagation()}
-      >
-        <div className="px-5 py-4 border-b border-zinc-200 dark:border-slate-800 flex items-center justify-between">
-          <h3 className="text-base font-semibold text-zinc-900 dark:text-zinc-100 flex items-center gap-2">
-            <Plus className="w-4 h-4 text-teal-700" /> เพิ่มรายการ SKU ({templateId})
-          </h3>
-          <button type="button" onClick={onClose} aria-label="ปิด" className="p-1 rounded-lg hover:bg-zinc-100 dark:hover:bg-slate-800">
-            <X className="w-4 h-4" />
-          </button>
-        </div>
-        <div className="p-5 space-y-3 text-sm">
-          <div>
-            <label className="block text-xs font-medium text-zinc-600 dark:text-slate-300 mb-1">รหัสสินค้า (Code) *</label>
-            <input value={code} onChange={(e) => setCode(e.target.value)} type="text" placeholder="เช่น TL000099" className="w-full px-3 py-2 border border-zinc-300 dark:border-slate-700 rounded-xl bg-white dark:bg-slate-900" />
-          </div>
-          <div>
-            <label className="block text-xs font-medium text-zinc-600 dark:text-slate-300 mb-1">ชื่อสินค้า (Description) *</label>
-            <input value={desc} onChange={(e) => setDesc(e.target.value)} type="text" placeholder="ระบุชื่อสินค้า" className="w-full px-3 py-2 border border-zinc-300 dark:border-slate-700 rounded-xl bg-white dark:bg-slate-900" />
-          </div>
-          <div className="grid grid-cols-2 gap-3">
-            <div>
-              <label className="block text-xs font-medium text-zinc-600 dark:text-slate-300 mb-1">กลุ่มสินค้า (Group)</label>
-              <input value={group} onChange={(e) => setGroup(e.target.value)} type="text" className="w-full px-3 py-2 border border-zinc-300 dark:border-slate-700 rounded-xl bg-white dark:bg-slate-900" />
-            </div>
-            <div>
-              <label className="block text-xs font-medium text-zinc-600 dark:text-slate-300 mb-1">Multiple Qty</label>
-              <input value={mult} min={1} onChange={(e) => setMult(Math.max(1, Number(e.target.value) || 1))} type="number" className="w-full px-3 py-2 border border-zinc-300 dark:border-slate-700 rounded-xl bg-white dark:bg-slate-900 tabular-nums" />
-            </div>
-          </div>
-          <div className="grid grid-cols-2 gap-3">
-            <div>
-              <label className="block text-xs font-medium text-zinc-600 dark:text-slate-300 mb-1">Promo</label>
-              <input value={promo} onChange={(e) => setPromo(e.target.value)} type="text" className="w-full px-3 py-2 border border-zinc-300 dark:border-slate-700 rounded-xl bg-white dark:bg-slate-900" />
-            </div>
-            <div>
-              <label className="block text-xs font-medium text-zinc-600 dark:text-slate-300 mb-1">หมายเหตุ (Note)</label>
-              <input value={note} onChange={(e) => setNote(e.target.value)} type="text" className="w-full px-3 py-2 border border-zinc-300 dark:border-slate-700 rounded-xl bg-white dark:bg-slate-900" />
-            </div>
-          </div>
-        </div>
-        <div className="px-5 py-3 bg-zinc-50 dark:bg-slate-900/60 border-t border-zinc-200 dark:border-slate-800 flex justify-end gap-2">
-          <button type="button" onClick={onClose} className="px-4 py-2 rounded-xl border border-zinc-300 dark:border-slate-700 text-sm font-medium">ยกเลิก</button>
-          <button type="button" onClick={submit} disabled={!code.trim() || !desc.trim()} className="px-4 py-2 rounded-xl bg-teal-700 hover:bg-teal-800 disabled:opacity-45 text-white text-sm font-medium">
-            เพิ่มรายการ
-          </button>
         </div>
       </div>
     </div>

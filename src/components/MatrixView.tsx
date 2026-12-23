@@ -1,6 +1,7 @@
 import {
   Bookmark,
   Calculator,
+  ChevronDown,
   Copy,
   Eraser,
   History,
@@ -13,10 +14,12 @@ import {
   Plus,
   Redo2,
   Search,
+  SlidersHorizontal,
   Table2,
   Terminal,
   Undo2,
   Wand2,
+  X,
 } from 'lucide-react';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import type { QuantityPatch } from '../application/setQuantities';
@@ -100,7 +103,35 @@ export function MatrixView({
   );
   const [cardDayIdx, setCardDayIdx] = useState(0);
   const [activeCell, setActiveCell] = useState<{ row: number; col: number }>({ row: 0, col: 0 });
+  const [toolsMenuOpen, setToolsMenuOpen] = useState(false);
+  const [focusExpandTools, setFocusExpandTools] = useState(false);
   const cellUndoRecordedRef = useRef<string | null>(null);
+  const toolsMenuRef = useRef<HTMLDivElement>(null);
+
+  // Auto-Focus Mode: collapse heavy top chrome & quick-action column when Command Mode is open
+  const isFocusMode = commandOpen && !focusExpandTools;
+
+  useEffect(() => {
+    if (!commandOpen) setFocusExpandTools(false);
+  }, [commandOpen]);
+
+  useEffect(() => {
+    if (!toolsMenuOpen) return;
+    const onDocClick = (e: MouseEvent) => {
+      if (toolsMenuRef.current && !toolsMenuRef.current.contains(e.target as Node)) {
+        setToolsMenuOpen(false);
+      }
+    };
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') setToolsMenuOpen(false);
+    };
+    document.addEventListener('mousedown', onDocClick);
+    document.addEventListener('keydown', onKey);
+    return () => {
+      document.removeEventListener('mousedown', onDocClick);
+      document.removeEventListener('keydown', onKey);
+    };
+  }, [toolsMenuOpen]);
 
   const modLabel = useMemo(() => modKeyLabel(), []);
   const sortedTemplates = useMemo(() => sortTemplates(templates), [templates]);
@@ -350,24 +381,16 @@ export function MatrixView({
 
   return (
     <div className="flex-1 min-h-0 flex flex-col gap-1.5 view-animate">
-      {!compactMode && (
-        <div className="bg-white dark:bg-[#131b26] border border-zinc-200 dark:border-slate-800 rounded-xl px-2.5 py-1.5 shadow-soft shrink-0">
-          <div className="flex flex-wrap items-center justify-between gap-2 mb-1">
-            <div className="text-xs font-semibold uppercase tracking-wider text-zinc-500 dark:text-slate-400 flex items-center gap-1.5">
-              <Layers className="w-3.5 h-3.5" /> เลือก Template (ExportSO)
-              <span className="ml-1 inline-flex items-center gap-1 text-[10px] font-semibold px-2 py-0.5 rounded-full bg-amber-50 dark:bg-amber-950/40 text-amber-800 dark:text-amber-300 border border-amber-200 dark:border-amber-800 normal-case tracking-normal">
-                <Lock className="w-2.5 h-2.5" /> D365FO Lock · แก้ได้เฉพาะ Qty
-              </span>
-            </div>
-            <div className="text-xs text-zinc-500 dark:text-slate-400 tabular-nums">
-              ไฟล์: {activeTemplate.file} · {activeTemplate.days.length} วัน · สั่งแล้ว {orderedSkus}/{activeTemplate.items.length} รายการ ({totalUnits.toLocaleString()} หน่วย)
-            </div>
-          </div>
-          <div className="flex flex-wrap items-center justify-between gap-2">
-            <div className="flex flex-wrap gap-1.5">
+      {isFocusMode ? (
+        /* Amadeus Focus Mode: Ultra-slim 1-row bar maximizing vertical table viewport */
+        <div className="bg-white dark:bg-[#131b26] border border-zinc-200 dark:border-slate-800 rounded-xl px-2.5 py-1.5 shadow-soft shrink-0 flex flex-wrap items-center justify-between gap-2">
+          <div className="flex flex-wrap items-center gap-1.5 min-w-0">
+            <span className="inline-flex items-center gap-1 text-[10px] font-semibold px-2 py-0.5 rounded-full bg-amber-50 dark:bg-amber-950/40 text-amber-800 dark:text-amber-300 border border-amber-200 dark:border-amber-800 shrink-0">
+              <Lock className="w-2.5 h-2.5" /> D365FO
+            </span>
+            <div className="flex flex-wrap items-center gap-1">
               {sortedTemplates.map((t) => {
                 const active = t.id === activeTemplate.id;
-                const ord = t.items.filter((it) => itemTotal(it) > 0).length;
                 const units = t.items.reduce((s, it) => s + itemTotal(it), 0);
                 return (
                   <button
@@ -378,18 +401,15 @@ export function MatrixView({
                       setGroupFilter('');
                       setPage(1);
                     }}
-                    className={`px-2.5 py-1 rounded-lg border text-xs font-medium transition flex items-center gap-1.5 ${
+                    className={`px-2 py-0.5 rounded-md border text-xs font-medium transition inline-flex items-center gap-1 ${
                       active
-                        ? 'bg-teal-700 text-white border-teal-700 shadow-sm'
-                        : 'bg-zinc-50 dark:bg-slate-900 hover:bg-zinc-100 dark:hover:bg-slate-800 text-zinc-800 dark:text-zinc-200 border-zinc-200 dark:border-slate-700'
+                        ? 'bg-teal-700 text-white border-teal-700'
+                        : 'bg-zinc-50 dark:bg-slate-900 hover:bg-zinc-100 dark:hover:bg-slate-800 text-zinc-700 dark:text-zinc-300 border-zinc-200 dark:border-slate-700'
                     }`}
                   >
                     <span>{t.id}</span>
-                    <span className={`text-[11px] px-1.5 py-0.5 rounded-full tabular-nums ${active ? 'bg-teal-600 text-teal-50' : 'bg-white dark:bg-slate-800 text-zinc-500 border border-zinc-200 dark:border-slate-700'}`}>
-                      {t.items.length} SKU
-                    </span>
-                    {ord > 0 && (
-                      <span className={`text-[11px] px-1.5 py-0.5 rounded-full tabular-nums font-semibold ${active ? 'bg-amber-400 text-zinc-900' : 'bg-emerald-100 text-emerald-800'}`}>
+                    {units > 0 && (
+                      <span className={`text-[10px] px-1 rounded tabular-nums font-semibold ${active ? 'bg-amber-400 text-zinc-900' : 'bg-emerald-100 dark:bg-emerald-950 text-emerald-800 dark:text-emerald-300'}`}>
                         {units.toLocaleString()}
                       </span>
                     )}
@@ -397,148 +417,315 @@ export function MatrixView({
                 );
               })}
             </div>
-            <div className="flex flex-wrap items-center gap-1.5 shrink-0">
-              <div className="inline-flex h-8 rounded-lg border border-zinc-200 dark:border-slate-700 bg-zinc-50 dark:bg-slate-900 p-0.5 gap-0.5">
-                <button
-                  type="button"
-                  onClick={onToggleGroup}
-                  className={`h-full px-2.5 rounded-md text-xs font-medium transition ${showGroup ? 'bg-white dark:bg-teal-700 text-teal-800 dark:text-white shadow-sm' : 'text-zinc-500'}`}
-                >
-                  Group
-                </button>
-                <button
-                  type="button"
-                  onClick={onToggleNote}
-                  className={`h-full px-2.5 rounded-md text-xs font-medium transition ${showNote ? 'bg-white dark:bg-teal-700 text-teal-800 dark:text-white shadow-sm' : 'text-zinc-500'}`}
-                >
-                  Promo/Note
-                </button>
+
+            {/* Active filter chips (only shown when a filter is active) */}
+            {(search.trim() || onlyOrdered || onlyInvalid || groupFilter) && (
+              <div className="flex flex-wrap items-center gap-1 pl-1 border-l border-zinc-200 dark:border-slate-700">
+                {search.trim() && (
+                  <button
+                    type="button"
+                    onClick={() => { setSearch(''); setPage(1); }}
+                    className="inline-flex items-center gap-1 text-[11px] px-2 py-0.5 rounded-full bg-cyan-100 dark:bg-cyan-950/60 text-cyan-800 dark:text-cyan-200 border border-cyan-300 dark:border-cyan-800"
+                  >
+                    /{search.trim()} <X className="w-3 h-3" />
+                  </button>
+                )}
+                {onlyOrdered && (
+                  <button
+                    type="button"
+                    onClick={() => { setOnlyOrdered(false); setPage(1); }}
+                    className="inline-flex items-center gap-1 text-[11px] px-2 py-0.5 rounded-full bg-teal-100 dark:bg-teal-950/60 text-teal-800 dark:text-teal-200 border border-teal-300 dark:border-teal-800"
+                  >
+                    เฉพาะที่สั่ง <X className="w-3 h-3" />
+                  </button>
+                )}
+                {onlyInvalid && (
+                  <button
+                    type="button"
+                    onClick={() => { setOnlyInvalid(false); setPage(1); }}
+                    className="inline-flex items-center gap-1 text-[11px] px-2 py-0.5 rounded-full bg-amber-100 dark:bg-amber-950/60 text-amber-800 dark:text-amber-200 border border-amber-300 dark:border-amber-800"
+                  >
+                    Multiple ผิด ({invalidCount}) <X className="w-3 h-3" />
+                  </button>
+                )}
+                {groupFilter && (
+                  <button
+                    type="button"
+                    onClick={() => { setGroupFilter(''); setPage(1); }}
+                    className="inline-flex items-center gap-1 text-[11px] px-2 py-0.5 rounded-full bg-zinc-100 dark:bg-slate-800 text-zinc-700 dark:text-zinc-200 border border-zinc-300 dark:border-slate-700"
+                  >
+                    {groupFilter} <X className="w-3 h-3" />
+                  </button>
+                )}
               </div>
-              <button type="button" onClick={onOpenPresets} className="h-8 px-2.5 rounded-lg border border-zinc-200 dark:border-slate-700 bg-white dark:bg-slate-900 hover:bg-zinc-50 dark:hover:bg-slate-800 text-xs font-medium inline-flex items-center gap-1.5">
-                <Bookmark className="w-3.5 h-3.5 text-teal-700 dark:text-teal-400" /> ชุดสั่ง (Presets)
-              </button>
-              <button type="button" onClick={onOpenPar} className="h-8 px-2.5 rounded-lg border border-zinc-200 dark:border-slate-700 bg-white dark:bg-slate-900 hover:bg-zinc-50 dark:hover:bg-slate-800 text-xs font-medium inline-flex items-center gap-1.5">
-                <Calculator className="w-3.5 h-3.5 text-teal-700 dark:text-teal-400" /> คำนวณ Par
-              </button>
-            </div>
+            )}
           </div>
-        </div>
-      )}
 
-      {/* Toolbar */}
-      <div className="bg-white dark:bg-[#131b26] border border-zinc-200 dark:border-slate-800 rounded-xl px-2.5 py-1.5 shadow-soft shrink-0 flex flex-wrap 2xl:flex-nowrap items-center gap-1.5 justify-between">
-        <div className="flex flex-wrap 2xl:flex-nowrap items-center gap-2 flex-1 min-w-0">
-          <div className="relative flex-1 min-w-[180px] max-w-[280px]">
-            <Search className="w-3.5 h-3.5 text-zinc-400 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
-            <input
-              ref={searchInputRef}
-              value={search}
-              onChange={(e) => {
-                setSearch(e.target.value);
-                setPage(1);
-              }}
-              onKeyDown={(e) => {
-                if (e.nativeEvent.isComposing) return;
-                if (e.key === 'Enter') {
-                  e.preventDefault();
-                  focusCell(0, 0);
-                } else if (e.key === 'Escape') {
-                  e.currentTarget.blur();
-                }
-              }}
-              type="text"
-              placeholder="ค้นหา SKU / ชื่อ... (กด /)"
-              className="w-full h-9 pl-8 pr-2.5 text-xs sm:text-sm border border-zinc-200 dark:border-slate-700 rounded-lg bg-white dark:bg-slate-900 focus:outline-none focus:ring-2 focus:ring-teal-600/20 focus:border-teal-600"
-            />
-          </div>
-          <select
-            value={groupFilter}
-            onChange={(e) => {
-              setGroupFilter(e.target.value);
-              setPage(1);
-            }}
-            className="h-9 px-2.5 text-xs sm:text-sm border border-zinc-200 dark:border-slate-700 rounded-lg bg-white dark:bg-slate-900 max-w-[180px]"
-          >
-            <option value="">ทุกกลุ่มสินค้า ({groups.length})</option>
-            {groups.map((g) => (
-              <option key={g} value={g}>{g}</option>
-            ))}
-          </select>
-          <label className="inline-flex items-center gap-1.5 h-9 px-2.5 text-xs font-medium cursor-pointer select-none whitespace-nowrap rounded-lg border border-zinc-200 dark:border-slate-700 bg-zinc-50 dark:bg-slate-900">
-            <input type="checkbox" checked={onlyOrdered} onChange={(e) => { setOnlyOrdered(e.target.checked); setPage(1); }} className="rounded accent-teal-700" />
-            เฉพาะที่สั่ง
-          </label>
-          <label className="inline-flex items-center gap-1.5 h-9 px-2.5 text-xs font-medium text-amber-800 dark:text-amber-300 cursor-pointer select-none whitespace-nowrap rounded-lg border border-amber-200 dark:border-amber-800 bg-amber-50 dark:bg-amber-950/30">
-            <input type="checkbox" checked={onlyInvalid} onChange={(e) => { setOnlyInvalid(e.target.checked); setPage(1); }} className="rounded accent-amber-600" />
-            Multiple ผิด (<span className="font-bold tabular-nums">{invalidCount}</span>)
-          </label>
-          <label className="inline-flex items-center gap-1.5 h-9 px-2.5 text-xs font-medium text-sky-800 dark:text-sky-300 cursor-pointer select-none whitespace-nowrap rounded-lg border border-sky-200 dark:border-sky-800 bg-sky-50 dark:bg-sky-950/30">
-            <input type="checkbox" checked={globalSearch} onChange={(e) => { setGlobalSearch(e.target.checked); setPage(1); }} className="rounded accent-sky-600" />
-            ทุก Template
-          </label>
-        </div>
-
-        <div className="flex items-center gap-1.5 shrink-0">
-          {commandPaletteEnabled && (
+          <div className="flex items-center gap-2 shrink-0">
+            <span className="hidden md:inline text-[11px] text-zinc-500 dark:text-slate-400 tabular-nums">
+              สั่งแล้ว <strong className="text-zinc-800 dark:text-zinc-200">{orderedSkus}/{activeTemplate.items.length}</strong> ({totalUnits.toLocaleString()} หน่วย)
+            </span>
             <button
               type="button"
-              onClick={onOpenCommandPalette}
-              title={`เปิดช่องคำสั่งด่วน (${modLabel}+K)`}
-              className={`h-9 px-2.5 rounded-lg border text-xs font-medium inline-flex items-center gap-1.5 whitespace-nowrap transition ${
-                commandOpen
-                  ? 'border-teal-600 bg-teal-700 text-white shadow-sm'
-                  : 'border-teal-200 dark:border-teal-800 bg-teal-50/70 dark:bg-teal-950/40 hover:bg-teal-100 dark:hover:bg-teal-900/50 text-teal-800 dark:text-teal-200'
-              }`}
+              onClick={() => setFocusExpandTools(true)}
+              title="แสดงแถบเครื่องมือเต็มรูปแบบชั่วคราว"
+              className="h-7 px-2 rounded-lg border border-zinc-200 dark:border-slate-700 bg-zinc-50 dark:bg-slate-900 hover:bg-zinc-100 dark:hover:bg-slate-800 text-[11px] font-medium text-zinc-600 dark:text-zinc-300 inline-flex items-center gap-1 transition"
             >
-              <Terminal className="w-3.5 h-3.5" />
-              <span className="hidden sm:inline">คำสั่ง</span>
-              <kbd className={`text-[10px] font-mono px-1 py-0.5 rounded border ${
-                  commandOpen
-                    ? 'bg-teal-800 text-teal-100 border-teal-500'
-                    : 'bg-white/80 dark:bg-slate-900 border-teal-200 dark:border-teal-700'
-                }`}>
-                {modLabel}K
-              </kbd>
+              <SlidersHorizontal className="w-3 h-3" />
+              <span className="hidden sm:inline">แถบเครื่องมือ</span>
             </button>
-          )}
-          <button
-            type="button"
-            onClick={() => setViewMode((m) => (m === 'table' ? 'cards' : 'table'))}
-            title="สลับมุมมองตาราง / การ์ดมือถือ"
-            className="h-9 px-2.5 rounded-lg border border-zinc-200 dark:border-slate-700 bg-zinc-50 dark:bg-slate-900 text-xs font-medium inline-flex items-center gap-1 whitespace-nowrap"
-          >
-            {viewMode === 'cards' ? <Table2 className="w-3.5 h-3.5" /> : <LayoutGrid className="w-3.5 h-3.5" />}
-            <span className="hidden sm:inline">{viewMode === 'cards' ? 'ตาราง' : 'การ์ด'}</span>
-          </button>
-          <button
-            type="button"
-            onClick={onOpenHistory}
-            title="ประวัติเวอร์ชันร่าง (Snapshots)"
-            className="h-9 px-2.5 rounded-lg border border-zinc-200 dark:border-slate-700 bg-zinc-50 dark:bg-slate-900 text-xs font-medium inline-flex items-center gap-1 whitespace-nowrap"
-          >
-            <History className="w-3.5 h-3.5" />
-            <span className="hidden sm:inline">ประวัติ</span>
-          </button>
-          <button type="button" onClick={onToggleCompact} className="h-9 px-2.5 rounded-lg border border-zinc-200 dark:border-slate-700 bg-zinc-50 dark:bg-slate-900 text-xs font-medium inline-flex items-center gap-1 whitespace-nowrap">
-            {compactMode ? <Maximize2 className="w-3.5 h-3.5" /> : <Minimize2 className="w-3.5 h-3.5" />}
-            <span className="hidden sm:inline">{compactMode ? 'แสดงแถบ' : 'Compact'}</span>
-          </button>
-          <div className="inline-flex h-9 rounded-lg border border-zinc-200 dark:border-slate-700 bg-zinc-50 dark:bg-slate-900 overflow-hidden">
-            <button type="button" disabled={!canUndo} onClick={onUndo} title={`Undo (${modLabel}+Z)`} className="w-9 h-full inline-flex items-center justify-center hover:bg-zinc-100 dark:hover:bg-slate-800 disabled:opacity-35 border-r border-zinc-200 dark:border-slate-700">
-              <Undo2 className="w-4 h-4" />
-            </button>
-            <button type="button" disabled={!canRedo} onClick={onRedo} title={`Redo (${modLabel}+Shift+Z)`} className="w-9 h-full inline-flex items-center justify-center hover:bg-zinc-100 dark:hover:bg-slate-800 disabled:opacity-35">
-              <Redo2 className="w-4 h-4" />
-            </button>
+            {commandPaletteEnabled && (
+              <button
+                type="button"
+                onClick={onOpenCommandPalette}
+                title={`ปิดโหมดคำสั่ง (${modLabel}+K)`}
+                className="h-7 px-2 rounded-lg border border-teal-600 bg-teal-700 text-white text-[11px] font-medium inline-flex items-center gap-1 shadow-sm transition"
+              >
+                <Terminal className="w-3 h-3" />
+                <kbd className="text-[10px] font-mono opacity-90">{modLabel}K</kbd>
+              </button>
+            )}
           </div>
-          <button type="button" onClick={onAutoRound} className="h-9 px-2.5 rounded-lg border border-zinc-300 dark:border-slate-700 bg-white dark:bg-slate-900 hover:bg-zinc-50 dark:hover:bg-slate-800 text-xs font-medium inline-flex items-center gap-1.5 whitespace-nowrap">
-            <Wand2 className="w-3.5 h-3.5" /> ปัด Multiple
-          </button>
-          <button type="button" onClick={onClearTemplate} className="h-9 px-2.5 rounded-lg border border-rose-200 dark:border-rose-800 bg-rose-50 dark:bg-rose-950/40 hover:bg-rose-100 text-rose-700 dark:text-rose-300 text-xs font-medium inline-flex items-center gap-1.5 whitespace-nowrap">
-            <Eraser className="w-3.5 h-3.5" /> ล้างจำนวน
-          </button>
         </div>
-      </div>
+      ) : (
+        <>
+          {!compactMode && (
+            <div className="bg-white dark:bg-[#131b26] border border-zinc-200 dark:border-slate-800 rounded-xl px-2.5 py-1.5 shadow-soft shrink-0">
+              <div className="flex flex-wrap items-center justify-between gap-2 mb-1">
+                <div className="text-xs font-semibold uppercase tracking-wider text-zinc-500 dark:text-slate-400 flex items-center gap-1.5">
+                  <Layers className="w-3.5 h-3.5" /> เลือก Template (ExportSO)
+                  <span className="ml-1 inline-flex items-center gap-1 text-[10px] font-semibold px-2 py-0.5 rounded-full bg-amber-50 dark:bg-amber-950/40 text-amber-800 dark:text-amber-300 border border-amber-200 dark:border-amber-800 normal-case tracking-normal">
+                    <Lock className="w-2.5 h-2.5" /> D365FO Lock · แก้ได้เฉพาะ Qty
+                  </span>
+                </div>
+                <div className="text-xs text-zinc-500 dark:text-slate-400 tabular-nums">
+                  ไฟล์: {activeTemplate.file} · {activeTemplate.days.length} วัน · สั่งแล้ว {orderedSkus}/{activeTemplate.items.length} รายการ ({totalUnits.toLocaleString()} หน่วย)
+                </div>
+              </div>
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <div className="flex flex-wrap gap-1.5">
+                  {sortedTemplates.map((t) => {
+                    const active = t.id === activeTemplate.id;
+                    const ord = t.items.filter((it) => itemTotal(it) > 0).length;
+                    const units = t.items.reduce((s, it) => s + itemTotal(it), 0);
+                    return (
+                      <button
+                        key={t.id}
+                        type="button"
+                        onClick={() => {
+                          onSelectTemplate(t.id);
+                          setGroupFilter('');
+                          setPage(1);
+                        }}
+                        className={`px-2.5 py-1 rounded-lg border text-xs font-medium transition flex items-center gap-1.5 ${
+                          active
+                            ? 'bg-teal-700 text-white border-teal-700 shadow-sm'
+                            : 'bg-zinc-50 dark:bg-slate-900 hover:bg-zinc-100 dark:hover:bg-slate-800 text-zinc-800 dark:text-zinc-200 border-zinc-200 dark:border-slate-700'
+                        }`}
+                      >
+                        <span>{t.id}</span>
+                        <span className={`text-[11px] px-1.5 py-0.5 rounded-full tabular-nums ${active ? 'bg-teal-600 text-teal-50' : 'bg-white dark:bg-slate-800 text-zinc-500 border border-zinc-200 dark:border-slate-700'}`}>
+                          {t.items.length} SKU
+                        </span>
+                        {ord > 0 && (
+                          <span className={`text-[11px] px-1.5 py-0.5 rounded-full tabular-nums font-semibold ${active ? 'bg-amber-400 text-zinc-900' : 'bg-emerald-100 text-emerald-800'}`}>
+                            {units.toLocaleString()}
+                          </span>
+                        )}
+                      </button>
+                    );
+                  })}
+                </div>
+                <div className="flex items-center gap-1.5 shrink-0">
+                  <div className="inline-flex h-7 rounded-lg border border-zinc-200 dark:border-slate-700 bg-zinc-50 dark:bg-slate-900 p-0.5 gap-0.5">
+                    <button
+                      type="button"
+                      onClick={onToggleGroup}
+                      className={`h-full px-2 rounded-md text-xs font-medium transition ${showGroup ? 'bg-white dark:bg-teal-700 text-teal-800 dark:text-white shadow-sm' : 'text-zinc-500'}`}
+                    >
+                      Group
+                    </button>
+                    <button
+                      type="button"
+                      onClick={onToggleNote}
+                      className={`h-full px-2 rounded-md text-xs font-medium transition ${showNote ? 'bg-white dark:bg-teal-700 text-teal-800 dark:text-white shadow-sm' : 'text-zinc-500'}`}
+                    >
+                      Promo/Note
+                    </button>
+                  </div>
+                  {commandOpen && focusExpandTools && (
+                    <button
+                      type="button"
+                      onClick={() => setFocusExpandTools(false)}
+                      className="h-7 px-2 rounded-lg border border-teal-600/50 bg-teal-50 dark:bg-teal-950/40 text-teal-700 dark:text-teal-300 text-xs font-medium inline-flex items-center gap-1"
+                    >
+                      <Minimize2 className="w-3 h-3" /> กลับโหมด Focus
+                    </button>
+                  )}
+                </div>
+              </div>
+            </div>
+          )}
+
+          {/* Streamlined Toolbar (secondary tools grouped under เครื่องมือ ▾) */}
+          <div className="bg-white dark:bg-[#131b26] border border-zinc-200 dark:border-slate-800 rounded-xl px-2.5 py-1.5 shadow-soft shrink-0 flex flex-wrap 2xl:flex-nowrap items-center gap-1.5 justify-between">
+            <div className="flex flex-wrap 2xl:flex-nowrap items-center gap-2 flex-1 min-w-0">
+              <div className="relative flex-1 min-w-[180px] max-w-[280px]">
+                <Search className="w-3.5 h-3.5 text-zinc-400 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
+                <input
+                  ref={searchInputRef}
+                  value={search}
+                  onChange={(e) => {
+                    setSearch(e.target.value);
+                    setPage(1);
+                  }}
+                  onKeyDown={(e) => {
+                    if (e.nativeEvent.isComposing) return;
+                    if (e.key === 'Enter') {
+                      e.preventDefault();
+                      focusCell(0, 0);
+                    } else if (e.key === 'Escape') {
+                      e.currentTarget.blur();
+                    }
+                  }}
+                  type="text"
+                  placeholder="ค้นหา SKU / ชื่อ... (กด /)"
+                  className="w-full h-9 pl-8 pr-2.5 text-xs sm:text-sm border border-zinc-200 dark:border-slate-700 rounded-lg bg-white dark:bg-slate-900 focus:outline-none focus:ring-2 focus:ring-teal-600/20 focus:border-teal-600"
+                />
+              </div>
+              <select
+                value={groupFilter}
+                onChange={(e) => {
+                  setGroupFilter(e.target.value);
+                  setPage(1);
+                }}
+                className="h-9 px-2.5 text-xs sm:text-sm border border-zinc-200 dark:border-slate-700 rounded-lg bg-white dark:bg-slate-900 max-w-[180px]"
+              >
+                <option value="">ทุกกลุ่มสินค้า ({groups.length})</option>
+                {groups.map((g) => (
+                  <option key={g} value={g}>{g}</option>
+                ))}
+              </select>
+              <label className="inline-flex items-center gap-1.5 h-9 px-2.5 text-xs font-medium cursor-pointer select-none whitespace-nowrap rounded-lg border border-zinc-200 dark:border-slate-700 bg-zinc-50 dark:bg-slate-900">
+                <input type="checkbox" checked={onlyOrdered} onChange={(e) => { setOnlyOrdered(e.target.checked); setPage(1); }} className="rounded accent-teal-700" />
+                เฉพาะที่สั่ง
+              </label>
+              <label className="inline-flex items-center gap-1.5 h-9 px-2.5 text-xs font-medium text-amber-800 dark:text-amber-300 cursor-pointer select-none whitespace-nowrap rounded-lg border border-amber-200 dark:border-amber-800 bg-amber-50 dark:bg-amber-950/30">
+                <input type="checkbox" checked={onlyInvalid} onChange={(e) => { setOnlyInvalid(e.target.checked); setPage(1); }} className="rounded accent-amber-600" />
+                Multiple ผิด (<span className="font-bold tabular-nums">{invalidCount}</span>)
+              </label>
+            </div>
+
+            <div className="flex items-center gap-1.5 shrink-0">
+              {commandPaletteEnabled && (
+                <button
+                  type="button"
+                  onClick={onOpenCommandPalette}
+                  title={`เปิดช่องคำสั่งด่วน (${modLabel}+K)`}
+                  className={`h-9 px-2.5 rounded-lg border text-xs font-medium inline-flex items-center gap-1.5 whitespace-nowrap transition ${
+                    commandOpen
+                      ? 'border-teal-600 bg-teal-700 text-white shadow-sm'
+                      : 'border-teal-200 dark:border-teal-800 bg-teal-50/70 dark:bg-teal-950/40 hover:bg-teal-100 dark:hover:bg-teal-900/50 text-teal-800 dark:text-teal-200'
+                  }`}
+                >
+                  <Terminal className="w-3.5 h-3.5" />
+                  <span className="hidden sm:inline">คำสั่ง</span>
+                  <kbd className={`text-[10px] font-mono px-1 py-0.5 rounded border ${
+                      commandOpen
+                        ? 'bg-teal-800 text-teal-100 border-teal-500'
+                        : 'bg-white/80 dark:bg-slate-900 border-teal-200 dark:border-teal-700'
+                    }`}>
+                    {modLabel}K
+                  </kbd>
+                </button>
+              )}
+              <div className="inline-flex h-9 rounded-lg border border-zinc-200 dark:border-slate-700 bg-zinc-50 dark:bg-slate-900 overflow-hidden">
+                <button type="button" disabled={!canUndo} onClick={onUndo} title={`Undo (${modLabel}+Z)`} className="w-9 h-full inline-flex items-center justify-center hover:bg-zinc-100 dark:hover:bg-slate-800 disabled:opacity-35 border-r border-zinc-200 dark:border-slate-700">
+                  <Undo2 className="w-4 h-4" />
+                </button>
+                <button type="button" disabled={!canRedo} onClick={onRedo} title={`Redo (${modLabel}+Shift+Z)`} className="w-9 h-full inline-flex items-center justify-center hover:bg-zinc-100 dark:hover:bg-slate-800 disabled:opacity-35">
+                  <Redo2 className="w-4 h-4" />
+                </button>
+              </div>
+              <button type="button" onClick={onAutoRound} className="h-9 px-2.5 rounded-lg border border-zinc-300 dark:border-slate-700 bg-white dark:bg-slate-900 hover:bg-zinc-50 dark:hover:bg-slate-800 text-xs font-medium inline-flex items-center gap-1.5 whitespace-nowrap">
+                <Wand2 className="w-3.5 h-3.5" /> ปัด Multiple
+              </button>
+              <button type="button" onClick={onClearTemplate} className="h-9 px-2.5 rounded-lg border border-rose-200 dark:border-rose-800 bg-rose-50 dark:bg-rose-950/40 hover:bg-rose-100 text-rose-700 dark:text-rose-300 text-xs font-medium inline-flex items-center gap-1.5 whitespace-nowrap">
+                <Eraser className="w-3.5 h-3.5" /> ล้างจำนวน
+              </button>
+
+              {/* Consolidated Secondary Tools Dropdown */}
+              <div ref={toolsMenuRef} className="relative">
+                <button
+                  type="button"
+                  onClick={() => setToolsMenuOpen((o) => !o)}
+                  aria-expanded={toolsMenuOpen}
+                  className={`h-9 px-2.5 rounded-lg border text-xs font-medium inline-flex items-center gap-1.5 whitespace-nowrap transition ${
+                    toolsMenuOpen || globalSearch
+                      ? 'border-teal-500 bg-teal-50 dark:bg-teal-950/40 text-teal-800 dark:text-teal-200'
+                      : 'border-zinc-200 dark:border-slate-700 bg-zinc-50 dark:bg-slate-900 hover:bg-zinc-100 dark:hover:bg-slate-800 text-zinc-700 dark:text-zinc-200'
+                  }`}
+                >
+                  <SlidersHorizontal className="w-3.5 h-3.5" />
+                  <span className="hidden sm:inline">เครื่องมือ</span>
+                  <ChevronDown className="w-3 h-3 opacity-70" />
+                </button>
+                {toolsMenuOpen && (
+                  <div className="absolute right-0 mt-1.5 w-56 rounded-xl border border-zinc-200 dark:border-slate-700 bg-white dark:bg-[#16202c] shadow-xl z-40 py-1.5 text-xs">
+                    <button
+                      type="button"
+                      onClick={() => { setToolsMenuOpen(false); onOpenPresets(); }}
+                      className="w-full px-3 py-2 text-left hover:bg-zinc-100 dark:hover:bg-slate-800 flex items-center gap-2 text-zinc-800 dark:text-zinc-200"
+                    >
+                      <Bookmark className="w-3.5 h-3.5 text-teal-600 dark:text-teal-400" /> ชุดสั่ง (Presets)
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => { setToolsMenuOpen(false); onOpenPar(); }}
+                      className="w-full px-3 py-2 text-left hover:bg-zinc-100 dark:hover:bg-slate-800 flex items-center gap-2 text-zinc-800 dark:text-zinc-200"
+                    >
+                      <Calculator className="w-3.5 h-3.5 text-teal-600 dark:text-teal-400" /> คำนวณ Par Level
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => { setToolsMenuOpen(false); onOpenHistory(); }}
+                      className="w-full px-3 py-2 text-left hover:bg-zinc-100 dark:hover:bg-slate-800 flex items-center gap-2 text-zinc-800 dark:text-zinc-200"
+                    >
+                      <History className="w-3.5 h-3.5 text-zinc-500" /> ประวัติเวอร์ชัน (Snapshots)
+                    </button>
+                    <div className="my-1 border-t border-zinc-100 dark:border-slate-800" />
+                    <label className="w-full px-3 py-2 hover:bg-zinc-100 dark:hover:bg-slate-800 flex items-center justify-between gap-2 cursor-pointer text-zinc-800 dark:text-zinc-200">
+                      <span>ค้นหาข้ามทุก Template</span>
+                      <input
+                        type="checkbox"
+                        checked={globalSearch}
+                        onChange={(e) => { setGlobalSearch(e.target.checked); setPage(1); }}
+                        className="rounded accent-sky-600"
+                      />
+                    </label>
+                    <button
+                      type="button"
+                      onClick={() => { setToolsMenuOpen(false); setViewMode((m) => (m === 'table' ? 'cards' : 'table')); }}
+                      className="w-full px-3 py-2 text-left hover:bg-zinc-100 dark:hover:bg-slate-800 flex items-center gap-2 text-zinc-800 dark:text-zinc-200"
+                    >
+                      {viewMode === 'cards' ? <Table2 className="w-3.5 h-3.5" /> : <LayoutGrid className="w-3.5 h-3.5" />}
+                      {viewMode === 'cards' ? 'สลับเป็นมุมมองตาราง' : 'สลับเป็นมุมมองการ์ด'}
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => { setToolsMenuOpen(false); onToggleCompact(); }}
+                      className="w-full px-3 py-2 text-left hover:bg-zinc-100 dark:hover:bg-slate-800 flex items-center gap-2 text-zinc-800 dark:text-zinc-200"
+                    >
+                      {compactMode ? <Maximize2 className="w-3.5 h-3.5" /> : <Minimize2 className="w-3.5 h-3.5" />}
+                      {compactMode ? 'แสดงแถบเลือก Template' : 'ซ่อนแถบ Template (Compact)'}
+                    </button>
+                  </div>
+                )}
+              </div>
+            </div>
+          </div>
+        </>
+      )}
 
       {/* Table */}
       <div className="flex-1 min-h-[260px] flex flex-col bg-white dark:bg-[#131b26] border border-zinc-200 dark:border-slate-800 rounded-xl shadow-soft overflow-hidden">
@@ -671,7 +858,7 @@ export function MatrixView({
                     </span>
                   </th>
                 ))}
-                <th className="px-2 py-1.5" />
+                {!isFocusMode && <th className="px-2 py-1.5" />}
                 <th className="sticky-col-right bg-zinc-100 dark:bg-slate-800 px-2 py-1.5" />
               </tr>
               <tr className="bg-zinc-50 dark:bg-slate-900 text-[11px] font-semibold text-zinc-700 dark:text-zinc-200">
@@ -709,7 +896,7 @@ export function MatrixView({
                     </th>
                   );
                 })}
-                <th className="px-2 py-2 text-center">ด่วน</th>
+                {!isFocusMode && <th className="px-2 py-2 text-center">ด่วน</th>}
                 <th className="sticky-col-right bg-zinc-50 dark:bg-slate-900 px-3 py-2 text-right border-l border-zinc-200 dark:border-slate-700">รวม</th>
               </tr>
             </thead>
@@ -803,14 +990,16 @@ export function MatrixView({
                         </td>
                       );
                     })}
-                    <td className="px-2 py-2 text-center whitespace-nowrap">
-                      <button type="button" onClick={() => onFillRowWeek(tpl.id, it.c)} title="เติมยอดวันแรกให้ครบสัปดาห์" className="text-[11px] px-1.5 py-0.5 rounded bg-zinc-100 dark:bg-slate-800 hover:bg-teal-100 dark:hover:bg-teal-900/50 text-zinc-700 dark:text-zinc-300 mr-1">
-                        ทุกวัน
-                      </button>
-                      <button type="button" onClick={() => onClearRow(tpl.id, it.c)} title="ล้างแถวนี้" className="text-[11px] px-1.5 py-0.5 rounded bg-zinc-100 dark:bg-slate-800 hover:bg-rose-100 dark:hover:bg-rose-950/50 text-rose-600">
-                        ×
-                      </button>
-                    </td>
+                    {!isFocusMode && (
+                      <td className="px-2 py-2 text-center whitespace-nowrap">
+                        <button type="button" onClick={() => onFillRowWeek(tpl.id, it.c)} title="เติมยอดวันแรกให้ครบสัปดาห์" className="text-[11px] px-1.5 py-0.5 rounded bg-zinc-100 dark:bg-slate-800 hover:bg-teal-100 dark:hover:bg-teal-900/50 text-zinc-700 dark:text-zinc-300 mr-1">
+                          ทุกวัน
+                        </button>
+                        <button type="button" onClick={() => onClearRow(tpl.id, it.c)} title="ล้างแถวนี้" className="text-[11px] px-1.5 py-0.5 rounded bg-zinc-100 dark:bg-slate-800 hover:bg-rose-100 dark:hover:bg-rose-950/50 text-rose-600">
+                          ×
+                        </button>
+                      </td>
+                    )}
                     <td className={`sticky-col-right px-3 py-2 text-right tabular-nums font-bold border-l border-zinc-200 dark:border-slate-700 ${stickyBg} ${total > 0 ? 'text-teal-700 dark:text-teal-400' : 'text-zinc-300 dark:text-slate-600'}`}>
                       {total.toLocaleString()}
                     </td>
@@ -819,7 +1008,7 @@ export function MatrixView({
               })}
               {slice.length === 0 && (
                 <tr>
-                  <td colSpan={6 + headerTpl.days.length + (showGroup ? 1 : 0) + (showNote ? 1 : 0)} className="px-4 py-12 text-center text-sm text-zinc-400">
+                  <td colSpan={(isFocusMode ? 5 : 6) + headerTpl.days.length + (showGroup ? 1 : 0) + (showNote ? 1 : 0)} className="px-4 py-12 text-center text-sm text-zinc-400">
                     ไม่พบรายการที่ตรงกับเงื่อนไขการค้นหา
                   </td>
                 </tr>
@@ -835,7 +1024,7 @@ export function MatrixView({
                 {footerTotals.byDay.map((v, idx) => (
                   <td key={idx} className="bg-teal-50 dark:bg-[#13202a] px-2 py-2.5 text-right tabular-nums text-teal-900 dark:text-teal-100">{v.toLocaleString()}</td>
                 ))}
-                <td className="bg-teal-50 dark:bg-[#13202a]" />
+                {!isFocusMode && <td className="bg-teal-50 dark:bg-[#13202a]" />}
                 <td className="sticky-col-right bg-teal-100 dark:bg-teal-950 px-3 py-2.5 text-right tabular-nums border-l border-teal-200 dark:border-teal-800 text-teal-900 dark:text-teal-300 text-sm font-bold">
                   {footerTotals.grand.toLocaleString()}
                 </td>
@@ -845,7 +1034,8 @@ export function MatrixView({
         </div>
         )}
 
-        {/* Pagination */}
+        {/* Pagination (auto-hidden when all items fit on a single page) */}
+        {totalPages > 1 && (
         <div className="border-t border-zinc-200 dark:border-slate-800 px-3 py-1.5 bg-zinc-50 dark:bg-slate-900/60 shrink-0 flex flex-col sm:flex-row sm:items-center justify-between gap-1.5 text-[11px] text-zinc-600 dark:text-slate-400">
           <div className="tabular-nums">
             แสดง {filteredEntries.length === 0 ? 0 : (safePage - 1) * pageSize + 1}–{Math.min(safePage * pageSize, filteredEntries.length)} จาก {filteredEntries.length} รายการ
@@ -870,6 +1060,7 @@ export function MatrixView({
             <button type="button" disabled={safePage >= totalPages} onClick={() => setPage((p) => p + 1)} className="px-2.5 py-1 rounded-lg border border-zinc-300 dark:border-slate-700 bg-white dark:bg-slate-900 disabled:opacity-40">ถัดไป</button>
           </div>
         </div>
+        )}
       </div>
     </div>
   );

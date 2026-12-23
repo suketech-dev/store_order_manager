@@ -389,7 +389,7 @@ export function CommandDialog({
         <div className="px-3 sm:px-4 py-2.5 border-b border-zinc-800 bg-zinc-900 text-xs">
           <div className="flex items-center justify-between gap-2 mb-2">
             <span className="font-semibold text-teal-400 inline-flex items-center gap-1.5">
-              <HelpCircle className="w-3.5 h-3.5" /> โพยคำสั่ง Amadeus Pro (v5.3.0)
+              <HelpCircle className="w-3.5 h-3.5" /> โพยคำสั่ง Amadeus Pro (v5.4.0)
             </span>
             <button
               type="button"
@@ -429,19 +429,17 @@ export function CommandDialog({
       <div className="px-3 sm:px-4 py-1.5 border-b border-zinc-800/90 bg-zinc-900/80 text-xs">
         {parsed.kind === 'empty' && (
           <div className="flex flex-wrap items-center justify-between gap-2 text-zinc-400">
-            <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
+            <div className="flex flex-wrap items-center gap-x-3 gap-y-0.5">
               <span className="text-teal-400 font-semibold inline-flex items-center gap-1">
                 <Terminal className="w-3.5 h-3.5" /> AMADEUS PRO
               </span>
-              <span><code className="font-mono text-zinc-200">5 2m all</code> พหุคูณ</span>
-              <span><code className="font-mono text-zinc-200">5 +10 1-5</code> เพิ่ม/ลด</span>
-              <span><code className="font-mono text-zinc-200">5 c</code> ล้างแถว</span>
-              <span><code className="font-mono text-zinc-200">t f1.8</code> สลับแท็บ</span>
+              <span><code className="font-mono text-zinc-200">5 2m all</code> สั่ง</span>
+              <span><code className="font-mono text-zinc-200">t f1.8</code> แท็บ</span>
               <span><code className="font-mono text-zinc-200">/ค้นหา</code> · <code className="font-mono text-zinc-200">f m</code></span>
-              <span><code className="font-mono text-zinc-200">?</code> โพยคำสั่ง</span>
+              <span><code className="font-mono text-zinc-200">?</code> โพย</span>
               {cmdHistory.length > 0 && (
-                <span className="hidden xl:inline-flex items-center gap-1 text-zinc-500">
-                  <History className="w-3 h-3" /> ↑/↓ ล่าสุด
+                <span className="hidden lg:inline-flex items-center gap-1 text-zinc-500">
+                  <History className="w-3 h-3" /> ↑/↓
                 </span>
               )}
             </div>
@@ -692,7 +690,7 @@ export function CommandDialog({
           onKeyDown={handleKeyDown}
           autoComplete="off"
           spellCheck={false}
-          placeholder="เช่น 5 2m all, 5 +10 1-5, 5 c, 1 12 all; 2 5 1-3, t f1.8, /milk, f m หรือพิมพ์ชื่อแล้วกด Tab"
+          placeholder="พิมพ์คำสั่ง หรือกด ? ดูโพยคำสั่งทั้งหมด (Esc เพื่อปิด)"
           className="flex-1 bg-transparent text-sm sm:text-base font-mono text-white placeholder:font-sans placeholder:text-zinc-500 focus:outline-none min-w-0"
         />
         <span className="hidden xl:inline text-[11px] text-zinc-500 shrink-0">

@@ -1,5 +1,14 @@
 # Changelog
 
+## [5.4.0] - 2026-12-24
+### Changed
+- **Amadeus Focus Mode (De-cluttered Workspace)**:
+  - **Auto-Focus Slim Bar**: Opening Command Mode (`⌘/Ctrl+K`) automatically collapses the top Template card and 12-button Toolbar into a single compact row with template pills, active filter chips, order totals, and a 1-click `แถบเครื่องมือ` override button (+~40% vertical table space).
+  - **Auto-Hide Quick-Action Column**: Hides the redundant `ด่วน` (`ทุกวัน` / `×`) column while in Command Mode to give `Qty` inputs more horizontal breathing room.
+  - **Smart Pagination**: Auto-hides the pagination footer whenever all items fit on 1 page (`totalPages <= 1`).
+  - **Streamlined Normal Toolbar**: Consolidates secondary tools (`Presets`, `Par Level`, `Snapshots`, `ค้นหาข้ามทุก Template`, `การ์ด/ตาราง`, `Compact`) into a single `เครื่องมือ ▾` dropdown menu.
+  - **Minimalist Terminal Hint**: Removes duplicate syntax copy from Command Bar status strip and placeholder (full cheatsheet remains 1 keystroke away via `?`).
+
 ## [5.3.0] - 2026-12-24
 ### Added
 - **Amadeus Pro Command Mode (4 Major Upgrades)**:

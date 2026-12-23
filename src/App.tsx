@@ -10,18 +10,29 @@ import { ToastContainer } from './components/Toast';
 import { UpdateBanner } from './components/UpdateBanner';
 import type { OrderPreset, OrderSnapshot, OrderTemplate, ParEntry, TabKey, ToastMessage, ToastType } from './types/order';
 import {
+  clearDraftDb,
+  loadDraftFromDb,
+  loadParMapFromDb,
+  loadPresetsFromDb,
+  loadSnapshotsFromDb,
+  migrateLegacyStorageIfNeeded,
+  saveDraftToDb,
+  saveParMapToDb,
+  savePresetsToDb,
+  saveSnapshotsToDb,
+} from './db/appDb';
+import { importOrderFiles } from './parsers/d365Parser';
+import {
   clearOriginalWorkbookCache,
   exportAllAsZipForD365FO,
   exportAllTemplatesXlsx,
   exportJsonBackup,
   exportOrderedCsv,
   exportSeparateTemplatesXlsx,
-  hydrateWorkbookCacheFromDb,
   exportTemplateXlsx,
-  importOrderFiles,
-} from './utils/excel';
+  hydrateWorkbookCacheFromDb,
+} from './parsers/exportPatcher';
 import { calcSuggestedQty, itemTotal, roundUpToMultiple } from './utils/orderMath';
-import { runPreFlightValidation } from './utils/validator';
 import {
   clearOrderState,
   loadJsonPref,
@@ -30,11 +41,10 @@ import {
   loadPresets,
   loadSnapshots,
   loadTheme,
-  saveSnapshots,
   saveJsonPref,
-  saveOrderState,
   saveTheme,
 } from './utils/storage';
+import { runPreFlightValidation } from './validators/preFlight';
 
 const MAX_HISTORY = 30;
 
@@ -47,6 +57,11 @@ export default function App() {
   const [activeTab, setActiveTab] = useState<TabKey>('matrix');
 
   const [dark, setDark] = useState<boolean>(() => loadTheme() === 'dark');
+  const [isOnline, setIsOnline] = useState<boolean>(() =>
+    typeof navigator !== 'undefined' ? navigator.onLine : true,
+  );
+  const [lastSavedAt, setLastSavedAt] = useState<string | null>(null);
+  const [dbReady, setDbReady] = useState<boolean>(false);
   const [compactMode, setCompactMode] = useState<boolean>(() => loadJsonPref('compact', false));
   const [colPrefs, setColPrefs] = useState<{ group: boolean; note: boolean }>(() =>
     loadJsonPref('cols', { group: true, note: true }),
@@ -68,6 +83,8 @@ export default function App() {
     open: boolean;
     title: string;
     message: string;
+    confirmLabel?: string;
+    cancelLabel?: string;
     onConfirm: () => void;
   }>({ open: false, title: '', message: '', onConfirm: () => {} });
 
@@ -90,8 +107,48 @@ export default function App() {
     }, 3200);
   }, []);
 
+  // Hydrate Dexie.js IndexedDB (and migrate legacy localStorage once)
   useEffect(() => {
-    void hydrateWorkbookCacheFromDb();
+    let active = true;
+    const boot = async () => {
+      await migrateLegacyStorageIfNeeded();
+      await hydrateWorkbookCacheFromDb();
+      const [draft, dbSnaps, dbPresets, dbPar] = await Promise.all([
+        loadDraftFromDb(),
+        loadSnapshotsFromDb(),
+        loadPresetsFromDb(),
+        loadParMapFromDb(),
+      ]);
+      if (!active) return;
+      if (draft) {
+        setTemplates(draft.templates);
+        setStoreCode(draft.storeCode);
+        setStoreName(draft.storeName);
+        setActiveTemplateId(draft.activeTemplateId);
+        setLastSavedAt(
+          new Date(draft.updatedAt).toLocaleTimeString('th-TH', { hour: '2-digit', minute: '2-digit' }),
+        );
+      }
+      if (dbSnaps.length > 0) setSnapshots(dbSnaps);
+      if (dbPresets.length > 0) setPresets(dbPresets);
+      if (dbPar) setParMap(dbPar);
+      setDbReady(true);
+    };
+    void boot();
+    return () => {
+      active = false;
+    };
+  }, []);
+
+  useEffect(() => {
+    const onOnline = () => setIsOnline(true);
+    const onOffline = () => setIsOnline(false);
+    window.addEventListener('online', onOnline);
+    window.addEventListener('offline', onOffline);
+    return () => {
+      window.removeEventListener('online', onOnline);
+      window.removeEventListener('offline', onOffline);
+    };
   }, []);
 
   useEffect(() => {
@@ -99,13 +156,17 @@ export default function App() {
     saveTheme(dark ? 'dark' : 'light');
   }, [dark]);
 
+  // Auto-save Draft into Dexie.js IndexedDB whenever order state changes
   useEffect(() => {
-    if (!hasData) return;
-    const ok = saveOrderState({ storeCode, storeName, activeTemplateId, templates });
-    if (!ok) {
-      addToast('ไม่สามารถบันทึกลงเบราว์เซอร์ได้ กรุณาสำรองไฟล์ JSON/Excel', 'warning');
-    }
-  }, [templates, storeCode, storeName, activeTemplateId, hasData, addToast]);
+    if (!dbReady || !hasData) return;
+    void saveDraftToDb({ storeCode, storeName, activeTemplateId, templates }).then((ts) => {
+      if (ts) {
+        setLastSavedAt(new Date(ts).toLocaleTimeString('th-TH', { hour: '2-digit', minute: '2-digit' }));
+      } else {
+        addToast('ไม่สามารถบันทึก Draft ลง IndexedDB ได้ กรุณาสำรองไฟล์ JSON/Excel', 'warning');
+      }
+    });
+  }, [dbReady, templates, storeCode, storeName, activeTemplateId, hasData, addToast]);
 
   const pushHistory = useCallback(() => {
     setUndoStack((prev) => [...prev.slice(-(MAX_HISTORY - 1)), JSON.parse(JSON.stringify(templates))]);
@@ -310,8 +371,10 @@ export default function App() {
     if (!activeTemplate) return;
     setConfirmState({
       open: true,
-      title: `ล้างจำนวนทั้งหมดใน ${activeTemplate.id}`,
-      message: 'ต้องการล้างตัวเลขสั่งซื้อทั้งหมดใน Template นี้ให้เป็น 0 ใช่หรือไม่? (กด Undo ย้อนกลับได้)',
+      title: `ล้างยอดสั่งซื้อทั้งหมดใน ${activeTemplate.id}?`,
+      message: 'ตัวเลขทั้งหมดจะถูกเปลี่ยนเป็น 0 แต่คุณยังกด Ctrl+Z เพื่อย้อนกลับได้',
+      confirmLabel: 'ล้างยอดเป็น 0',
+      cancelLabel: 'เก็บยอดเดิมไว้',
       onConfirm: () => {
         setConfirmState((c) => ({ ...c, open: false }));
         pushHistory();
@@ -341,7 +404,7 @@ export default function App() {
       ...presets,
     ];
     setPresets(next);
-    saveJsonPref('presets', next);
+    void savePresetsToDb(next);
     addToast(`บันทึกชุดสั่ง "${name}" แล้ว`, 'success');
   };
 
@@ -363,13 +426,13 @@ export default function App() {
   const handleDeletePreset = (id: string) => {
     const next = presets.filter((p) => p.id !== id);
     setPresets(next);
-    saveJsonPref('presets', next);
+    void savePresetsToDb(next);
   };
 
   const handleUpdatePar = (code: string, patch: Partial<ParEntry>) => {
     setParMap((prev) => {
       const next = { ...prev, [code]: { par: prev[code]?.par ?? 0, onHand: prev[code]?.onHand ?? 0, ...patch } };
-      saveJsonPref('par', next);
+      void saveParMapToDb(next);
       return next;
     });
   };
@@ -407,9 +470,10 @@ export default function App() {
       templates: JSON.parse(JSON.stringify(templates)),
     };
     const next = [snap, ...snapshots].slice(0, 5);
-    const ok = saveSnapshots(next);
     setSnapshots(next);
-    addToast(ok ? `บันทึก Snapshot "${label}" แล้ว` : 'พื้นที่จัดเก็บเต็ม กรุณาลบ Snapshot เก่า', ok ? 'success' : 'warning');
+    void saveSnapshotsToDb(next).then((ok) => {
+      addToast(ok ? `บันทึก Snapshot "${label}" แล้ว` : 'พื้นที่จัดเก็บ IndexedDB เต็ม กรุณาลบ Snapshot เก่า', ok ? 'success' : 'warning');
+    });
   };
 
   const handleRestoreSnapshot = (snap: OrderSnapshot) => {
@@ -421,7 +485,7 @@ export default function App() {
 
   const handleDeleteSnapshot = (id: string) => {
     const next = snapshots.filter((s) => s.id !== id);
-    saveSnapshots(next);
+    void saveSnapshotsToDb(next);
     setSnapshots(next);
   };
 
@@ -437,8 +501,10 @@ export default function App() {
     }
     setConfirmState({
       open: true,
-      title: 'ล้างข้อมูลทั้งหมด',
-      message: 'ต้องการล้างข้อมูลใบสั่งซื้อที่นำเข้าทั้งหมดและกลับสู่หน้าเปล่าใช่หรือไม่?',
+      title: 'ล้างข้อมูลใบสั่งซื้อทั้งหมด?',
+      message: 'ไฟล์ต้นฉบับและ Draft ในเครื่องจะถูกลบออกทั้งหมดเพื่อกลับสู่หน้าเริ่มต้น',
+      confirmLabel: 'ล้างข้อมูลทั้งหมด',
+      cancelLabel: 'เก็บข้อมูลไว้',
       onConfirm: () => {
         setConfirmState((c) => ({ ...c, open: false }));
         setTemplates([]);
@@ -448,7 +514,9 @@ export default function App() {
         setUndoStack([]);
         setRedoStack([]);
         clearOrderState();
+        void clearDraftDb();
         clearOriginalWorkbookCache();
+        setLastSavedAt(null);
         setActiveTab('matrix');
         addToast('ล้างข้อมูลทั้งหมดและกลับสู่หน้าเปล่าแล้ว', 'success');
       },
@@ -475,6 +543,8 @@ export default function App() {
         storeInfo={storeInfoText}
         hasData={hasData}
         dark={dark}
+        isOnline={isOnline}
+        lastSavedAt={lastSavedAt}
         onToggleTheme={() => setDark((d) => !d)}
         onOpenShortcuts={() => setShortcutsOpen(true)}
         onQuickExport={() => {
@@ -685,6 +755,8 @@ export default function App() {
         open={confirmState.open}
         title={confirmState.title}
         message={confirmState.message}
+        confirmLabel={confirmState.confirmLabel}
+        cancelLabel={confirmState.cancelLabel}
         onCancel={() => setConfirmState((c) => ({ ...c, open: false }))}
         onConfirm={confirmState.onConfirm}
       />

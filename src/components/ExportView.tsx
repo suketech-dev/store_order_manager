@@ -10,7 +10,7 @@ import {
   AlertTriangle,
 } from 'lucide-react';
 import type { OrderTemplate } from '../types/order';
-import { getOriginalWorkbookEntry } from '../utils/excel';
+import { getOriginalWorkbookEntry } from '../parsers/exportPatcher';
 import { itemTotal, sortTemplates } from '../utils/orderMath';
 
 interface ExportViewProps {

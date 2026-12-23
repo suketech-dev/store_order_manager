@@ -2,6 +2,7 @@ import { readFileSync, writeFileSync, mkdirSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { defineConfig } from 'vite';
 import react from '@vitejs/plugin-react';
+import { VitePWA } from 'vite-plugin-pwa';
 
 const pkg = JSON.parse(readFileSync(resolve(__dirname, 'package.json'), 'utf-8')) as { version: string };
 
@@ -21,7 +22,28 @@ function versionJsonPlugin() {
 }
 
 export default defineConfig({
-  plugins: [react(), versionJsonPlugin()],
+  plugins: [
+    react(),
+    versionJsonPlugin(),
+    VitePWA({
+      registerType: 'prompt',
+      injectRegister: null,
+      filename: 'sw.js',
+      manifest: false,
+      workbox: {
+        globPatterns: ['**/*.{js,css,html,svg,webmanifest}'],
+        navigateFallbackDenylist: [/^\/version\.json$/],
+        runtimeCaching: [
+          {
+            urlPattern: ({ url }) => url.pathname === '/version.json',
+            handler: 'NetworkOnly',
+          },
+        ],
+        cleanupOutdatedCaches: true,
+        clientsClaim: true,
+      },
+    }),
+  ],
   define: {
     __APP_VERSION__: JSON.stringify(pkg.version),
   },
@@ -33,6 +55,7 @@ export default defineConfig({
         manualChunks: {
           'vendor-react': ['react', 'react-dom'],
           'vendor-icons': ['lucide-react'],
+          'vendor-db': ['dexie'],
           'vendor-xlsx': ['xlsx'],
           'vendor-zip': ['jszip'],
           'vendor-charts': ['recharts'],

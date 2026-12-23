@@ -7,6 +7,7 @@ import {
   PackageCheck,
   Sun,
   Table2,
+  WifiOff,
 } from 'lucide-react';
 import type { TabKey } from '../types/order';
 
@@ -16,6 +17,8 @@ interface HeaderProps {
   storeInfo: string;
   hasData: boolean;
   dark: boolean;
+  isOnline: boolean;
+  lastSavedAt: string | null;
   onToggleTheme: () => void;
   onOpenShortcuts: () => void;
   onQuickExport: () => void;
@@ -33,6 +36,8 @@ export function Header({
   storeInfo,
   hasData,
   dark,
+  isOnline,
+  lastSavedAt,
   onToggleTheme,
   onOpenShortcuts,
   onQuickExport,
@@ -77,10 +82,17 @@ export function Header({
         </nav>
 
         <div className="flex items-center gap-1.5 sm:gap-2 shrink-0">
-          <span className="hidden lg:inline-flex items-center gap-1.5 text-xs font-medium px-2.5 py-1 rounded-full bg-emerald-50 dark:bg-emerald-950/50 text-emerald-700 dark:text-emerald-300 border border-emerald-200 dark:border-emerald-800">
-            <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse" />
-            บันทึกอัตโนมัติ
-          </span>
+          {isOnline ? (
+            <span className="hidden lg:inline-flex items-center gap-1.5 text-[11px] font-medium px-2.5 py-1 rounded-full bg-emerald-50 dark:bg-emerald-950/50 text-emerald-800 dark:text-emerald-300 border border-emerald-200 dark:border-emerald-800 tabular-nums">
+              <span className="w-1.5 h-1.5 rounded-full bg-emerald-500" />
+              {lastSavedAt ? `ออนไลน์ · บันทึกแล้ว ${lastSavedAt}` : 'ออนไลน์ · บันทึกอัตโนมัติ'}
+            </span>
+          ) : (
+            <span className="inline-flex items-center gap-1 text-[11px] font-medium px-2.5 py-1 rounded-full bg-amber-50 dark:bg-amber-950/60 text-amber-900 dark:text-amber-200 border border-amber-300 dark:border-amber-700">
+              <WifiOff className="w-3 h-3 shrink-0" />
+              <span className="hidden sm:inline">ออฟไลน์ · บันทึกในเครื่องแล้ว</span>
+            </span>
+          )}
           <button
             type="button"
             onClick={onOpenShortcuts}
@@ -106,7 +118,7 @@ export function Header({
             className="h-8 px-2.5 rounded-lg bg-gradient-to-r from-teal-700 to-emerald-700 hover:from-teal-800 hover:to-emerald-800 disabled:opacity-45 disabled:cursor-not-allowed text-white text-xs sm:text-sm font-medium transition flex items-center gap-1.5 shadow-sm whitespace-nowrap"
           >
             <Download className="w-4 h-4" />
-            <span className="hidden sm:inline">ส่งออก Excel</span>
+            <span className="hidden sm:inline">ส่งออก ExportSO</span>
           </button>
         </div>
       </div>

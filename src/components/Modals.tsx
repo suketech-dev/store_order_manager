@@ -2,18 +2,22 @@ import { AlertTriangle, Bookmark, Calculator, CheckCircle2, Clock, Download, His
 import { useState } from 'react';
 import type { OrderPreset, OrderSnapshot, OrderTemplate, ParEntry } from '../types/order';
 import { calcSuggestedQty } from '../utils/orderMath';
-import type { PreFlightReport } from '../utils/validator';
+import type { PreFlightReport } from '../validators/preFlight';
 
 export function ConfirmModal({
   open,
   title,
   message,
+  confirmLabel = 'ยืนยัน',
+  cancelLabel = 'ยกเลิก',
   onCancel,
   onConfirm,
 }: {
   open: boolean;
   title: string;
   message: string;
+  confirmLabel?: string;
+  cancelLabel?: string;
   onCancel: () => void;
   onConfirm: () => void;
 }) {
@@ -39,14 +43,14 @@ export function ConfirmModal({
             onClick={onCancel}
             className="px-4 py-2 rounded-xl border border-zinc-300 dark:border-slate-700 bg-white dark:bg-slate-900 hover:bg-zinc-100 dark:hover:bg-slate-800 text-sm font-medium"
           >
-            ยกเลิก
+            {cancelLabel}
           </button>
           <button
             type="button"
             onClick={onConfirm}
             className="px-4 py-2 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-sm font-medium"
           >
-            ยืนยัน
+            {confirmLabel}
           </button>
         </div>
       </div>
@@ -494,12 +498,18 @@ export function ExportSummaryModal({
           <button type="button" onClick={onClose} className="px-4 py-2 rounded-xl border border-zinc-300 dark:border-slate-700 text-sm font-medium">ยกเลิก</button>
           <button
             type="button"
+            disabled={!report.canExport}
             onClick={onConfirmExport}
-            className={`px-4 py-2 rounded-xl text-white text-sm font-medium inline-flex items-center gap-1.5 ${
-              report.overallStatus === 'fail' ? 'bg-rose-600 hover:bg-rose-700' : 'bg-teal-700 hover:bg-teal-800'
+            className={`px-4 py-2 rounded-xl text-white text-sm font-medium inline-flex items-center gap-1.5 transition ${
+              !report.canExport
+                ? 'bg-zinc-400 dark:bg-slate-700 cursor-not-allowed'
+                : 'bg-teal-700 hover:bg-teal-800'
             }`}
           >
-            <Download className="w-4 h-4" /> {confirmLabel}
+            <Download className="w-4 h-4" />{' '}
+            {!report.canExport
+              ? `แก้ไขให้ครบก่อนส่งออก (พบ ${report.failCount} จุด)`
+              : confirmLabel}
           </button>
         </div>
       </div>

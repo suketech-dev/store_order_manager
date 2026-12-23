@@ -1,5 +1,12 @@
 # Changelog
 
+## [5.0.0] - 2026-12-24
+### Added & Refactored
+- **Dexie.js IndexedDB Architecture (`src/db/appDb.ts`):** ย้าย Draft ใบสั่งซื้อ, Snapshots, Presets, Par Level และไฟล์ `.xlsx` ต้นฉบับจาก D365FO เข้า IndexedDB (`exportso_d365_db_v5`) พร้อม migration อัตโนมัติจาก `localStorage` เดิม (ไม่กระทบข้อมูลค้าง)
+- **Clean Architecture Separation:** แยกโค้ดออกจาก `components/` และ `utils/` เป็น `src/parsers/` (`d365Parser.ts`, `exportPatcher.ts`) และ `src/validators/` (`cellRules.ts`, `preFlight.ts`) โดยคงกฎ **D365FO Strict Template Lock** แก้ได้เฉพาะ `Qty` และส่งออก `.xlsx` ตามชื่อไฟล์ต้นฉบับ
+- **PWA Offline ด้วย `vite-plugin-pwa` (Workbox):** แทนที่ `public/sw.js` แบบเขียนมือด้วย Workbox อัตโนมัติ (ตั้งค่า `NetworkOnly` สำหรับ `/version.json`) และแยก chunk `vendor-db` สำหรับ `dexie`
+- **Hard Lock Export & UX Copy:** ล็อกปุ่มยืนยันส่งออกใน `ExportSummaryModal` เมื่อพบข้อผิดพลาดระดับ `fail` พร้อมแสดงจำนวนจุดที่ต้องแก้, เพิ่ม **Live Online / Offline + Auto-save timestamp badge** ใน `Header.tsx`, ปรับ Empty State และ Action-labeled Confirm Dialog (`ล้างยอดเป็น 0` / `เก็บยอดเดิมไว้`)
+
 ## [4.2.1] - 2026-12-24
 ### Fixed
 - ปรับสีแถบสรุปท้ายตาราง (`<tfoot>` "รวมตามตัวกรอง") ใน `src/components/MatrixView.tsx` จากสีดำตัดเหลือง (`bg-zinc-900` / `text-amber-300`) เป็นโทน teal อ่อนที่เข้ากับธีมแอปทั้งโหมดสว่าง (`bg-teal-50` / `border-teal-200`) และโหมดมืด (`dark:bg-[#13202a]` / `dark:border-teal-800`) พร้อมพื้นหลังทึบทุกเซลล์ป้องกันตัวเลขซ้อนตอนเลื่อนตาราง

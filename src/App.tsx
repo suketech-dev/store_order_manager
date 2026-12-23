@@ -595,7 +595,7 @@ export default function App() {
   };
 
   return (
-    <div className="h-screen flex flex-col overflow-hidden">
+    <div className="h-[100dvh] flex flex-col overflow-hidden print:h-auto print:overflow-visible">
       <input
         ref={fileInputRef}
         type="file"
@@ -624,7 +624,7 @@ export default function App() {
         }}
       />
 
-      <main className="flex-1 min-h-0 w-full px-2 sm:px-3 py-1.5 flex flex-col overflow-y-auto">
+      <main className="flex-1 min-h-0 w-full px-2 sm:px-3 py-1.5 flex flex-col overflow-y-auto print:h-auto print:overflow-visible">
         {activeTab === 'matrix' &&
           (!hasData || !activeTemplate ? (
             <EmptyState

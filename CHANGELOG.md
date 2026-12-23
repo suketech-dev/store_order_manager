@@ -1,5 +1,12 @@
 # Changelog
 
+## [5.1.2] - 2026-12-24
+### Fixed (Layout & Responsive)
+- **รองรับ `100dvh` และโหมดพิมพ์ (`App.tsx`, `Header.tsx`):** เปลี่ยนคอนเทนเนอร์หลักจาก `h-screen overflow-hidden` เป็น `h-[100dvh] print:h-auto print:overflow-visible` และเพิ่ม `print:static` ให้ Header แก้ปัญหาแถบ Pagination ถูกบังบน Safari มือถือ/iPad และแก้ปัญหาหน้าพิมพ์ Dashboard ถูกตัดเหลือ 1 หน้าจอ
+- **แก้คอลัมน์ Sticky ด้านขวา (`รวม`) ทับปุ่ม `ด่วน` (`MatrixView.tsx`):** ย้ายคอลัมน์ `ด่วน` มาไว้ก่อนคอลัมน์ `รวม` ทั้ง `thead`, `tbody`, `tfoot` เพื่อให้ `รวม` (`right: 0`) เป็นคอลัมน์ขวาสุดจริงไม่ทับปุ่มตอนเลื่อนแนวนอน
+- **พื้นหลังทึบให้เซลล์ Sticky ทุกสถานะ (`MatrixView.tsx`, `index.css`):** กำหนดสีพื้นหลังทึบให้ `.sticky-col-1`, `.sticky-col-2`, `.sticky-col-right` ทั้งแถวปกติ, แถวโฟกัส และแถวเตือน Multiple (ทั้ง Light/Dark Mode) กันตัวเลขซ้อนทะลุตอนเลื่อนตาราง
+- **Toolbar หน้าตารางไม่อึดอัดบนโน้ตบุ๊ก 1280–1440px (`MatrixView.tsx`):** เปลี่ยน breakpoint แถวเดียวจาก `xl:flex-nowrap` เป็น `2xl:flex-nowrap` เพื่อไม่ให้ปุ่มด้านขวาล้นขอบจอ
+
 ## [5.1.1] - 2026-12-24
 ### Fixed & Improved (Cryptic Command Mode)
 - **รองรับแป้นภาษาไทยเต็มรูปแบบใน Cryptic Mode (`src/domain/keyboard.ts`, `src/components/CommandDialog.tsx`, `src/domain/commandParser.ts`):** เพิ่ม `codeToCrypticChar` แปลงปุ่มตัวเลข `0–9`, ตัวอักษร `a–z`, ลูกน้ำ `,` และขีด `-` เป็น ASCII อัตโนมัติขณะพิมพ์โดยไม่ต้องสลับภาษา พร้อม fallback สำหรับอักษรแป้นไทย (`ป` → `x`, `ฟสส` → `all`, `ม` → `,`, `ข` → `-`) กรณีวางข้อความหรือพิมพ์จากมือถือ

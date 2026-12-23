@@ -94,7 +94,7 @@ tbody tr:has(.note-input:focus) {
 
 html.dark tbody tr:has(.qty-input:focus),
 html.dark tbody tr:has(.note-input:focus) {
-  background-color: rgba(20, 184, 166, 0.12) !important;
+  background-color: #13262e !important;
 }
 
 .sticky-col-1 { position: sticky; left: 0; z-index: 10; background: inherit; }

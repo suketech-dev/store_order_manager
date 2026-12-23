@@ -379,8 +379,8 @@ export function MatrixView({
       )}
 
       {/* Toolbar */}
-      <div className="bg-white dark:bg-[#131b26] border border-zinc-200 dark:border-slate-800 rounded-xl px-2.5 py-1.5 shadow-soft shrink-0 flex flex-wrap xl:flex-nowrap items-center gap-1.5 justify-between">
-        <div className="flex flex-wrap xl:flex-nowrap items-center gap-2 flex-1 min-w-0">
+      <div className="bg-white dark:bg-[#131b26] border border-zinc-200 dark:border-slate-800 rounded-xl px-2.5 py-1.5 shadow-soft shrink-0 flex flex-wrap 2xl:flex-nowrap items-center gap-1.5 justify-between">
+        <div className="flex flex-wrap 2xl:flex-nowrap items-center gap-2 flex-1 min-w-0">
           <div className="relative flex-1 min-w-[180px] max-w-[280px]">
             <Search className="w-3.5 h-3.5 text-zinc-400 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
             <input
@@ -616,8 +616,8 @@ export function MatrixView({
                     </span>
                   </th>
                 ))}
-                <th className="sticky-col-right bg-zinc-100 dark:bg-slate-800 px-2 py-1.5" />
                 <th className="px-2 py-1.5" />
+                <th className="sticky-col-right bg-zinc-100 dark:bg-slate-800 px-2 py-1.5" />
               </tr>
               <tr className="bg-zinc-50 dark:bg-slate-900 text-[11px] font-semibold text-zinc-700 dark:text-zinc-200">
                 <th className="sticky-col-1 bg-zinc-50 dark:bg-slate-900 px-1.5 py-1.5 text-center w-[44px]">Line</th>
@@ -654,8 +654,8 @@ export function MatrixView({
                     </th>
                   );
                 })}
-                <th className="sticky-col-right bg-zinc-50 dark:bg-slate-900 px-3 py-2 text-right border-l border-zinc-200 dark:border-slate-700">รวม</th>
                 <th className="px-2 py-2 text-center">ด่วน</th>
+                <th className="sticky-col-right bg-zinc-50 dark:bg-slate-900 px-3 py-2 text-right border-l border-zinc-200 dark:border-slate-700">รวม</th>
               </tr>
             </thead>
             <tbody className="divide-y divide-zinc-100 dark:divide-slate-800/80">
@@ -663,21 +663,26 @@ export function MatrixView({
                 const total = itemTotal(it);
                 const bad = itemHasInvalidMult(it);
                 const isActiveRow = activeCell.row === rowIdx;
+                const stickyBg = isActiveRow
+                  ? 'bg-teal-50 dark:bg-[#13262e]'
+                  : bad
+                    ? 'bg-amber-50 dark:bg-[#241e13]'
+                    : 'bg-white dark:bg-[#131b26]';
                 return (
                   <tr
                     key={`${tpl.id}-${it.c}`}
                     className={`transition-colors ${
                       isActiveRow
-                        ? 'bg-teal-50/55 dark:bg-teal-950/25'
+                        ? 'bg-teal-50 dark:bg-[#13262e]'
                         : bad
-                        ? 'bg-amber-50/40 dark:bg-amber-950/10'
+                        ? 'bg-amber-50 dark:bg-[#241e13]'
                         : 'bg-white dark:bg-[#131b26] hover:bg-zinc-50 dark:hover:bg-slate-800/40'
                     }`}
                   >
-                    <td className={`sticky-col-1 px-1.5 py-1 text-center text-[11px] tabular-nums ${isActiveRow ? 'bg-teal-50 dark:bg-[#13262e] text-teal-700 dark:text-teal-300 font-semibold' : 'text-zinc-400'}`}>
+                    <td className={`sticky-col-1 px-1.5 py-1 text-center text-[11px] tabular-nums ${stickyBg} ${isActiveRow ? 'text-teal-700 dark:text-teal-300 font-semibold' : 'text-zinc-400'}`}>
                       {it.l}
                     </td>
-                    <td className={`sticky-col-2 px-2.5 py-1 min-w-[200px] ${isActiveRow ? 'bg-teal-50 dark:bg-[#13262e]' : ''}`}>
+                    <td className={`sticky-col-2 px-2.5 py-1 min-w-[200px] ${stickyBg}`}>
                       <div className="flex items-center gap-1.5">
                         {isGlobal && (
                           <span className="text-[10px] font-semibold px-1.5 py-0.5 rounded bg-sky-100 dark:bg-sky-900/50 text-sky-800 dark:text-sky-300">
@@ -729,9 +734,6 @@ export function MatrixView({
                         </td>
                       );
                     })}
-                    <td className={`sticky-col-right px-3 py-2 text-right tabular-nums font-bold border-l border-zinc-200 dark:border-slate-700 ${isActiveRow ? 'bg-teal-50 dark:bg-[#13262e]' : ''} ${total > 0 ? 'text-teal-700 dark:text-teal-400' : 'text-zinc-300 dark:text-slate-600'}`}>
-                      {total.toLocaleString()}
-                    </td>
                     <td className="px-2 py-2 text-center whitespace-nowrap">
                       <button type="button" onClick={() => onFillRowWeek(tpl.id, it.c)} title="เติมยอดวันแรกให้ครบสัปดาห์" className="text-[11px] px-1.5 py-0.5 rounded bg-zinc-100 dark:bg-slate-800 hover:bg-teal-100 dark:hover:bg-teal-900/50 text-zinc-700 dark:text-zinc-300 mr-1">
                         ทุกวัน
@@ -739,6 +741,9 @@ export function MatrixView({
                       <button type="button" onClick={() => onClearRow(tpl.id, it.c)} title="ล้างแถวนี้" className="text-[11px] px-1.5 py-0.5 rounded bg-zinc-100 dark:bg-slate-800 hover:bg-rose-100 dark:hover:bg-rose-950/50 text-rose-600">
                         ×
                       </button>
+                    </td>
+                    <td className={`sticky-col-right px-3 py-2 text-right tabular-nums font-bold border-l border-zinc-200 dark:border-slate-700 ${stickyBg} ${total > 0 ? 'text-teal-700 dark:text-teal-400' : 'text-zinc-300 dark:text-slate-600'}`}>
+                      {total.toLocaleString()}
                     </td>
                   </tr>
                 );
@@ -761,10 +766,10 @@ export function MatrixView({
                 {footerTotals.byDay.map((v, idx) => (
                   <td key={idx} className="bg-teal-50 dark:bg-[#13202a] px-2 py-2.5 text-right tabular-nums text-teal-900 dark:text-teal-100">{v.toLocaleString()}</td>
                 ))}
+                <td className="bg-teal-50 dark:bg-[#13202a]" />
                 <td className="sticky-col-right bg-teal-100 dark:bg-teal-950 px-3 py-2.5 text-right tabular-nums border-l border-teal-200 dark:border-teal-800 text-teal-900 dark:text-teal-300 text-sm font-bold">
                   {footerTotals.grand.toLocaleString()}
                 </td>
-                <td className="bg-teal-50 dark:bg-[#13202a]" />
               </tr>
             </tfoot>
           </table>

@@ -43,7 +43,7 @@ export function Header({
   onQuickExport,
 }: HeaderProps) {
   return (
-    <header className="bg-white/85 dark:bg-[#111822]/90 backdrop-blur-md border-b border-zinc-200/80 dark:border-slate-800 sticky top-0 z-30">
+    <header className="bg-white/85 dark:bg-[#111822]/90 backdrop-blur-md border-b border-zinc-200/80 dark:border-slate-800 sticky top-0 z-30 print:static">
       <div className="w-full px-2.5 sm:px-3.5 py-1.5 flex items-center justify-between gap-2">
         <div className="flex items-center gap-3 min-w-0">
           <div className="w-8 h-8 rounded-lg bg-gradient-to-br from-teal-600 to-emerald-600 text-white flex items-center justify-center shrink-0 shadow-sm ring-1 ring-teal-500/20">

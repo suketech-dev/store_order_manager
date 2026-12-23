@@ -1,6 +1,6 @@
 import { UploadCloud } from 'lucide-react';
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { DashboardView } from './components/DashboardView';
+import { Suspense, lazy, useCallback, useEffect, useMemo, useRef, useState } from 'react';
+const DashboardView = lazy(() => import('./components/DashboardView').then((m) => ({ default: m.DashboardView })));
 import { EmptyState } from './components/EmptyState';
 import { ExportView } from './components/ExportView';
 import { Header } from './components/Header';
@@ -522,13 +522,21 @@ export default function App() {
           ))}
 
         {activeTab === 'dashboard' && (
-          <DashboardView
-            templates={templates}
-            onJumpToTemplate={(tplId) => {
-              setActiveTemplateId(tplId);
-              setActiveTab('matrix');
-            }}
-          />
+          <Suspense
+            fallback={
+              <div className="flex-1 flex items-center justify-center py-20 text-sm text-zinc-500 dark:text-slate-400">
+                กำลังโหลดแดชบอร์ด...
+              </div>
+            }
+          >
+            <DashboardView
+              templates={templates}
+              onJumpToTemplate={(tplId) => {
+                setActiveTemplateId(tplId);
+                setActiveTab('matrix');
+              }}
+            />
+          </Suspense>
         )}
 
         {activeTab === 'export' && (

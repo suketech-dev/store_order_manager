@@ -287,10 +287,13 @@ export function ParModal({
 }) {
   const [search, setSearch] = useState('');
   const [dayIdx, setDayIdx] = useState(0);
+  const [showAll, setShowAll] = useState(false);
   if (!open || !template) return null;
 
   const q = search.trim().toLowerCase();
-  const rows = template.items.filter((it) => !q || `${it.c} ${it.d}`.toLowerCase().includes(q)).slice(0, 80);
+  const matched = template.items.filter((it) => !q || `${it.c} ${it.d}`.toLowerCase().includes(q));
+  const rows = showAll || q ? matched : matched.slice(0, 80);
+  const hasMore = !showAll && !q && matched.length > rows.length;
 
   return (
     <div role="dialog" aria-modal="true" className="fixed inset-0 z-50 flex items-center justify-center bg-zinc-900/50 backdrop-blur-sm p-4" onClick={onClose}>
@@ -351,11 +354,34 @@ export function ParModal({
             </tbody>
           </table>
         </div>
-        <div className="px-5 py-3 bg-zinc-50 dark:bg-slate-900/60 border-t border-zinc-200 dark:border-slate-800 flex justify-end gap-2">
-          <button type="button" onClick={onClose} className="px-4 py-2 rounded-xl border border-zinc-300 dark:border-slate-700 text-sm font-medium">ยกเลิก</button>
-          <button type="button" onClick={() => onApplyPar(dayIdx)} className="px-4 py-2 rounded-xl bg-teal-700 hover:bg-teal-800 text-white text-sm font-medium">
-            นำยอดแนะนำลงตาราง
-          </button>
+        <div className="px-5 py-3 bg-zinc-50 dark:bg-slate-900/60 border-t border-zinc-200 dark:border-slate-800 flex flex-wrap items-center justify-between gap-2">
+          <div className="flex items-center gap-2 text-xs text-zinc-500 dark:text-slate-400 tabular-nums">
+            <span>แสดง {rows.length} / {matched.length} รายการ</span>
+            {hasMore && (
+              <button
+                type="button"
+                onClick={() => setShowAll(true)}
+                className="px-2.5 py-1 rounded-lg border border-teal-300 dark:border-teal-700 bg-teal-50 dark:bg-teal-950/40 text-teal-800 dark:text-teal-300 font-medium hover:bg-teal-100"
+              >
+                แสดงทั้งหมด ({matched.length})
+              </button>
+            )}
+            {showAll && matched.length > 80 && !q && (
+              <button
+                type="button"
+                onClick={() => setShowAll(false)}
+                className="px-2.5 py-1 rounded-lg border border-zinc-300 dark:border-slate-700 text-zinc-600 dark:text-slate-300 font-medium"
+              >
+                ย่อเหลือ 80 รายการ
+              </button>
+            )}
+          </div>
+          <div className="flex items-center gap-2">
+            <button type="button" onClick={onClose} className="px-4 py-2 rounded-xl border border-zinc-300 dark:border-slate-700 text-sm font-medium">ยกเลิก</button>
+            <button type="button" onClick={() => onApplyPar(dayIdx)} className="px-4 py-2 rounded-xl bg-teal-700 hover:bg-teal-800 text-white text-sm font-medium">
+              นำยอดแนะนำลงตาราง
+            </button>
+          </div>
         </div>
       </div>
     </div>

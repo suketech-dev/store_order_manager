@@ -245,13 +245,6 @@ export default function App() {
     }));
   };
 
-  const handleUpdateSoNumber = (tplId: string, dayIdx: number, so: string) => {
-    mutateTemplate(tplId, (tpl) => ({
-      ...tpl,
-      days: tpl.days.map((d, i) => (i === dayIdx ? { ...d, so } : d)),
-    }));
-  };
-
   const handleCopyPrevDay = (tplId: string, dayIdx: number) => {
     if (dayIdx <= 0) return;
     pushHistory();
@@ -471,7 +464,7 @@ export default function App() {
         }}
       />
 
-      <main className="flex-1 min-h-0 w-full px-3 sm:px-5 py-3 flex flex-col overflow-y-auto">
+      <main className="flex-1 min-h-0 w-full px-2 sm:px-3 py-1.5 flex flex-col overflow-y-auto">
         {activeTab === 'matrix' &&
           (!hasData || !activeTemplate ? (
             <EmptyState
@@ -521,7 +514,6 @@ export default function App() {
               onOpenPar={() => setParOpen(true)}
               onUpdateQty={handleUpdateQty}
               onUpdateNote={handleUpdateNote}
-              onUpdateSoNumber={handleUpdateSoNumber}
               onCopyPrevDay={handleCopyPrevDay}
               onFillRowWeek={handleFillRowWeek}
               onClearRow={handleClearRow}

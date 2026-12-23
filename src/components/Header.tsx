@@ -41,9 +41,9 @@ export function Header({
 }: HeaderProps) {
   return (
     <header className="bg-white/85 dark:bg-[#111822]/90 backdrop-blur-md border-b border-zinc-200/80 dark:border-slate-800 sticky top-0 z-30">
-      <div className="w-full px-3 sm:px-5 py-2 flex items-center justify-between gap-3">
+      <div className="w-full px-2.5 sm:px-3.5 py-1.5 flex items-center justify-between gap-2">
         <div className="flex items-center gap-3 min-w-0">
-          <div className="w-9 h-9 rounded-xl bg-gradient-to-br from-teal-600 to-emerald-600 text-white flex items-center justify-center shrink-0 shadow-sm ring-1 ring-teal-500/20">
+          <div className="w-8 h-8 rounded-lg bg-gradient-to-br from-teal-600 to-emerald-600 text-white flex items-center justify-center shrink-0 shadow-sm ring-1 ring-teal-500/20">
             <PackageCheck className="w-5 h-5" />
           </div>
           <div className="min-w-0">
@@ -65,7 +65,7 @@ export function Header({
                 key={key}
                 type="button"
                 onClick={() => onChangeTab(key)}
-                className={`px-3.5 py-1.5 rounded-lg text-sm font-medium transition flex items-center gap-1.5 whitespace-nowrap ${
+                className={`px-3 py-1 rounded-lg text-xs font-medium transition flex items-center gap-1.5 whitespace-nowrap ${
                   active
                     ? 'bg-white dark:bg-teal-700 text-teal-800 dark:text-white shadow-sm'
                     : 'text-zinc-600 dark:text-slate-300 hover:text-zinc-900 dark:hover:text-white'
@@ -88,7 +88,7 @@ export function Header({
             onClick={onOpenShortcuts}
             aria-label="ดูคีย์ลัดทั้งหมด"
             title="คีย์ลัด (?)"
-            className="w-9 h-9 rounded-lg border border-zinc-200 dark:border-slate-700 bg-white dark:bg-slate-900 hover:bg-zinc-50 dark:hover:bg-slate-800 text-zinc-600 dark:text-slate-300 inline-flex items-center justify-center transition"
+            className="w-8 h-8 rounded-lg border border-zinc-200 dark:border-slate-700 bg-white dark:bg-slate-900 hover:bg-zinc-50 dark:hover:bg-slate-800 text-zinc-600 dark:text-slate-300 inline-flex items-center justify-center transition"
           >
             <Keyboard className="w-4 h-4" />
           </button>
@@ -97,7 +97,7 @@ export function Header({
             onClick={onToggleTheme}
             aria-label="สลับโหมดสว่างหรือมืด"
             title="สลับ Dark / Light Mode"
-            className="w-9 h-9 rounded-lg border border-zinc-200 dark:border-slate-700 bg-white dark:bg-slate-900 hover:bg-zinc-50 dark:hover:bg-slate-800 text-zinc-600 dark:text-slate-300 inline-flex items-center justify-center transition"
+            className="w-8 h-8 rounded-lg border border-zinc-200 dark:border-slate-700 bg-white dark:bg-slate-900 hover:bg-zinc-50 dark:hover:bg-slate-800 text-zinc-600 dark:text-slate-300 inline-flex items-center justify-center transition"
           >
             {dark ? <Sun className="w-4 h-4" /> : <Moon className="w-4 h-4" />}
           </button>
@@ -105,7 +105,7 @@ export function Header({
             type="button"
             disabled={!hasData}
             onClick={onQuickExport}
-            className="h-9 px-3 rounded-lg bg-gradient-to-r from-teal-700 to-emerald-700 hover:from-teal-800 hover:to-emerald-800 disabled:opacity-45 disabled:cursor-not-allowed text-white text-xs sm:text-sm font-medium transition flex items-center gap-1.5 shadow-sm whitespace-nowrap"
+            className="h-8 px-2.5 rounded-lg bg-gradient-to-r from-teal-700 to-emerald-700 hover:from-teal-800 hover:to-emerald-800 disabled:opacity-45 disabled:cursor-not-allowed text-white text-xs sm:text-sm font-medium transition flex items-center gap-1.5 shadow-sm whitespace-nowrap"
           >
             <Download className="w-4 h-4" />
             <span className="hidden sm:inline">ส่งออก Excel</span>

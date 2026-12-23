@@ -37,7 +37,6 @@ interface MatrixViewProps {
   onOpenPar: () => void;
   onUpdateQty: (tplId: string, skuCode: string, dayIdx: number, val: number) => void;
   onUpdateNote: (tplId: string, skuCode: string, note: string) => void;
-  onUpdateSoNumber: (tplId: string, dayIdx: number, so: string) => void;
   onCopyPrevDay: (tplId: string, dayIdx: number) => void;
   onFillRowWeek: (tplId: string, skuCode: string) => void;
   onClearRow: (tplId: string, skuCode: string) => void;
@@ -65,7 +64,6 @@ export function MatrixView({
   onOpenPar,
   onUpdateQty,
   onUpdateNote,
-  onUpdateSoNumber,
   onCopyPrevDay,
   onFillRowWeek,
   onClearRow,
@@ -161,10 +159,10 @@ export function MatrixView({
   };
 
   return (
-    <div className="flex-1 min-h-0 flex flex-col gap-2.5 view-animate">
+    <div className="flex-1 min-h-0 flex flex-col gap-1.5 view-animate">
       {!compactMode && (
-        <div className="bg-white dark:bg-[#131b26] border border-zinc-200 dark:border-slate-800 rounded-2xl px-3.5 py-2.5 shadow-soft shrink-0">
-          <div className="flex flex-wrap items-center justify-between gap-2 mb-2">
+        <div className="bg-white dark:bg-[#131b26] border border-zinc-200 dark:border-slate-800 rounded-xl px-2.5 py-1.5 shadow-soft shrink-0">
+          <div className="flex flex-wrap items-center justify-between gap-2 mb-1">
             <div className="text-xs font-semibold uppercase tracking-wider text-zinc-500 dark:text-slate-400 flex items-center gap-1.5">
               <Layers className="w-3.5 h-3.5" /> เลือก Template (ExportSO)
             </div>
@@ -187,7 +185,7 @@ export function MatrixView({
                       setGroupFilter('');
                       setPage(1);
                     }}
-                    className={`px-3 py-1.5 rounded-xl border text-xs sm:text-sm font-medium transition flex items-center gap-2 ${
+                    className={`px-2.5 py-1 rounded-lg border text-xs font-medium transition flex items-center gap-1.5 ${
                       active
                         ? 'bg-teal-700 text-white border-teal-700 shadow-sm'
                         : 'bg-zinc-50 dark:bg-slate-900 hover:bg-zinc-100 dark:hover:bg-slate-800 text-zinc-800 dark:text-zinc-200 border-zinc-200 dark:border-slate-700'
@@ -235,7 +233,7 @@ export function MatrixView({
       )}
 
       {/* Toolbar */}
-      <div className="bg-white dark:bg-[#131b26] border border-zinc-200 dark:border-slate-800 rounded-2xl px-3 py-2 shadow-soft shrink-0 flex flex-wrap xl:flex-nowrap items-center gap-2 justify-between">
+      <div className="bg-white dark:bg-[#131b26] border border-zinc-200 dark:border-slate-800 rounded-xl px-2.5 py-1.5 shadow-soft shrink-0 flex flex-wrap xl:flex-nowrap items-center gap-1.5 justify-between">
         <div className="flex flex-wrap xl:flex-nowrap items-center gap-2 flex-1 min-w-0">
           <div className="relative flex-1 min-w-[180px] max-w-[280px]">
             <Search className="w-3.5 h-3.5 text-zinc-400 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
@@ -304,33 +302,32 @@ export function MatrixView({
       </div>
 
       {/* Table */}
-      <div className="flex-1 min-h-[260px] flex flex-col bg-white dark:bg-[#131b26] border border-zinc-200 dark:border-slate-800 rounded-2xl shadow-soft overflow-hidden">
+      <div className="flex-1 min-h-[260px] flex flex-col bg-white dark:bg-[#131b26] border border-zinc-200 dark:border-slate-800 rounded-xl shadow-soft overflow-hidden">
         <div className="flex-1 min-h-0 overflow-auto scrollbar-thin">
           <table className="w-full text-sm border-collapse min-w-[960px]">
             <thead className="sticky top-0 z-20 bg-zinc-50 dark:bg-slate-900 border-b border-zinc-200 dark:border-slate-800">
-              <tr className="bg-zinc-100/80 dark:bg-slate-800/70 text-[11px] text-zinc-500 dark:text-slate-400 border-b border-zinc-200 dark:border-slate-700">
-                <th className="sticky-col-1 px-2 py-1.5 text-center w-[52px]">#</th>
-                <th className="sticky-col-2 px-3 py-1.5 text-left min-w-[230px]">SO Number →</th>
+              <tr className="bg-zinc-100 dark:bg-slate-800 text-[11px] text-zinc-500 dark:text-slate-400 border-b border-zinc-200 dark:border-slate-700">
+                <th className="sticky-col-1 bg-zinc-100 dark:bg-slate-800 px-1.5 py-1 text-center w-[44px]">#</th>
+                <th className="sticky-col-2 bg-zinc-100 dark:bg-slate-800 px-2.5 py-1 text-left min-w-[200px]">SO Number →</th>
                 {showGroup && <th className="px-2 py-1.5" />}
                 {showNote && <th className="px-2 py-1.5" />}
                 <th className="px-2 py-1.5" />
                 {headerTpl.days.map((d, idx) => (
                   <th key={idx} className="px-1.5 py-1 text-center">
-                    <input
-                      type="text"
-                      value={d.so}
-                      disabled={isGlobal}
-                      onChange={(e) => onUpdateSoNumber(headerTpl.id, idx, e.target.value)}
-                      className="w-[74px] text-center text-[10px] font-mono bg-white/80 dark:bg-slate-900 border border-zinc-200 dark:border-slate-700 rounded px-1 py-0.5 disabled:opacity-60"
-                    />
+                    <span
+                      title="SO Number ถูกล็อกไม่ให้แก้ไข"
+                      className="inline-block w-[78px] truncate text-center text-[10px] font-mono text-zinc-600 dark:text-slate-300 bg-zinc-200/60 dark:bg-slate-900/70 border border-zinc-200 dark:border-slate-700 rounded px-1.5 py-0.5 select-all cursor-default"
+                    >
+                      {d.so || '—'}
+                    </span>
                   </th>
                 ))}
                 <th className="sticky-col-right bg-zinc-100 dark:bg-slate-800 px-2 py-1.5" />
                 <th className="px-2 py-1.5" />
               </tr>
-              <tr className="text-xs font-semibold text-zinc-700 dark:text-zinc-200">
-                <th className="sticky-col-1 px-2 py-2 text-center w-[52px]">Line</th>
-                <th className="sticky-col-2 px-3 py-2 text-left min-w-[230px]">รหัส / ชื่อสินค้า</th>
+              <tr className="bg-zinc-50 dark:bg-slate-900 text-[11px] font-semibold text-zinc-700 dark:text-zinc-200">
+                <th className="sticky-col-1 bg-zinc-50 dark:bg-slate-900 px-1.5 py-1.5 text-center w-[44px]">Line</th>
+                <th className="sticky-col-2 bg-zinc-50 dark:bg-slate-900 px-2.5 py-1.5 text-left min-w-[200px]">รหัส / ชื่อสินค้า</th>
                 {showGroup && <th className="px-2 py-2 text-left">Group</th>}
                 {showNote && <th className="px-2 py-2 text-left min-w-[140px]">Promo / Note</th>}
                 <th className="px-2 py-2 text-right">Mult</th>
@@ -364,8 +361,8 @@ export function MatrixView({
                     key={`${tpl.id}-${it.c}`}
                     className={`bg-white dark:bg-[#131b26] hover:bg-zinc-50 dark:hover:bg-slate-800/40 ${bad ? 'bg-amber-50/40 dark:bg-amber-950/10' : ''}`}
                   >
-                    <td className="sticky-col-1 px-2 py-2 text-center text-xs text-zinc-400 tabular-nums">{it.l}</td>
-                    <td className="sticky-col-2 px-3 py-2 min-w-[230px]">
+                    <td className="sticky-col-1 px-1.5 py-1 text-center text-[11px] text-zinc-400 tabular-nums">{it.l}</td>
+                    <td className="sticky-col-2 px-2.5 py-1 min-w-[200px]">
                       <div className="flex items-center gap-1.5">
                         {isGlobal && (
                           <span className="text-[10px] font-semibold px-1.5 py-0.5 rounded bg-sky-100 dark:bg-sky-900/50 text-sky-800 dark:text-sky-300">
@@ -385,7 +382,7 @@ export function MatrixView({
                           value={it.n}
                           placeholder="หมายเหตุ..."
                           onChange={(e) => onUpdateNote(tpl.id, it.c, e.target.value)}
-                          className="note-input w-full text-[11px] px-2 py-1 rounded border border-zinc-200 dark:border-slate-700 bg-white dark:bg-slate-900 focus:outline-none focus:border-teal-600"
+                          className="note-input w-full text-[11px] px-1.5 py-0.5 rounded border border-zinc-200 dark:border-slate-700 bg-white dark:bg-slate-900 focus:outline-none focus:border-teal-600"
                         />
                       </td>
                     )}
@@ -397,7 +394,7 @@ export function MatrixView({
                       const v = Number(it.q[colIdx]) || 0;
                       const cellBad = v > 0 && it.m > 1 && v % it.m !== 0;
                       return (
-                        <td key={colIdx} className="px-1.5 py-1.5 text-center">
+                        <td key={colIdx} className="px-1 py-1 text-center">
                           <input
                             data-cell={`${rowIdx}-${colIdx}`}
                             type="number"
@@ -439,7 +436,7 @@ export function MatrixView({
             <tfoot className="sticky bottom-0 z-10 bg-zinc-900 text-white text-xs font-semibold">
               <tr>
                 <td className="sticky-col-1 bg-zinc-900 px-2 py-2.5" />
-                <td className="sticky-col-2 bg-zinc-900 px-3 py-2.5">รวมตามตัวกรอง ({filteredEntries.length} รายการ)</td>
+                <td className="sticky-col-2 bg-zinc-900 px-2.5 py-1.5">รวมตามตัวกรอง ({filteredEntries.length} รายการ)</td>
                 {showGroup && <td />}
                 {showNote && <td />}
                 <td />
@@ -456,7 +453,7 @@ export function MatrixView({
         </div>
 
         {/* Pagination */}
-        <div className="border-t border-zinc-200 dark:border-slate-800 px-4 py-2 bg-zinc-50 dark:bg-slate-900/60 shrink-0 flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-xs text-zinc-600 dark:text-slate-400">
+        <div className="border-t border-zinc-200 dark:border-slate-800 px-3 py-1.5 bg-zinc-50 dark:bg-slate-900/60 shrink-0 flex flex-col sm:flex-row sm:items-center justify-between gap-1.5 text-[11px] text-zinc-600 dark:text-slate-400">
           <div className="tabular-nums">
             แสดง {filteredEntries.length === 0 ? 0 : (safePage - 1) * pageSize + 1}–{Math.min(safePage * pageSize, filteredEntries.length)} จาก {filteredEntries.length} รายการ
           </div>

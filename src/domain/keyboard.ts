@@ -1,11 +1,27 @@
 /**
  * Layout-independent keyboard helpers using KeyboardEvent.code
- * so shortcuts and numeric entry work reliably on both Thai and English layouts.
+ * so shortcuts and numeric/cryptic entry work reliably on both Thai and English layouts.
  */
 
 export function codeToDigit(code: string): string | null {
   if (/^Digit[0-9]$/.test(code)) return code.slice(5);
   if (/^Numpad[0-9]$/.test(code)) return code.slice(6);
+  return null;
+}
+
+/**
+ * Maps physical key codes to ASCII characters accepted by Cryptic Command Mode
+ * (digits 0-9, letters a-z, comma, and hyphen) so Thai layout works without switching language.
+ */
+export function codeToCrypticChar(code: string, shiftKey = false): string | null {
+  if (/^Numpad[0-9]$/.test(code)) return code.slice(6);
+  if (!shiftKey && /^Digit[0-9]$/.test(code)) return code.slice(5);
+  if (!shiftKey && code === 'Comma') return ',';
+  if ((!shiftKey && code === 'Minus') || code === 'NumpadSubtract') return '-';
+  if (/^Key[A-Z]$/.test(code)) {
+    const ch = code.slice(3);
+    return shiftKey ? ch : ch.toLowerCase();
+  }
   return null;
 }
 

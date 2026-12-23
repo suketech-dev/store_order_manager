@@ -240,12 +240,23 @@ export default function App() {
 
       if (mod && e.code === 'KeyK' && commandPaletteEnabled && hasData) {
         e.preventDefault();
+        setShortcutsOpen(false);
+        setHistoryOpen(false);
+        setPresetsOpen(false);
+        setParOpen(false);
+        setExportModal((m) => ({ ...m, open: false }));
+        setConfirmState((c) => ({ ...c, open: false }));
         setCommandOpen((o) => !o);
         return;
       }
       if (mod && e.code === 'KeyE' && hasData) {
         e.preventDefault();
         setCommandOpen(false);
+        setShortcutsOpen(false);
+        setHistoryOpen(false);
+        setPresetsOpen(false);
+        setParOpen(false);
+        setConfirmState((c) => ({ ...c, open: false }));
         setExportModal({ open: true, mode: 'zip' });
         return;
       }

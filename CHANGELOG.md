@@ -1,5 +1,11 @@
 # Changelog
 
+## [5.1.1] - 2026-12-24
+### Fixed & Improved (Cryptic Command Mode)
+- **รองรับแป้นภาษาไทยเต็มรูปแบบใน Cryptic Mode (`src/domain/keyboard.ts`, `src/components/CommandDialog.tsx`, `src/domain/commandParser.ts`):** เพิ่ม `codeToCrypticChar` แปลงปุ่มตัวเลข `0–9`, ตัวอักษร `a–z`, ลูกน้ำ `,` และขีด `-` เป็น ASCII อัตโนมัติขณะพิมพ์โดยไม่ต้องสลับภาษา พร้อม fallback สำหรับอักษรแป้นไทย (`ป` → `x`, `ฟสส` → `all`, `ม` → `,`, `ข` → `-`) กรณีวางข้อความหรือพิมพ์จากมือถือ
+- **รองรับเว้นวรรคหลังลูกน้ำและขีด (`parseCommand` / `parseDaySelector`):** พิมพ์ `24 10 2, 4, 6` หรือ `24 12 1 - 5` ได้โดยไม่ติด error รูปแบบคำสั่ง (แต่ยังบล็อก token เกิน เช่น `22 20 all extra`)
+- **Scroll รายการซ้ำ & กัน Modal ซ้อน (`CommandDialog.tsx`, `App.tsx`):** เพิ่ม `scrollIntoView({ block: 'nearest' })` เมื่อกด `↑/↓` เลือกรายการที่เลขท้ายซ้ำ และปิด modal อื่นอัตโนมัติเมื่อกด `⌘/Ctrl+K` หรือ `⌘/Ctrl+E` เพื่อกันหน้าต่างซ้อนทับ
+
 ## [5.1.0] - 2026-12-24
 ### Added
 - **Keyboard-First Grid (`src/components/MatrixView.tsx`, `src/domain/keyboard.ts`):**

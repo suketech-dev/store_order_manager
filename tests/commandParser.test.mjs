@@ -28,10 +28,12 @@ function stripTsTypes(src) {
   out = out
     .replace(/function\s+itemTotal\s*\([^)]*\)\s*:\s*number/g, 'function itemTotal(it)')
     .replace(/function\s+getMultipleWarningMessage\s*\([^)]*\)\s*:\s*string\s*\|\s*null/g, 'function getMultipleWarningMessage(qty, multiple)')
+    .replace(/function\s+normalizeDayToken\s*\([^)]*\)\s*:\s*string/g, 'function normalizeDayToken(raw)')
     .replace(/function\s+parseDaySelector\s*\([\s\S]*?\)\s*:\s*\{[\s\S]*?\}\s*\|\s*\{[\s\S]*?\}\s*\{/g, 'function parseDaySelector(token, dayCount) {')
     .replace(/function\s+parseCommand\s*\([\s\S]*?\)\s*:\s*ParsedCommandResult\s*\{/g, 'function parseCommand(rawInput, template, forcedSkuCode) {')
     .replace(/function\s+applyQuantityPatches\s*\([\s\S]*?\)\s*:\s*OrderTemplate\[\]\s*\{/g, 'function applyQuantityPatches(templates, patches) {')
     .replace(/function\s+codeToDigit\s*\([^)]*\)\s*:\s*string\s*\|\s*null/g, 'function codeToDigit(code)')
+    .replace(/function\s+codeToCrypticChar\s*\([^)]*\)\s*:\s*string\s*\|\s*null/g, 'function codeToCrypticChar(code, shiftKey = false)')
     .replace(/function\s+isStepUpEvent\s*\([^)]*\)\s*:\s*boolean/g, 'function isStepUpEvent(e)')
     .replace(/function\s+isStepDownEvent\s*\([^)]*\)\s*:\s*boolean/g, 'function isStepDownEvent(e)')
     .replace(/function\s+isMacPlatform\s*\(\)\s*:\s*boolean/g, 'function isMacPlatform()')
@@ -87,7 +89,7 @@ const keyboardPath = path.join(tmpRoot, 'src/domain/keyboard.mjs');
 const setQuantitiesPath = path.join(tmpRoot, 'src/application/setQuantities.mjs');
 
 const { parseCommand, parseDaySelector } = await import(pathToFileURL(commandParserPath).href);
-const { codeToDigit, isStepUpEvent, isStepDownEvent } = await import(pathToFileURL(keyboardPath).href);
+const { codeToDigit, codeToCrypticChar, isStepUpEvent, isStepDownEvent } = await import(pathToFileURL(keyboardPath).href);
 const { applyQuantityPatches } = await import(pathToFileURL(setQuantitiesPath).href);
 
 const sampleTemplate = {
@@ -110,11 +112,13 @@ const sampleTemplate = {
 };
 
 describe('parseDaySelector', () => {
-  it('parses all, single day, comma list, and ranges', () => {
+  it('parses all, single day, comma list, spaces around delimiters, and ranges', () => {
     assert.deepEqual(parseDaySelector('all', 6), { ok: true, indices: [0, 1, 2, 3, 4, 5] });
     assert.deepEqual(parseDaySelector('3', 6), { ok: true, indices: [2] });
     assert.deepEqual(parseDaySelector('2,4,6', 6), { ok: true, indices: [1, 3, 5] });
+    assert.deepEqual(parseDaySelector('2, 4, 6', 6), { ok: true, indices: [1, 3, 5] });
     assert.deepEqual(parseDaySelector('1-5', 6), { ok: true, indices: [0, 1, 2, 3, 4] });
+    assert.deepEqual(parseDaySelector('1 - 5', 6), { ok: true, indices: [0, 1, 2, 3, 4] });
     assert.deepEqual(parseDaySelector('1-2,6', 6), { ok: true, indices: [0, 1, 5] });
   });
 
@@ -137,16 +141,32 @@ describe('parseCommand (Cryptic mode)', () => {
     assert.equal(res.multipleWarning, null);
   });
 
-  it('parses comma days "24 10 2,4,6" and range "24 12 1-5" with Multiple warning', () => {
-    const res1 = parseCommand('24 10 2,4,6', sampleTemplate);
+  it('parses comma days with spaces "24 10 2, 4, 6" and range "24 12 1 - 5" with Multiple warning', () => {
+    const res1 = parseCommand('24 10 2, 4, 6', sampleTemplate);
     assert.equal(res1.kind, 'apply');
     assert.deepEqual(res1.dayIndices, [1, 3, 5]);
     assert.equal(res1.multipleWarning, null);
 
-    const res2 = parseCommand('24 12 1-5', sampleTemplate);
+    const res2 = parseCommand('24 12 1 - 5', sampleTemplate);
     assert.equal(res2.kind, 'apply');
     assert.deepEqual(res2.dayIndices, [0, 1, 2, 3, 4]);
     assert.ok(res2.multipleWarning && res2.multipleWarning.includes('Multiple'));
+  });
+
+  it('supports Thai Kedmanee fallback tokens (ป, ฟสส, ม, ข)', () => {
+    assert.equal(parseCommand('ป', sampleTemplate).kind, 'export');
+
+    const resAll = parseCommand('22 20 ฟสส', sampleTemplate);
+    assert.equal(resAll.kind, 'apply');
+    assert.deepEqual(resAll.dayIndices, [0, 1, 2, 3, 4, 5]);
+
+    const resList = parseCommand('24 10 2ม4ม6', sampleTemplate);
+    assert.equal(resList.kind, 'apply');
+    assert.deepEqual(resList.dayIndices, [1, 3, 5]);
+
+    const resRange = parseCommand('24 10 1ข5', sampleTemplate);
+    assert.equal(resRange.kind, 'apply');
+    assert.deepEqual(resRange.dayIndices, [0, 1, 2, 3, 4]);
   });
 
   it('supports exact SKU code match and "x" export command', () => {
@@ -174,6 +194,10 @@ describe('parseCommand (Cryptic mode)', () => {
     assert.equal(eSyntax.kind, 'error');
     assert.equal(eSyntax.part, 'syntax');
 
+    const eExtra = parseCommand('22 20 all extra', sampleTemplate);
+    assert.equal(eExtra.kind, 'error');
+    assert.equal(eExtra.part, 'syntax');
+
     const eQty = parseCommand('22 -5 all', sampleTemplate);
     assert.equal(eQty.kind, 'error');
     assert.equal(eQty.part, 'qty');
@@ -189,11 +213,18 @@ describe('parseCommand (Cryptic mode)', () => {
 });
 
 describe('keyboard helpers (Thai/English event.code)', () => {
-  it('maps Digit0-9 and Numpad0-9 regardless of keyboard layout', () => {
+  it('maps digits, letters, comma, and hyphen regardless of keyboard layout', () => {
     assert.equal(codeToDigit('Digit0'), '0');
     assert.equal(codeToDigit('Digit7'), '7');
     assert.equal(codeToDigit('Numpad4'), '4');
     assert.equal(codeToDigit('KeyA'), null);
+    assert.equal(codeToCrypticChar('Digit5', false), '5');
+    assert.equal(codeToCrypticChar('KeyA', false), 'a');
+    assert.equal(codeToCrypticChar('KeyL', false), 'l');
+    assert.equal(codeToCrypticChar('KeyX', false), 'x');
+    assert.equal(codeToCrypticChar('Comma', false), ',');
+    assert.equal(codeToCrypticChar('Minus', false), '-');
+    assert.equal(codeToCrypticChar('NumpadSubtract', false), '-');
     assert.equal(isStepUpEvent({ code: 'Equal', key: 'ช' }), true);
     assert.equal(isStepDownEvent({ code: 'Minus', key: 'ข' }), true);
   });

@@ -1,7 +1,7 @@
 import { AlertTriangle, CheckCircle2, CornerDownLeft, Download, Terminal, X, XCircle } from 'lucide-react';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { parseCommand } from '../domain/commandParser';
-import { codeToDigit, modKeyLabel } from '../domain/keyboard';
+import { codeToCrypticChar, modKeyLabel } from '../domain/keyboard';
 import type { OrderItem, OrderTemplate } from '../types/order';
 
 interface CommandDialogProps {
@@ -31,6 +31,7 @@ export function CommandDialog({
   const [ambiguousIdx, setAmbiguousIdx] = useState(0);
   const inputRef = useRef<HTMLInputElement>(null);
   const prevFocusRef = useRef<HTMLElement | null>(null);
+  const ambiguousRefs = useRef<(HTMLButtonElement | null)[]>([]);
 
   useEffect(() => {
     if (open) {
@@ -52,6 +53,12 @@ export function CommandDialog({
     () => parseCommand(input, template, selectedSku),
     [input, template, selectedSku],
   );
+
+  useEffect(() => {
+    if (parsed.kind === 'ambiguous') {
+      ambiguousRefs.current[ambiguousIdx]?.scrollIntoView({ block: 'nearest' });
+    }
+  }, [parsed.kind, ambiguousIdx]);
 
   if (!open) return null;
 
@@ -94,15 +101,15 @@ export function CommandDialog({
       return;
     }
 
-    // Convert Thai layout top-row digits (Digit0-9) into ASCII 0-9 automatically
+    // Convert Thai layout keys (digits 0-9, letters a-z, comma, hyphen) into ASCII automatically
     if (!e.ctrlKey && !e.metaKey && !e.altKey) {
-      const mappedDigit = codeToDigit(e.code);
-      if (mappedDigit !== null && !/^[0-9]$/.test(e.key)) {
+      const mappedChar = codeToCrypticChar(e.code, e.shiftKey);
+      if (mappedChar !== null && e.key !== mappedChar) {
         e.preventDefault();
         const el = e.currentTarget;
         const start = el.selectionStart ?? input.length;
         const end = el.selectionEnd ?? input.length;
-        const nextVal = input.slice(0, start) + mappedDigit + input.slice(end);
+        const nextVal = input.slice(0, start) + mappedChar + input.slice(end);
         setInput(nextVal);
         setSelectedSku(undefined);
         setAmbiguousIdx(0);
@@ -208,6 +215,9 @@ export function CommandDialog({
                 {parsed.matches.map((m, idx) => (
                   <button
                     key={m.c}
+                    ref={(el) => {
+                      ambiguousRefs.current[idx] = el;
+                    }}
                     type="button"
                     onClick={() => setSelectedSku(m.c)}
                     className={`w-full text-left px-3 py-2 rounded-xl border text-xs flex items-center justify-between gap-2 transition ${
@@ -275,7 +285,7 @@ export function CommandDialog({
 
         <div className="px-4 py-2.5 bg-zinc-50 dark:bg-slate-900/60 border-t border-zinc-200 dark:border-slate-800 flex items-center justify-between text-[11px] text-zinc-500 dark:text-slate-400">
           <span>
-            รองรับแป้นไทย/อังกฤษ · ย้อนกลับได้ด้วย <kbd className="font-mono">{modKeyLabel()}+Z</kbd>
+            รองรับแป้นไทย/อังกฤษเต็มรูปแบบ · ย้อนกลับได้ด้วย <kbd className="font-mono">{modKeyLabel()}+Z</kbd>
           </span>
           <button
             type="button"

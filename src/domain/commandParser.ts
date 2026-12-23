@@ -29,18 +29,28 @@ export type ParsedCommandResult =
     };
 
 /**
+ * Normalizes common Thai Kedmanee layout characters for Cryptic day tokens
+ * (e.g. "ฟสส" -> "all", "ม" -> ",", "ข" -> "-") in case text was pasted or entered via mobile IME.
+ */
+function normalizeDayToken(raw: string): string {
+  const collapsed = raw.trim().toLowerCase().replace(/\s*,\s*/g, ',').replace(/\s*-\s*/g, '-');
+  if (collapsed === 'ฟสส') return 'all';
+  return collapsed.replace(/ม/g, ',').replace(/ข/g, '-');
+}
+
+/**
  * Parses day selector token:
  * - "all" -> [0, 1, ..., dayCount - 1]
  * - "3" -> [2]
- * - "2,4,6" -> [1, 3, 5]
- * - "1-5" -> [0, 1, 2, 3, 4]
+ * - "2,4,6" or "2, 4, 6" -> [1, 3, 5]
+ * - "1-5" or "1 - 5" -> [0, 1, 2, 3, 4]
  * - mixed "1-3,6" -> [0, 1, 2, 5]
  */
 export function parseDaySelector(
   token: string,
   dayCount: number,
 ): { ok: true; indices: number[] } | { ok: false; message: string } {
-  const clean = token.trim().toLowerCase();
+  const clean = normalizeDayToken(token);
   if (!clean) {
     return { ok: false, message: 'กรุณาระบุวัน เช่น all, 3, 2,4,6 หรือ 1-5' };
   }
@@ -85,8 +95,8 @@ export function parseDaySelector(
 
 /**
  * Pure parser for Cryptic command mode:
- * - "x" -> open export review modal
- * - "<product> <qty> <days>" -> e.g. "22 20 all", "TL000024 10 2,4,6", "24 12 1-5"
+ * - "x" (or Thai "ป") -> open export review modal
+ * - "<product> <qty> <days>" -> e.g. "22 20 all", "TL000024 10 2, 4, 6", "24 12 1 - 5"
  * Searches ONLY inside the active template and never guesses on ambiguous suffixes.
  */
 export function parseCommand(
@@ -97,7 +107,8 @@ export function parseCommand(
   const trimmed = rawInput.trim();
   if (!trimmed) return { kind: 'empty' };
 
-  if (trimmed.toLowerCase() === 'x') {
+  const lowerTrimmed = trimmed.toLowerCase();
+  if (lowerTrimmed === 'x' || lowerTrimmed === 'ป') {
     return { kind: 'export' };
   }
 
@@ -105,8 +116,8 @@ export function parseCommand(
     return { kind: 'error', part: 'syntax', message: 'ยังไม่ได้โหลดไฟล์ Template' };
   }
 
-  const tokens = trimmed.split(/\s+/);
-  if (tokens.length !== 3) {
+  const rawTokens = trimmed.split(/\s+/);
+  if (rawTokens.length < 3) {
     return {
       kind: 'error',
       part: 'syntax',
@@ -114,7 +125,17 @@ export function parseCommand(
     };
   }
 
-  const [productToken, qtyToken, dayToken] = tokens;
+  const productToken = rawTokens[0];
+  const qtyToken = rawTokens[1];
+  const dayToken = rawTokens.slice(2).join(' ');
+  const normalizedDayToken = normalizeDayToken(dayToken);
+  if (/\s/.test(normalizedDayToken)) {
+    return {
+      kind: 'error',
+      part: 'syntax',
+      message: 'รูปแบบคำสั่งเกินจำนวนส่วนที่กำหนด: ใช้ "<สินค้า> <จำนวน> <วัน>" เช่น 24 10 2,4,6',
+    };
+  }
 
   // Validate qty first (must be integer >= 0)
   if (!/^\d+$/.test(qtyToken)) {
@@ -127,7 +148,7 @@ export function parseCommand(
   const qty = parseInt(qtyToken, 10);
 
   // Validate day selector
-  const dayRes = parseDaySelector(dayToken, template.days.length);
+  const dayRes = parseDaySelector(normalizedDayToken, template.days.length);
   if (!dayRes.ok) {
     return { kind: 'error', part: 'days', message: dayRes.message };
   }

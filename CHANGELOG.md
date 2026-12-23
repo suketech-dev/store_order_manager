@@ -1,5 +1,13 @@
 # Changelog
 
+## [5.5.1] - 2026-12-24
+### Fixed & Improved (Design & WCAG 2.1 AA Polish)
+- **Day Index Badges (`#1`–`#7`) in Order Mode Header**: Displays `#1` through `#7` directly beside each delivery date so Cryptic day selectors (`1-5`, `1,3`) require zero mental counting.
+- **WCAG 2.1 AA Contrast (≥ 4.5:1)**: Raised dark-mode contrast on `Line`, `SKU`, `Mult`, `0` totals, `.qty-input` placeholders (`#94a3b8`), and right-side Cheatsheet Rail helper text (`slate-300`).
+- **Wider Product Descriptions**: Expanded Order Mode product column cap (`max-w-[380px]`) so long SKU suffixes (`_1 POUND`, `_BD`) stay readable without premature truncation.
+- **Clean Focus Feedback**: Suppressed stale `activeCell` row/column highlights while in Command Mode so only live `cmdPreview` targets and commit flashes highlight.
+- **Compact Header in Order Mode**: Auto-hid click-only `คัดลอก` links under date headers in Order Mode to gain extra vertical row space.
+
 ## [5.5.0] - 2026-12-24
 ### Added & Changed
 - **Dedicated Order Mode (High-Density Workspace + Right Cheatsheet Rail)**:

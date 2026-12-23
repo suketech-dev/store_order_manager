@@ -886,7 +886,7 @@ export function MatrixView({
                   <th
                     key={idx}
                     className={`px-1.5 py-1 text-center transition-colors ${
-                      activeCell.col === idx ? 'bg-teal-100/70 dark:bg-teal-900/40' : ''
+                      !isFocusMode && activeCell.col === idx ? 'bg-teal-100/70 dark:bg-teal-900/40' : ''
                     }`}
                   >
                     <span
@@ -907,21 +907,26 @@ export function MatrixView({
                 {effShowNote && <th className="px-2 py-2 text-left min-w-[140px]">Promo / Note</th>}
                 <th className="px-2 py-2 text-right">Mult</th>
                 {headerTpl.days.map((d, idx) => {
-                  const isActiveCol = activeCell.col === idx;
+                  const isActiveCol = !isFocusMode && activeCell.col === idx;
                   return (
                     <th
                       key={idx}
-                      className={`px-1.5 py-2 text-center whitespace-nowrap transition-colors ${
+                      className={`px-1.5 ${isFocusMode ? 'py-1.5' : 'py-2'} text-center whitespace-nowrap transition-colors ${
                         isActiveCol
                           ? 'bg-teal-100 dark:bg-teal-900/60 text-teal-900 dark:text-teal-200'
                           : ''
                       }`}
                     >
                       <div className="inline-flex flex-col items-center gap-0.5">
-                        <span className="tabular-nums">
-                          {d.date ? d.date.slice(0, 5) : `D${idx + 1}`}
+                        <span className="inline-flex items-center gap-1 tabular-nums">
+                          {isFocusMode && (
+                            <span className="font-mono text-[10px] font-bold px-1 py-0 rounded bg-teal-100 dark:bg-teal-900/70 text-teal-800 dark:text-teal-200 border border-teal-300 dark:border-teal-700/70">
+                              #{idx + 1}
+                            </span>
+                          )}
+                          <span>{d.date ? d.date.slice(0, 5) : `D${idx + 1}`}</span>
                         </span>
-                        {idx > 0 && !isGlobal && (
+                        {idx > 0 && !isGlobal && !isFocusMode && (
                           <button
                             type="button"
                             onClick={() => onCopyPrevDay(headerTpl.id, idx)}
@@ -943,7 +948,7 @@ export function MatrixView({
               {slice.map(({ tpl, it }, rowIdx) => {
                 const total = itemTotal(it);
                 const bad = itemHasInvalidMult(it);
-                const isActiveRow = activeCell.row === rowIdx;
+                const isActiveRow = !isFocusMode && activeCell.row === rowIdx;
                 const isCmdTargetRow = tpl.id === activeTemplate.id && cmdPreviewSkuSet.has(it.c);
                 const stickyBg = isCmdTargetRow
                   ? 'bg-cyan-50 dark:bg-[#0e2a36]'
@@ -966,13 +971,13 @@ export function MatrixView({
                             : 'bg-white dark:bg-[#131b26] hover:bg-zinc-50 dark:hover:bg-slate-800/40'
                     }`}
                   >
-                    <td className={`sticky-col-1 px-1.5 py-1 text-center text-[11px] tabular-nums ${stickyBg} ${isActiveRow ? 'text-teal-700 dark:text-teal-300 font-semibold' : 'text-zinc-400'}`}>
+                    <td className={`sticky-col-1 px-1.5 py-1 text-center text-[11px] tabular-nums ${stickyBg} ${isActiveRow ? 'text-teal-700 dark:text-teal-300 font-semibold' : 'text-zinc-500 dark:text-slate-300'}`}>
                       {it.l}
                     </td>
-                    <td className={`sticky-col-2 px-2.5 ${isFocusMode ? 'py-0.5 min-w-[210px] max-w-[280px]' : 'py-1 min-w-[200px]'} ${stickyBg}`}>
+                    <td className={`sticky-col-2 px-2.5 ${isFocusMode ? 'py-0.5 min-w-[260px] max-w-[380px]' : 'py-1 min-w-[200px]'} ${stickyBg}`}>
                       {isFocusMode ? (
                         <div className="flex items-baseline gap-1.5 min-w-0">
-                          <span className="font-mono text-[10px] text-zinc-400 dark:text-slate-400 shrink-0">{it.c}</span>
+                          <span className="font-mono text-[10px] text-zinc-600 dark:text-slate-300 shrink-0">{it.c}</span>
                           <span className="text-xs font-medium text-zinc-800 dark:text-zinc-100 truncate" title={it.d}>{it.d}</span>
                         </div>
                       ) : (
@@ -1048,7 +1053,7 @@ export function MatrixView({
                         </button>
                       </td>
                     )}
-                    <td className={`sticky-col-right px-3 ${isFocusMode ? "py-0.5 text-xs" : "py-2"} text-right tabular-nums font-bold border-l border-zinc-200 dark:border-slate-700 ${stickyBg} ${total > 0 ? 'text-teal-700 dark:text-teal-400' : 'text-zinc-300 dark:text-slate-600'}`}>
+                    <td className={`sticky-col-right px-3 ${isFocusMode ? "py-0.5 text-xs" : "py-2"} text-right tabular-nums font-bold border-l border-zinc-200 dark:border-slate-700 ${stickyBg} ${total > 0 ? 'text-teal-700 dark:text-teal-400' : 'text-zinc-400 dark:text-slate-400'}`}>
                       {total.toLocaleString()}
                     </td>
                   </tr>

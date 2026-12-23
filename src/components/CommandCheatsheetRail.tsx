@@ -33,87 +33,87 @@ export function CommandCheatsheetRail({ recentCommands, onClose }: CommandCheats
       <div className="flex-1 min-h-0 overflow-y-auto px-2.5 py-2 space-y-2.5 scrollbar-thin">
         {/* Order & Smart Qty */}
         <section className="space-y-1">
-          <div className="text-[10px] font-bold uppercase tracking-wider text-zinc-400 dark:text-slate-500">
+          <div className="text-[10px] font-bold uppercase tracking-wider text-zinc-600 dark:text-slate-300">
             สั่งยอด (Qty)
           </div>
           <div className="space-y-1 text-zinc-600 dark:text-zinc-300">
             <div className="flex items-baseline justify-between gap-1">
               <code className="font-mono font-semibold text-teal-700 dark:text-teal-300">5 10 all</code>
-              <span className="text-[10px] text-zinc-400 truncate">แถว 5 ทุกวัน</span>
+              <span className="text-[10px] text-zinc-600 dark:text-slate-300 truncate">แถว 5 ทุกวัน</span>
             </div>
             <div className="flex items-baseline justify-between gap-1">
               <code className="font-mono font-semibold text-teal-700 dark:text-teal-300">#2 2m 1-5</code>
-              <span className="text-[10px] text-zinc-400 truncate">2×Multiple</span>
+              <span className="text-[10px] text-zinc-600 dark:text-slate-300 truncate">2×Multiple</span>
             </div>
             <div className="flex items-baseline justify-between gap-1">
               <code className="font-mono font-semibold text-teal-700 dark:text-teal-300">5 +10 1,3</code>
-              <span className="text-[10px] text-zinc-400 truncate">เพิ่ม/ลด (-5)</span>
+              <span className="text-[10px] text-zinc-600 dark:text-slate-300 truncate">เพิ่ม/ลด (-5)</span>
             </div>
             <div className="flex items-baseline justify-between gap-1">
               <code className="font-mono font-semibold text-teal-700 dark:text-teal-300">5 c</code>
-              <span className="text-[10px] text-zinc-400 truncate">ล้างยอดแถว</span>
+              <span className="text-[10px] text-zinc-600 dark:text-slate-300 truncate">ล้างยอดแถว</span>
             </div>
             <div className="flex items-baseline justify-between gap-1">
               <code className="font-mono font-semibold text-teal-700 dark:text-teal-300">a; b</code>
-              <span className="text-[10px] text-zinc-400 truncate">สั่งหลายแถว</span>
+              <span className="text-[10px] text-zinc-600 dark:text-slate-300 truncate">สั่งหลายแถว</span>
             </div>
           </div>
         </section>
 
         {/* Navigation & Filters */}
         <section className="space-y-1 pt-2 border-t border-zinc-200/80 dark:border-slate-800/80">
-          <div className="text-[10px] font-bold uppercase tracking-wider text-zinc-400 dark:text-slate-500">
+          <div className="text-[10px] font-bold uppercase tracking-wider text-zinc-600 dark:text-slate-300">
             แท็บ & ตัวกรอง
           </div>
           <div className="space-y-1 text-zinc-600 dark:text-zinc-300">
             <div className="flex items-baseline justify-between gap-1">
               <code className="font-mono font-semibold text-sky-700 dark:text-sky-300">t f1.8</code>
-              <span className="text-[10px] text-zinc-400 truncate">สลับแท็บ</span>
+              <span className="text-[10px] text-zinc-600 dark:text-slate-300 truncate">สลับแท็บ</span>
             </div>
             <div className="flex items-baseline justify-between gap-1">
               <code className="font-mono font-semibold text-sky-700 dark:text-sky-300">tn / tp</code>
-              <span className="text-[10px] text-zinc-400 truncate">ถัดไป/ก่อนหน้า</span>
+              <span className="text-[10px] text-zinc-600 dark:text-slate-300 truncate">ถัดไป/ก่อนหน้า</span>
             </div>
             <div className="flex items-baseline justify-between gap-1">
               <code className="font-mono font-semibold text-sky-700 dark:text-sky-300">/milk</code>
-              <span className="text-[10px] text-zinc-400 truncate">ค้นหา (/ ล้าง)</span>
+              <span className="text-[10px] text-zinc-600 dark:text-slate-300 truncate">ค้นหา (/ ล้าง)</span>
             </div>
             <div className="flex items-baseline justify-between gap-1">
               <code className="font-mono font-semibold text-sky-700 dark:text-sky-300">f m · f o</code>
-              <span className="text-[10px] text-zinc-400 truncate">ผิด Mult/ที่สั่ง</span>
+              <span className="text-[10px] text-zinc-600 dark:text-slate-300 truncate">ผิด Mult/ที่สั่ง</span>
             </div>
             <div className="flex items-baseline justify-between gap-1">
               <code className="font-mono font-semibold text-sky-700 dark:text-sky-300">f all</code>
-              <span className="text-[10px] text-zinc-400 truncate">แสดงทั้งหมด</span>
+              <span className="text-[10px] text-zinc-600 dark:text-slate-300 truncate">แสดงทั้งหมด</span>
             </div>
           </div>
         </section>
 
         {/* Quick Actions */}
         <section className="space-y-1 pt-2 border-t border-zinc-200/80 dark:border-slate-800/80">
-          <div className="text-[10px] font-bold uppercase tracking-wider text-zinc-400 dark:text-slate-500">
+          <div className="text-[10px] font-bold uppercase tracking-wider text-zinc-600 dark:text-slate-300">
             คำสั่งด่วน
           </div>
           <div className="space-y-1 text-zinc-600 dark:text-zinc-300">
             <div className="flex items-baseline justify-between gap-1">
               <code className="font-mono font-semibold text-amber-700 dark:text-amber-300">u / r</code>
-              <span className="text-[10px] text-zinc-400 truncate">Undo / Redo</span>
+              <span className="text-[10px] text-zinc-600 dark:text-slate-300 truncate">Undo / Redo</span>
             </div>
             <div className="flex items-baseline justify-between gap-1">
               <code className="font-mono font-semibold text-amber-700 dark:text-amber-300">round</code>
-              <span className="text-[10px] text-zinc-400 truncate">ปัด Multiple</span>
+              <span className="text-[10px] text-zinc-600 dark:text-slate-300 truncate">ปัด Multiple</span>
             </div>
             <div className="flex items-baseline justify-between gap-1">
               <code className="font-mono font-semibold text-emerald-700 dark:text-emerald-300">x</code>
-              <span className="text-[10px] text-zinc-400 truncate">ส่งออก ZIP</span>
+              <span className="text-[10px] text-zinc-600 dark:text-slate-300 truncate">ส่งออก ZIP</span>
             </div>
             <div className="flex items-baseline justify-between gap-1">
               <code className="font-mono font-semibold text-zinc-700 dark:text-zinc-200">ชื่อ + Tab</code>
-              <span className="text-[10px] text-zinc-400 truncate">เติม #Line</span>
+              <span className="text-[10px] text-zinc-600 dark:text-slate-300 truncate">เติม #Line</span>
             </div>
             <div className="flex items-baseline justify-between gap-1">
               <code className="font-mono font-semibold text-zinc-700 dark:text-zinc-200">↑ / ↓</code>
-              <span className="text-[10px] text-zinc-400 truncate">คำสั่งล่าสุด</span>
+              <span className="text-[10px] text-zinc-600 dark:text-slate-300 truncate">คำสั่งล่าสุด</span>
             </div>
           </div>
         </section>
@@ -121,7 +121,7 @@ export function CommandCheatsheetRail({ recentCommands, onClose }: CommandCheats
         {/* Recent Executed Feed */}
         {recentCommands.length > 0 && (
           <section className="space-y-1 pt-2 border-t border-zinc-200/80 dark:border-slate-800/80">
-            <div className="text-[10px] font-bold uppercase tracking-wider text-zinc-400 dark:text-slate-500 inline-flex items-center gap-1">
+            <div className="text-[10px] font-bold uppercase tracking-wider text-zinc-600 dark:text-slate-300 inline-flex items-center gap-1">
               <History className="w-3 h-3" /> ล่าสุด
             </div>
             <div className="space-y-1">
@@ -131,7 +131,7 @@ export function CommandCheatsheetRail({ recentCommands, onClose }: CommandCheats
                   className="px-1.5 py-1 rounded bg-white dark:bg-slate-900/80 border border-zinc-200/80 dark:border-slate-800"
                 >
                   <div className="font-mono text-[10px] text-teal-700 dark:text-teal-300 truncate">{item.raw}</div>
-                  <div className="text-[10px] text-zinc-500 dark:text-slate-400 truncate">{item.summary}</div>
+                  <div className="text-[10px] text-zinc-600 dark:text-slate-300 truncate">{item.summary}</div>
                 </div>
               ))}
             </div>
@@ -139,7 +139,7 @@ export function CommandCheatsheetRail({ recentCommands, onClose }: CommandCheats
         )}
       </div>
 
-      <div className="px-2.5 py-1.5 border-t border-zinc-200 dark:border-slate-800 text-[10px] text-zinc-400 flex items-center justify-between shrink-0">
+      <div className="px-2.5 py-1.5 border-t border-zinc-200 dark:border-slate-800 text-[10px] text-zinc-600 dark:text-slate-300 flex items-center justify-between shrink-0">
         <span>พิมพ์ ? ซ่อน/แสดง</span>
         <span className="font-mono">Esc ออก</span>
       </div>

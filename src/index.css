@@ -75,6 +75,14 @@ html.dark .qty-input {
   color: #f1f5f9;
 }
 
+.qty-input::placeholder {
+  color: #71717a;
+}
+
+html.dark .qty-input::placeholder {
+  color: #94a3b8;
+}
+
 html.dark .qty-input.has-value {
   background: rgba(15, 118, 110, 0.28);
   border-color: #2dd4bf;

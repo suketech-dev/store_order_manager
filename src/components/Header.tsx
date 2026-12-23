@@ -25,9 +25,9 @@ interface HeaderProps {
 }
 
 const NAV_ITEMS: { key: TabKey; label: string; icon: typeof Table2 }[] = [
-  { key: 'matrix', label: 'ตารางสั่งซื้อ', icon: Table2 },
-  { key: 'dashboard', label: 'แดชบอร์ด', icon: BarChart3 },
-  { key: 'export', label: 'นำเข้า / ส่งออก', icon: FileSpreadsheet },
+  { key: 'matrix', label: 'Order', icon: Table2 },
+  { key: 'dashboard', label: 'Dashboard', icon: BarChart3 },
+  { key: 'export', label: 'Import / Export', icon: FileSpreadsheet },
 ];
 
 export function Header({

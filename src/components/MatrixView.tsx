@@ -1,8 +1,10 @@
 import {
   Bookmark,
+  BookOpen,
   Calculator,
   ChevronDown,
   Copy,
+  Download,
   Eraser,
   History,
   LayoutGrid,
@@ -58,6 +60,9 @@ interface MatrixViewProps {
   cmdPreview?: CommandPreviewTarget | null;
   cmdFlashCells?: string[];
   externalFilter?: (CommandFilterPayload & { seq: number }) | null;
+  showCheatsheetRail?: boolean;
+  onToggleCheatsheetRail?: () => void;
+  onQuickExportZip?: () => void;
 }
 
 export function MatrixView({
@@ -90,6 +95,9 @@ export function MatrixView({
   cmdPreview = null,
   cmdFlashCells = [],
   externalFilter = null,
+  showCheatsheetRail = true,
+  onToggleCheatsheetRail,
+  onQuickExportZip,
 }: MatrixViewProps) {
   const [search, setSearch] = useState('');
   const [groupFilter, setGroupFilter] = useState('');
@@ -110,6 +118,8 @@ export function MatrixView({
 
   // Auto-Focus Mode: collapse heavy top chrome & quick-action column when Command Mode is open
   const isFocusMode = commandOpen && !focusExpandTools;
+  const effShowGroup = isFocusMode ? false : showGroup;
+  const effShowNote = isFocusMode ? false : showNote;
 
   useEffect(() => {
     if (!commandOpen) setFocusExpandTools(false);
@@ -385,7 +395,10 @@ export function MatrixView({
         /* Amadeus Focus Mode: Ultra-slim 1-row bar maximizing vertical table viewport */
         <div className="bg-white dark:bg-[#131b26] border border-zinc-200 dark:border-slate-800 rounded-xl px-2.5 py-1.5 shadow-soft shrink-0 flex flex-wrap items-center justify-between gap-2">
           <div className="flex flex-wrap items-center gap-1.5 min-w-0">
-            <span className="inline-flex items-center gap-1 text-[10px] font-semibold px-2 py-0.5 rounded-full bg-amber-50 dark:bg-amber-950/40 text-amber-800 dark:text-amber-300 border border-amber-200 dark:border-amber-800 shrink-0">
+            <span className="inline-flex items-center gap-1 text-[10px] font-bold px-2 py-0.5 rounded-md bg-teal-700 text-white shrink-0 tracking-wide">
+              <Terminal className="w-3 h-3" /> ORDER MODE
+            </span>
+            <span className="hidden sm:inline-flex items-center gap-1 text-[10px] font-semibold px-1.5 py-0.5 rounded-full bg-amber-50 dark:bg-amber-950/40 text-amber-800 dark:text-amber-300 border border-amber-200 dark:border-amber-800 shrink-0">
               <Lock className="w-2.5 h-2.5" /> D365FO
             </span>
             <div className="flex flex-wrap items-center gap-1">
@@ -465,6 +478,21 @@ export function MatrixView({
             <span className="hidden md:inline text-[11px] text-zinc-500 dark:text-slate-400 tabular-nums">
               สั่งแล้ว <strong className="text-zinc-800 dark:text-zinc-200">{orderedSkus}/{activeTemplate.items.length}</strong> ({totalUnits.toLocaleString()} หน่วย)
             </span>
+            {onToggleCheatsheetRail && (
+              <button
+                type="button"
+                onClick={onToggleCheatsheetRail}
+                title="ซ่อน/แสดงโพยคำสั่งด้านขวา (?)"
+                className={`hidden lg:inline-flex h-7 px-2 rounded-lg border text-[11px] font-medium items-center gap-1 transition ${
+                  showCheatsheetRail
+                    ? 'border-teal-600/60 bg-teal-50 dark:bg-teal-950/50 text-teal-700 dark:text-teal-300'
+                    : 'border-zinc-200 dark:border-slate-700 bg-zinc-50 dark:bg-slate-900 text-zinc-600 dark:text-zinc-300'
+                }`}
+              >
+                <BookOpen className="w-3 h-3" />
+                <span>โพย</span>
+              </button>
+            )}
             <button
               type="button"
               onClick={() => setFocusExpandTools(true)}
@@ -472,17 +500,28 @@ export function MatrixView({
               className="h-7 px-2 rounded-lg border border-zinc-200 dark:border-slate-700 bg-zinc-50 dark:bg-slate-900 hover:bg-zinc-100 dark:hover:bg-slate-800 text-[11px] font-medium text-zinc-600 dark:text-zinc-300 inline-flex items-center gap-1 transition"
             >
               <SlidersHorizontal className="w-3 h-3" />
-              <span className="hidden sm:inline">แถบเครื่องมือ</span>
+              <span className="hidden xl:inline">เครื่องมือ</span>
             </button>
+            {onQuickExportZip && (
+              <button
+                type="button"
+                onClick={onQuickExportZip}
+                title="ส่งออก ExportSO ZIP (พิมพ์ x)"
+                className="h-7 px-2 rounded-lg bg-emerald-700 hover:bg-emerald-600 text-white text-[11px] font-medium inline-flex items-center gap-1 transition"
+              >
+                <Download className="w-3 h-3" />
+                <span className="hidden sm:inline">ส่งออก</span>
+              </button>
+            )}
             {commandPaletteEnabled && (
               <button
                 type="button"
                 onClick={onOpenCommandPalette}
-                title={`ปิดโหมดคำสั่ง (${modLabel}+K)`}
-                className="h-7 px-2 rounded-lg border border-teal-600 bg-teal-700 text-white text-[11px] font-medium inline-flex items-center gap-1 shadow-sm transition"
+                title={`ออกจาก Order Mode (Esc หรือ ${modLabel}+K)`}
+                className="h-7 px-2 rounded-lg border border-zinc-300 dark:border-slate-700 bg-zinc-100 dark:bg-slate-800 hover:bg-zinc-200 dark:hover:bg-slate-700 text-zinc-700 dark:text-zinc-200 text-[11px] font-medium inline-flex items-center gap-1 transition"
               >
-                <Terminal className="w-3 h-3" />
-                <kbd className="text-[10px] font-mono opacity-90">{modLabel}K</kbd>
+                <X className="w-3 h-3" />
+                <span className="hidden sm:inline">ออก</span>
               </button>
             )}
           </div>
@@ -835,13 +874,13 @@ export function MatrixView({
           </div>
         ) : (
         <div className="flex-1 min-h-0 overflow-auto scrollbar-thin">
-          <table className="w-full text-sm border-collapse min-w-[960px]">
+          <table className={`w-full text-sm border-collapse ${isFocusMode ? "min-w-[740px]" : "min-w-[960px]"}`}>
             <thead className="sticky top-0 z-20 bg-zinc-50 dark:bg-slate-900 border-b border-zinc-200 dark:border-slate-800">
               <tr className="bg-zinc-100 dark:bg-slate-800 text-[11px] text-zinc-500 dark:text-slate-400 border-b border-zinc-200 dark:border-slate-700">
                 <th className="sticky-col-1 bg-zinc-100 dark:bg-slate-800 px-1.5 py-1 text-center w-[44px]">#</th>
                 <th className="sticky-col-2 bg-zinc-100 dark:bg-slate-800 px-2.5 py-1 text-left min-w-[200px]">SO Number →</th>
-                {showGroup && <th className="px-2 py-1.5" />}
-                {showNote && <th className="px-2 py-1.5" />}
+                {effShowGroup && <th className="px-2 py-1.5" />}
+                {effShowNote && <th className="px-2 py-1.5" />}
                 <th className="px-2 py-1.5" />
                 {headerTpl.days.map((d, idx) => (
                   <th
@@ -864,8 +903,8 @@ export function MatrixView({
               <tr className="bg-zinc-50 dark:bg-slate-900 text-[11px] font-semibold text-zinc-700 dark:text-zinc-200">
                 <th className="sticky-col-1 bg-zinc-50 dark:bg-slate-900 px-1.5 py-1.5 text-center w-[44px]">Line</th>
                 <th className="sticky-col-2 bg-zinc-50 dark:bg-slate-900 px-2.5 py-1.5 text-left min-w-[200px]">รหัส / ชื่อสินค้า</th>
-                {showGroup && <th className="px-2 py-2 text-left">Group</th>}
-                {showNote && <th className="px-2 py-2 text-left min-w-[140px]">Promo / Note</th>}
+                {effShowGroup && <th className="px-2 py-2 text-left">Group</th>}
+                {effShowNote && <th className="px-2 py-2 text-left min-w-[140px]">Promo / Note</th>}
                 <th className="px-2 py-2 text-right">Mult</th>
                 {headerTpl.days.map((d, idx) => {
                   const isActiveCol = activeCell.col === idx;
@@ -930,19 +969,28 @@ export function MatrixView({
                     <td className={`sticky-col-1 px-1.5 py-1 text-center text-[11px] tabular-nums ${stickyBg} ${isActiveRow ? 'text-teal-700 dark:text-teal-300 font-semibold' : 'text-zinc-400'}`}>
                       {it.l}
                     </td>
-                    <td className={`sticky-col-2 px-2.5 py-1 min-w-[200px] ${stickyBg}`}>
-                      <div className="flex items-center gap-1.5">
-                        {isGlobal && (
-                          <span className="text-[10px] font-semibold px-1.5 py-0.5 rounded bg-sky-100 dark:bg-sky-900/50 text-sky-800 dark:text-sky-300">
-                            {tpl.id}
-                          </span>
-                        )}
-                        <span className="font-mono text-[11px] text-zinc-500 dark:text-slate-400">{it.c}</span>
-                      </div>
-                      <div className="text-xs font-medium text-zinc-800 dark:text-zinc-100 leading-snug">{it.d}</div>
+                    <td className={`sticky-col-2 px-2.5 ${isFocusMode ? 'py-0.5 min-w-[210px] max-w-[280px]' : 'py-1 min-w-[200px]'} ${stickyBg}`}>
+                      {isFocusMode ? (
+                        <div className="flex items-baseline gap-1.5 min-w-0">
+                          <span className="font-mono text-[10px] text-zinc-400 dark:text-slate-400 shrink-0">{it.c}</span>
+                          <span className="text-xs font-medium text-zinc-800 dark:text-zinc-100 truncate" title={it.d}>{it.d}</span>
+                        </div>
+                      ) : (
+                        <>
+                          <div className="flex items-center gap-1.5">
+                            {isGlobal && (
+                              <span className="text-[10px] font-semibold px-1.5 py-0.5 rounded bg-sky-100 dark:bg-sky-900/50 text-sky-800 dark:text-sky-300">
+                                {tpl.id}
+                              </span>
+                            )}
+                            <span className="font-mono text-[11px] text-zinc-500 dark:text-slate-400">{it.c}</span>
+                          </div>
+                          <div className="text-xs font-medium text-zinc-800 dark:text-zinc-100 leading-snug">{it.d}</div>
+                        </>
+                      )}
                     </td>
-                    {showGroup && <td className="px-2 py-2 text-xs text-zinc-500 dark:text-slate-400 whitespace-nowrap">{it.g}</td>}
-                    {showNote && (
+                    {effShowGroup && <td className="px-2 py-2 text-xs text-zinc-500 dark:text-slate-400 whitespace-nowrap">{it.g}</td>}
+                    {effShowNote && (
                       <td className="px-2 py-1 min-w-[130px]">
                         {it.p && <div className="text-[10px] text-amber-700 dark:text-amber-400 font-medium truncate max-w-[160px]" title={it.p}>{it.p}</div>}
                         <div className="text-[11px] text-zinc-500 dark:text-slate-400 truncate max-w-[160px]" title={it.n || ''}>
@@ -950,7 +998,7 @@ export function MatrixView({
                         </div>
                       </td>
                     )}
-                    <td className="px-2 py-2 text-right text-xs text-zinc-500 tabular-nums">{it.m}</td>
+                    <td className={`px-2 ${isFocusMode ? "py-0.5" : "py-2"} text-right text-xs text-zinc-500 tabular-nums`}>{it.m}</td>
                     {headerTpl.days.map((_, colIdx) => {
                       if (colIdx >= tpl.days.length) {
                         return <td key={colIdx} className="px-1.5 py-2 text-center text-zinc-300">—</td>;
@@ -962,7 +1010,7 @@ export function MatrixView({
                       const isCmdTargetCell = isCmdTargetRow && cmdPreviewDaySet.has(colIdx);
                       const isCmdFlashCell = cmdFlashSet.has(cellKey);
                       return (
-                        <td key={colIdx} className="px-1 py-1 text-center">
+                        <td key={colIdx} className={`px-1 ${isFocusMode ? "py-0.5" : "py-1"} text-center`}>
                           <input
                             data-cell={`${rowIdx}-${colIdx}`}
                             tabIndex={isRovingTarget ? 0 : -1}
@@ -979,7 +1027,7 @@ export function MatrixView({
                             }}
                             onKeyDown={(e) => handleCellKeyDown(e, rowIdx, colIdx, tpl, it, v)}
                             onChange={(e) => commitSingleCellEdit(tpl.id, it.c, colIdx, sanitizeDigits(e.target.value), cellKey)}
-                            className={`qty-input transition-all duration-300 ${cellBad ? 'invalid-mult' : v > 0 ? 'has-value' : ''} ${
+                            className={`qty-input transition-all duration-300 ${isFocusMode ? "!py-0 !h-6 text-[11px]" : ""} ${cellBad ? 'invalid-mult' : v > 0 ? 'has-value' : ''} ${
                               isCmdFlashCell
                                 ? '!bg-emerald-500/25 !border-emerald-400 ring-2 ring-emerald-400/70'
                                 : isCmdTargetCell
@@ -1000,7 +1048,7 @@ export function MatrixView({
                         </button>
                       </td>
                     )}
-                    <td className={`sticky-col-right px-3 py-2 text-right tabular-nums font-bold border-l border-zinc-200 dark:border-slate-700 ${stickyBg} ${total > 0 ? 'text-teal-700 dark:text-teal-400' : 'text-zinc-300 dark:text-slate-600'}`}>
+                    <td className={`sticky-col-right px-3 ${isFocusMode ? "py-0.5 text-xs" : "py-2"} text-right tabular-nums font-bold border-l border-zinc-200 dark:border-slate-700 ${stickyBg} ${total > 0 ? 'text-teal-700 dark:text-teal-400' : 'text-zinc-300 dark:text-slate-600'}`}>
                       {total.toLocaleString()}
                     </td>
                   </tr>
@@ -1008,7 +1056,7 @@ export function MatrixView({
               })}
               {slice.length === 0 && (
                 <tr>
-                  <td colSpan={(isFocusMode ? 5 : 6) + headerTpl.days.length + (showGroup ? 1 : 0) + (showNote ? 1 : 0)} className="px-4 py-12 text-center text-sm text-zinc-400">
+                  <td colSpan={(isFocusMode ? 5 : 6) + headerTpl.days.length + (effShowGroup ? 1 : 0) + (effShowNote ? 1 : 0)} className="px-4 py-12 text-center text-sm text-zinc-400">
                     ไม่พบรายการที่ตรงกับเงื่อนไขการค้นหา
                   </td>
                 </tr>
@@ -1018,8 +1066,8 @@ export function MatrixView({
               <tr>
                 <td className="sticky-col-1 bg-teal-50 dark:bg-[#13202a] px-2 py-2.5" />
                 <td className="sticky-col-2 bg-teal-50 dark:bg-[#13202a] px-2.5 py-2">รวมตามตัวกรอง ({filteredEntries.length} รายการ)</td>
-                {showGroup && <td className="bg-teal-50 dark:bg-[#13202a]" />}
-                {showNote && <td className="bg-teal-50 dark:bg-[#13202a]" />}
+                {effShowGroup && <td className="bg-teal-50 dark:bg-[#13202a]" />}
+                {effShowNote && <td className="bg-teal-50 dark:bg-[#13202a]" />}
                 <td className="bg-teal-50 dark:bg-[#13202a]" />
                 {footerTotals.byDay.map((v, idx) => (
                   <td key={idx} className="bg-teal-50 dark:bg-[#13202a] px-2 py-2.5 text-right tabular-nums text-teal-900 dark:text-teal-100">{v.toLocaleString()}</td>

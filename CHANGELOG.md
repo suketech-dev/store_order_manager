@@ -1,5 +1,13 @@
 # Changelog
 
+## [5.5.0] - 2026-12-24
+### Added & Changed
+- **Dedicated Order Mode (High-Density Workspace + Right Cheatsheet Rail)**:
+  - **Locked strictly to Order page**: Cryptic Command Mode (`⌘/Ctrl+K`) is now exclusively bound to the Order (`matrix`) tab and closes automatically when switching away.
+  - **Maximum Table Visibility**: Hides the top navigation Header and idle Command hint strip while in Order Mode, switches product rows to ultra-dense single-line layout (auto-hiding `Group`, `Promo/Note`, and `ด่วน` columns), showing nearly 2× more SKUs on screen simultaneously.
+  - **Far-Right Cheatsheet Rail (`CommandCheatsheetRail.tsx`)**: Slim 210–228px docked cheatsheet panel on the far right with compact syntax reference and live recent command feed (toggleable via `?` or the `โพย` button).
+  - **English Navigation Tabs (`Header.tsx`)**: Updated main navigation tabs to `Order`, `Dashboard`, and `Import / Export`.
+
 ## [5.4.0] - 2026-12-24
 ### Changed
 - **Amadeus Focus Mode (De-cluttered Workspace)**:

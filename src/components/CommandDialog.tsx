@@ -5,10 +5,8 @@ import {
   Download,
   Filter,
   HelpCircle,
-  History,
   Layers,
   Redo2,
-  Terminal,
   Undo2,
   Wand2,
   X,
@@ -50,6 +48,9 @@ interface CommandDialogProps {
   onRedo: () => void;
   onAutoRound: () => void;
   onPreviewChange?: (preview: CommandPreviewTarget | null) => void;
+  showCheatsheetRail?: boolean;
+  onToggleCheatsheetRail?: () => void;
+  onRecordCommand?: (entry: { raw: string; summary: string }) => void;
 }
 
 const ERROR_PART_LABELS: Record<'syntax' | 'product' | 'qty' | 'days', string> = {
@@ -74,6 +75,9 @@ export function CommandDialog({
   onRedo,
   onAutoRound,
   onPreviewChange,
+  showCheatsheetRail = true,
+  onToggleCheatsheetRail,
+  onRecordCommand,
 }: CommandDialogProps) {
   const [input, setInput] = useState('');
   const [selectedSku, setSelectedSku] = useState<string | undefined>(undefined);
@@ -196,6 +200,7 @@ export function CommandDialog({
   const recordHistory = (raw: string, feedback: string) => {
     if (raw) {
       setCmdHistory((prev) => [raw, ...prev.filter((c) => c !== raw)].slice(0, MAX_CMD_HISTORY));
+      onRecordCommand?.({ raw, summary: feedback });
     }
     setLastExecuted(feedback);
     setInput('');
@@ -223,7 +228,11 @@ export function CommandDialog({
       return;
     }
     if (parsed.kind === 'help') {
-      setShowHelp((v) => !v);
+      if (onToggleCheatsheetRail && typeof window !== 'undefined' && window.innerWidth >= 1024) {
+        onToggleCheatsheetRail();
+      } else {
+        setShowHelp((v) => !v);
+      }
       setInput('');
       requestAnimationFrame(() => inputRef.current?.focus());
       return;
@@ -389,7 +398,7 @@ export function CommandDialog({
         <div className="px-3 sm:px-4 py-2.5 border-b border-zinc-800 bg-zinc-900 text-xs">
           <div className="flex items-center justify-between gap-2 mb-2">
             <span className="font-semibold text-teal-400 inline-flex items-center gap-1.5">
-              <HelpCircle className="w-3.5 h-3.5" /> โพยคำสั่ง Amadeus Pro (v5.4.0)
+              <HelpCircle className="w-3.5 h-3.5" /> โพยคำสั่ง Order Mode (v5.5.0)
             </span>
             <button
               type="button"
@@ -425,31 +434,9 @@ export function CommandDialog({
         </div>
       )}
 
-      {/* Compact Live Preview / Status Strip above the command prompt */}
+      {/* Live Preview / Status Strip: auto-hidden when idle so the table gets maximum height */}
+      {(parsed.kind !== 'empty' || suggestions.length > 0) && (
       <div className="px-3 sm:px-4 py-1.5 border-b border-zinc-800/90 bg-zinc-900/80 text-xs">
-        {parsed.kind === 'empty' && (
-          <div className="flex flex-wrap items-center justify-between gap-2 text-zinc-400">
-            <div className="flex flex-wrap items-center gap-x-3 gap-y-0.5">
-              <span className="text-teal-400 font-semibold inline-flex items-center gap-1">
-                <Terminal className="w-3.5 h-3.5" /> AMADEUS PRO
-              </span>
-              <span><code className="font-mono text-zinc-200">5 2m all</code> สั่ง</span>
-              <span><code className="font-mono text-zinc-200">t f1.8</code> แท็บ</span>
-              <span><code className="font-mono text-zinc-200">/ค้นหา</code> · <code className="font-mono text-zinc-200">f m</code></span>
-              <span><code className="font-mono text-zinc-200">?</code> โพย</span>
-              {cmdHistory.length > 0 && (
-                <span className="hidden lg:inline-flex items-center gap-1 text-zinc-500">
-                  <History className="w-3 h-3" /> ↑/↓
-                </span>
-              )}
-            </div>
-            {lastExecuted && (
-              <span className="inline-flex items-center gap-1 text-[11px] text-emerald-400 font-mono tabular-nums">
-                <CheckCircle2 className="w-3.5 h-3.5 shrink-0" /> {lastExecuted}
-              </span>
-            )}
-          </div>
-        )}
 
         {parsed.kind === 'export' && (
           <div className="flex items-center justify-between gap-2 text-teal-300">
@@ -669,8 +656,10 @@ export function CommandDialog({
         )}
       </div>
 
-      {/* Amadeus-style Single-Line Command Prompt */}
-      <div className="px-3 sm:px-4 py-2 flex items-center gap-2.5">
+      )}
+
+      {/* Amadeus-style Razor-Thin Single-Line Command Prompt */}
+      <div className="px-3 sm:px-4 py-1.5 flex items-center gap-2">
         {template && (
           <span className="text-[11px] font-mono font-bold px-2 py-0.5 rounded bg-teal-900/80 text-teal-200 border border-teal-700 shrink-0">
             {template.id}
@@ -693,15 +682,27 @@ export function CommandDialog({
           placeholder="พิมพ์คำสั่ง หรือกด ? ดูโพยคำสั่งทั้งหมด (Esc เพื่อปิด)"
           className="flex-1 bg-transparent text-sm sm:text-base font-mono text-white placeholder:font-sans placeholder:text-zinc-500 focus:outline-none min-w-0"
         />
-        <span className="hidden xl:inline text-[11px] text-zinc-500 shrink-0">
-          แป้นไทย/อังกฤษ · <kbd className="font-mono text-zinc-400">{modKeyLabel()}+Z</kbd> ย้อนกลับ
-        </span>
+        {lastExecuted && parsed.kind === 'empty' ? (
+          <span className="hidden lg:inline-flex items-center gap-1 text-[11px] text-emerald-400 font-mono tabular-nums shrink-0 max-w-[260px] truncate">
+            <CheckCircle2 className="w-3 h-3 shrink-0" /> {lastExecuted}
+          </span>
+        ) : (
+          <span className="hidden xl:inline text-[11px] text-zinc-500 shrink-0">
+            ไทย/EN · <kbd className="font-mono text-zinc-400">{modKeyLabel()}+Z</kbd> Undo
+          </span>
+        )}
         <button
           type="button"
-          onClick={() => setShowHelp((v) => !v)}
-          title="โพยคำสั่ง (?)"
-          className={`h-8 px-2 rounded-lg border text-xs inline-flex items-center gap-1 shrink-0 transition ${
-            showHelp
+          onClick={() => {
+            if (onToggleCheatsheetRail && typeof window !== 'undefined' && window.innerWidth >= 1024) {
+              onToggleCheatsheetRail();
+            } else {
+              setShowHelp((v) => !v);
+            }
+          }}
+          title="ซ่อน/แสดงโพยคำสั่ง (?)"
+          className={`h-7 px-2 rounded-lg border text-xs inline-flex items-center gap-1 shrink-0 transition ${
+            showCheatsheetRail || showHelp
               ? 'border-teal-500 bg-teal-900/60 text-teal-200'
               : 'border-zinc-800 hover:bg-zinc-800 text-zinc-400 hover:text-zinc-100'
           }`}

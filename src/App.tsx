@@ -2,6 +2,7 @@ import { UploadCloud } from 'lucide-react';
 import { Suspense, lazy, useCallback, useEffect, useMemo, useRef, useState } from 'react';
 const DashboardView = lazy(() => import('./components/DashboardView').then((m) => ({ default: m.DashboardView })));
 import { applyQuantityPatches, type QuantityPatch } from './application/setQuantities';
+import { CommandCheatsheetRail, type RecentCommandItem } from './components/CommandCheatsheetRail';
 import { CommandDialog, type CommandFilterPayload, type CommandPreviewTarget } from './components/CommandDialog';
 import { EmptyState } from './components/EmptyState';
 import { ExportView } from './components/ExportView';
@@ -84,6 +85,8 @@ export default function App() {
   const [parOpen, setParOpen] = useState(false);
   const [shortcutsOpen, setShortcutsOpen] = useState(false);
   const [commandOpen, setCommandOpen] = useState(false);
+  const [showCheatsheetRail, setShowCheatsheetRail] = useState(true);
+  const [recentCommands, setRecentCommands] = useState<RecentCommandItem[]>([]);
   const [cmdPreview, setCmdPreview] = useState<CommandPreviewTarget | null>(null);
   const [cmdFlashCells, setCmdFlashCells] = useState<string[]>([]);
   const [externalFilter, setExternalFilter] = useState<(CommandFilterPayload & { seq: number }) | null>(null);
@@ -103,6 +106,15 @@ export default function App() {
   const searchInputRef = useRef<HTMLInputElement>(null);
 
   const hasData = templates.length > 0;
+  const isOrderMode = commandPaletteEnabled && commandOpen && activeTab === 'matrix' && hasData;
+
+  useEffect(() => {
+    if (activeTab !== 'matrix' && commandOpen) {
+      setCommandOpen(false);
+      setCmdPreview(null);
+    }
+  }, [activeTab, commandOpen]);
+
   const activeTemplate = useMemo(
     () => templates.find((t) => t.id === activeTemplateId) || templates[0] || null,
     [templates, activeTemplateId],
@@ -242,7 +254,7 @@ export default function App() {
       if (e.isComposing) return;
       const mod = e.ctrlKey || e.metaKey;
 
-      if (mod && e.code === 'KeyK' && commandPaletteEnabled && hasData) {
+      if (mod && e.code === 'KeyK' && commandPaletteEnabled && hasData && activeTab === 'matrix') {
         e.preventDefault();
         setShortcutsOpen(false);
         setHistoryOpen(false);
@@ -612,23 +624,32 @@ export default function App() {
         }}
       />
 
-      <Header
-        activeTab={activeTab}
-        onChangeTab={setActiveTab}
-        storeInfo={storeInfoText}
-        hasData={hasData}
-        dark={dark}
-        isOnline={isOnline}
-        lastSavedAt={lastSavedAt}
-        onToggleTheme={() => setDark((d) => !d)}
-        onOpenShortcuts={() => setShortcutsOpen(true)}
-        onQuickExport={() => {
-          if (!activeTemplate) return;
-          setExportModal({ open: true, mode: 'current' });
-        }}
-      />
+      {!isOrderMode && (
+        <Header
+          activeTab={activeTab}
+          onChangeTab={(tab) => {
+            if (tab !== 'matrix') {
+              setCommandOpen(false);
+              setCmdPreview(null);
+            }
+            setActiveTab(tab);
+          }}
+          storeInfo={storeInfoText}
+          hasData={hasData}
+          dark={dark}
+          isOnline={isOnline}
+          lastSavedAt={lastSavedAt}
+          onToggleTheme={() => setDark((d) => !d)}
+          onOpenShortcuts={() => setShortcutsOpen(true)}
+          onQuickExport={() => {
+            if (!activeTemplate) return;
+            setExportModal({ open: true, mode: 'current' });
+          }}
+        />
+      )}
 
-      <main className="flex-1 min-h-0 w-full px-2 sm:px-3 py-1.5 flex flex-col overflow-y-auto print:h-auto print:overflow-visible">
+      <div className="flex-1 min-h-0 flex overflow-hidden print:block print:overflow-visible">
+        <main className="flex-1 min-w-0 min-h-0 px-2 sm:px-3 py-1.5 flex flex-col overflow-y-auto print:h-auto print:overflow-visible">
         {activeTab === 'matrix' &&
           (!hasData || !activeTemplate ? (
             <EmptyState
@@ -683,6 +704,12 @@ export default function App() {
               cmdPreview={cmdPreview}
               cmdFlashCells={cmdFlashCells}
               externalFilter={externalFilter}
+              showCheatsheetRail={showCheatsheetRail}
+              onToggleCheatsheetRail={() => setShowCheatsheetRail((v) => !v)}
+              onQuickExportZip={() => {
+                if (!hasData) return;
+                setExportModal({ open: true, mode: 'zip' });
+              }}
             />
           ))}
 
@@ -739,11 +766,24 @@ export default function App() {
           />
         )}
 
-      </main>
+        </main>
 
-      {commandPaletteEnabled && (
+        {isOrderMode && showCheatsheetRail && (
+          <CommandCheatsheetRail
+            recentCommands={recentCommands}
+            onClose={() => setShowCheatsheetRail(false)}
+          />
+        )}
+      </div>
+
+      {commandPaletteEnabled && activeTab === 'matrix' && (
         <CommandDialog
-          open={commandOpen}
+          open={isOrderMode}
+          showCheatsheetRail={showCheatsheetRail}
+          onToggleCheatsheetRail={() => setShowCheatsheetRail((v) => !v)}
+          onRecordCommand={(entry) =>
+            setRecentCommands((prev) => [entry, ...prev].slice(0, 6))
+          }
           template={activeTemplate}
           templates={templates}
           onClose={() => {

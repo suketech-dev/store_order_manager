@@ -1,10 +1,8 @@
 import {
   Bookmark,
-  BookOpen,
   Calculator,
   ChevronDown,
   Copy,
-  Download,
   Eraser,
   History,
   LayoutGrid,
@@ -63,6 +61,8 @@ interface MatrixViewProps {
   showCheatsheetRail?: boolean;
   onToggleCheatsheetRail?: () => void;
   onQuickExportZip?: () => void;
+  externalJumpSku?: { sku: string; seq: number } | null;
+  externalPageNav?: { direction: 'next' | 'prev'; seq: number } | null;
 }
 
 export function MatrixView({
@@ -98,6 +98,8 @@ export function MatrixView({
   showCheatsheetRail = true,
   onToggleCheatsheetRail,
   onQuickExportZip,
+  externalJumpSku = null,
+  externalPageNav = null,
 }: MatrixViewProps) {
   const [search, setSearch] = useState('');
   const [groupFilter, setGroupFilter] = useState('');
@@ -117,7 +119,7 @@ export function MatrixView({
   const toolsMenuRef = useRef<HTMLDivElement>(null);
 
   // Auto-Focus Mode: collapse heavy top chrome & quick-action column when Command Mode is open
-  const isFocusMode = commandOpen && !focusExpandTools;
+  const isFocusMode = commandOpen;
   const effShowGroup = isFocusMode ? false : showGroup;
   const effShowNote = isFocusMode ? false : showNote;
 
@@ -208,9 +210,18 @@ export function MatrixView({
     setPage(1);
   }, [externalFilter]);
 
-  // Table Live Sync: auto-jump pagination & smooth-scroll to targeted SKU while typing command
+  // Keyboard page navigation from Order Terminal (pn / pp)
   useEffect(() => {
-    const targetSku = cmdPreview?.primarySku;
+    if (!externalPageNav) return;
+    setPage((p) => {
+      if (externalPageNav.direction === 'next') return Math.min(totalPages, p + 1);
+      return Math.max(1, p - 1);
+    });
+  }, [externalPageNav, totalPages]);
+
+  // Table Live Sync & g <line> jump: auto-jump pagination & smooth-scroll to targeted SKU
+  useEffect(() => {
+    const targetSku = cmdPreview?.primarySku || externalJumpSku?.sku;
     if (!targetSku) return;
     const matchIdx = filteredEntries.findIndex(
       (entry) => entry.tpl.id === activeTemplate.id && entry.it.c === targetSku,
@@ -224,7 +235,7 @@ export function MatrixView({
       const rowEl = document.querySelector<HTMLElement>(`tr[data-sku="${CSS.escape(targetSku)}"]`);
       rowEl?.scrollIntoView({ behavior: 'smooth', block: 'center' });
     });
-  }, [cmdPreview?.primarySku, filteredEntries, activeTemplate.id, pageSize, safePage]);
+  }, [cmdPreview?.primarySku, externalJumpSku, filteredEntries, activeTemplate.id, pageSize, safePage]);
 
   const cmdPreviewSkuSet = useMemo(() => new Set(cmdPreview?.skuCodes ?? []), [cmdPreview]);
   const cmdPreviewDaySet = useMemo(() => new Set(cmdPreview?.dayIndices ?? []), [cmdPreview]);
@@ -392,138 +403,71 @@ export function MatrixView({
   return (
     <div className="flex-1 min-h-0 flex flex-col gap-1.5 view-animate">
       {isFocusMode ? (
-        /* Amadeus Focus Mode: Ultra-slim 1-row bar maximizing vertical table viewport */
-        <div className="bg-white dark:bg-[#131b26] border border-zinc-200 dark:border-slate-800 rounded-xl px-2.5 py-1.5 shadow-soft shrink-0 flex flex-wrap items-center justify-between gap-2">
+        /* Pure Monochrome Amadeus Order Terminal Status Bar (100% Keyboard-Only) */
+        <div className="terminal-mouse-lock bg-[#0a0d11] border border-[#232a32] px-2.5 py-1.5 shrink-0 flex flex-wrap items-center justify-between gap-2 font-mono">
           <div className="flex flex-wrap items-center gap-1.5 min-w-0">
-            <span className="inline-flex items-center gap-1 text-[10px] font-bold px-2 py-0.5 rounded-md bg-teal-700 text-white shrink-0 tracking-wide">
-              <Terminal className="w-3 h-3" /> ORDER MODE
+            <span className="inline-flex items-center gap-1 text-[10px] font-bold px-2 py-0.5 bg-white text-black shrink-0 tracking-wider uppercase">
+              <Terminal className="w-3 h-3" /> ORDER TERMINAL
             </span>
-            <span className="hidden sm:inline-flex items-center gap-1 text-[10px] font-semibold px-1.5 py-0.5 rounded-full bg-amber-50 dark:bg-amber-950/40 text-amber-800 dark:text-amber-300 border border-amber-200 dark:border-amber-800 shrink-0">
-              <Lock className="w-2.5 h-2.5" /> D365FO
+            <span className="hidden sm:inline-flex items-center gap-1 text-[10px] font-bold px-1.5 py-0.5 border border-zinc-500 text-zinc-200 shrink-0">
+              <Lock className="w-2.5 h-2.5" /> D365FO:LOCK
             </span>
             <div className="flex flex-wrap items-center gap-1">
               {sortedTemplates.map((t) => {
                 const active = t.id === activeTemplate.id;
                 const units = t.items.reduce((s, it) => s + itemTotal(it), 0);
                 return (
-                  <button
+                  <span
                     key={t.id}
-                    type="button"
-                    onClick={() => {
-                      onSelectTemplate(t.id);
-                      setGroupFilter('');
-                      setPage(1);
-                    }}
-                    className={`px-2 py-0.5 rounded-md border text-xs font-medium transition inline-flex items-center gap-1 ${
+                    className={`px-2 py-0.5 border text-[11px] inline-flex items-center gap-1 ${
                       active
-                        ? 'bg-teal-700 text-white border-teal-700'
-                        : 'bg-zinc-50 dark:bg-slate-900 hover:bg-zinc-100 dark:hover:bg-slate-800 text-zinc-700 dark:text-zinc-300 border-zinc-200 dark:border-slate-700'
+                        ? 'bg-white text-black border-white font-bold'
+                        : 'bg-[#11151b] text-zinc-300 border-[#262e38]'
                     }`}
                   >
                     <span>{t.id}</span>
                     {units > 0 && (
-                      <span className={`text-[10px] px-1 rounded tabular-nums font-semibold ${active ? 'bg-amber-400 text-zinc-900' : 'bg-emerald-100 dark:bg-emerald-950 text-emerald-800 dark:text-emerald-300'}`}>
+                      <span className={`text-[10px] px-1 tabular-nums font-bold ${active ? 'bg-black text-white' : 'bg-zinc-800 text-zinc-100'}`}>
                         {units.toLocaleString()}
                       </span>
                     )}
-                  </button>
+                  </span>
                 );
               })}
             </div>
 
-            {/* Active filter chips (only shown when a filter is active) */}
             {(search.trim() || onlyOrdered || onlyInvalid || groupFilter) && (
-              <div className="flex flex-wrap items-center gap-1 pl-1 border-l border-zinc-200 dark:border-slate-700">
+              <div className="flex flex-wrap items-center gap-1 pl-1.5 border-l border-[#232a32] text-[10px]">
                 {search.trim() && (
-                  <button
-                    type="button"
-                    onClick={() => { setSearch(''); setPage(1); }}
-                    className="inline-flex items-center gap-1 text-[11px] px-2 py-0.5 rounded-full bg-cyan-100 dark:bg-cyan-950/60 text-cyan-800 dark:text-cyan-200 border border-cyan-300 dark:border-cyan-800"
-                  >
-                    /{search.trim()} <X className="w-3 h-3" />
-                  </button>
+                  <span className="px-1.5 py-0.5 bg-white text-black font-bold">/{search.trim()}</span>
                 )}
                 {onlyOrdered && (
-                  <button
-                    type="button"
-                    onClick={() => { setOnlyOrdered(false); setPage(1); }}
-                    className="inline-flex items-center gap-1 text-[11px] px-2 py-0.5 rounded-full bg-teal-100 dark:bg-teal-950/60 text-teal-800 dark:text-teal-200 border border-teal-300 dark:border-teal-800"
-                  >
-                    เฉพาะที่สั่ง <X className="w-3 h-3" />
-                  </button>
+                  <span className="px-1.5 py-0.5 bg-white text-black font-bold">FILTER:ORDERED</span>
                 )}
                 {onlyInvalid && (
-                  <button
-                    type="button"
-                    onClick={() => { setOnlyInvalid(false); setPage(1); }}
-                    className="inline-flex items-center gap-1 text-[11px] px-2 py-0.5 rounded-full bg-amber-100 dark:bg-amber-950/60 text-amber-800 dark:text-amber-200 border border-amber-300 dark:border-amber-800"
-                  >
-                    Multiple ผิด ({invalidCount}) <X className="w-3 h-3" />
-                  </button>
+                  <span className="px-1.5 py-0.5 border border-dashed border-white text-white font-bold">
+                    MULT-ERR:{invalidCount}
+                  </span>
                 )}
                 {groupFilter && (
-                  <button
-                    type="button"
-                    onClick={() => { setGroupFilter(''); setPage(1); }}
-                    className="inline-flex items-center gap-1 text-[11px] px-2 py-0.5 rounded-full bg-zinc-100 dark:bg-slate-800 text-zinc-700 dark:text-zinc-200 border border-zinc-300 dark:border-slate-700"
-                  >
-                    {groupFilter} <X className="w-3 h-3" />
-                  </button>
+                  <span className="px-1.5 py-0.5 border border-zinc-500 text-zinc-200">{groupFilter}</span>
                 )}
               </div>
             )}
           </div>
 
-          <div className="flex items-center gap-2 shrink-0">
-            <span className="hidden md:inline text-[11px] text-zinc-500 dark:text-slate-400 tabular-nums">
-              สั่งแล้ว <strong className="text-zinc-800 dark:text-zinc-200">{orderedSkus}/{activeTemplate.items.length}</strong> ({totalUnits.toLocaleString()} หน่วย)
+          <div className="flex items-center gap-2 shrink-0 text-[11px]">
+            <span className="text-zinc-300 tabular-nums">
+              ORD <strong className="text-white">{orderedSkus}/{activeTemplate.items.length}</strong> ({totalUnits.toLocaleString()})
             </span>
-            {onToggleCheatsheetRail && (
-              <button
-                type="button"
-                onClick={onToggleCheatsheetRail}
-                title="ซ่อน/แสดงโพยคำสั่งด้านขวา (?)"
-                className={`hidden lg:inline-flex h-7 px-2 rounded-lg border text-[11px] font-medium items-center gap-1 transition ${
-                  showCheatsheetRail
-                    ? 'border-teal-600/60 bg-teal-50 dark:bg-teal-950/50 text-teal-700 dark:text-teal-300'
-                    : 'border-zinc-200 dark:border-slate-700 bg-zinc-50 dark:bg-slate-900 text-zinc-600 dark:text-zinc-300'
-                }`}
-              >
-                <BookOpen className="w-3 h-3" />
-                <span>โพย</span>
-              </button>
+            {totalPages > 1 && (
+              <span className="px-1.5 py-0.5 border border-zinc-600 text-zinc-200 text-[10px] tabular-nums">
+                P{safePage}/{totalPages}
+              </span>
             )}
-            <button
-              type="button"
-              onClick={() => setFocusExpandTools(true)}
-              title="แสดงแถบเครื่องมือเต็มรูปแบบชั่วคราว"
-              className="h-7 px-2 rounded-lg border border-zinc-200 dark:border-slate-700 bg-zinc-50 dark:bg-slate-900 hover:bg-zinc-100 dark:hover:bg-slate-800 text-[11px] font-medium text-zinc-600 dark:text-zinc-300 inline-flex items-center gap-1 transition"
-            >
-              <SlidersHorizontal className="w-3 h-3" />
-              <span className="hidden xl:inline">เครื่องมือ</span>
-            </button>
-            {onQuickExportZip && (
-              <button
-                type="button"
-                onClick={onQuickExportZip}
-                title="ส่งออก ExportSO ZIP (พิมพ์ x)"
-                className="h-7 px-2 rounded-lg bg-emerald-700 hover:bg-emerald-600 text-white text-[11px] font-medium inline-flex items-center gap-1 transition"
-              >
-                <Download className="w-3 h-3" />
-                <span className="hidden sm:inline">ส่งออก</span>
-              </button>
-            )}
-            {commandPaletteEnabled && (
-              <button
-                type="button"
-                onClick={onOpenCommandPalette}
-                title={`ออกจาก Order Mode (Esc หรือ ${modLabel}+K)`}
-                className="h-7 px-2 rounded-lg border border-zinc-300 dark:border-slate-700 bg-zinc-100 dark:bg-slate-800 hover:bg-zinc-200 dark:hover:bg-slate-700 text-zinc-700 dark:text-zinc-200 text-[11px] font-medium inline-flex items-center gap-1 transition"
-              >
-                <X className="w-3 h-3" />
-                <span className="hidden sm:inline">ออก</span>
-              </button>
-            )}
+            <span className="px-1.5 py-0.5 border border-white text-white text-[10px] font-bold tracking-wider">
+              KB-100%
+            </span>
           </div>
         </div>
       ) : (
@@ -767,8 +711,8 @@ export function MatrixView({
       )}
 
       {/* Table */}
-      <div className="flex-1 min-h-[260px] flex flex-col bg-white dark:bg-[#131b26] border border-zinc-200 dark:border-slate-800 rounded-xl shadow-soft overflow-hidden">
-        {viewMode === 'cards' ? (
+      <div className={`flex-1 min-h-[260px] flex flex-col overflow-hidden ${isFocusMode ? "terminal-mouse-lock bg-[#080a0c] border border-[#232a32]" : "bg-white dark:bg-[#131b26] border border-zinc-200 dark:border-slate-800 rounded-xl shadow-soft"}`}>
+        {!isFocusMode && viewMode === 'cards' ? (
           <div className="flex-1 min-h-0 overflow-auto p-2.5 space-y-2.5 scrollbar-thin">
             <div className="sticky top-0 z-10 flex items-center gap-1.5 overflow-x-auto pb-2 bg-white/95 dark:bg-[#131b26]/95 backdrop-blur-sm">
               <span className="text-[11px] text-zinc-500 whitespace-nowrap mr-1">วันส่ง:</span>
@@ -873,12 +817,12 @@ export function MatrixView({
             )}
           </div>
         ) : (
-        <div className="flex-1 min-h-0 overflow-auto scrollbar-thin">
+        <div data-order-table-scroll="true" className="flex-1 min-h-0 overflow-auto scrollbar-thin">
           <table className={`w-full text-sm border-collapse ${isFocusMode ? "min-w-[740px]" : "min-w-[960px]"}`}>
-            <thead className="sticky top-0 z-20 bg-zinc-50 dark:bg-slate-900 border-b border-zinc-200 dark:border-slate-800">
-              <tr className="bg-zinc-100 dark:bg-slate-800 text-[11px] text-zinc-500 dark:text-slate-400 border-b border-zinc-200 dark:border-slate-700">
-                <th className="sticky-col-1 bg-zinc-100 dark:bg-slate-800 px-1.5 py-1 text-center w-[44px]">#</th>
-                <th className="sticky-col-2 bg-zinc-100 dark:bg-slate-800 px-2.5 py-1 text-left min-w-[200px]">SO Number →</th>
+            <thead className={`sticky top-0 z-20 border-b ${isFocusMode ? "bg-[#0d1014] border-[#262e38]" : "bg-zinc-50 dark:bg-slate-900 border-zinc-200 dark:border-slate-800"}`}>
+              <tr className={`text-[11px] border-b ${isFocusMode ? "bg-[#0a0d11] text-zinc-400 border-[#232a32]" : "bg-zinc-100 dark:bg-slate-800 text-zinc-500 dark:text-slate-400 border-zinc-200 dark:border-slate-700"}`}>
+                <th className={`sticky-col-1 px-1.5 py-1 text-center w-[44px] ${isFocusMode ? "bg-[#0a0d11]" : "bg-zinc-100 dark:bg-slate-800"}`}>#</th>
+                <th className={`sticky-col-2 px-2.5 py-1 text-left min-w-[200px] ${isFocusMode ? "bg-[#0a0d11]" : "bg-zinc-100 dark:bg-slate-800"}`}>SO Number →</th>
                 {effShowGroup && <th className="px-2 py-1.5" />}
                 {effShowNote && <th className="px-2 py-1.5" />}
                 <th className="px-2 py-1.5" />
@@ -898,11 +842,11 @@ export function MatrixView({
                   </th>
                 ))}
                 {!isFocusMode && <th className="px-2 py-1.5" />}
-                <th className="sticky-col-right bg-zinc-100 dark:bg-slate-800 px-2 py-1.5" />
+                <th className={`sticky-col-right px-2 py-1.5 ${isFocusMode ? "bg-[#0a0d11]" : "bg-zinc-100 dark:bg-slate-800"}`} />
               </tr>
-              <tr className="bg-zinc-50 dark:bg-slate-900 text-[11px] font-semibold text-zinc-700 dark:text-zinc-200">
-                <th className="sticky-col-1 bg-zinc-50 dark:bg-slate-900 px-1.5 py-1.5 text-center w-[44px]">Line</th>
-                <th className="sticky-col-2 bg-zinc-50 dark:bg-slate-900 px-2.5 py-1.5 text-left min-w-[200px]">รหัส / ชื่อสินค้า</th>
+              <tr className={`text-[11px] font-semibold ${isFocusMode ? "bg-[#0f1318] text-zinc-100" : "bg-zinc-50 dark:bg-slate-900 text-zinc-700 dark:text-zinc-200"}`}>
+                <th className={`sticky-col-1 px-1.5 py-1.5 text-center w-[44px] ${isFocusMode ? "bg-[#0f1318]" : "bg-zinc-50 dark:bg-slate-900"}`}>Line</th>
+                <th className={`sticky-col-2 px-2.5 py-1.5 text-left min-w-[200px] ${isFocusMode ? "bg-[#0f1318]" : "bg-zinc-50 dark:bg-slate-900"}`}>รหัส / ชื่อสินค้า</th>
                 {effShowGroup && <th className="px-2 py-2 text-left">Group</th>}
                 {effShowNote && <th className="px-2 py-2 text-left min-w-[140px]">Promo / Note</th>}
                 <th className="px-2 py-2 text-right">Mult</th>
@@ -920,7 +864,7 @@ export function MatrixView({
                       <div className="inline-flex flex-col items-center gap-0.5">
                         <span className="inline-flex items-center gap-1 tabular-nums">
                           {isFocusMode && (
-                            <span className="font-mono text-[10px] font-bold px-1 py-0 rounded bg-teal-100 dark:bg-teal-900/70 text-teal-800 dark:text-teal-200 border border-teal-300 dark:border-teal-700/70">
+                            <span className="font-mono text-[10px] font-bold px-1 py-0 bg-white text-black">
                               #{idx + 1}
                             </span>
                           )}
@@ -941,34 +885,42 @@ export function MatrixView({
                   );
                 })}
                 {!isFocusMode && <th className="px-2 py-2 text-center">ด่วน</th>}
-                <th className="sticky-col-right bg-zinc-50 dark:bg-slate-900 px-3 py-2 text-right border-l border-zinc-200 dark:border-slate-700">รวม</th>
+                <th className={`sticky-col-right px-3 py-2 text-right border-l ${isFocusMode ? "bg-[#0f1318] border-[#262e38]" : "bg-zinc-50 dark:bg-slate-900 border-zinc-200 dark:border-slate-700"}`}>รวม</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-zinc-100 dark:divide-slate-800/80">
+            <tbody className={`divide-y ${isFocusMode ? "divide-[#1a2028]" : "divide-zinc-100 dark:divide-slate-800/80"}`}>
               {slice.map(({ tpl, it }, rowIdx) => {
                 const total = itemTotal(it);
                 const bad = itemHasInvalidMult(it);
                 const isActiveRow = !isFocusMode && activeCell.row === rowIdx;
                 const isCmdTargetRow = tpl.id === activeTemplate.id && cmdPreviewSkuSet.has(it.c);
-                const stickyBg = isCmdTargetRow
-                  ? 'bg-cyan-50 dark:bg-[#0e2a36]'
-                  : isActiveRow
-                    ? 'bg-teal-50 dark:bg-[#13262e]'
-                    : bad
-                      ? 'bg-amber-50 dark:bg-[#241e13]'
-                      : 'bg-white dark:bg-[#131b26]';
+                const stickyBg = isFocusMode
+                  ? isCmdTargetRow
+                    ? 'bg-[#1a2029]'
+                    : 'bg-[#080a0c]'
+                  : isCmdTargetRow
+                    ? 'bg-cyan-50 dark:bg-[#0e2a36]'
+                    : isActiveRow
+                      ? 'bg-teal-50 dark:bg-[#13262e]'
+                      : bad
+                        ? 'bg-amber-50 dark:bg-[#241e13]'
+                        : 'bg-white dark:bg-[#131b26]';
                 return (
                   <tr
                     key={`${tpl.id}-${it.c}`}
                     data-sku={it.c}
                     className={`transition-colors ${
-                      isCmdTargetRow
-                        ? 'bg-cyan-50 dark:bg-[#0e2a36] ring-1 ring-inset ring-cyan-400/70'
-                        : isActiveRow
-                          ? 'bg-teal-50 dark:bg-[#13262e]'
-                          : bad
-                            ? 'bg-amber-50 dark:bg-[#241e13]'
-                            : 'bg-white dark:bg-[#131b26] hover:bg-zinc-50 dark:hover:bg-slate-800/40'
+                      isFocusMode
+                        ? isCmdTargetRow
+                          ? 'bg-[#1a2029] ring-1 ring-inset ring-white/80'
+                          : 'bg-[#080a0c]'
+                        : isCmdTargetRow
+                          ? 'bg-cyan-50 dark:bg-[#0e2a36] ring-1 ring-inset ring-cyan-400/70'
+                          : isActiveRow
+                            ? 'bg-teal-50 dark:bg-[#13262e]'
+                            : bad
+                              ? 'bg-amber-50 dark:bg-[#241e13]'
+                              : 'bg-white dark:bg-[#131b26] hover:bg-zinc-50 dark:hover:bg-slate-800/40'
                     }`}
                   >
                     <td className={`sticky-col-1 px-1.5 py-1 text-center text-[11px] tabular-nums ${stickyBg} ${isActiveRow ? 'text-teal-700 dark:text-teal-300 font-semibold' : 'text-zinc-500 dark:text-slate-300'}`}>
@@ -1034,9 +986,13 @@ export function MatrixView({
                             onChange={(e) => commitSingleCellEdit(tpl.id, it.c, colIdx, sanitizeDigits(e.target.value), cellKey)}
                             className={`qty-input transition-all duration-300 ${isFocusMode ? "!py-0 !h-6 text-[11px]" : ""} ${cellBad ? 'invalid-mult' : v > 0 ? 'has-value' : ''} ${
                               isCmdFlashCell
-                                ? '!bg-emerald-500/25 !border-emerald-400 ring-2 ring-emerald-400/70'
+                                ? isFocusMode
+                                  ? 'terminal-flash-cell'
+                                  : '!bg-emerald-500/25 !border-emerald-400 ring-2 ring-emerald-400/70'
                                 : isCmdTargetCell
-                                  ? 'ring-2 ring-cyan-400 dark:ring-cyan-400'
+                                  ? isFocusMode
+                                    ? 'terminal-target-cell'
+                                    : 'ring-2 ring-cyan-400 dark:ring-cyan-400'
                                   : ''
                             }`}
                           />
@@ -1053,7 +1009,7 @@ export function MatrixView({
                         </button>
                       </td>
                     )}
-                    <td className={`sticky-col-right px-3 ${isFocusMode ? "py-0.5 text-xs" : "py-2"} text-right tabular-nums font-bold border-l border-zinc-200 dark:border-slate-700 ${stickyBg} ${total > 0 ? 'text-teal-700 dark:text-teal-400' : 'text-zinc-400 dark:text-slate-400'}`}>
+                    <td className={`sticky-col-right px-3 ${isFocusMode ? "py-0.5 text-xs" : "py-2"} text-right tabular-nums font-bold border-l border-zinc-200 dark:border-slate-700 ${stickyBg} ${isFocusMode ? (total > 0 ? 'text-white' : 'text-zinc-500') : (total > 0 ? 'text-teal-700 dark:text-teal-400' : 'text-zinc-400 dark:text-slate-400')}`}>
                       {total.toLocaleString()}
                     </td>
                   </tr>
@@ -1067,18 +1023,26 @@ export function MatrixView({
                 </tr>
               )}
             </tbody>
-            <tfoot className="sticky bottom-0 z-10 bg-teal-50 dark:bg-[#13202a] text-teal-950 dark:text-teal-50 border-t-2 border-teal-200 dark:border-teal-800/80 text-xs font-semibold">
+            <tfoot className={`sticky bottom-0 z-10 border-t-2 text-xs font-semibold ${
+              isFocusMode
+                ? 'bg-[#0f1318] text-white border-[#38414d]'
+                : 'bg-teal-50 dark:bg-[#13202a] text-teal-950 dark:text-teal-50 border-teal-200 dark:border-teal-800/80'
+            }`}>
               <tr>
-                <td className="sticky-col-1 bg-teal-50 dark:bg-[#13202a] px-2 py-2.5" />
-                <td className="sticky-col-2 bg-teal-50 dark:bg-[#13202a] px-2.5 py-2">รวมตามตัวกรอง ({filteredEntries.length} รายการ)</td>
-                {effShowGroup && <td className="bg-teal-50 dark:bg-[#13202a]" />}
-                {effShowNote && <td className="bg-teal-50 dark:bg-[#13202a]" />}
-                <td className="bg-teal-50 dark:bg-[#13202a]" />
+                <td className={`sticky-col-1 px-2 ${isFocusMode ? 'bg-[#0f1318] py-1.5' : 'bg-teal-50 dark:bg-[#13202a] py-2.5'}`} />
+                <td className={`sticky-col-2 px-2.5 ${isFocusMode ? 'bg-[#0f1318] py-1.5' : 'bg-teal-50 dark:bg-[#13202a] py-2'}`}>รวมตามตัวกรอง ({filteredEntries.length} รายการ)</td>
+                {effShowGroup && <td className={isFocusMode ? 'bg-[#0f1318]' : 'bg-teal-50 dark:bg-[#13202a]'} />}
+                {effShowNote && <td className={isFocusMode ? 'bg-[#0f1318]' : 'bg-teal-50 dark:bg-[#13202a]'} />}
+                <td className={isFocusMode ? 'bg-[#0f1318]' : 'bg-teal-50 dark:bg-[#13202a]'} />
                 {footerTotals.byDay.map((v, idx) => (
-                  <td key={idx} className="bg-teal-50 dark:bg-[#13202a] px-2 py-2.5 text-right tabular-nums text-teal-900 dark:text-teal-100">{v.toLocaleString()}</td>
+                  <td key={idx} className={`px-2 text-right tabular-nums ${isFocusMode ? 'bg-[#0f1318] py-1.5 text-zinc-100' : 'bg-teal-50 dark:bg-[#13202a] py-2.5 text-teal-900 dark:text-teal-100'}`}>{v.toLocaleString()}</td>
                 ))}
                 {!isFocusMode && <td className="bg-teal-50 dark:bg-[#13202a]" />}
-                <td className="sticky-col-right bg-teal-100 dark:bg-teal-950 px-3 py-2.5 text-right tabular-nums border-l border-teal-200 dark:border-teal-800 text-teal-900 dark:text-teal-300 text-sm font-bold">
+                <td className={`sticky-col-right px-3 text-right tabular-nums border-l text-sm font-bold ${
+                  isFocusMode
+                    ? 'bg-white text-black border-white py-1.5'
+                    : 'bg-teal-100 dark:bg-teal-950 border-teal-200 dark:border-teal-800 text-teal-900 dark:text-teal-300 py-2.5'
+                }`}>
                   {footerTotals.grand.toLocaleString()}
                 </td>
               </tr>
@@ -1088,7 +1052,13 @@ export function MatrixView({
         )}
 
         {/* Pagination (auto-hidden when all items fit on a single page) */}
-        {totalPages > 1 && (
+        {totalPages > 1 && isFocusMode && (
+          <div className="border-t border-[#232a32] px-3 py-1 bg-[#0a0d11] shrink-0 flex items-center justify-between text-[10px] font-mono text-zinc-300 tabular-nums">
+            <span>ROWS {(safePage - 1) * pageSize + 1}–{Math.min(safePage * pageSize, filteredEntries.length)} / {filteredEntries.length}</span>
+            <span>PAGE {safePage} / {totalPages} · พิมพ์ <strong className="text-white">pn</strong> (ถัดไป) / <strong className="text-white">pp</strong> (ก่อนหน้า)</span>
+          </div>
+        )}
+        {totalPages > 1 && !isFocusMode && (
         <div className="border-t border-zinc-200 dark:border-slate-800 px-3 py-1.5 bg-zinc-50 dark:bg-slate-900/60 shrink-0 flex flex-col sm:flex-row sm:items-center justify-between gap-1.5 text-[11px] text-zinc-600 dark:text-slate-400">
           <div className="tabular-nums">
             แสดง {filteredEntries.length === 0 ? 0 : (safePage - 1) * pageSize + 1}–{Math.min(safePage * pageSize, filteredEntries.length)} จาก {filteredEntries.length} รายการ

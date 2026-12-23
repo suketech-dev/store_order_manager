@@ -1,15 +1,14 @@
 import {
   AlertTriangle,
   CheckCircle2,
-  CornerDownLeft,
   Download,
   Filter,
   HelpCircle,
   Layers,
+  Navigation,
   Redo2,
   Undo2,
   Wand2,
-  X,
   XCircle,
 } from 'lucide-react';
 import { useEffect, useMemo, useRef, useState } from 'react';
@@ -44,20 +43,22 @@ interface CommandDialogProps {
   onTriggerExport: () => void;
   onSwitchTemplate: (target: 'next' | 'prev' | 'id', templateId?: string) => void;
   onApplyFilter: (filter: CommandFilterPayload) => void;
+  onJumpLine?: (item: OrderItem) => void;
+  onPageNav?: (direction: 'next' | 'prev') => void;
   onUndo: () => void;
   onRedo: () => void;
   onAutoRound: () => void;
   onPreviewChange?: (preview: CommandPreviewTarget | null) => void;
-  showCheatsheetRail?: boolean;
   onToggleCheatsheetRail?: () => void;
   onRecordCommand?: (entry: { raw: string; summary: string }) => void;
+  mouseBlockedNotice?: boolean;
 }
 
 const ERROR_PART_LABELS: Record<'syntax' | 'product' | 'qty' | 'days', string> = {
-  syntax: 'รูปแบบคำสั่ง',
-  product: 'รหัสสินค้า',
-  qty: 'จำนวนสั่งซื้อ',
-  days: 'ช่วงวันส่ง',
+  syntax: 'SYNTAX',
+  product: 'SKU/LINE',
+  qty: 'QTY',
+  days: 'DAYS',
 };
 
 const MAX_CMD_HISTORY = 25;
@@ -71,13 +72,15 @@ export function CommandDialog({
   onTriggerExport,
   onSwitchTemplate,
   onApplyFilter,
+  onJumpLine,
+  onPageNav,
   onUndo,
   onRedo,
   onAutoRound,
   onPreviewChange,
-  showCheatsheetRail = true,
   onToggleCheatsheetRail,
   onRecordCommand,
+  mouseBlockedNotice = false,
 }: CommandDialogProps) {
   const [input, setInput] = useState('');
   const [selectedSku, setSelectedSku] = useState<string | undefined>(undefined);
@@ -90,9 +93,10 @@ export function CommandDialog({
 
   const inputRef = useRef<HTMLInputElement>(null);
   const prevFocusRef = useRef<HTMLElement | null>(null);
-  const ambiguousRefs = useRef<(HTMLButtonElement | null)[]>([]);
-  const suggestionRefs = useRef<(HTMLButtonElement | null)[]>([]);
+  const ambiguousRefs = useRef<(HTMLDivElement | null)[]>([]);
+  const suggestionRefs = useRef<(HTMLDivElement | null)[]>([]);
 
+  // Lock focus permanently inside the Terminal Prompt while Order Mode is open
   useEffect(() => {
     if (open) {
       prevFocusRef.current = document.activeElement as HTMLElement | null;
@@ -102,6 +106,14 @@ export function CommandDialog({
       setSuggestionIdx(0);
       setHistoryIdx(-1);
       requestAnimationFrame(() => inputRef.current?.focus());
+
+      const keepFocus = () => {
+        if (document.activeElement !== inputRef.current) {
+          inputRef.current?.focus();
+        }
+      };
+      window.addEventListener('focus', keepFocus);
+      return () => window.removeEventListener('focus', keepFocus);
     } else {
       setShowHelp(false);
       onPreviewChange?.(null);
@@ -131,7 +143,9 @@ export function CommandDialog({
       parsed.kind === 'redo' ||
       parsed.kind === 'autoRound' ||
       parsed.kind === 'switchTemplate' ||
-      parsed.kind === 'filter'
+      parsed.kind === 'filter' ||
+      parsed.kind === 'jumpLine' ||
+      parsed.kind === 'pageNav'
     ) {
       return [];
     }
@@ -174,6 +188,15 @@ export function CommandDialog({
       return;
     }
 
+    if (parsed.kind === 'jumpLine') {
+      onPreviewChange({
+        skuCodes: [parsed.item.c],
+        primarySku: parsed.item.c,
+        dayIndices: [],
+      });
+      return;
+    }
+
     if (parsed.kind === 'ambiguous' && parsed.matches[ambiguousIdx]) {
       onPreviewChange({
         skuCodes: [parsed.matches[ambiguousIdx].c],
@@ -196,6 +219,12 @@ export function CommandDialog({
   }, [open, parsed, ambiguousIdx, suggestions, suggestionIdx, onPreviewChange]);
 
   if (!open) return null;
+
+  const scrollOrderTable = (deltaRatio: number) => {
+    const el = document.querySelector<HTMLElement>('[data-order-table-scroll="true"]');
+    if (!el) return;
+    el.scrollBy({ top: Math.round(el.clientHeight * deltaRatio), behavior: 'smooth' });
+  };
 
   const recordHistory = (raw: string, feedback: string) => {
     if (raw) {
@@ -239,27 +268,37 @@ export function CommandDialog({
     }
     if (parsed.kind === 'undo') {
       onUndo();
-      recordHistory(raw, 'ย้อนกลับ (Undo)');
+      recordHistory(raw, 'UNDO');
       return;
     }
     if (parsed.kind === 'redo') {
       onRedo();
-      recordHistory(raw, 'ทำซ้ำ (Redo)');
+      recordHistory(raw, 'REDO');
       return;
     }
     if (parsed.kind === 'autoRound') {
       onAutoRound();
-      recordHistory(raw, 'ปัด Multiple ทั้ง Template');
+      recordHistory(raw, 'AUTO-ROUND MULT');
+      return;
+    }
+    if (parsed.kind === 'jumpLine') {
+      onJumpLine?.(parsed.item);
+      recordHistory(raw, `JUMP L${parsed.lineNo} ${parsed.item.c}`);
+      return;
+    }
+    if (parsed.kind === 'pageNav') {
+      onPageNav?.(parsed.direction);
+      recordHistory(raw, parsed.direction === 'next' ? 'PAGE NEXT' : 'PAGE PREV');
       return;
     }
     if (parsed.kind === 'switchTemplate') {
       onSwitchTemplate(parsed.target, parsed.templateId);
       const label =
         parsed.target === 'next'
-          ? 'สลับไป Template ถัดไป'
+          ? 'NEXT TPL'
           : parsed.target === 'prev'
-            ? 'สลับไป Template ก่อนหน้า'
-            : `สลับไป Template ${parsed.templateId}`;
+            ? 'PREV TPL'
+            : `TPL ${parsed.templateId}`;
       recordHistory(raw, label);
       return;
     }
@@ -278,8 +317,8 @@ export function CommandDialog({
       onApplyOperations(parsed.operations);
       const summary =
         parsed.operations.length === 1
-          ? `L${parsed.item.l} ${parsed.item.c} = ${parsed.operations[0].qtyLabel} (${parsed.dayIndices.length} วัน)`
-          : `บันทึกชุดคำสั่ง ${parsed.operations.length} รายการ`;
+          ? `L${parsed.item.l} ${parsed.item.c} = ${parsed.operations[0].qtyLabel} (${parsed.dayIndices.length}D)`
+          : `BATCH ${parsed.operations.length} ITEMS`;
       recordHistory(raw, summary);
       return;
     }
@@ -306,10 +345,24 @@ export function CommandDialog({
       return;
     }
 
-    // Tab autocomplete when suggestions are visible
-    if (e.key === 'Tab' && suggestions.length > 0 && suggestions[suggestionIdx]) {
+    // 100% Keyboard Table Scrolling (PageDown / PageUp / Alt+Arrow)
+    if (e.key === 'PageDown' || (e.altKey && e.key === 'ArrowDown')) {
       e.preventDefault();
-      applySuggestion(suggestions[suggestionIdx]);
+      scrollOrderTable(0.75);
+      return;
+    }
+    if (e.key === 'PageUp' || (e.altKey && e.key === 'ArrowUp')) {
+      e.preventDefault();
+      scrollOrderTable(-0.75);
+      return;
+    }
+
+    // Tab autocomplete when suggestions are visible (block Tab from leaving prompt!)
+    if (e.key === 'Tab') {
+      e.preventDefault();
+      if (suggestions.length > 0 && suggestions[suggestionIdx]) {
+        applySuggestion(suggestions[suggestionIdx]);
+      }
       return;
     }
 
@@ -375,297 +428,263 @@ export function CommandDialog({
     }
   };
 
-  const canCommit =
-    parsed.kind === 'apply' ||
-    parsed.kind === 'export' ||
-    parsed.kind === 'help' ||
-    parsed.kind === 'undo' ||
-    parsed.kind === 'redo' ||
-    parsed.kind === 'autoRound' ||
-    parsed.kind === 'switchTemplate' ||
-    parsed.kind === 'filter' ||
-    parsed.kind === 'ambiguous' ||
-    suggestions.length > 0;
-
   return (
     <section
       role="region"
-      aria-label="แถบคำสั่งด่วน Cryptic (Amadeus Pro Mode)"
-      className="shrink-0 z-30 border-t-2 border-teal-600 dark:border-teal-500 bg-zinc-950 text-zinc-100 shadow-[0_-8px_24px_-12px_rgba(0,0,0,0.45)] print:hidden view-animate"
+      aria-label="Amadeus Monochrome Order Terminal Prompt"
+      className="shrink-0 z-30 border-t-2 border-zinc-200 bg-[#050709] text-zinc-100 font-mono print:hidden"
     >
-      {/* Toggleable Quick Cheatsheet Drawer (? command) */}
+      {/* Fallback compact help drawer for screens < lg */}
       {showHelp && (
-        <div className="px-3 sm:px-4 py-2.5 border-b border-zinc-800 bg-zinc-900 text-xs">
-          <div className="flex items-center justify-between gap-2 mb-2">
-            <span className="font-semibold text-teal-400 inline-flex items-center gap-1.5">
-              <HelpCircle className="w-3.5 h-3.5" /> โพยคำสั่ง Order Mode (v5.5.0)
-            </span>
-            <button
-              type="button"
-              onClick={() => setShowHelp(false)}
-              className="text-[11px] text-zinc-400 hover:text-zinc-200 px-1.5 py-0.5 rounded bg-zinc-800"
-            >
-              ปิด (Esc)
-            </button>
+        <div className="terminal-mouse-lock px-3 py-2 border-b border-[#232a32] bg-[#0a0d11] text-[11px] text-zinc-300 grid grid-cols-1 sm:grid-cols-3 gap-2">
+          <div>
+            <span className="text-white font-bold">สั่งยอด:</span> 5 10 all · #2 2m 1-5 · 5 +10 1,3 · 5 c · a; b
           </div>
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-2 text-[11px] text-zinc-300">
-            <div className="space-y-1 bg-zinc-950/60 border border-zinc-800 rounded-lg p-2">
-              <div className="text-teal-300 font-semibold">สั่งซื้อ & Smart Qty</div>
-              <div><code className="font-mono text-white">5 10 all</code> สั่ง Line 5 = 10 ทุกวัน</div>
-              <div><code className="font-mono text-white">#2 2m 1-5</code> สั่ง 2 เท่าของ Multiple</div>
-              <div><code className="font-mono text-white">5 +10 1,3,5</code> / <code className="font-mono text-white">5 -5 all</code> เพิ่ม-ลดยอดเดิม</div>
-              <div><code className="font-mono text-white">5 c</code> ล้างแถว · <code className="font-mono text-white">;</code> คั่นสั่งหลายแถว</div>
-            </div>
-            <div className="space-y-1 bg-zinc-950/60 border border-zinc-800 rounded-lg p-2">
-              <div className="text-teal-300 font-semibold">สลับแท็บ & กรองตาราง</div>
-              <div><code className="font-mono text-white">t f3</code> / <code className="font-mono text-white">t a1.6</code> สลับ Template</div>
-              <div><code className="font-mono text-white">tn</code> / <code className="font-mono text-white">tp</code> แท็บถัดไป / ก่อนหน้า</div>
-              <div><code className="font-mono text-white">/milk</code> ค้นหาในตาราง (<code className="font-mono text-white">/</code> ล้างค้นหา)</div>
-              <div><code className="font-mono text-white">f m</code> ผิด Mult · <code className="font-mono text-white">f o</code> ที่สั่ง · <code className="font-mono text-white">f all</code> ทั้งหมด</div>
-            </div>
-            <div className="space-y-1 bg-zinc-950/60 border border-zinc-800 rounded-lg p-2">
-              <div className="text-teal-300 font-semibold">จัดการด่วน & Autocomplete</div>
-              <div><code className="font-mono text-white">u</code> / <code className="font-mono text-white">r</code> Undo / Redo · <code className="font-mono text-white">round</code> ปัด Mult</div>
-              <div><code className="font-mono text-white">x</code> ส่งออก D365FO ZIP</div>
-              <div>พิมพ์ชื่อสินค้า (เช่น <code className="font-mono text-white">whip</code>) แล้วกด <kbd className="px-1 rounded bg-zinc-800 text-zinc-200">Tab</kbd></div>
-              <div>กด <kbd className="px-1 rounded bg-zinc-800 text-zinc-200">↑/↓</kbd> เรียกคำสั่งล่าสุด</div>
-            </div>
+          <div>
+            <span className="text-white font-bold">นำทาง:</span> PgUp/PgDn · g 45 · pn/pp · t f1.8 · tn/tp
+          </div>
+          <div>
+            <span className="text-white font-bold">ระบบ:</span> /milk · f m/o/all · u/r · round · x ส่งออก · Esc ออก
           </div>
         </div>
       )}
 
-      {/* Live Preview / Status Strip: auto-hidden when idle so the table gets maximum height */}
+      {/* Live Preview / Status Strip (Monochrome — appears only when typing or matching) */}
       {(parsed.kind !== 'empty' || suggestions.length > 0) && (
-      <div className="px-3 sm:px-4 py-1.5 border-b border-zinc-800/90 bg-zinc-900/80 text-xs">
-
-        {parsed.kind === 'export' && (
-          <div className="flex items-center justify-between gap-2 text-teal-300">
-            <span className="inline-flex items-center gap-2 font-medium">
-              <Download className="w-3.5 h-3.5 shrink-0" />
-              เปิดหน้าตรวจสอบ Pre-Flight และส่งออกไฟล์ D365FO ZIP
-            </span>
-            <span className="text-[11px] font-mono px-1.5 py-0.5 rounded bg-teal-700 text-white">Enter</span>
-          </div>
-        )}
-
-        {parsed.kind === 'help' && (
-          <div className="flex items-center justify-between gap-2 text-teal-300">
-            <span className="inline-flex items-center gap-2 font-medium">
-              <HelpCircle className="w-3.5 h-3.5 shrink-0" />
-              {showHelp ? 'ซ่อนโพยคำสั่ง Amadeus Pro' : 'แสดงโพยคำสั่ง Amadeus Pro ทั้งหมด'}
-            </span>
-            <span className="text-[11px] font-mono px-1.5 py-0.5 rounded bg-teal-700 text-white">Enter</span>
-          </div>
-        )}
-
-        {parsed.kind === 'undo' && (
-          <div className="flex items-center justify-between gap-2 text-sky-300">
-            <span className="inline-flex items-center gap-2 font-medium">
-              <Undo2 className="w-3.5 h-3.5 shrink-0" /> ย้อนกลับการแก้ไขล่าสุด (Undo)
-            </span>
-            <span className="text-[11px] font-mono px-1.5 py-0.5 rounded bg-sky-700 text-white">Enter</span>
-          </div>
-        )}
-
-        {parsed.kind === 'redo' && (
-          <div className="flex items-center justify-between gap-2 text-sky-300">
-            <span className="inline-flex items-center gap-2 font-medium">
-              <Redo2 className="w-3.5 h-3.5 shrink-0" /> ทำซ้ำการแก้ไข (Redo)
-            </span>
-            <span className="text-[11px] font-mono px-1.5 py-0.5 rounded bg-sky-700 text-white">Enter</span>
-          </div>
-        )}
-
-        {parsed.kind === 'autoRound' && (
-          <div className="flex items-center justify-between gap-2 text-amber-300">
-            <span className="inline-flex items-center gap-2 font-medium">
-              <Wand2 className="w-3.5 h-3.5 shrink-0" /> ปัดยอดขึ้นตาม Multiple ที่ผิดทั้งหมดใน Template {template?.id}
-            </span>
-            <span className="text-[11px] font-mono px-1.5 py-0.5 rounded bg-amber-700 text-white">Enter</span>
-          </div>
-        )}
-
-        {parsed.kind === 'switchTemplate' && (
-          <div className="flex items-center justify-between gap-2 text-teal-300">
-            <span className="inline-flex items-center gap-2 font-medium">
-              <Layers className="w-3.5 h-3.5 shrink-0" />
-              {parsed.target === 'next'
-                ? 'สลับไปยัง Template ถัดไป'
-                : parsed.target === 'prev'
-                  ? 'สลับไปยัง Template ก่อนหน้า'
-                  : `สลับไปยัง Template ${parsed.templateId}`}
-            </span>
-            <span className="text-[11px] font-mono px-1.5 py-0.5 rounded bg-teal-700 text-white">Enter</span>
-          </div>
-        )}
-
-        {parsed.kind === 'filter' && (
-          <div className="flex items-center justify-between gap-2 text-cyan-300">
-            <span className="inline-flex items-center gap-2 font-medium">
-              <Filter className="w-3.5 h-3.5 shrink-0" /> {parsed.label}
-            </span>
-            <span className="text-[11px] font-mono px-1.5 py-0.5 rounded bg-cyan-700 text-white">Enter</span>
-          </div>
-        )}
-
-        {/* Tab Autocomplete Suggestions while typing product name / SKU / Line */}
-        {suggestions.length > 0 && (
-          <div className="space-y-1.5 py-0.5">
-            <div className="text-cyan-300 font-semibold flex items-center justify-between gap-2">
-              <span>รายการที่ตรงกัน ({suggestions.length}) — กด ↑/↓ เลือก แล้วกด Tab เพื่อเติม #Line</span>
-              <span className="text-[10px] font-mono px-1.5 py-0.5 rounded bg-cyan-950 border border-cyan-700 text-cyan-200">
-                Tab เติมรหัส
+        <div className="terminal-mouse-lock px-3 sm:px-4 py-1.5 border-b border-[#232a32] bg-[#0c1015] text-xs">
+          {parsed.kind === 'export' && (
+            <div className="flex items-center justify-between gap-2 text-white">
+              <span className="inline-flex items-center gap-2 font-bold">
+                <Download className="w-3.5 h-3.5 shrink-0" />
+                [EXPORT] เปิดหน้าตรวจสอบ Pre-Flight และส่งออกไฟล์ D365FO ZIP
               </span>
+              <span className="text-[10px] px-1.5 py-0.5 bg-white text-black font-bold">ENTER</span>
             </div>
-            <div className="max-h-32 overflow-y-auto grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-1 scrollbar-thin">
-              {suggestions.map((m, idx) => (
-                <button
-                  key={m.c}
-                  ref={(el) => {
-                    suggestionRefs.current[idx] = el;
-                  }}
-                  type="button"
-                  onClick={() => applySuggestion(m)}
-                  className={`text-left px-2.5 py-1 rounded-lg border text-xs flex items-center justify-between gap-2 transition ${
-                    idx === suggestionIdx
-                      ? 'border-cyan-400 bg-cyan-950/70 text-white'
-                      : 'border-zinc-800 bg-zinc-950/70 text-zinc-300 hover:border-zinc-700'
-                  }`}
-                >
-                  <div className="min-w-0 truncate">
-                    <span className="font-mono text-[10px] px-1 py-0.5 rounded bg-zinc-800 text-cyan-300 mr-1.5">
-                      #{m.l}
-                    </span>
-                    <span className="font-mono font-semibold text-teal-400 mr-1.5">{m.c}</span>
-                    <span>{m.d}</span>
-                  </div>
-                  <span className="text-[10px] text-zinc-400 shrink-0 tabular-nums">M:{m.m}</span>
-                </button>
-              ))}
-            </div>
-          </div>
-        )}
+          )}
 
-        {parsed.kind === 'error' && suggestions.length === 0 && (
-          <div className="flex items-center gap-2 text-rose-300">
-            <XCircle className="w-3.5 h-3.5 text-rose-400 shrink-0" />
-            <span className="font-semibold shrink-0">[{ERROR_PART_LABELS[parsed.part]}]</span>
-            <span className="truncate">{parsed.message}</span>
-          </div>
-        )}
-
-        {parsed.kind === 'ambiguous' && (
-          <div className="space-y-1.5 py-0.5">
-            <div className="text-amber-300 font-semibold flex items-center gap-1.5">
-              <AlertTriangle className="w-3.5 h-3.5 shrink-0" />
-              &ldquo;{parsed.query}&rdquo; ตรงกับ {parsed.matches.length} รายการ (เลขแถว / ท้ายรหัส) — กด ↑/↓ เพื่อเลือก แล้วกด Enter
+          {parsed.kind === 'help' && (
+            <div className="flex items-center justify-between gap-2 text-white">
+              <span className="inline-flex items-center gap-2 font-bold">
+                <HelpCircle className="w-3.5 h-3.5 shrink-0" />
+                [REF] ซ่อน / แสดงแถบโพยคำสั่งด้านขวา
+              </span>
+              <span className="text-[10px] px-1.5 py-0.5 bg-white text-black font-bold">ENTER</span>
             </div>
-            <div className="max-h-36 overflow-y-auto grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-1 scrollbar-thin">
-              {parsed.matches.map((m, idx) => (
-                <button
-                  key={m.c}
-                  ref={(el) => {
-                    ambiguousRefs.current[idx] = el;
-                  }}
-                  type="button"
-                  onClick={() => setSelectedSku(m.c)}
-                  className={`text-left px-2.5 py-1.5 rounded-lg border text-xs flex items-center justify-between gap-2 transition ${
-                    idx === ambiguousIdx
-                      ? 'border-teal-400 bg-teal-950/80 text-white'
-                      : 'border-zinc-800 bg-zinc-950/70 text-zinc-300 hover:border-zinc-700'
-                  }`}
-                >
-                  <div className="min-w-0 truncate">
-                    <span className="font-mono text-[10px] px-1 py-0.5 rounded bg-zinc-800 text-zinc-300 mr-1.5">
-                      L{m.l}
-                    </span>
-                    <span className="font-mono font-semibold text-teal-400 mr-1.5">{m.c}</span>
-                    <span>{m.d}</span>
-                  </div>
-                  <span className="text-[10px] text-zinc-400 shrink-0 tabular-nums">M:{m.m}</span>
-                </button>
-              ))}
-            </div>
-          </div>
-        )}
+          )}
 
-        {parsed.kind === 'apply' && template && parsed.operations.length === 1 && (
-          <div className="flex flex-wrap items-center justify-between gap-2">
-            <div className="flex flex-wrap items-center gap-x-2.5 gap-y-1 min-w-0">
-              <span className="inline-flex items-center gap-1.5 font-mono font-bold text-emerald-400">
-                <CheckCircle2 className="w-3.5 h-3.5 shrink-0" />
-                <span className="text-[10px] px-1 py-0.5 rounded bg-emerald-950 border border-emerald-700 text-emerald-300">
-                  L{parsed.item.l}
-                </span>
-                {parsed.item.c}
+          {parsed.kind === 'undo' && (
+            <div className="flex items-center justify-between gap-2 text-white">
+              <span className="inline-flex items-center gap-2 font-bold">
+                <Undo2 className="w-3.5 h-3.5 shrink-0" /> [UNDO] ย้อนกลับการแก้ไขล่าสุด
               </span>
-              <span className="text-zinc-100 font-medium truncate max-w-[260px] sm:max-w-[360px]">
-                {parsed.item.d}
+              <span className="text-[10px] px-1.5 py-0.5 bg-white text-black font-bold">ENTER</span>
+            </div>
+          )}
+
+          {parsed.kind === 'redo' && (
+            <div className="flex items-center justify-between gap-2 text-white">
+              <span className="inline-flex items-center gap-2 font-bold">
+                <Redo2 className="w-3.5 h-3.5 shrink-0" /> [REDO] ทำซ้ำการแก้ไข
               </span>
-              <span className="text-zinc-400 tabular-nums">
-                = <strong className="text-white">{parsed.operations[0].qtyLabel}</strong>
+              <span className="text-[10px] px-1.5 py-0.5 bg-white text-black font-bold">ENTER</span>
+            </div>
+          )}
+
+          {parsed.kind === 'autoRound' && (
+            <div className="flex items-center justify-between gap-2 text-white">
+              <span className="inline-flex items-center gap-2 font-bold">
+                <Wand2 className="w-3.5 h-3.5 shrink-0" /> [ROUND] ปัดยอดขึ้นตาม Multiple ที่ผิดทั้งหมดใน {template?.id}
               </span>
-              <div className="inline-flex flex-wrap items-center gap-1">
-                {parsed.dayIndices.map((dIdx) => (
-                  <span
-                    key={dIdx}
-                    className="px-1.5 py-0.5 rounded bg-teal-950 border border-teal-700/80 text-[10px] font-mono tabular-nums text-teal-200"
+              <span className="text-[10px] px-1.5 py-0.5 bg-white text-black font-bold">ENTER</span>
+            </div>
+          )}
+
+          {parsed.kind === 'jumpLine' && (
+            <div className="flex items-center justify-between gap-2 text-white">
+              <span className="inline-flex items-center gap-2 font-bold">
+                <Navigation className="w-3.5 h-3.5 shrink-0" />
+                [JUMP] ไปยังแถว L{parsed.lineNo} · {parsed.item.c} — {parsed.item.d}
+              </span>
+              <span className="text-[10px] px-1.5 py-0.5 bg-white text-black font-bold">ENTER</span>
+            </div>
+          )}
+
+          {parsed.kind === 'pageNav' && (
+            <div className="flex items-center justify-between gap-2 text-white">
+              <span className="inline-flex items-center gap-2 font-bold">
+                <Navigation className="w-3.5 h-3.5 shrink-0" />
+                {parsed.direction === 'next' ? '[PAGE] ไปหน้าถัดไป' : '[PAGE] ย้อนกลับหน้าก่อนหน้า'}
+              </span>
+              <span className="text-[10px] px-1.5 py-0.5 bg-white text-black font-bold">ENTER</span>
+            </div>
+          )}
+
+          {parsed.kind === 'switchTemplate' && (
+            <div className="flex items-center justify-between gap-2 text-white">
+              <span className="inline-flex items-center gap-2 font-bold">
+                <Layers className="w-3.5 h-3.5 shrink-0" />
+                {parsed.target === 'next'
+                  ? '[TPL] สลับไปยัง Template ถัดไป'
+                  : parsed.target === 'prev'
+                    ? '[TPL] สลับไปยัง Template ก่อนหน้า'
+                    : `[TPL] สลับไปยัง Template ${parsed.templateId}`}
+              </span>
+              <span className="text-[10px] px-1.5 py-0.5 bg-white text-black font-bold">ENTER</span>
+            </div>
+          )}
+
+          {parsed.kind === 'filter' && (
+            <div className="flex items-center justify-between gap-2 text-white">
+              <span className="inline-flex items-center gap-2 font-bold">
+                <Filter className="w-3.5 h-3.5 shrink-0" /> [FILTER] {parsed.label}
+              </span>
+              <span className="text-[10px] px-1.5 py-0.5 bg-white text-black font-bold">ENTER</span>
+            </div>
+          )}
+
+          {suggestions.length > 0 && (
+            <div className="space-y-1.5 py-0.5">
+              <div className="text-zinc-200 font-bold flex items-center justify-between gap-2">
+                <span>[MATCH {suggestions.length}] กด ↑/↓ เลือก · กด TAB เติม #Line</span>
+                <span className="text-[10px] px-1.5 py-0.5 bg-white text-black font-bold">TAB</span>
+              </div>
+              <div className="max-h-32 overflow-y-auto grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-1 scrollbar-thin">
+                {suggestions.map((m, idx) => (
+                  <div
+                    key={m.c}
+                    ref={(el) => {
+                      suggestionRefs.current[idx] = el;
+                    }}
+                    className={`px-2 py-1 border text-xs flex items-center justify-between gap-2 ${
+                      idx === suggestionIdx
+                        ? 'border-white bg-white text-black font-bold'
+                        : 'border-[#232a32] bg-[#080a0c] text-zinc-300'
+                    }`}
                   >
-                    #{dIdx + 1} ({template.days[dIdx]?.date?.slice(0, 5) || `D${dIdx + 1}`})
-                  </span>
+                    <div className="min-w-0 truncate">
+                      <span className="mr-1.5">#{m.l}</span>
+                      <span className="mr-1.5">{m.c}</span>
+                      <span>{m.d}</span>
+                    </div>
+                    <span className="text-[10px] shrink-0 tabular-nums">M:{m.m}</span>
+                  </div>
                 ))}
               </div>
-              {parsed.multipleWarning && (
-                <span className="inline-flex items-center gap-1 text-amber-300 font-medium">
-                  <AlertTriangle className="w-3.5 h-3.5 shrink-0" />
-                  {parsed.multipleWarning}
-                </span>
-              )}
             </div>
-            <div className="text-right shrink-0 tabular-nums">
-              <span className="text-zinc-400 mr-1.5">รวมแถวใหม่:</span>
-              <span className="font-bold text-teal-300 text-sm">{parsed.previewTotal.toLocaleString()}</span>
-            </div>
-          </div>
-        )}
+          )}
 
-        {parsed.kind === 'apply' && template && parsed.operations.length > 1 && (
-          <div className="flex flex-wrap items-center justify-between gap-2">
-            <div className="flex flex-wrap items-center gap-1.5 min-w-0">
-              <span className="inline-flex items-center gap-1 font-semibold text-emerald-400 shrink-0">
-                <CheckCircle2 className="w-3.5 h-3.5" /> ชุดคำสั่ง {parsed.operations.length} รายการ:
+          {parsed.kind === 'error' && suggestions.length === 0 && (
+            <div className="flex items-center gap-2 text-zinc-200">
+              <XCircle className="w-3.5 h-3.5 text-white shrink-0" />
+              <span className="font-bold px-1 bg-zinc-200 text-black text-[10px] shrink-0">
+                ERR:{ERROR_PART_LABELS[parsed.part]}
               </span>
-              {parsed.operations.map((op, idx) => (
-                <span
-                  key={`${op.item.c}-${idx}`}
-                  className="px-1.5 py-0.5 rounded bg-zinc-800 border border-zinc-700 text-[11px] font-mono tabular-nums text-zinc-200"
-                >
-                  L{op.item.l}={op.qtyLabel} ({op.dayIndices.length}ว)
-                </span>
-              ))}
-              {parsed.multipleWarning && (
-                <span className="inline-flex items-center gap-1 text-amber-300 font-medium">
-                  <AlertTriangle className="w-3.5 h-3.5 shrink-0" /> มีรายการไม่ลงตัว Multiple
-                </span>
-              )}
+              <span className="truncate">{parsed.message}</span>
             </div>
-            <span className="text-[11px] font-mono px-1.5 py-0.5 rounded bg-emerald-700 text-white shrink-0">
-              Enter บันทึกทั้งหมด
-            </span>
-          </div>
-        )}
-      </div>
+          )}
 
+          {parsed.kind === 'ambiguous' && (
+            <div className="space-y-1.5 py-0.5">
+              <div className="text-white font-bold flex items-center gap-1.5">
+                <AlertTriangle className="w-3.5 h-3.5 shrink-0" />
+                [SELECT] &ldquo;{parsed.query}&rdquo; ตรง {parsed.matches.length} รายการ — กด ↑/↓ เลือก แล้วกด ENTER
+              </div>
+              <div className="max-h-36 overflow-y-auto grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-1 scrollbar-thin">
+                {parsed.matches.map((m, idx) => (
+                  <div
+                    key={m.c}
+                    ref={(el) => {
+                      ambiguousRefs.current[idx] = el;
+                    }}
+                    className={`px-2 py-1 border text-xs flex items-center justify-between gap-2 ${
+                      idx === ambiguousIdx
+                        ? 'border-white bg-white text-black font-bold'
+                        : 'border-[#232a32] bg-[#080a0c] text-zinc-300'
+                    }`}
+                  >
+                    <div className="min-w-0 truncate">
+                      <span className="mr-1.5">L{m.l}</span>
+                      <span className="mr-1.5">{m.c}</span>
+                      <span>{m.d}</span>
+                    </div>
+                    <span className="text-[10px] shrink-0 tabular-nums">M:{m.m}</span>
+                  </div>
+                ))}
+              </div>
+            </div>
+          )}
+
+          {parsed.kind === 'apply' && template && parsed.operations.length === 1 && (
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <div className="flex flex-wrap items-center gap-x-2.5 gap-y-1 min-w-0">
+                <span className="inline-flex items-center gap-1.5 font-bold text-white">
+                  <CheckCircle2 className="w-3.5 h-3.5 shrink-0" />
+                  <span className="text-[10px] px-1 py-0 bg-white text-black">L{parsed.item.l}</span>
+                  {parsed.item.c}
+                </span>
+                <span className="text-zinc-200 truncate max-w-[260px] sm:max-w-[360px]">{parsed.item.d}</span>
+                <span className="text-zinc-300 tabular-nums">
+                  = <strong className="text-white">{parsed.operations[0].qtyLabel}</strong>
+                </span>
+                <div className="inline-flex flex-wrap items-center gap-1">
+                  {parsed.dayIndices.map((dIdx) => (
+                    <span
+                      key={dIdx}
+                      className="px-1 py-0 border border-zinc-500 text-[10px] tabular-nums text-zinc-100"
+                    >
+                      #{dIdx + 1}
+                    </span>
+                  ))}
+                </div>
+                {parsed.multipleWarning && (
+                  <span className="inline-flex items-center gap-1 text-white font-bold border border-dashed border-white px-1.5 py-0 text-[10px]">
+                    [!] {parsed.multipleWarning}
+                  </span>
+                )}
+              </div>
+              <div className="text-right shrink-0 tabular-nums">
+                <span className="text-zinc-400 mr-1.5">TOTAL:</span>
+                <span className="font-bold text-white text-sm">{parsed.previewTotal.toLocaleString()}</span>
+              </div>
+            </div>
+          )}
+
+          {parsed.kind === 'apply' && template && parsed.operations.length > 1 && (
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <div className="flex flex-wrap items-center gap-1.5 min-w-0">
+                <span className="inline-flex items-center gap-1 font-bold text-white shrink-0">
+                  <CheckCircle2 className="w-3.5 h-3.5" /> [BATCH {parsed.operations.length}]
+                </span>
+                {parsed.operations.map((op, idx) => (
+                  <span
+                    key={`${op.item.c}-${idx}`}
+                    className="px-1.5 py-0.5 bg-[#141920] border border-zinc-600 text-[11px] tabular-nums text-zinc-100"
+                  >
+                    L{op.item.l}={op.qtyLabel} ({op.dayIndices.length}D)
+                  </span>
+                ))}
+                {parsed.multipleWarning && (
+                  <span className="text-white font-bold border border-dashed border-white px-1 text-[10px]">
+                    [!] MULT WARN
+                  </span>
+                )}
+              </div>
+              <span className="text-[10px] px-1.5 py-0.5 bg-white text-black font-bold shrink-0">
+                ENTER COMMIT
+              </span>
+            </div>
+          )}
+        </div>
       )}
 
-      {/* Amadeus-style Razor-Thin Single-Line Command Prompt */}
+      {/* Razor-Thin Monochrome Amadeus Command Prompt (100% Keyboard) */}
       <div className="px-3 sm:px-4 py-1.5 flex items-center gap-2">
         {template && (
-          <span className="text-[11px] font-mono font-bold px-2 py-0.5 rounded bg-teal-900/80 text-teal-200 border border-teal-700 shrink-0">
+          <span className="text-[11px] font-bold px-2 py-0.5 bg-white text-black shrink-0 tracking-wide">
             {template.id}
           </span>
         )}
-        <span className="font-mono font-bold text-teal-400 text-base select-none shrink-0">&gt;</span>
+        <span className="font-bold text-white text-base select-none shrink-0">&gt;</span>
         <input
           ref={inputRef}
           type="text"
@@ -677,60 +696,33 @@ export function CommandDialog({
             setHistoryIdx(-1);
           }}
           onKeyDown={handleKeyDown}
+          onBlur={() => {
+            if (open) requestAnimationFrame(() => inputRef.current?.focus());
+          }}
           autoComplete="off"
           spellCheck={false}
-          placeholder="พิมพ์คำสั่ง หรือกด ? ดูโพยคำสั่งทั้งหมด (Esc เพื่อปิด)"
-          className="flex-1 bg-transparent text-sm sm:text-base font-mono text-white placeholder:font-sans placeholder:text-zinc-500 focus:outline-none min-w-0"
+          placeholder="ORDER TERMINAL (100% KEYBOARD) · พิมพ์คำสั่ง เช่น 5 2m all, g 45, t f1.8 หรือ ? โพย"
+          className="flex-1 bg-transparent text-sm sm:text-base font-mono text-white placeholder:text-zinc-500 focus:outline-none min-w-0 caret-white"
         />
-        {lastExecuted && parsed.kind === 'empty' ? (
-          <span className="hidden lg:inline-flex items-center gap-1 text-[11px] text-emerald-400 font-mono tabular-nums shrink-0 max-w-[260px] truncate">
-            <CheckCircle2 className="w-3 h-3 shrink-0" /> {lastExecuted}
+        {mouseBlockedNotice ? (
+          <span className="text-[10px] font-bold px-2 py-0.5 bg-white text-black shrink-0 uppercase tracking-wider">
+            KEYBOARD ONLY · ESC EXIT
+          </span>
+        ) : lastExecuted && parsed.kind === 'empty' ? (
+          <span className="hidden lg:inline-flex items-center gap-1 text-[11px] text-zinc-300 tabular-nums shrink-0 max-w-[260px] truncate">
+            <CheckCircle2 className="w-3 h-3 shrink-0 text-white" /> {lastExecuted}
           </span>
         ) : (
-          <span className="hidden xl:inline text-[11px] text-zinc-500 shrink-0">
-            ไทย/EN · <kbd className="font-mono text-zinc-400">{modKeyLabel()}+Z</kbd> Undo
+          <span className="hidden xl:inline text-[11px] text-zinc-400 shrink-0">
+            PgUp/PgDn เลื่อน · {modKeyLabel()}+Z Undo
           </span>
         )}
-        <button
-          type="button"
-          onClick={() => {
-            if (onToggleCheatsheetRail && typeof window !== 'undefined' && window.innerWidth >= 1024) {
-              onToggleCheatsheetRail();
-            } else {
-              setShowHelp((v) => !v);
-            }
-          }}
-          title="ซ่อน/แสดงโพยคำสั่ง (?)"
-          className={`h-7 px-2 rounded-lg border text-xs inline-flex items-center gap-1 shrink-0 transition ${
-            showCheatsheetRail || showHelp
-              ? 'border-teal-500 bg-teal-900/60 text-teal-200'
-              : 'border-zinc-800 hover:bg-zinc-800 text-zinc-400 hover:text-zinc-100'
-          }`}
-        >
-          <HelpCircle className="w-3.5 h-3.5" />
-          <span className="hidden sm:inline font-mono text-[10px]">?</span>
-        </button>
-        <button
-          type="button"
-          disabled={!canCommit}
-          onClick={commitIfValid}
-          className="h-8 px-3 rounded-lg bg-teal-600 hover:bg-teal-500 disabled:opacity-35 text-white text-xs font-semibold inline-flex items-center gap-1 shrink-0 transition"
-        >
-          <CornerDownLeft className="w-3.5 h-3.5" />
-          <span className="hidden sm:inline">
-            {parsed.kind === 'ambiguous' ? 'เลือก' : suggestions.length > 0 ? 'เติม #Line' : 'ยืนยัน'}
-          </span>
-        </button>
-        <button
-          type="button"
-          onClick={onClose}
-          aria-label="ปิดแถบคำสั่ง (Esc)"
-          title="ปิดแถบคำสั่ง (Esc)"
-          className="h-8 px-2 rounded-lg border border-zinc-800 hover:bg-zinc-800 text-zinc-400 hover:text-zinc-100 text-xs inline-flex items-center gap-1 shrink-0 transition"
-        >
-          <span className="hidden sm:inline font-mono text-[10px]">Esc</span>
-          <X className="w-3.5 h-3.5" />
-        </button>
+        <span className="hidden sm:inline text-[10px] px-1.5 py-0.5 border border-zinc-600 text-zinc-300 shrink-0">
+          ? REF
+        </span>
+        <span className="hidden sm:inline text-[10px] px-1.5 py-0.5 border border-zinc-600 text-zinc-300 shrink-0">
+          ESC EXIT
+        </span>
       </div>
     </section>
   );

@@ -277,6 +277,11 @@ describe('parseCommand (Amadeus Pro v5.3.0)', () => {
     assert.equal(parseCommand('round', f3Template).kind, 'autoRound');
     assert.equal(parseCommand('?', f3Template).kind, 'help');
     assert.equal(parseCommand('x', f3Template).kind, 'export');
+    const resJump = parseCommand('g 5', f3Template);
+    assert.equal(resJump.kind, 'jumpLine');
+    assert.equal(resJump.item.c, 'TL000022');
+    assert.deepEqual(parseCommand('pn', f3Template), { kind: 'pageNav', direction: 'next' });
+    assert.deepEqual(parseCommand('pp', f3Template), { kind: 'pageNav', direction: 'prev' });
   });
 
   it('suggests items by Line, SKU, or Name for Tab autocomplete', () => {

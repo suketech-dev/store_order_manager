@@ -90,7 +90,11 @@ export default function App() {
   const [cmdPreview, setCmdPreview] = useState<CommandPreviewTarget | null>(null);
   const [cmdFlashCells, setCmdFlashCells] = useState<string[]>([]);
   const [externalFilter, setExternalFilter] = useState<(CommandFilterPayload & { seq: number }) | null>(null);
+  const [externalJumpSku, setExternalJumpSku] = useState<{ sku: string; seq: number } | null>(null);
+  const [externalPageNav, setExternalPageNav] = useState<{ direction: 'next' | 'prev'; seq: number } | null>(null);
+  const [mouseBlockedNotice, setMouseBlockedNotice] = useState(false);
   const flashTimerRef = useRef<number | null>(null);
+  const mouseNoticeTimerRef = useRef<number | null>(null);
   const [confirmState, setConfirmState] = useState<{
     open: boolean;
     title: string;
@@ -114,6 +118,26 @@ export default function App() {
       setCmdPreview(null);
     }
   }, [activeTab, commandOpen]);
+
+  // 100% Keyboard-Only Lock during Order Terminal Mode: intercept & block all mouse interactions
+  useEffect(() => {
+    if (!isOrderMode) {
+      setMouseBlockedNotice(false);
+      return;
+    }
+    const blockMouse = (e: Event) => {
+      e.preventDefault();
+      e.stopPropagation();
+      setMouseBlockedNotice(true);
+      if (mouseNoticeTimerRef.current) window.clearTimeout(mouseNoticeTimerRef.current);
+      mouseNoticeTimerRef.current = window.setTimeout(() => setMouseBlockedNotice(false), 1600);
+    };
+    const events = ['mousedown', 'mouseup', 'click', 'dblclick', 'contextmenu', 'wheel'];
+    events.forEach((ev) => window.addEventListener(ev, blockMouse, { capture: true, passive: false }));
+    return () => {
+      events.forEach((ev) => window.removeEventListener(ev, blockMouse, { capture: true }));
+    };
+  }, [isOrderMode]);
 
   const activeTemplate = useMemo(
     () => templates.find((t) => t.id === activeTemplateId) || templates[0] || null,
@@ -611,7 +635,7 @@ export default function App() {
   };
 
   return (
-    <div className="h-[100dvh] flex flex-col overflow-hidden print:h-auto print:overflow-visible">
+    <div className={`h-[100dvh] flex flex-col overflow-hidden print:h-auto print:overflow-visible ${isOrderMode ? "amadeus-terminal" : ""}`}>
       <input
         ref={fileInputRef}
         type="file"
@@ -704,6 +728,8 @@ export default function App() {
               cmdPreview={cmdPreview}
               cmdFlashCells={cmdFlashCells}
               externalFilter={externalFilter}
+              externalJumpSku={externalJumpSku}
+              externalPageNav={externalPageNav}
               showCheatsheetRail={showCheatsheetRail}
               onToggleCheatsheetRail={() => setShowCheatsheetRail((v) => !v)}
               onQuickExportZip={() => {
@@ -769,17 +795,16 @@ export default function App() {
         </main>
 
         {isOrderMode && showCheatsheetRail && (
-          <CommandCheatsheetRail
-            recentCommands={recentCommands}
-            onClose={() => setShowCheatsheetRail(false)}
-          />
+          <CommandCheatsheetRail recentCommands={recentCommands} />
         )}
       </div>
 
       {commandPaletteEnabled && activeTab === 'matrix' && (
         <CommandDialog
           open={isOrderMode}
-          showCheatsheetRail={showCheatsheetRail}
+          mouseBlockedNotice={mouseBlockedNotice}
+          onJumpLine={(item) => setExternalJumpSku({ sku: item.c, seq: Date.now() })}
+          onPageNav={(direction) => setExternalPageNav({ direction, seq: Date.now() })}
           onToggleCheatsheetRail={() => setShowCheatsheetRail((v) => !v)}
           onRecordCommand={(entry) =>
             setRecentCommands((prev) => [entry, ...prev].slice(0, 6))

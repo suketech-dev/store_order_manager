@@ -1,4 +1,4 @@
-# Store Order Management System (ExportSO) v5.5.1
+# Store Order Management System (ExportSO) v5.6.0
 
 เว็บแอปพลิเคชันจัดการใบสั่งซื้อสาขารายสัปดาห์สำหรับไฟล์ **ExportSO** ของ **Microsoft Dynamics 365 Finance & Operations (D365FO)** พัฒนาด้วย **Vite + React 18 + TypeScript + Tailwind CSS** สถาปัตยกรรมแบบ **Clean Architecture** + **Offline-First PWA (`vite-plugin-pwa` + Dexie.js)** + **Keyboard-First & Cryptic Command Mode** และ Deploy บน Vercel
 
@@ -14,7 +14,7 @@ Create SO (D365FO ทุกวันจันทร์) → Load file (.xlsx) �
 > **กฎสำคัญ (D365FO Strict Template Lock)**
 > ไฟล์ `.xlsx` ต้องนำเข้ากลับเข้าสู่ D365FO ซึ่งล็อกโครงสร้างและชื่อไฟล์ต้นฉบับไว้ ระบบจึงอนุญาตให้แก้ไขได้ **เฉพาะช่องจำนวนสั่งซื้อ (`Qty`, ตัวเลข `0–9` เท่านั้น)** และจะแพตช์เฉพาะเซลล์ `Qty` กับแถว/คอลัมน์ `Total` ตอนส่งออก โดยไม่แก้ `Code Sun`, `Store Name`, วันที่, `SO Number`, `Line no.`, `Code`, `Description`, `Groups`, `Promo`, `Note`, `Multiple Qty` หรือเพิ่ม/ลบแถว SKU
 
-## ฟีเจอร์หลัก (v5.5.1)
+## ฟีเจอร์หลัก (v5.6.0)
 
 ### 1. โหมดคีย์บอร์ดเต็มรูปแบบ & Cryptic Command Palette (`src/domain/`, `CommandDialog.tsx`)
 - **Keyboard-First Grid (`MatrixView.tsx`):** ใช้ `KeyboardEvent.code` ทำให้พิมพ์ตัวเลขและใช้คีย์ลัดได้ทันทีทั้งแป้น **ภาษาไทยและอังกฤษ** โดยไม่ต้องสลับภาษา พร้อม **Roving `tabindex`** และไฮไลต์แถวสินค้า + หัวคอลัมน์วันส่งที่กำลังโฟกัส

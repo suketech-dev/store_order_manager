@@ -1,5 +1,12 @@
 # Changelog
 
+## [5.6.0] - 2026-12-24
+### Added & Changed
+- **Pure Monochrome Amadeus Order Terminal (100% Keyboard-Only Mode)**:
+  - **Full Monochrome Terminal Theme (`.amadeus-terminal`)**: Entering Cryptic Command Mode (`⌘/Ctrl+K` on the Order tab) transforms the entire workspace into a razor-sharp monochrome obsidian/white terminal with pure monospace typography, inverted active badges, bold white ordered cells, dashed `[!]` Multiple warnings, and white phosphor commit flash.
+  - **100% Mouse Lock (`KB-100%`)**: Intercepts and blocks all mouse clicks, double-clicks, context menus, and scroll wheel events during Order Terminal Mode, hides the mouse cursor, keeps focus permanently welded to the command prompt, and flashes `[KEYBOARD ONLY · ESC EXIT]` if a mouse action is attempted.
+  - **100% Keyboard Table Navigation**: Added `PageUp`/`PageDown` (and `Alt+↑/↓`) smooth table scrolling, `g <line>` (e.g., `g 45`) to jump/scroll directly to any Line number across pages, and `pn` / `pp` for keyboard pagination.
+
 ## [5.5.1] - 2026-12-24
 ### Fixed & Improved (Design & WCAG 2.1 AA Polish)
 - **Day Index Badges (`#1`–`#7`) in Order Mode Header**: Displays `#1` through `#7` directly beside each delivery date so Cryptic day selectors (`1-5`, `1,3`) require zero mental counting.

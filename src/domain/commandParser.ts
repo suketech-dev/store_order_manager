@@ -26,6 +26,8 @@ export type ParsedCommandResult =
   | { kind: 'undo' }
   | { kind: 'redo' }
   | { kind: 'autoRound' }
+  | { kind: 'jumpLine'; lineNo: number; item: OrderItem }
+  | { kind: 'pageNav'; direction: 'next' | 'prev' }
   | {
       kind: 'switchTemplate';
       target: 'next' | 'prev' | 'id';
@@ -362,7 +364,7 @@ export function getCommandSuggestions(
 
   const q = trimmed.toLowerCase();
   // Skip reserved 1-letter system commands
-  if (['x', 'u', 'r', 't', 'f', 'ป'].includes(q)) return [];
+  if (['x', 'u', 'r', 't', 'f', 'g', 'ป'].includes(q)) return [];
 
   const exactLine: OrderItem[] = [];
   const skuMatches: OrderItem[] = [];
@@ -416,6 +418,21 @@ export function parseCommand(
   if (lowerTrimmed === 'round') return { kind: 'autoRound' };
   if (lowerTrimmed === 'tn') return { kind: 'switchTemplate', target: 'next' };
   if (lowerTrimmed === 'tp') return { kind: 'switchTemplate', target: 'prev' };
+  if (lowerTrimmed === 'pn') return { kind: 'pageNav', direction: 'next' };
+  if (lowerTrimmed === 'pp') return { kind: 'pageNav', direction: 'prev' };
+
+  // Jump/scroll to Line number: "g 45" or "g #45"
+  if (/^g\s+#?\d+$/i.test(trimmed)) {
+    if (!template) {
+      return { kind: 'error', part: 'syntax', message: 'ยังไม่ได้โหลดไฟล์ Template' };
+    }
+    const lineNo = parseInt(trimmed.split(/\s+/)[1].replace(/^#/, ''), 10);
+    const lineItem = template.items.find((it) => Number(it.l) === lineNo);
+    if (!lineItem) {
+      return { kind: 'error', part: 'product', message: `ไม่พบแถว Line #${lineNo} ใน Template ${template.id}` };
+    }
+    return { kind: 'jumpLine', lineNo, item: lineItem };
+  }
 
   // Switch template by ID: "t f3", "t a1.6"
   if (/^t\s+\S+$/i.test(trimmed)) {

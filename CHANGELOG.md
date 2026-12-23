@@ -1,5 +1,13 @@
 # Changelog
 
+## [4.2.0] - 2026-12-24
+### Added & Improved
+- **Dashboard Upgrade (`src/components/DashboardView.tsx` — build-dashboard):**
+  - เพิ่ม **Multi-Filter Bar** กรองพร้อมกันได้ 3 มิติ (`Template`, `กลุ่มสินค้า`, `วันส่ง`) พร้อมปุ่มล้างตัวกรองและปุ่ม **พิมพ์สรุป (`window.print()`)** ที่ซ่อนปุ่มควบคุมอัตโนมัติ
+  - เพิ่มปุ่มสลับกราฟยอดสั่งรายวันระหว่าง **Bar / Line** (เรียงวันที่ถูกต้อง + Dark Tooltip)
+  - เพิ่มกราฟ **Doughnut (สัดส่วนตามกลุ่มสินค้า)** แบบ Top 5 + `อื่นๆ` พร้อมแสดง `%` ใน Legend และ Tooltip (ใช้ `recharts` เดิมจึงทำงานแบบ PWA Offline ได้ 100%)
+  - อัปเกรดตารางรายการสั่งซื้อเป็น **Sortable Table** (คลิกหัวคอลัมน์เรียงได้ทุกคอลัมน์) พร้อม **Pagination (50 รายการ/หน้า)** เพื่อความลื่นไหลเมื่อ SKU เยอะ
+
 ## [4.1.0] - 2026-12-24
 ### Changed
 - **Redesign `DashboardView` (`src/components/DashboardView.tsx`):**

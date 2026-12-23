@@ -13,7 +13,7 @@ export function CommandCheatsheetRail({ recentCommands }: CommandCheatsheetRailP
   return (
     <aside
       aria-label="โพยคำสั่ง Order Terminal"
-      className="terminal-mouse-lock hidden lg:flex w-[212px] xl:w-[230px] shrink-0 flex-col border-l border-[#262626] bg-[#0a0a0a] text-[11px] select-none print:hidden"
+      className="terminal-mouse-lock hidden lg:flex w-[196px] xl:w-[210px] shrink-0 flex-col border-l border-[#262626] bg-[#0a0a0a] text-[11px] select-none print:hidden"
     >
       <div className="px-2.5 py-2 border-b border-[#262626] flex items-center justify-between gap-1.5 shrink-0">
         <span className="font-bold text-white inline-flex items-center gap-1.5 text-[11px] tracking-wider uppercase">

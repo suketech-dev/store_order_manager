@@ -118,7 +118,7 @@ html.dark .scrollbar-thin::-webkit-scrollbar-track { background: #0f1620; }
 html.dark .scrollbar-thin::-webkit-scrollbar-thumb { background: #334155; }
 
 /* ============================================================================
-   VERCEL GEIST MONOCHROME ORDER TERMINAL (v5.7.0 — 100% Keyboard-Only Mode)
+   VERCEL GEIST ULTRA-CLEAN TABULAR ORDER TERMINAL (v5.8.0 — 100% Keyboard-Only)
    ============================================================================ */
 .amadeus-terminal {
   background-color: #000000 !important;
@@ -137,27 +137,33 @@ html.dark .scrollbar-thin::-webkit-scrollbar-thumb { background: #334155; }
   pointer-events: none !important;
 }
 
+/* Flush borderless numeric cells inside crisp hairline table grid */
 .amadeus-terminal .qty-input {
-  background: #000000 !important;
-  border-color: #262626 !important;
+  width: 100% !important;
+  min-width: 44px;
+  height: 26px !important;
+  padding: 0 6px !important;
+  background: transparent !important;
+  border: 1px solid transparent !important;
+  border-radius: 0 !important;
   color: #ededed !important;
-  border-radius: 6px !important;
+  font-size: 12px !important;
   font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace !important;
 }
 
 .amadeus-terminal .qty-input::placeholder {
-  color: #525252 !important;
+  color: #404040 !important;
 }
 
 .amadeus-terminal .qty-input.has-value {
   background: #141414 !important;
-  border-color: #737373 !important;
+  border-color: transparent !important;
   color: #ffffff !important;
   font-weight: 700 !important;
 }
 
 .amadeus-terminal .qty-input.invalid-mult {
-  background: #141414 !important;
+  background: #1a1a1a !important;
   border: 1px dashed #ffffff !important;
   color: #ffffff !important;
   font-weight: 700 !important;
@@ -167,10 +173,30 @@ html.dark .scrollbar-thin::-webkit-scrollbar-thumb { background: #334155; }
   background: #ffffff !important;
   color: #000000 !important;
   border-color: #ffffff !important;
-  box-shadow: 0 0 0 2px #ffffff !important;
+  box-shadow: inset 0 0 0 1px #ffffff !important;
 }
 
 .amadeus-terminal .terminal-target-cell {
+  background: #1c1c1c !important;
   border-color: #ffffff !important;
-  box-shadow: 0 0 0 1.5px #ffffff !important;
+  box-shadow: inset 0 0 0 1px #ffffff !important;
+}
+
+/* Crisp hairline table grid in Order Terminal Mode */
+.amadeus-terminal .terminal-grid-table th,
+.amadeus-terminal .terminal-grid-table td {
+  border-right: 1px solid #1a1a1a;
+}
+
+.amadeus-terminal .terminal-grid-table th:last-child,
+.amadeus-terminal .terminal-grid-table td:last-child {
+  border-right: none;
+}
+
+.amadeus-terminal .sticky-col-2 {
+  left: 38px !important;
+}
+
+.amadeus-terminal .sticky-col-right {
+  box-shadow: -1px 0 0 0 #262626 !important;
 }

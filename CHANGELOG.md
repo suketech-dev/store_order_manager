@@ -1,5 +1,21 @@
 # Changelog
 
+## [5.8.0] - 2026-12-24
+### Changed & Fixed (Ultra-Clean Tabular Order Terminal)
+- **Zero-Overflow 7-Day Grid Fit**: Compacted column widths (`Line 38px`, `Day #1–#7 62px`, `Mult 38px`, `รวม 52px`) and slimmed `CMD REF` rail (`196px–210px`) so all 7 delivery days (`#1`–`#7`), `Promo / Note`, and `รวม` fit cleanly on screen with zero horizontal clipping.
+- **True Tabular Grid (Zero Box Soup)**: Removed rounded input borders around `0` cells and replaced them with crisp hairline vertical & horizontal gridlines (`#1a1a1a`), subtle zebra row tint (`#050505`), flush borderless `0` cells (`#404040`), and high-contrast bold white ordered cells (`#ffffff` on `#141414`).
+- **Clean Header Hierarchy**: Removed bluish pill borders from the `SO Number` header row and replaced dual day-header boxes with a clean 2-line tabular header (`#1 จ.` / `28/10`).
+- **Minimal Geist Top Strip (`OrderTerminalBar`)**: Simplified top status bar to flat template tabs and crisp monochrome metadata.
+- **WCAG 2.1 AA Footer Contrast Fix**: Fixed the Grand Total (`รวม`) footer cell override (`!bg-white !text-black`) so the total figure renders at 21:1 contrast.
+
+## [5.7.1] - 2026-12-24
+### Refactored (Component Modularity — 100% Visual & Behavioral Parity with v5.7.0)
+- **Decomposed `src/components/MatrixView.tsx` (1,098 → 750 lines)** into 3 focused subcomponents under `src/components/matrix/`:
+  - `OrderTerminalBar.tsx` (105 lines): Monochrome Vercel Geist Order Terminal top status bar (`KB-100%`, template badges, active filters, page/order counters).
+  - `MatrixToolbar.tsx` (414 lines): Normal-mode Template selector card, search/filter bar, Undo/Redo, Auto-Round, Clear, and encapsulated `เครื่องมือ ▾` dropdown menu.
+  - `MatrixCardGrid.tsx` (159 lines): Mobile/Card grid view with delivery-day tabs, `+/-` Multiple steppers, and quick-fill buttons.
+- Zero visual, UX, keyboard shortcut, or D365FO Strict Template Lock changes.
+
 ## [5.7.0] - 2026-12-24
 ### Added & Changed
 - **Weekday Badges on Date Column Headers (`getThaiWeekdayShort`)**: Automatically parses `DD/MM/YYYY`, Buddhist Era (`2567`), and ISO dates to display Thai weekday labels (`จ.`, `อ.`, `พ.`, `พฤ.`, `ศ.`, `ส.`, `อา.`) beside every date column in both Normal Mode and Order Terminal Mode (`#1 จ. 28/10`).

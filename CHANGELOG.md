@@ -1,5 +1,20 @@
 # Changelog
 
+## [5.1.0] - 2026-12-24
+### Added
+- **Keyboard-First Grid (`src/components/MatrixView.tsx`, `src/domain/keyboard.ts`):**
+  - รองรับการใช้งานคีย์บอร์ดเต็มรูปแบบทั้งแป้นภาษาไทยและอังกฤษด้วย `KeyboardEvent.code` (พิมพ์ตัวเลขแถวบน/Numpad ได้ทันทีโดยไม่ต้องสลับภาษา และข้ามเหตุการณ์ระหว่าง `isComposing`)
+  - เพิ่ม **Roving `tabindex`** (`tabIndex={0}` เฉพาะช่องที่กำลังทำงาน), ไฮไลต์แถวสินค้าและหัวคอลัมน์วันส่งที่กำลังโฟกัส
+  - คีย์ลัดในตาราง: `↑ ↓ ← →` เลื่อนช่องพร้อมคลุมค่าเดิม, `Enter` / `Shift+Enter` เลื่อนลง/ขึ้น, `+` / `-` เพิ่ม-ลดทีละ `Multiple Qty` (ไม่ต่ำกว่า 0), `⌘/Ctrl+Enter` เติมค่าช่องปัจจุบันครบทุกวันในแถว, `Delete` / `Backspace` ล้างค่าเป็น 0, และกด `/` ค้นหาแล้วกด `Enter` กระโดดเข้าช่องแรกทันที
+- **Cryptic Command Palette (`src/components/CommandDialog.tsx`, `src/domain/commandParser.ts`, `src/utils/featureFlags.ts`):**
+  - เปิดได้ด้วย `⌘/Ctrl+K` หรือปุ่ม `คำสั่ง` บนแถบเครื่องมือ (ควบคุมผ่าน Feature Flag `isCommandPaletteEnabled` — ปิดได้ด้วย `?cmd=0`)
+  - พิมพ์คำสั่งสั้นรูปแบบ `<สินค้า> <จำนวน> <วัน>` เช่น `22 20 all`, `24 10 2,4,6`, `24 12 1-5` หรือพิมพ์ `x` เพื่อเปิดหน้าตรวจสอบก่อนส่งออก ZIP
+  - แสดง Live Preview ยอดรวมแถวใหม่และคำเตือน `Multiple Qty` ก่อนกดยืนยัน, ค้นเฉพาะ Template ปัจจุบัน, ไม่เดาเองเมื่อเลขท้ายซ้ำ (แสดงรายการให้เลือกด้วย `↑/↓` + `Enter`) และคืนโฟกัสกลับจุดเดิมเมื่อปิด
+- **Unified Qty Mutation & Global Shortcuts (`src/application/setQuantities.ts`, `src/App.tsx`, `src/components/Modals.tsx`):**
+  - รวมการแก้ไข `Qty` ทุกช่องทางผ่าน `setQuantities` (`applyQuantityPatches`) ทำให้ 1 คำสั่ง/การกระทำ = 1 Undo step และยังคงกฎ **D365FO Strict Template Lock** 100%
+  - เพิ่มคีย์ลัดระบบผ่าน `event.code`: `⌘/Ctrl+K` (Cryptic), `⌘/Ctrl+E` (ตรวจ & ส่งออก ZIP), `[` / `]` (สลับ Template ก่อนหน้า/ถัดไป), `⌘/Ctrl+Z` / `⌘/Ctrl+Shift+Z` (Undo/Redo) และอัปเดตหน้าต่างคีย์ลัด `?` (`ShortcutsModal`) แยกหมวดพร้อมตัวอย่างคำสั่ง
+- **Unit Tests (`tests/commandParser.test.mjs`):** เพิ่มชุดทดสอบ `parseCommand`, `parseDaySelector`, `codeToDigit` และ `applyQuantityPatches` รันได้ทันทีด้วย `npm test`
+
 ## [5.0.0] - 2026-12-24
 ### Added & Refactored
 - **Dexie.js IndexedDB Architecture (`src/db/appDb.ts`):** ย้าย Draft ใบสั่งซื้อ, Snapshots, Presets, Par Level และไฟล์ `.xlsx` ต้นฉบับจาก D365FO เข้า IndexedDB (`exportso_d365_db_v5`) พร้อม migration อัตโนมัติจาก `localStorage` เดิม (ไม่กระทบข้อมูลค้าง)

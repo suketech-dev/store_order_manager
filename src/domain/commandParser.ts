@@ -1,0 +1,183 @@
+import type { OrderItem, OrderTemplate } from '../types/order';
+import { itemTotal } from '../utils/orderMath';
+import { getMultipleWarningMessage } from '../validators/cellRules';
+
+export type CommandErrorPart = 'syntax' | 'product' | 'qty' | 'days';
+
+export type ParsedCommandResult =
+  | { kind: 'empty' }
+  | { kind: 'export' }
+  | {
+      kind: 'apply';
+      item: OrderItem;
+      qty: number;
+      dayIndices: number[];
+      multipleWarning: string | null;
+      previewTotal: number;
+    }
+  | {
+      kind: 'ambiguous';
+      query: string;
+      matches: OrderItem[];
+      qty: number;
+      dayIndices: number[];
+    }
+  | {
+      kind: 'error';
+      part: CommandErrorPart;
+      message: string;
+    };
+
+/**
+ * Parses day selector token:
+ * - "all" -> [0, 1, ..., dayCount - 1]
+ * - "3" -> [2]
+ * - "2,4,6" -> [1, 3, 5]
+ * - "1-5" -> [0, 1, 2, 3, 4]
+ * - mixed "1-3,6" -> [0, 1, 2, 5]
+ */
+export function parseDaySelector(
+  token: string,
+  dayCount: number,
+): { ok: true; indices: number[] } | { ok: false; message: string } {
+  const clean = token.trim().toLowerCase();
+  if (!clean) {
+    return { ok: false, message: 'กรุณาระบุวัน เช่น all, 3, 2,4,6 หรือ 1-5' };
+  }
+  if (dayCount <= 0) {
+    return { ok: false, message: 'Template นี้ไม่มีคอลัมน์วันส่ง' };
+  }
+  if (clean === 'all' || clean === '*') {
+    return { ok: true, indices: Array.from({ length: dayCount }, (_, i) => i) };
+  }
+
+  const indexSet = new Set<number>();
+  const parts = clean.split(',');
+  for (const part of parts) {
+    const seg = part.trim();
+    if (!seg) {
+      return { ok: false, message: `รูปแบบวันไม่ถูกต้อง ("${token}")` };
+    }
+    if (seg.includes('-')) {
+      const rangeParts = seg.split('-');
+      if (rangeParts.length !== 2 || !/^\d+$/.test(rangeParts[0]) || !/^\d+$/.test(rangeParts[1])) {
+        return { ok: false, message: `ช่วงวัน "${seg}" ไม่ถูกต้อง (ใช้เช่น 1-5)` };
+      }
+      const start = parseInt(rangeParts[0], 10);
+      const end = parseInt(rangeParts[1], 10);
+      if (start < 1 || end < 1 || start > dayCount || end > dayCount || start > end) {
+        return { ok: false, message: `ช่วงวัน "${seg}" ต้องอยู่ระหว่าง 1–${dayCount} และวันเริ่มต้องไม่มากกว่าวันสิ้นสุด` };
+      }
+      for (let d = start; d <= end; d++) indexSet.add(d - 1);
+    } else if (/^\d+$/.test(seg)) {
+      const dayNum = parseInt(seg, 10);
+      if (dayNum < 1 || dayNum > dayCount) {
+        return { ok: false, message: `ลำดับวัน "${seg}" เกินช่วงของรอบนี้ (1–${dayCount})` };
+      }
+      indexSet.add(dayNum - 1);
+    } else {
+      return { ok: false, message: `ไม่รู้จักค่าวัน "${seg}" (ใช้ all, ตัวเลข 1–${dayCount}, รายการ 2,4,6 หรือช่วง 1-5)` };
+    }
+  }
+
+  return { ok: true, indices: Array.from(indexSet).sort((a, b) => a - b) };
+}
+
+/**
+ * Pure parser for Cryptic command mode:
+ * - "x" -> open export review modal
+ * - "<product> <qty> <days>" -> e.g. "22 20 all", "TL000024 10 2,4,6", "24 12 1-5"
+ * Searches ONLY inside the active template and never guesses on ambiguous suffixes.
+ */
+export function parseCommand(
+  rawInput: string,
+  template: OrderTemplate | null,
+  forcedSkuCode?: string,
+): ParsedCommandResult {
+  const trimmed = rawInput.trim();
+  if (!trimmed) return { kind: 'empty' };
+
+  if (trimmed.toLowerCase() === 'x') {
+    return { kind: 'export' };
+  }
+
+  if (!template) {
+    return { kind: 'error', part: 'syntax', message: 'ยังไม่ได้โหลดไฟล์ Template' };
+  }
+
+  const tokens = trimmed.split(/\s+/);
+  if (tokens.length !== 3) {
+    return {
+      kind: 'error',
+      part: 'syntax',
+      message: 'รูปแบบคำสั่งไม่ครบ: ใช้ "<สินค้า> <จำนวน> <วัน>" เช่น 22 20 all หรือพิมพ์ x เพื่อส่งออก',
+    };
+  }
+
+  const [productToken, qtyToken, dayToken] = tokens;
+
+  // Validate qty first (must be integer >= 0)
+  if (!/^\d+$/.test(qtyToken)) {
+    return {
+      kind: 'error',
+      part: 'qty',
+      message: `จำนวน "${qtyToken}" ไม่ถูกต้อง — ต้องเป็นจำนวนเต็มตั้งแต่ 0 ขึ้นไป`,
+    };
+  }
+  const qty = parseInt(qtyToken, 10);
+
+  // Validate day selector
+  const dayRes = parseDaySelector(dayToken, template.days.length);
+  if (!dayRes.ok) {
+    return { kind: 'error', part: 'days', message: dayRes.message };
+  }
+
+  // Resolve product strictly within active template
+  let matchedItem: OrderItem | undefined;
+  if (forcedSkuCode) {
+    matchedItem = template.items.find((it) => it.c === forcedSkuCode);
+  }
+
+  if (!matchedItem) {
+    const qLower = productToken.toLowerCase();
+    const exact = template.items.find((it) => it.c.toLowerCase() === qLower);
+    if (exact) {
+      matchedItem = exact;
+    } else {
+      const suffixMatches = template.items.filter((it) => it.c.toLowerCase().endsWith(qLower));
+      if (suffixMatches.length === 0) {
+        return {
+          kind: 'error',
+          part: 'product',
+          message: `ไม่พบรหัสสินค้า "${productToken}" ใน Template ${template.id}`,
+        };
+      }
+      if (suffixMatches.length > 1) {
+        return {
+          kind: 'ambiguous',
+          query: productToken,
+          matches: suffixMatches,
+          qty,
+          dayIndices: dayRes.indices,
+        };
+      }
+      matchedItem = suffixMatches[0];
+    }
+  }
+
+  const simulatedQ = [...matchedItem.q];
+  dayRes.indices.forEach((dIdx) => {
+    simulatedQ[dIdx] = qty;
+  });
+  const previewTotal = itemTotal({ ...matchedItem, q: simulatedQ });
+  const multipleWarning = getMultipleWarningMessage(qty, matchedItem.m);
+
+  return {
+    kind: 'apply',
+    item: matchedItem,
+    qty,
+    dayIndices: dayRes.indices,
+    multipleWarning,
+    previewTotal,
+  };
+}

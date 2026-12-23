@@ -1,5 +1,6 @@
-import { AlertTriangle, Bookmark, Calculator, CheckCircle2, Clock, Download, History, Keyboard, RotateCcw, ShieldCheck, Trash2, X, XCircle } from 'lucide-react';
-import { useState } from 'react';
+import { AlertTriangle, Bookmark, Calculator, CheckCircle2, Clock, Download, History, Keyboard, RotateCcw, ShieldCheck, Terminal, Trash2, X, XCircle } from 'lucide-react';
+import { useEffect, useRef, useState } from 'react';
+import { modKeyLabel } from '../domain/keyboard';
 import type { OrderPreset, OrderSnapshot, OrderTemplate, ParEntry } from '../types/order';
 import { calcSuggestedQty } from '../utils/orderMath';
 import type { PreFlightReport } from '../validators/preFlight';
@@ -58,44 +59,116 @@ export function ConfirmModal({
   );
 }
 
-export function ShortcutsModal({ open, onClose }: { open: boolean; onClose: () => void }) {
+export function ShortcutsModal({
+  open,
+  onClose,
+  commandPaletteEnabled = true,
+}: {
+  open: boolean;
+  onClose: () => void;
+  commandPaletteEnabled?: boolean;
+}) {
+  const prevFocusRef = useRef<HTMLElement | null>(null);
+
+  useEffect(() => {
+    if (open) {
+      prevFocusRef.current = document.activeElement as HTMLElement | null;
+    } else if (prevFocusRef.current) {
+      const el = prevFocusRef.current;
+      prevFocusRef.current = null;
+      requestAnimationFrame(() => {
+        if (document.contains(el)) el.focus();
+      });
+    }
+  }, [open]);
+
   if (!open) return null;
-  const rows = [
-    ['ค้นหารหัสหรือชื่อสินค้า', '/'],
-    ['เลื่อนช่องในตารางแบบ Excel', '↑ ↓ ← → / Enter'],
-    ['ย้อนกลับ (Undo)', 'Ctrl + Z'],
-    ['ทำซ้ำ (Redo)', 'Ctrl + Y'],
-    ['เปิดหน้าต่างคีย์ลัดนี้', '?'],
-    ['ปิดหน้าต่างป็อปอัป', 'Esc'],
+
+  const mod = modKeyLabel();
+  const gridRows: [string, string][] = [
+    ['ค้นหารหัส/ชื่อสินค้า (กด Enter กระโดดเข้าช่องแรก)', '/'],
+    ['เลื่อนช่องในตารางแบบ Excel', '↑ ↓ ← →'],
+    ['เลื่อนลง / เลื่อนขึ้น 1 แถว', 'Enter / Shift + Enter'],
+    ['เพิ่ม / ลดทีละ Multiple Qty', '+ / -'],
+    ['เติมค่าช่องปัจจุบันครบทุกวันในแถว', `${mod} + Enter`],
+    ['ล้างค่าช่องเป็น 0', 'Delete / Backspace'],
   ];
+
+  const globalRows: [string, string][] = [
+    ...(commandPaletteEnabled ? [['เปิดช่องคำสั่งด่วน (Cryptic)', `${mod} + K`] as [string, string]] : []),
+    ['เปิดหน้าตรวจสอบและส่งออก ZIP', `${mod} + E`],
+    ['สลับ Template ก่อนหน้า / ถัดไป', '[ / ]'],
+    ['ย้อนกลับ (Undo)', `${mod} + Z`],
+    ['ทำซ้ำ (Redo)', `${mod} + Shift + Z`],
+    ['เปิดหน้าต่างคีย์ลัด / ปิดหน้าต่าง', '? / Esc'],
+  ];
+
   return (
     <div
       role="dialog"
       aria-modal="true"
+      aria-label="คีย์ลัดสำหรับทำงานไว"
       className="fixed inset-0 z-50 flex items-center justify-center bg-zinc-900/50 backdrop-blur-sm p-4"
       onClick={onClose}
     >
       <div
-        className="bg-white dark:bg-[#131b26] border border-zinc-200 dark:border-slate-700 rounded-2xl shadow-2xl w-full max-w-md overflow-hidden view-animate"
+        className="bg-white dark:bg-[#131b26] border border-zinc-200 dark:border-slate-700 rounded-2xl shadow-2xl w-full max-w-lg max-h-[88vh] flex flex-col overflow-hidden view-animate"
         onClick={(e) => e.stopPropagation()}
       >
         <div className="px-5 py-4 border-b border-zinc-200 dark:border-slate-800 flex items-center justify-between">
           <h3 className="text-base font-semibold text-zinc-900 dark:text-zinc-100 flex items-center gap-2">
-            <Keyboard className="w-4 h-4 text-teal-700 dark:text-teal-400" /> คีย์ลัดสำหรับทำงานไว
+            <Keyboard className="w-4 h-4 text-teal-700 dark:text-teal-400" /> คีย์ลัดสำหรับทำงานไว (รองรับแป้นไทย/อังกฤษ)
           </h3>
           <button type="button" onClick={onClose} aria-label="ปิด" className="p-1 rounded-lg hover:bg-zinc-100 dark:hover:bg-slate-800">
             <X className="w-4 h-4" />
           </button>
         </div>
-        <div className="p-5 space-y-2.5 text-sm">
-          {rows.map(([label, key]) => (
-            <div key={label} className="flex items-center justify-between py-1.5 border-b border-zinc-100 dark:border-slate-800 last:border-0">
-              <span className="text-zinc-600 dark:text-slate-300">{label}</span>
-              <kbd className="px-2 py-0.5 rounded-md bg-zinc-100 dark:bg-slate-800 border border-zinc-200 dark:border-slate-700 text-xs font-mono">
-                {key}
-              </kbd>
+        <div className="p-5 space-y-4 overflow-y-auto scrollbar-thin text-sm">
+          <div>
+            <div className="text-xs font-semibold uppercase tracking-wider text-teal-700 dark:text-teal-400 mb-1.5">
+              ตารางกรอกจำนวนสั่งซื้อ
             </div>
-          ))}
+            <div className="space-y-1.5">
+              {gridRows.map(([label, key]) => (
+                <div key={label} className="flex items-center justify-between gap-2 py-1 border-b border-zinc-100 dark:border-slate-800 last:border-0">
+                  <span className="text-xs sm:text-sm text-zinc-600 dark:text-slate-300">{label}</span>
+                  <kbd className="px-2 py-0.5 rounded-md bg-zinc-100 dark:bg-slate-800 border border-zinc-200 dark:border-slate-700 text-xs font-mono shrink-0">
+                    {key}
+                  </kbd>
+                </div>
+              ))}
+            </div>
+          </div>
+
+          <div>
+            <div className="text-xs font-semibold uppercase tracking-wider text-teal-700 dark:text-teal-400 mb-1.5">
+              คีย์ลัดระบบ
+            </div>
+            <div className="space-y-1.5">
+              {globalRows.map(([label, key]) => (
+                <div key={label} className="flex items-center justify-between gap-2 py-1 border-b border-zinc-100 dark:border-slate-800 last:border-0">
+                  <span className="text-xs sm:text-sm text-zinc-600 dark:text-slate-300">{label}</span>
+                  <kbd className="px-2 py-0.5 rounded-md bg-zinc-100 dark:bg-slate-800 border border-zinc-200 dark:border-slate-700 text-xs font-mono shrink-0">
+                    {key}
+                  </kbd>
+                </div>
+              ))}
+            </div>
+          </div>
+
+          {commandPaletteEnabled && (
+            <div className="rounded-xl border border-teal-200 dark:border-teal-800 bg-teal-50/50 dark:bg-teal-950/25 p-3 space-y-1.5">
+              <div className="text-xs font-semibold text-teal-900 dark:text-teal-200 flex items-center gap-1.5">
+                <Terminal className="w-3.5 h-3.5" /> ตัวอย่างคำสั่งด่วน Cryptic ({mod}+K)
+              </div>
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-1.5 text-xs text-zinc-700 dark:text-slate-300">
+                <div><code className="font-mono font-semibold text-teal-800 dark:text-teal-300">22 20 all</code> · ใส่ 20 ทุกวัน</div>
+                <div><code className="font-mono font-semibold text-teal-800 dark:text-teal-300">24 10 2,4,6</code> · วันที่ 2, 4, 6</div>
+                <div><code className="font-mono font-semibold text-teal-800 dark:text-teal-300">24 12 1-5</code> · ช่วงวันที่ 1 ถึง 5</div>
+                <div><code className="font-mono font-semibold text-teal-800 dark:text-teal-300">x</code> · เปิดหน้าตรวจสอบส่งออก</div>
+              </div>
+            </div>
+          )}
         </div>
       </div>
     </div>

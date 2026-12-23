@@ -14,10 +14,13 @@ import {
   Redo2,
   Search,
   Table2,
+  Terminal,
   Undo2,
   Wand2,
 } from 'lucide-react';
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
+import type { QuantityPatch } from '../application/setQuantities';
+import { codeToDigit, isStepDownEvent, isStepUpEvent, modKeyLabel } from '../domain/keyboard';
 import type { OrderItem, OrderTemplate } from '../types/order';
 import { itemHasInvalidMult, itemTotal, sortTemplates } from '../utils/orderMath';
 
@@ -40,10 +43,12 @@ interface MatrixViewProps {
   onOpenPresets: () => void;
   onOpenPar: () => void;
   onOpenHistory: () => void;
-  onUpdateQty: (tplId: string, skuCode: string, dayIdx: number, val: number) => void;
+  onSetQuantities: (patches: QuantityPatch[], opts?: { recordHistory?: boolean; toastMessage?: string }) => void;
   onCopyPrevDay: (tplId: string, dayIdx: number) => void;
   onFillRowWeek: (tplId: string, skuCode: string) => void;
   onClearRow: (tplId: string, skuCode: string) => void;
+  commandPaletteEnabled: boolean;
+  onOpenCommandPalette: () => void;
   searchInputRef: React.RefObject<HTMLInputElement>;
 }
 
@@ -66,10 +71,12 @@ export function MatrixView({
   onOpenPresets,
   onOpenPar,
   onOpenHistory,
-  onUpdateQty,
+  onSetQuantities,
   onCopyPrevDay,
   onFillRowWeek,
   onClearRow,
+  commandPaletteEnabled,
+  onOpenCommandPalette,
   searchInputRef,
 }: MatrixViewProps) {
   const [search, setSearch] = useState('');
@@ -83,7 +90,10 @@ export function MatrixView({
     typeof window !== 'undefined' && window.innerWidth < 768 ? 'cards' : 'table',
   );
   const [cardDayIdx, setCardDayIdx] = useState(0);
+  const [activeCell, setActiveCell] = useState<{ row: number; col: number }>({ row: 0, col: 0 });
+  const cellUndoRecordedRef = useRef<string | null>(null);
 
+  const modLabel = useMemo(() => modKeyLabel(), []);
   const sortedTemplates = useMemo(() => sortTemplates(templates), [templates]);
 
   const groups = useMemo(
@@ -127,6 +137,11 @@ export function MatrixView({
   const safePage = Math.min(page, totalPages);
   const slice = filteredEntries.slice((safePage - 1) * pageSize, safePage * pageSize);
 
+  useEffect(() => {
+    setActiveCell({ row: 0, col: 0 });
+    cellUndoRecordedRef.current = null;
+  }, [activeTemplate.id, safePage]);
+
   const orderedSkus = activeTemplate.items.filter((it) => itemTotal(it) > 0).length;
   const totalUnits = activeTemplate.items.reduce((s, it) => s + itemTotal(it), 0);
 
@@ -147,7 +162,14 @@ export function MatrixView({
     return digits ? parseInt(digits, 10) : 0;
   };
 
+  const commitSingleCellEdit = (tplId: string, skuCode: string, dayIdx: number, qty: number, cellKey: string) => {
+    const needHistory = cellUndoRecordedRef.current !== cellKey;
+    if (needHistory) cellUndoRecordedRef.current = cellKey;
+    onSetQuantities([{ tplId, skuCode, dayIdx, qty }], { recordHistory: needHistory });
+  };
+
   const allowDigitsOnlyKeyDown = (e: React.KeyboardEvent<HTMLInputElement>) => {
+    if (e.nativeEvent.isComposing) return;
     if (e.ctrlKey || e.metaKey || e.altKey) return;
     const navKeys = ['Backspace', 'Delete', 'Tab', 'Escape', 'Enter', 'ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight', 'Home', 'End'];
     if (navKeys.includes(e.key)) return;
@@ -156,29 +178,127 @@ export function MatrixView({
     }
   };
 
-  const handleCellKeyDown = (e: React.KeyboardEvent<HTMLInputElement>, rowIdx: number, colIdx: number) => {
-    const move = (r: number, c: number) => {
-      const target = document.querySelector<HTMLInputElement>(`input[data-cell="${r}-${c}"]`);
-      if (target) {
-        target.focus();
-        target.select();
-      }
-    };
-    if (e.key === 'ArrowDown' || e.key === 'Enter') {
-      e.preventDefault();
-      move(rowIdx + 1, colIdx);
-    } else if (e.key === 'ArrowUp') {
-      e.preventDefault();
-      move(rowIdx - 1, colIdx);
-    } else if (e.key === 'ArrowRight') {
-      e.preventDefault();
-      move(rowIdx, colIdx + 1);
-    } else if (e.key === 'ArrowLeft') {
-      e.preventDefault();
-      move(rowIdx, colIdx - 1);
-    } else {
-      allowDigitsOnlyKeyDown(e);
+  const focusCell = (r: number, c: number) => {
+    const target = document.querySelector<HTMLInputElement>(`input[data-cell="${r}-${c}"]`);
+    if (target) {
+      target.focus();
+      target.select();
+      setActiveCell({ row: r, col: c });
     }
+  };
+
+  const handleCellKeyDown = (
+    e: React.KeyboardEvent<HTMLInputElement>,
+    rowIdx: number,
+    colIdx: number,
+    tpl: OrderTemplate,
+    it: OrderItem,
+    currentVal: number,
+  ) => {
+    if (e.nativeEvent.isComposing) return;
+
+    const cellKey = `${tpl.id}-${it.c}-${colIdx}`;
+    const step = Math.max(1, Number(it.m) || 1);
+
+    // Cmd/Ctrl + Enter: fill current cell value across all days in this row
+    if ((e.metaKey || e.ctrlKey) && (e.key === 'Enter' || e.code === 'Enter' || e.code === 'NumpadEnter')) {
+      e.preventDefault();
+      const patches: QuantityPatch[] = tpl.days.map((_, dIdx) => ({
+        tplId: tpl.id,
+        skuCode: it.c,
+        dayIdx: dIdx,
+        qty: currentVal,
+      }));
+      onSetQuantities(patches, {
+        recordHistory: true,
+        toastMessage: `เติมยอด ${currentVal.toLocaleString()} ทุกวันให้ ${it.c} แล้ว`,
+      });
+      return;
+    }
+
+    // Navigation: Enter / Shift+Enter / Arrow keys
+    if (e.key === 'Enter' || e.code === 'Enter' || e.code === 'NumpadEnter') {
+      e.preventDefault();
+      focusCell(e.shiftKey ? rowIdx - 1 : rowIdx + 1, colIdx);
+      return;
+    }
+    if (e.key === 'ArrowDown') {
+      e.preventDefault();
+      focusCell(rowIdx + 1, colIdx);
+      return;
+    }
+    if (e.key === 'ArrowUp') {
+      e.preventDefault();
+      focusCell(rowIdx - 1, colIdx);
+      return;
+    }
+    if (e.key === 'ArrowRight') {
+      e.preventDefault();
+      focusCell(rowIdx, colIdx + 1);
+      return;
+    }
+    if (e.key === 'ArrowLeft') {
+      e.preventDefault();
+      focusCell(rowIdx, colIdx - 1);
+      return;
+    }
+
+    if (e.ctrlKey || e.metaKey || e.altKey) return;
+
+    // Step +/- by Multiple Qty
+    if (isStepUpEvent(e)) {
+      e.preventDefault();
+      onSetQuantities([{ tplId: tpl.id, skuCode: it.c, dayIdx: colIdx, qty: currentVal + step }], {
+        recordHistory: true,
+      });
+      return;
+    }
+    if (isStepDownEvent(e)) {
+      e.preventDefault();
+      onSetQuantities([{ tplId: tpl.id, skuCode: it.c, dayIdx: colIdx, qty: Math.max(0, currentVal - step) }], {
+        recordHistory: true,
+      });
+      return;
+    }
+
+    // Delete: clear cell immediately
+    if (e.key === 'Delete') {
+      e.preventDefault();
+      if (currentVal !== 0) {
+        onSetQuantities([{ tplId: tpl.id, skuCode: it.c, dayIdx: colIdx, qty: 0 }], {
+          recordHistory: true,
+        });
+      }
+      return;
+    }
+
+    // Backspace: if full selection, clear to 0 cleanly
+    if (e.key === 'Backspace') {
+      const el = e.currentTarget;
+      const isAllSelected = el.value.length > 0 && el.selectionStart === 0 && el.selectionEnd === el.value.length;
+      if (isAllSelected && currentVal !== 0) {
+        e.preventDefault();
+        onSetQuantities([{ tplId: tpl.id, skuCode: it.c, dayIdx: colIdx, qty: 0 }], {
+          recordHistory: true,
+        });
+      }
+      return;
+    }
+
+    // Thai-layout top-row digits (Digit0-9 / Numpad0-9) via KeyboardEvent.code
+    const mappedDigit = codeToDigit(e.code);
+    if (mappedDigit !== null && !/^[0-9]$/.test(e.key)) {
+      e.preventDefault();
+      const el = e.currentTarget;
+      const valStr = el.value;
+      const start = el.selectionStart ?? valStr.length;
+      const end = el.selectionEnd ?? valStr.length;
+      const nextRaw = valStr.slice(0, start) + mappedDigit + valStr.slice(end);
+      commitSingleCellEdit(tpl.id, it.c, colIdx, sanitizeDigits(nextRaw), cellKey);
+      return;
+    }
+
+    allowDigitsOnlyKeyDown(e);
   };
 
   return (
@@ -270,8 +390,17 @@ export function MatrixView({
                 setSearch(e.target.value);
                 setPage(1);
               }}
+              onKeyDown={(e) => {
+                if (e.nativeEvent.isComposing) return;
+                if (e.key === 'Enter') {
+                  e.preventDefault();
+                  focusCell(0, 0);
+                } else if (e.key === 'Escape') {
+                  e.currentTarget.blur();
+                }
+              }}
               type="text"
-              placeholder="ค้นหา SKU / ชื่อ..."
+              placeholder="ค้นหา SKU / ชื่อ... (กด /)"
               className="w-full h-9 pl-8 pr-2.5 text-xs sm:text-sm border border-zinc-200 dark:border-slate-700 rounded-lg bg-white dark:bg-slate-900 focus:outline-none focus:ring-2 focus:ring-teal-600/20 focus:border-teal-600"
             />
           </div>
@@ -303,6 +432,20 @@ export function MatrixView({
         </div>
 
         <div className="flex items-center gap-1.5 shrink-0">
+          {commandPaletteEnabled && (
+            <button
+              type="button"
+              onClick={onOpenCommandPalette}
+              title={`เปิดช่องคำสั่งด่วน (${modLabel}+K)`}
+              className="h-9 px-2.5 rounded-lg border border-teal-200 dark:border-teal-800 bg-teal-50/70 dark:bg-teal-950/40 hover:bg-teal-100 dark:hover:bg-teal-900/50 text-teal-800 dark:text-teal-200 text-xs font-medium inline-flex items-center gap-1.5 whitespace-nowrap"
+            >
+              <Terminal className="w-3.5 h-3.5" />
+              <span className="hidden sm:inline">คำสั่ง</span>
+              <kbd className="text-[10px] font-mono px-1 py-0.5 rounded bg-white/80 dark:bg-slate-900 border border-teal-200 dark:border-teal-700">
+                {modLabel}K
+              </kbd>
+            </button>
+          )}
           <button
             type="button"
             onClick={() => setViewMode((m) => (m === 'table' ? 'cards' : 'table'))}
@@ -326,10 +469,10 @@ export function MatrixView({
             <span className="hidden sm:inline">{compactMode ? 'แสดงแถบ' : 'Compact'}</span>
           </button>
           <div className="inline-flex h-9 rounded-lg border border-zinc-200 dark:border-slate-700 bg-zinc-50 dark:bg-slate-900 overflow-hidden">
-            <button type="button" disabled={!canUndo} onClick={onUndo} title="Undo (Ctrl+Z)" className="w-9 h-full inline-flex items-center justify-center hover:bg-zinc-100 dark:hover:bg-slate-800 disabled:opacity-35 border-r border-zinc-200 dark:border-slate-700">
+            <button type="button" disabled={!canUndo} onClick={onUndo} title={`Undo (${modLabel}+Z)`} className="w-9 h-full inline-flex items-center justify-center hover:bg-zinc-100 dark:hover:bg-slate-800 disabled:opacity-35 border-r border-zinc-200 dark:border-slate-700">
               <Undo2 className="w-4 h-4" />
             </button>
-            <button type="button" disabled={!canRedo} onClick={onRedo} title="Redo (Ctrl+Y)" className="w-9 h-full inline-flex items-center justify-center hover:bg-zinc-100 dark:hover:bg-slate-800 disabled:opacity-35">
+            <button type="button" disabled={!canRedo} onClick={onRedo} title={`Redo (${modLabel}+Shift+Z)`} className="w-9 h-full inline-flex items-center justify-center hover:bg-zinc-100 dark:hover:bg-slate-800 disabled:opacity-35">
               <Redo2 className="w-4 h-4" />
             </button>
           </div>
@@ -370,6 +513,7 @@ export function MatrixView({
                 const qty = Number(it.q[safeDay]) || 0;
                 const total = itemTotal(it);
                 const cellBad = qty > 0 && step > 1 && qty % step !== 0;
+                const cardCellKey = `card-${tpl.id}-${it.c}-${safeDay}`;
                 return (
                   <div
                     key={`${tpl.id}-${it.c}-card`}
@@ -401,7 +545,7 @@ export function MatrixView({
                       <div className="inline-flex items-center gap-1.5">
                         <button
                           type="button"
-                          onClick={() => onUpdateQty(tpl.id, it.c, safeDay, Math.max(0, qty - step))}
+                          onClick={() => onSetQuantities([{ tplId: tpl.id, skuCode: it.c, dayIdx: safeDay, qty: Math.max(0, qty - step) }], { recordHistory: true })}
                           className="w-9 h-9 rounded-lg border border-zinc-300 dark:border-slate-700 bg-white dark:bg-slate-900 hover:bg-zinc-100 inline-flex items-center justify-center"
                           aria-label="ลดจำนวน"
                         >
@@ -414,13 +558,17 @@ export function MatrixView({
                           autoComplete="off"
                           value={qty === 0 ? '' : String(qty)}
                           placeholder="0"
+                          onFocus={(e) => {
+                            cellUndoRecordedRef.current = null;
+                            e.currentTarget.select();
+                          }}
                           onKeyDown={allowDigitsOnlyKeyDown}
-                          onChange={(e) => onUpdateQty(tpl.id, it.c, safeDay, sanitizeDigits(e.target.value))}
+                          onChange={(e) => commitSingleCellEdit(tpl.id, it.c, safeDay, sanitizeDigits(e.target.value), cardCellKey)}
                           className={`qty-input h-9 text-sm font-semibold ${cellBad ? 'invalid-mult' : qty > 0 ? 'has-value' : ''}`}
                         />
                         <button
                           type="button"
-                          onClick={() => onUpdateQty(tpl.id, it.c, safeDay, qty + step)}
+                          onClick={() => onSetQuantities([{ tplId: tpl.id, skuCode: it.c, dayIdx: safeDay, qty: qty + step }], { recordHistory: true })}
                           className="w-9 h-9 rounded-lg bg-teal-700 hover:bg-teal-800 text-white inline-flex items-center justify-center"
                           aria-label="เพิ่มจำนวน"
                         >
@@ -454,7 +602,12 @@ export function MatrixView({
                 {showNote && <th className="px-2 py-1.5" />}
                 <th className="px-2 py-1.5" />
                 {headerTpl.days.map((d, idx) => (
-                  <th key={idx} className="px-1.5 py-1 text-center">
+                  <th
+                    key={idx}
+                    className={`px-1.5 py-1 text-center transition-colors ${
+                      activeCell.col === idx ? 'bg-teal-100/70 dark:bg-teal-900/40' : ''
+                    }`}
+                  >
                     <span
                       title="SO Number ถูกล็อกไม่ให้แก้ไข"
                       className="inline-block w-[78px] truncate text-center text-[10px] font-mono text-zinc-600 dark:text-slate-300 bg-zinc-200/60 dark:bg-slate-900/70 border border-zinc-200 dark:border-slate-700 rounded px-1.5 py-0.5 select-all cursor-default"
@@ -472,23 +625,35 @@ export function MatrixView({
                 {showGroup && <th className="px-2 py-2 text-left">Group</th>}
                 {showNote && <th className="px-2 py-2 text-left min-w-[140px]">Promo / Note</th>}
                 <th className="px-2 py-2 text-right">Mult</th>
-                {headerTpl.days.map((d, idx) => (
-                  <th key={idx} className="px-1.5 py-2 text-center whitespace-nowrap">
-                    <div className="inline-flex flex-col items-center gap-0.5">
-                      <span className="tabular-nums">{d.date ? d.date.slice(0, 5) : `D${idx + 1}`}</span>
-                      {idx > 0 && !isGlobal && (
-                        <button
-                          type="button"
-                          onClick={() => onCopyPrevDay(headerTpl.id, idx)}
-                          title="คัดลอกยอดจากวันก่อนหน้า"
-                          className="text-[10px] text-teal-700 dark:text-teal-400 hover:underline inline-flex items-center gap-0.5 font-normal"
-                        >
-                          <Copy className="w-2.5 h-2.5" /> คัดลอก
-                        </button>
-                      )}
-                    </div>
-                  </th>
-                ))}
+                {headerTpl.days.map((d, idx) => {
+                  const isActiveCol = activeCell.col === idx;
+                  return (
+                    <th
+                      key={idx}
+                      className={`px-1.5 py-2 text-center whitespace-nowrap transition-colors ${
+                        isActiveCol
+                          ? 'bg-teal-100 dark:bg-teal-900/60 text-teal-900 dark:text-teal-200'
+                          : ''
+                      }`}
+                    >
+                      <div className="inline-flex flex-col items-center gap-0.5">
+                        <span className="tabular-nums">
+                          {d.date ? d.date.slice(0, 5) : `D${idx + 1}`}
+                        </span>
+                        {idx > 0 && !isGlobal && (
+                          <button
+                            type="button"
+                            onClick={() => onCopyPrevDay(headerTpl.id, idx)}
+                            title="คัดลอกยอดจากวันก่อนหน้า"
+                            className="text-[10px] text-teal-700 dark:text-teal-400 hover:underline inline-flex items-center gap-0.5 font-normal"
+                          >
+                            <Copy className="w-2.5 h-2.5" /> คัดลอก
+                          </button>
+                        )}
+                      </div>
+                    </th>
+                  );
+                })}
                 <th className="sticky-col-right bg-zinc-50 dark:bg-slate-900 px-3 py-2 text-right border-l border-zinc-200 dark:border-slate-700">รวม</th>
                 <th className="px-2 py-2 text-center">ด่วน</th>
               </tr>
@@ -497,13 +662,22 @@ export function MatrixView({
               {slice.map(({ tpl, it }, rowIdx) => {
                 const total = itemTotal(it);
                 const bad = itemHasInvalidMult(it);
+                const isActiveRow = activeCell.row === rowIdx;
                 return (
                   <tr
                     key={`${tpl.id}-${it.c}`}
-                    className={`bg-white dark:bg-[#131b26] hover:bg-zinc-50 dark:hover:bg-slate-800/40 ${bad ? 'bg-amber-50/40 dark:bg-amber-950/10' : ''}`}
+                    className={`transition-colors ${
+                      isActiveRow
+                        ? 'bg-teal-50/55 dark:bg-teal-950/25'
+                        : bad
+                        ? 'bg-amber-50/40 dark:bg-amber-950/10'
+                        : 'bg-white dark:bg-[#131b26] hover:bg-zinc-50 dark:hover:bg-slate-800/40'
+                    }`}
                   >
-                    <td className="sticky-col-1 px-1.5 py-1 text-center text-[11px] text-zinc-400 tabular-nums">{it.l}</td>
-                    <td className="sticky-col-2 px-2.5 py-1 min-w-[200px]">
+                    <td className={`sticky-col-1 px-1.5 py-1 text-center text-[11px] tabular-nums ${isActiveRow ? 'bg-teal-50 dark:bg-[#13262e] text-teal-700 dark:text-teal-300 font-semibold' : 'text-zinc-400'}`}>
+                      {it.l}
+                    </td>
+                    <td className={`sticky-col-2 px-2.5 py-1 min-w-[200px] ${isActiveRow ? 'bg-teal-50 dark:bg-[#13262e]' : ''}`}>
                       <div className="flex items-center gap-1.5">
                         {isGlobal && (
                           <span className="text-[10px] font-semibold px-1.5 py-0.5 rounded bg-sky-100 dark:bg-sky-900/50 text-sky-800 dark:text-sky-300">
@@ -530,24 +704,32 @@ export function MatrixView({
                       }
                       const v = Number(it.q[colIdx]) || 0;
                       const cellBad = v > 0 && it.m > 1 && v % it.m !== 0;
+                      const isRovingTarget = activeCell.row === rowIdx && activeCell.col === colIdx;
+                      const cellKey = `${tpl.id}-${it.c}-${colIdx}`;
                       return (
                         <td key={colIdx} className="px-1 py-1 text-center">
                           <input
                             data-cell={`${rowIdx}-${colIdx}`}
+                            tabIndex={isRovingTarget ? 0 : -1}
                             type="text"
                             inputMode="numeric"
                             pattern="[0-9]*"
                             autoComplete="off"
                             value={v === 0 ? '' : String(v)}
                             placeholder="0"
-                            onKeyDown={(e) => handleCellKeyDown(e, rowIdx, colIdx)}
-                            onChange={(e) => onUpdateQty(tpl.id, it.c, colIdx, sanitizeDigits(e.target.value))}
+                            onFocus={(e) => {
+                              setActiveCell({ row: rowIdx, col: colIdx });
+                              cellUndoRecordedRef.current = null;
+                              e.currentTarget.select();
+                            }}
+                            onKeyDown={(e) => handleCellKeyDown(e, rowIdx, colIdx, tpl, it, v)}
+                            onChange={(e) => commitSingleCellEdit(tpl.id, it.c, colIdx, sanitizeDigits(e.target.value), cellKey)}
                             className={`qty-input ${cellBad ? 'invalid-mult' : v > 0 ? 'has-value' : ''}`}
                           />
                         </td>
                       );
                     })}
-                    <td className={`sticky-col-right px-3 py-2 text-right tabular-nums font-bold border-l border-zinc-200 dark:border-slate-700 ${total > 0 ? 'text-teal-700 dark:text-teal-400' : 'text-zinc-300 dark:text-slate-600'}`}>
+                    <td className={`sticky-col-right px-3 py-2 text-right tabular-nums font-bold border-l border-zinc-200 dark:border-slate-700 ${isActiveRow ? 'bg-teal-50 dark:bg-[#13262e]' : ''} ${total > 0 ? 'text-teal-700 dark:text-teal-400' : 'text-zinc-300 dark:text-slate-600'}`}>
                       {total.toLocaleString()}
                     </td>
                     <td className="px-2 py-2 text-center whitespace-nowrap">

@@ -1,6 +1,8 @@
 import { UploadCloud } from 'lucide-react';
 import { Suspense, lazy, useCallback, useEffect, useMemo, useRef, useState } from 'react';
 const DashboardView = lazy(() => import('./components/DashboardView').then((m) => ({ default: m.DashboardView })));
+import { applyQuantityPatches, type QuantityPatch } from './application/setQuantities';
+import { CommandDialog } from './components/CommandDialog';
 import { EmptyState } from './components/EmptyState';
 import { ExportView } from './components/ExportView';
 import { Header } from './components/Header';
@@ -32,7 +34,8 @@ import {
   exportTemplateXlsx,
   hydrateWorkbookCacheFromDb,
 } from './parsers/exportPatcher';
-import { calcSuggestedQty, itemTotal, roundUpToMultiple } from './utils/orderMath';
+import { isCommandPaletteEnabled } from './utils/featureFlags';
+import { calcSuggestedQty, itemTotal, roundUpToMultiple, sortTemplates } from './utils/orderMath';
 import {
   clearOrderState,
   loadJsonPref,
@@ -50,6 +53,7 @@ const MAX_HISTORY = 30;
 
 export default function App() {
   const initial = useMemo(() => loadOrderState(), []);
+  const commandPaletteEnabled = useMemo(() => isCommandPaletteEnabled(), []);
   const [templates, setTemplates] = useState<OrderTemplate[]>(initial?.templates ?? []);
   const [storeCode, setStoreCode] = useState<string>(initial?.storeCode ?? '');
   const [storeName, setStoreName] = useState<string>(initial?.storeName ?? '');
@@ -79,6 +83,7 @@ export default function App() {
   const [presetsOpen, setPresetsOpen] = useState(false);
   const [parOpen, setParOpen] = useState(false);
   const [shortcutsOpen, setShortcutsOpen] = useState(false);
+  const [commandOpen, setCommandOpen] = useState(false);
   const [confirmState, setConfirmState] = useState<{
     open: boolean;
     title: string;
@@ -173,6 +178,20 @@ export default function App() {
     setRedoStack([]);
   }, [templates]);
 
+  const setQuantities = useCallback(
+    (patches: QuantityPatch[], opts?: { recordHistory?: boolean; toastMessage?: string }) => {
+      if (patches.length === 0) return;
+      if (opts?.recordHistory) {
+        pushHistory();
+      }
+      setTemplates((prev) => applyQuantityPatches(prev, patches));
+      if (opts?.toastMessage) {
+        addToast(opts.toastMessage, 'success');
+      }
+    },
+    [pushHistory, addToast],
+  );
+
   const handleUndo = useCallback(() => {
     if (undoStack.length === 0) return;
     const prev = undoStack[undoStack.length - 1];
@@ -213,22 +232,35 @@ export default function App() {
     [templates, storeCode, storeName, addToast],
   );
 
-  // Global keyboard shortcuts
+  // Global keyboard shortcuts (layout-independent via KeyboardEvent.code)
   useEffect(() => {
     const onKeyDown = (e: KeyboardEvent) => {
-      const tag = document.activeElement?.tagName;
-      const typing = tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT';
-      if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'z' && !e.shiftKey) {
+      if (e.isComposing) return;
+      const mod = e.ctrlKey || e.metaKey;
+
+      if (mod && e.code === 'KeyK' && commandPaletteEnabled && hasData) {
+        e.preventDefault();
+        setCommandOpen((o) => !o);
+        return;
+      }
+      if (mod && e.code === 'KeyE' && hasData) {
+        e.preventDefault();
+        setCommandOpen(false);
+        setExportModal({ open: true, mode: 'zip' });
+        return;
+      }
+      if (mod && e.code === 'KeyZ' && !e.shiftKey) {
         e.preventDefault();
         handleUndo();
         return;
       }
-      if ((e.ctrlKey || e.metaKey) && (e.key.toLowerCase() === 'y' || (e.shiftKey && e.key.toLowerCase() === 'z'))) {
+      if (mod && (e.code === 'KeyY' || (e.shiftKey && e.code === 'KeyZ'))) {
         e.preventDefault();
         handleRedo();
         return;
       }
-      if (e.key === 'Escape') {
+      if (e.code === 'Escape' || e.key === 'Escape') {
+        setCommandOpen(false);
         setShortcutsOpen(false);
         setHistoryOpen(false);
         setExportModal((m) => ({ ...m, open: false }));
@@ -237,18 +269,39 @@ export default function App() {
         setConfirmState((c) => ({ ...c, open: false }));
         return;
       }
-      if (typing) return;
-      if (e.key === '?') {
+
+      const tag = document.activeElement?.tagName;
+      const typing = tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT';
+      if (typing || commandOpen) return;
+
+      if (e.key === '?' || (e.code === 'Slash' && e.shiftKey)) {
         e.preventDefault();
         setShortcutsOpen(true);
-      } else if (e.key === '/' && hasData && activeTab === 'matrix') {
+      } else if ((e.key === '/' || (e.code === 'Slash' && !e.shiftKey)) && hasData && activeTab === 'matrix') {
         e.preventDefault();
         searchInputRef.current?.focus();
+        searchInputRef.current?.select();
+      } else if (
+        (e.code === 'BracketLeft' || e.code === 'BracketRight') &&
+        hasData &&
+        activeTab === 'matrix' &&
+        templates.length > 1
+      ) {
+        e.preventDefault();
+        const ordered = sortTemplates(templates);
+        const curIdx = ordered.findIndex((t) => t.id === (activeTemplate?.id || ''));
+        if (curIdx !== -1) {
+          const nextIdx =
+            e.code === 'BracketRight'
+              ? (curIdx + 1) % ordered.length
+              : (curIdx - 1 + ordered.length) % ordered.length;
+          setActiveTemplateId(ordered[nextIdx].id);
+        }
       }
     };
     window.addEventListener('keydown', onKeyDown);
     return () => window.removeEventListener('keydown', onKeyDown);
-  }, [handleUndo, handleRedo, hasData, activeTab]);
+  }, [handleUndo, handleRedo, hasData, activeTab, commandPaletteEnabled, commandOpen, templates, activeTemplate]);
 
   // Global drag-and-drop overlay
   useEffect(() => {
@@ -296,75 +349,69 @@ export default function App() {
     return (label || `${templates.length} Templates`) + dateRange;
   }, [hasData, templates, storeCode, storeName]);
 
-  const mutateTemplate = (tplId: string, updater: (tpl: OrderTemplate) => OrderTemplate) => {
-    setTemplates((prev) => prev.map((t) => (t.id === tplId ? updater(t) : t)));
-  };
-
-  const handleUpdateQty = (tplId: string, skuCode: string, dayIdx: number, val: number) => {
-    mutateTemplate(tplId, (tpl) => ({
-      ...tpl,
-      items: tpl.items.map((it) => {
-        if (it.c !== skuCode) return it;
-        const q = [...it.q];
-        q[dayIdx] = val;
-        return { ...it, q };
-      }),
-    }));
-  };
-
   const handleCopyPrevDay = (tplId: string, dayIdx: number) => {
     if (dayIdx <= 0) return;
-    pushHistory();
-    mutateTemplate(tplId, (tpl) => ({
-      ...tpl,
-      items: tpl.items.map((it) => {
-        const q = [...it.q];
-        q[dayIdx] = Number(q[dayIdx - 1]) || 0;
-        return { ...it, q };
-      }),
+    const tpl = templates.find((t) => t.id === tplId);
+    if (!tpl) return;
+    const patches: QuantityPatch[] = tpl.items.map((it) => ({
+      tplId,
+      skuCode: it.c,
+      dayIdx,
+      qty: Number(it.q[dayIdx - 1]) || 0,
     }));
-    addToast('คัดลอกยอดจากวันก่อนหน้าเรียบร้อยแล้ว', 'success');
+    setQuantities(patches, { recordHistory: true, toastMessage: 'คัดลอกยอดจากวันก่อนหน้าเรียบร้อยแล้ว' });
   };
 
   const handleFillRowWeek = (tplId: string, skuCode: string) => {
-    pushHistory();
-    mutateTemplate(tplId, (tpl) => ({
-      ...tpl,
-      items: tpl.items.map((it) => {
-        if (it.c !== skuCode) return it;
-        const firstVal = it.q.find((v) => v > 0) || it.m || 1;
-        return { ...it, q: tpl.days.map(() => firstVal) };
-      }),
+    const tpl = templates.find((t) => t.id === tplId);
+    const it = tpl?.items.find((x) => x.c === skuCode);
+    if (!tpl || !it) return;
+    const firstVal = it.q.find((v) => v > 0) || it.m || 1;
+    const patches: QuantityPatch[] = tpl.days.map((_, dayIdx) => ({
+      tplId,
+      skuCode,
+      dayIdx,
+      qty: firstVal,
     }));
+    setQuantities(patches, { recordHistory: true });
   };
 
   const handleClearRow = (tplId: string, skuCode: string) => {
-    pushHistory();
-    mutateTemplate(tplId, (tpl) => ({
-      ...tpl,
-      items: tpl.items.map((it) => (it.c === skuCode ? { ...it, q: tpl.days.map(() => 0) } : it)),
+    const tpl = templates.find((t) => t.id === tplId);
+    if (!tpl) return;
+    const patches: QuantityPatch[] = tpl.days.map((_, dayIdx) => ({
+      tplId,
+      skuCode,
+      dayIdx,
+      qty: 0,
     }));
+    setQuantities(patches, { recordHistory: true });
   };
 
   const handleAutoRound = () => {
     if (!activeTemplate) return;
-    pushHistory();
-    let changed = 0;
-    mutateTemplate(activeTemplate.id, (tpl) => ({
-      ...tpl,
-      items: tpl.items.map((it) => {
-        if (it.m <= 1) return it;
-        const q = it.q.map((v) => {
-          if (v > 0 && v % it.m !== 0) {
-            changed++;
-            return roundUpToMultiple(v, it.m);
-          }
-          return v;
-        });
-        return { ...it, q };
-      }),
-    }));
-    addToast(changed > 0 ? `ปัดยอดขึ้นตาม Multiple แล้ว ${changed} ช่อง` : 'ยอดทั้งหมดลงตัวกับ Multiple แล้ว', 'success');
+    const patches: QuantityPatch[] = [];
+    activeTemplate.items.forEach((it) => {
+      if (it.m <= 1) return;
+      it.q.forEach((v, dayIdx) => {
+        if (v > 0 && v % it.m !== 0) {
+          patches.push({
+            tplId: activeTemplate.id,
+            skuCode: it.c,
+            dayIdx,
+            qty: roundUpToMultiple(v, it.m),
+          });
+        }
+      });
+    });
+    if (patches.length === 0) {
+      addToast('ยอดทั้งหมดลงตัวกับ Multiple แล้ว', 'success');
+      return;
+    }
+    setQuantities(patches, {
+      recordHistory: true,
+      toastMessage: `ปัดยอดขึ้นตาม Multiple แล้ว ${patches.length} ช่อง`,
+    });
   };
 
   const handleClearTemplate = () => {
@@ -377,12 +424,22 @@ export default function App() {
       cancelLabel: 'เก็บยอดเดิมไว้',
       onConfirm: () => {
         setConfirmState((c) => ({ ...c, open: false }));
-        pushHistory();
-        mutateTemplate(activeTemplate.id, (tpl) => ({
-          ...tpl,
-          items: tpl.items.map((it) => ({ ...it, q: tpl.days.map(() => 0) })),
-        }));
-        addToast(`ล้างจำนวนใน ${activeTemplate.id} แล้ว`, 'success');
+        const patches: QuantityPatch[] = [];
+        activeTemplate.items.forEach((it) => {
+          activeTemplate.days.forEach((_, dayIdx) => {
+            if (it.q[dayIdx] !== 0) {
+              patches.push({ tplId: activeTemplate.id, skuCode: it.c, dayIdx, qty: 0 });
+            }
+          });
+        });
+        if (patches.length > 0) {
+          setQuantities(patches, {
+            recordHistory: true,
+            toastMessage: `ล้างจำนวนใน ${activeTemplate.id} แล้ว`,
+          });
+        } else {
+          addToast(`ยอดใน ${activeTemplate.id} เป็น 0 อยู่แล้ว`, 'info');
+        }
       },
     });
   };
@@ -410,17 +467,24 @@ export default function App() {
 
   const handleLoadPreset = (preset: OrderPreset) => {
     if (!activeTemplate) return;
-    pushHistory();
-    mutateTemplate(activeTemplate.id, (tpl) => ({
-      ...tpl,
-      items: tpl.items.map((it) => {
-        const saved = preset.items[it.c];
-        if (!saved) return it;
-        return { ...it, q: tpl.days.map((_, i) => Number(saved[i]) || 0) };
-      }),
-    }));
+    const patches: QuantityPatch[] = [];
+    activeTemplate.items.forEach((it) => {
+      const saved = preset.items[it.c];
+      if (!saved) return;
+      activeTemplate.days.forEach((_, dayIdx) => {
+        patches.push({
+          tplId: activeTemplate.id,
+          skuCode: it.c,
+          dayIdx,
+          qty: Number(saved[dayIdx]) || 0,
+        });
+      });
+    });
+    setQuantities(patches, {
+      recordHistory: true,
+      toastMessage: `โหลดชุดสั่ง "${preset.name}" เรียบร้อยแล้ว`,
+    });
     setPresetsOpen(false);
-    addToast(`โหลดชุดสั่ง "${preset.name}" เรียบร้อยแล้ว`, 'success');
   };
 
   const handleDeletePreset = (id: string) => {
@@ -439,23 +503,19 @@ export default function App() {
 
   const handleApplyPar = (dayIdx: number) => {
     if (!activeTemplate) return;
-    pushHistory();
-    let applied = 0;
-    mutateTemplate(activeTemplate.id, (tpl) => ({
-      ...tpl,
-      items: tpl.items.map((it) => {
-        const entry = parMap[it.c];
-        if (!entry) return it;
-        const sug = calcSuggestedQty(entry.par, entry.onHand, it.m);
-        if (sug <= 0) return it;
-        applied++;
-        const q = [...it.q];
-        q[dayIdx] = sug;
-        return { ...it, q };
-      }),
-    }));
+    const patches: QuantityPatch[] = [];
+    activeTemplate.items.forEach((it) => {
+      const entry = parMap[it.c];
+      if (!entry) return;
+      const sug = calcSuggestedQty(entry.par, entry.onHand, it.m);
+      if (sug <= 0) return;
+      patches.push({ tplId: activeTemplate.id, skuCode: it.c, dayIdx, qty: sug });
+    });
+    setQuantities(patches, {
+      recordHistory: true,
+      toastMessage: `นำยอดแนะนำจาก Par Level ลงตารางแล้ว (${patches.length} รายการ)`,
+    });
     setParOpen(false);
-    addToast(`นำยอดแนะนำจาก Par Level ลงตารางแล้ว (${applied} รายการ)`, 'success');
   };
 
   const handleSaveSnapshot = (label: string) => {
@@ -597,10 +657,12 @@ export default function App() {
               onOpenPresets={() => setPresetsOpen(true)}
               onOpenPar={() => setParOpen(true)}
               onOpenHistory={() => setHistoryOpen(true)}
-              onUpdateQty={handleUpdateQty}
+              onSetQuantities={setQuantities}
               onCopyPrevDay={handleCopyPrevDay}
               onFillRowWeek={handleFillRowWeek}
               onClearRow={handleClearRow}
+              commandPaletteEnabled={commandPaletteEnabled}
+              onOpenCommandPalette={() => setCommandOpen(true)}
               searchInputRef={searchInputRef}
             />
           ))}
@@ -670,6 +732,31 @@ export default function App() {
             <div className="text-sm text-zinc-500 mt-1">รองรับ .xlsx, .xls และ .json (หลายไฟล์พร้อมกัน)</div>
           </div>
         </div>
+      )}
+
+      {commandPaletteEnabled && (
+        <CommandDialog
+          open={commandOpen}
+          template={activeTemplate}
+          onClose={() => setCommandOpen(false)}
+          onApplyCommand={({ item, qty, dayIndices }) => {
+            if (!activeTemplate) return;
+            const patches: QuantityPatch[] = dayIndices.map((dayIdx) => ({
+              tplId: activeTemplate.id,
+              skuCode: item.c,
+              dayIdx,
+              qty,
+            }));
+            setQuantities(patches, {
+              recordHistory: true,
+              toastMessage: `ตั้งค่า ${item.c} = ${qty.toLocaleString()} (${dayIndices.length} วัน) แล้ว`,
+            });
+          }}
+          onTriggerExport={() => {
+            if (!hasData) return;
+            setExportModal({ open: true, mode: 'zip' });
+          }}
+        />
       )}
 
       <PresetsModal
@@ -750,7 +837,7 @@ export default function App() {
           }
         }}
       />
-      <ShortcutsModal open={shortcutsOpen} onClose={() => setShortcutsOpen(false)} />
+      <ShortcutsModal open={shortcutsOpen} onClose={() => setShortcutsOpen(false)} commandPaletteEnabled={commandPaletteEnabled} />
       <ConfirmModal
         open={confirmState.open}
         title={confirmState.title}

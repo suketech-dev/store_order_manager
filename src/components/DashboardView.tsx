@@ -83,15 +83,21 @@ export function DashboardView({ templates, onJumpToTemplate }: DashboardViewProp
         <div className="bg-white dark:bg-[#131b26] border border-zinc-200 dark:border-slate-800 rounded-2xl p-4 shadow-soft">
           <h3 className="text-sm font-semibold text-zinc-800 dark:text-zinc-100 mb-3">ยอดสั่งซื้อแยกตามวัน</h3>
           <div className="h-64">
-            <ResponsiveContainer width="100%" height="100%">
-              <BarChart data={byDay}>
-                <CartesianGrid strokeDasharray="3 3" strokeOpacity={0.25} />
-                <XAxis dataKey="date" fontSize={12} />
-                <YAxis fontSize={12} />
-                <Tooltip />
-                <Bar dataKey="units" fill="#0284c7" radius={[6, 6, 0, 0]} />
-              </BarChart>
-            </ResponsiveContainer>
+            {byDay.length === 0 ? (
+              <div className="h-full flex items-center justify-center rounded-xl border border-dashed border-zinc-200 dark:border-slate-700 text-sm text-zinc-400">
+                ยังไม่มีข้อมูลยอดสั่งรายวัน
+              </div>
+            ) : (
+              <ResponsiveContainer width="100%" height="100%">
+                <BarChart data={byDay}>
+                  <CartesianGrid strokeDasharray="3 3" strokeOpacity={0.25} />
+                  <XAxis dataKey="date" fontSize={12} />
+                  <YAxis fontSize={12} />
+                  <Tooltip />
+                  <Bar dataKey="units" fill="#0284c7" radius={[6, 6, 0, 0]} />
+                </BarChart>
+              </ResponsiveContainer>
+            )}
           </div>
         </div>
       </div>

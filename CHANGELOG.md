@@ -1,5 +1,11 @@
 # Changelog
 
+## [3.1.1] - 2026-12-24
+### Fixed
+- ย่อ placeholder ช่องค้นหาใน `MatrixView` เป็น `"ค้นหา SKU / ชื่อ..."` เพื่อไม่ให้โดนตัดท้าย
+- เพิ่มข้อความ `"ยังไม่มีข้อมูลยอดสั่งรายวัน"` ในกราฟรายวันหน้า `DashboardView` เมื่อยอดสั่งรวมยังเป็น `0`
+- เรียงลำดับตาราง Template ในหน้า `SettingsView` ด้วย `sortTemplates()` ให้ตรงกับ Template Pills ด้านบน
+
 ## [3.1.0] - 2026-12-24
 ### Added
 - **Mobile Quick-Order Card View** (`src/components/MatrixView.tsx`): สลับมุมมอง `การ์ด / ตาราง` สำหรับมือถือ พร้อมเลือกวันส่งและปุ่ม `+/-` ปรับยอดทีละ `Multiple Qty`

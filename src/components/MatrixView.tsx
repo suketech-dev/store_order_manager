@@ -255,7 +255,7 @@ export function MatrixView({
                 setPage(1);
               }}
               type="text"
-              placeholder="ค้นหารหัส SKU, ชื่อ, หมายเหตุ... (/)"
+              placeholder="ค้นหา SKU / ชื่อ..."
               className="w-full h-9 pl-8 pr-2.5 text-xs sm:text-sm border border-zinc-200 dark:border-slate-700 rounded-lg bg-white dark:bg-slate-900 focus:outline-none focus:ring-2 focus:ring-teal-600/20 focus:border-teal-600"
             />
           </div>

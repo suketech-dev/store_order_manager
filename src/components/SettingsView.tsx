@@ -1,7 +1,7 @@
 import { CalendarDays, Save } from 'lucide-react';
 import { useEffect, useState } from 'react';
 import type { OrderTemplate } from '../types/order';
-import { itemTotal } from '../utils/orderMath';
+import { itemTotal, sortTemplates } from '../utils/orderMath';
 
 interface SettingsViewProps {
   storeCode: string;
@@ -88,7 +88,7 @@ export function SettingsView({ storeCode, storeName, templates, onSaveStore, onS
                   </td>
                 </tr>
               ) : (
-                templates.map((t) => {
+                sortTemplates(templates).map((t) => {
                   const ord = t.items.filter((it) => itemTotal(it) > 0).length;
                   const units = t.items.reduce((s, it) => s + itemTotal(it), 0);
                   return (

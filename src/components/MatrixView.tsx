@@ -48,6 +48,7 @@ interface MatrixViewProps {
   onFillRowWeek: (tplId: string, skuCode: string) => void;
   onClearRow: (tplId: string, skuCode: string) => void;
   commandPaletteEnabled: boolean;
+  commandOpen: boolean;
   onOpenCommandPalette: () => void;
   searchInputRef: React.RefObject<HTMLInputElement>;
 }
@@ -76,6 +77,7 @@ export function MatrixView({
   onFillRowWeek,
   onClearRow,
   commandPaletteEnabled,
+  commandOpen,
   onOpenCommandPalette,
   searchInputRef,
 }: MatrixViewProps) {
@@ -437,11 +439,19 @@ export function MatrixView({
               type="button"
               onClick={onOpenCommandPalette}
               title={`เปิดช่องคำสั่งด่วน (${modLabel}+K)`}
-              className="h-9 px-2.5 rounded-lg border border-teal-200 dark:border-teal-800 bg-teal-50/70 dark:bg-teal-950/40 hover:bg-teal-100 dark:hover:bg-teal-900/50 text-teal-800 dark:text-teal-200 text-xs font-medium inline-flex items-center gap-1.5 whitespace-nowrap"
+              className={`h-9 px-2.5 rounded-lg border text-xs font-medium inline-flex items-center gap-1.5 whitespace-nowrap transition ${
+                commandOpen
+                  ? 'border-teal-600 bg-teal-700 text-white shadow-sm'
+                  : 'border-teal-200 dark:border-teal-800 bg-teal-50/70 dark:bg-teal-950/40 hover:bg-teal-100 dark:hover:bg-teal-900/50 text-teal-800 dark:text-teal-200'
+              }`}
             >
               <Terminal className="w-3.5 h-3.5" />
               <span className="hidden sm:inline">คำสั่ง</span>
-              <kbd className="text-[10px] font-mono px-1 py-0.5 rounded bg-white/80 dark:bg-slate-900 border border-teal-200 dark:border-teal-700">
+              <kbd className={`text-[10px] font-mono px-1 py-0.5 rounded border ${
+                  commandOpen
+                    ? 'bg-teal-800 text-teal-100 border-teal-500'
+                    : 'bg-white/80 dark:bg-slate-900 border-teal-200 dark:border-teal-700'
+                }`}>
                 {modLabel}K
               </kbd>
             </button>

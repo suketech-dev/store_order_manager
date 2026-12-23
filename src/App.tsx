@@ -673,7 +673,8 @@ export default function App() {
               onFillRowWeek={handleFillRowWeek}
               onClearRow={handleClearRow}
               commandPaletteEnabled={commandPaletteEnabled}
-              onOpenCommandPalette={() => setCommandOpen(true)}
+              commandOpen={commandOpen}
+              onOpenCommandPalette={() => setCommandOpen((o) => !o)}
               searchInputRef={searchInputRef}
             />
           ))}
@@ -733,18 +734,6 @@ export default function App() {
 
       </main>
 
-      {dragOverlay && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-teal-950/60 backdrop-blur-sm pointer-events-none p-6">
-          <div className="w-full max-w-lg rounded-3xl border-2 border-dashed border-teal-300 bg-white dark:bg-[#131b26] p-10 text-center shadow-2xl">
-            <div className="w-16 h-16 mx-auto rounded-2xl bg-teal-100 text-teal-700 flex items-center justify-center mb-4">
-              <UploadCloud className="w-8 h-8" />
-            </div>
-            <div className="text-xl font-bold text-zinc-900 dark:text-zinc-100">วางไฟล์เพื่อนำเข้าทันที</div>
-            <div className="text-sm text-zinc-500 mt-1">รองรับ .xlsx, .xls และ .json (หลายไฟล์พร้อมกัน)</div>
-          </div>
-        </div>
-      )}
-
       {commandPaletteEnabled && (
         <CommandDialog
           open={commandOpen}
@@ -768,6 +757,18 @@ export default function App() {
             setExportModal({ open: true, mode: 'zip' });
           }}
         />
+      )}
+
+      {dragOverlay && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-teal-950/60 backdrop-blur-sm pointer-events-none p-6">
+          <div className="w-full max-w-lg rounded-3xl border-2 border-dashed border-teal-300 bg-white dark:bg-[#131b26] p-10 text-center shadow-2xl">
+            <div className="w-16 h-16 mx-auto rounded-2xl bg-teal-100 text-teal-700 flex items-center justify-center mb-4">
+              <UploadCloud className="w-8 h-8" />
+            </div>
+            <div className="text-xl font-bold text-zinc-900 dark:text-zinc-100">วางไฟล์เพื่อนำเข้าทันที</div>
+            <div className="text-sm text-zinc-500 mt-1">รองรับ .xlsx, .xls และ .json (หลายไฟล์พร้อมกัน)</div>
+          </div>
+        </div>
       )}
 
       <PresetsModal

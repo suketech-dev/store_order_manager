@@ -95,7 +95,7 @@ export function ShortcutsModal({
   ];
 
   const globalRows: [string, string][] = [
-    ...(commandPaletteEnabled ? [['เปิดช่องคำสั่งด่วน (Cryptic)', `${mod} + K`] as [string, string]] : []),
+    ...(commandPaletteEnabled ? [['เปิด/ปิดแถบคำสั่งด่วนด้านล่าง (Cryptic · Amadeus)', `${mod} + K`] as [string, string]] : []),
     ['เปิดหน้าตรวจสอบและส่งออก ZIP', `${mod} + E`],
     ['สลับ Template ก่อนหน้า / ถัดไป', '[ / ]'],
     ['ย้อนกลับ (Undo)', `${mod} + Z`],

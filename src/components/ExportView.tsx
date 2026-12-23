@@ -4,6 +4,7 @@ interface ExportViewProps {
   hasData: boolean;
   onExportCurrentXlsx: () => void;
   onExportAllXlsx: () => void;
+  onExportSeparateXlsx: () => void;
   onExportCsv: () => void;
   onExportJson: () => void;
   onPickFiles: () => void;
@@ -14,6 +15,7 @@ export function ExportView({
   hasData,
   onExportCurrentXlsx,
   onExportAllXlsx,
+  onExportSeparateXlsx,
   onExportCsv,
   onExportJson,
   onPickFiles,
@@ -35,8 +37,11 @@ export function ExportView({
           <button type="button" disabled={!hasData} onClick={onExportCurrentXlsx} className="px-4 py-3 rounded-xl bg-teal-700 hover:bg-teal-800 disabled:opacity-45 text-white text-sm font-medium flex items-center justify-center gap-2 transition">
             <Download className="w-4 h-4" /> ส่งออก Template ปัจจุบัน
           </button>
-          <button type="button" disabled={!hasData} onClick={onExportAllXlsx} className="px-4 py-3 rounded-xl bg-emerald-700 hover:bg-emerald-800 disabled:opacity-45 text-white text-sm font-medium flex items-center justify-center gap-2 transition">
-            <Download className="w-4 h-4" /> ส่งออกทุก Template (.xlsx)
+          <button type="button" disabled={!hasData} onClick={onExportSeparateXlsx} className="px-4 py-3 rounded-xl bg-emerald-700 hover:bg-emerald-800 disabled:opacity-45 text-white text-sm font-medium flex items-center justify-center gap-2 transition sm:col-span-2">
+            <Download className="w-4 h-4" /> ส่งออกแยกทุกไฟล์ตามชื่อต้นฉบับ (สำหรับ D365FO)
+          </button>
+          <button type="button" disabled={!hasData} onClick={onExportAllXlsx} className="px-4 py-2.5 rounded-xl border border-emerald-300 dark:border-emerald-700 bg-emerald-50 dark:bg-emerald-950/30 hover:bg-emerald-100 disabled:opacity-45 text-emerald-800 dark:text-emerald-200 text-sm font-medium flex items-center justify-center gap-2 transition sm:col-span-2">
+            <Download className="w-4 h-4" /> รวมทุก Template ในไฟล์เดียว (.xlsx)
           </button>
           <button type="button" disabled={!hasData} onClick={onExportCsv} className="px-4 py-2.5 rounded-xl border border-zinc-300 dark:border-slate-700 bg-white dark:bg-slate-900 hover:bg-zinc-50 dark:hover:bg-slate-800 disabled:opacity-45 text-sm font-medium transition">
             ส่งออกรายการที่สั่ง (.csv)

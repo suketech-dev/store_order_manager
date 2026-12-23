@@ -1,6 +1,74 @@
 import * as XLSX from 'xlsx';
 import type { OrderItem, OrderTemplate } from '../types/order';
 import { itemTotal } from './orderMath';
+import { clearWorkbooksDb, loadAllWorkbooksFromDb, saveWorkbookToDb } from './workbookDb';
+
+// In-memory cache of original uploaded D365FO ExportSO workbooks (keyed by templateId)
+// so exports patch ONLY Qty cells and Totals without altering locked template metadata.
+const originalWorkbookCache = new Map<string, { buffer: ArrayBuffer; sheetName: string }>();
+
+export function clearOriginalWorkbookCache(): void {
+  originalWorkbookCache.clear();
+  void clearWorkbooksDb();
+}
+
+export async function hydrateWorkbookCacheFromDb(): Promise<number> {
+  const entries = await loadAllWorkbooksFromDb();
+  entries.forEach((rec, tplId) => {
+    if (rec?.buffer) {
+      originalWorkbookCache.set(tplId, { buffer: rec.buffer, sheetName: rec.sheetName });
+    }
+  });
+  return entries.size;
+}
+
+export function hasOriginalWorkbook(tplId: string): boolean {
+  return originalWorkbookCache.has(tplId);
+}
+
+function patchOriginalWorkbookQtyOnly(
+  tpl: OrderTemplate,
+  cached: { buffer: ArrayBuffer; sheetName: string },
+): XLSX.WorkBook {
+  const wb = XLSX.read(new Uint8Array(cached.buffer.slice(0)), { type: 'array', cellStyles: true, cellDates: true });
+  const ws = wb.Sheets[cached.sheetName] || wb.Sheets[wb.SheetNames[0]];
+  const dayTotals = tpl.days.map(() => 0);
+  let grandTotal = 0;
+
+  const setNumCell = (r: number, c: number, val: number) => {
+    const addr = XLSX.utils.encode_cell({ r, c });
+    if (val > 0) {
+      ws[addr] = { t: 'n', v: val };
+    } else {
+      delete ws[addr];
+    }
+  };
+
+  tpl.items.forEach((it, itemIdx) => {
+    const rowIdx = 11 + itemIdx;
+    const sum = itemTotal(it);
+    grandTotal += sum;
+    tpl.days.forEach((_, dayIdx) => {
+      const v = Math.max(0, Math.floor(Number(it.q[dayIdx]) || 0));
+      dayTotals[dayIdx] += v;
+      setNumCell(rowIdx, 7 + dayIdx, v);
+    });
+    setNumCell(rowIdx, 7 + tpl.days.length, sum);
+  });
+
+  const totalRowIdx = 11 + tpl.items.length;
+  tpl.days.forEach((_, dayIdx) => {
+    setNumCell(totalRowIdx, 7 + dayIdx, dayTotals[dayIdx]);
+  });
+  setNumCell(totalRowIdx, 7 + tpl.days.length, grandTotal);
+
+  return wb;
+}
+
+export interface ExportResult {
+  fileName: string;
+  preservedOriginal: boolean;
+}
 
 export interface ImportResult {
   templates: OrderTemplate[];
@@ -69,24 +137,56 @@ export function buildWorksheetForTemplate(
   return XLSX.utils.aoa_to_sheet(aoa);
 }
 
-export function exportTemplateXlsx(tpl: OrderTemplate, storeCode: string, storeName: string): string {
+export function exportTemplateXlsx(tpl: OrderTemplate, storeCode: string, storeName: string): ExportResult {
+  const cached = originalWorkbookCache.get(tpl.id);
+  const fname = tpl.file || `${storeCode || 'Store'}_${tpl.id}.xlsx`;
+  if (cached) {
+    const wb = patchOriginalWorkbookQtyOnly(tpl, cached);
+    XLSX.writeFile(wb, fname);
+    return { fileName: fname, preservedOriginal: true };
+  }
   const wb = XLSX.utils.book_new();
   const ws = buildWorksheetForTemplate(tpl, storeCode, storeName);
   XLSX.utils.book_append_sheet(wb, ws, 'Worksheet');
-  const fname = `${storeCode || 'Store'}_${tpl.id}.xlsx`;
   XLSX.writeFile(wb, fname);
-  return fname;
+  return { fileName: fname, preservedOriginal: false };
 }
 
-export function exportAllTemplatesXlsx(templates: OrderTemplate[], storeCode: string, storeName: string): string {
+export function exportAllTemplatesXlsx(templates: OrderTemplate[], storeCode: string, storeName: string): ExportResult {
   const wb = XLSX.utils.book_new();
+  let allPreserved = templates.length > 0;
   templates.forEach((tpl) => {
-    const ws = buildWorksheetForTemplate(tpl, storeCode, storeName);
-    XLSX.utils.book_append_sheet(wb, ws, String(tpl.id).slice(0, 31));
+    const cached = originalWorkbookCache.get(tpl.id);
+    if (cached) {
+      const srcWb = patchOriginalWorkbookQtyOnly(tpl, cached);
+      const ws = srcWb.Sheets[cached.sheetName] || srcWb.Sheets[srcWb.SheetNames[0]];
+      XLSX.utils.book_append_sheet(wb, ws, String(tpl.id).slice(0, 31));
+    } else {
+      allPreserved = false;
+      const ws = buildWorksheetForTemplate(tpl, storeCode, storeName);
+      XLSX.utils.book_append_sheet(wb, ws, String(tpl.id).slice(0, 31));
+    }
   });
   const fname = `${storeCode || 'Store'}_All_Templates_ExportSO.xlsx`;
   XLSX.writeFile(wb, fname);
-  return fname;
+  return { fileName: fname, preservedOriginal: allPreserved };
+}
+
+
+export async function exportSeparateTemplatesXlsx(
+  templates: OrderTemplate[],
+  storeCode: string,
+  storeName: string,
+): Promise<{ count: number; allPreserved: boolean }> {
+  let allPreserved = templates.length > 0;
+  for (let i = 0; i < templates.length; i++) {
+    const res = exportTemplateXlsx(templates[i], storeCode, storeName);
+    if (!res.preservedOriginal) allPreserved = false;
+    if (i < templates.length - 1) {
+      await new Promise((r) => setTimeout(r, 260));
+    }
+  }
+  return { count: templates.length, allPreserved };
 }
 
 export function exportOrderedCsv(templates: OrderTemplate[], storeCode: string): string {
@@ -260,6 +360,9 @@ export async function importOrderFiles(
             const newTpl: OrderTemplate = { id: tplId, file: file.name, storeCode: sc, storeName: sn, days, items };
             if (idx >= 0) nextTemplates[idx] = newTpl;
             else nextTemplates.push(newTpl);
+            const rawCopy = buffer.slice(0);
+            originalWorkbookCache.set(tplId, { buffer: rawCopy, sheetName: sName });
+            void saveWorkbookToDb(tplId, { buffer: rawCopy.slice(0), sheetName: sName, fileName: file.name });
             if (!storeCode && sc) storeCode = sc;
             if (!storeName && sn) storeName = sn;
             if (!activeTemplateId) activeTemplateId = tplId;

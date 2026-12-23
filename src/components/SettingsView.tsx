@@ -1,5 +1,4 @@
-import { CalendarDays, Save } from 'lucide-react';
-import { useEffect, useState } from 'react';
+import { Lock } from 'lucide-react';
 import type { OrderTemplate } from '../types/order';
 import { itemTotal, sortTemplates } from '../utils/orderMath';
 
@@ -7,59 +6,40 @@ interface SettingsViewProps {
   storeCode: string;
   storeName: string;
   templates: OrderTemplate[];
-  onSaveStore: (code: string, name: string) => void;
-  onShiftWeek: (startDateStr: string) => void;
 }
 
-export function SettingsView({ storeCode, storeName, templates, onSaveStore, onShiftWeek }: SettingsViewProps) {
-  const [code, setCode] = useState(storeCode);
-  const [name, setName] = useState(storeName);
-  const [weekStart, setWeekStart] = useState('');
-
-  useEffect(() => {
-    setCode(storeCode);
-    setName(storeName);
-  }, [storeCode, storeName]);
-
+export function SettingsView({ storeCode, storeName, templates }: SettingsViewProps) {
   return (
     <div className="space-y-4 view-animate">
-      <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
-        <div className="bg-white dark:bg-[#131b26] border border-zinc-200 dark:border-slate-800 rounded-2xl p-5 shadow-soft space-y-4">
-          <h3 className="text-base font-semibold text-zinc-900 dark:text-zinc-100">ข้อมูลสาขา (Header ExportSO)</h3>
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-            <div>
-              <label className="block text-xs font-medium text-zinc-600 dark:text-slate-300 mb-1">Code Sun (รหัสสาขา)</label>
-              <input value={code} onChange={(e) => setCode(e.target.value)} type="text" className="w-full px-3 py-2 text-sm border border-zinc-300 dark:border-slate-700 rounded-xl bg-white dark:bg-slate-900" />
-            </div>
-            <div>
-              <label className="block text-xs font-medium text-zinc-600 dark:text-slate-300 mb-1">Store Name (ชื่อสาขา)</label>
-              <input value={name} onChange={(e) => setName(e.target.value)} type="text" className="w-full px-3 py-2 text-sm border border-zinc-300 dark:border-slate-700 rounded-xl bg-white dark:bg-slate-900" />
+      <div className="flex items-start gap-2.5 rounded-2xl border border-amber-200 dark:border-amber-800 bg-amber-50 dark:bg-amber-950/30 p-4 text-xs sm:text-sm text-amber-900 dark:text-amber-200">
+        <Lock className="w-4 h-4 shrink-0 mt-0.5 text-amber-700 dark:text-amber-400" />
+        <div>
+          <div className="font-semibold">ล็อกโครงสร้างข้อมูลตาม D365FO Template</div>
+          <p className="text-xs opacity-90 mt-0.5">
+            ระบบอนุญาตให้แก้ไขได้เฉพาะ <strong>ช่องจำนวนสั่งซื้อ (Qty)</strong> เท่านั้น ห้ามแก้ไขรหัสสาขา, ชื่อสาขา, วันที่, SO Number, หมายเหตุ หรือเพิ่ม/ลบรายการ SKU เพื่อป้องกันไฟล์ไม่ผ่านการนำเข้า D365FO
+          </p>
+        </div>
+      </div>
+
+      <div className="bg-white dark:bg-[#131b26] border border-zinc-200 dark:border-slate-800 rounded-2xl p-5 shadow-soft space-y-4">
+        <div className="flex items-center justify-between gap-2">
+          <h3 className="text-base font-semibold text-zinc-900 dark:text-zinc-100">ข้อมูลสาขา (อ่านอย่างเดียว · D365FO)</h3>
+          <span className="inline-flex items-center gap-1 text-[11px] font-semibold px-2.5 py-0.5 rounded-full bg-zinc-100 dark:bg-slate-800 text-zinc-600 dark:text-slate-300 border border-zinc-200 dark:border-slate-700">
+            <Lock className="w-3 h-3" /> Locked
+          </span>
+        </div>
+        <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div>
+            <div className="text-xs font-medium text-zinc-500 dark:text-slate-400 mb-1">Code Sun (รหัสสาขา)</div>
+            <div className="w-full px-3 py-2 text-sm border border-zinc-200 dark:border-slate-700 rounded-xl bg-zinc-50 dark:bg-slate-900/70 text-zinc-800 dark:text-zinc-200 font-mono">
+              {storeCode || '—'}
             </div>
           </div>
-          <button
-            type="button"
-            onClick={() => onSaveStore(code.trim(), name.trim())}
-            className="px-4 py-2 rounded-xl bg-teal-700 hover:bg-teal-800 text-white text-sm font-medium inline-flex items-center gap-2"
-          >
-            <Save className="w-4 h-4" /> บันทึกข้อมูลสาขา
-          </button>
-        </div>
-
-        <div className="bg-white dark:bg-[#131b26] border border-zinc-200 dark:border-slate-800 rounded-2xl p-5 shadow-soft space-y-4">
-          <h3 className="text-base font-semibold text-zinc-900 dark:text-zinc-100 flex items-center gap-2">
-            <CalendarDays className="w-4 h-4 text-teal-700 dark:text-teal-400" /> ปรับวันที่รอบสัปดาห์ใหม่
-          </h3>
-          <p className="text-xs text-zinc-500 dark:text-slate-400">เลือกวันเริ่มต้นเพื่อเลื่อนวันที่ของทุก Template ให้อัตโนมัติ</p>
-          <div className="flex flex-wrap gap-2">
-            <input value={weekStart} onChange={(e) => setWeekStart(e.target.value)} type="date" className="px-3 py-2 text-sm border border-zinc-300 dark:border-slate-700 rounded-xl bg-white dark:bg-slate-900" />
-            <button
-              type="button"
-              disabled={!weekStart || templates.length === 0}
-              onClick={() => onShiftWeek(weekStart)}
-              className="px-4 py-2 rounded-xl bg-sky-700 hover:bg-sky-800 disabled:opacity-45 text-white text-sm font-medium"
-            >
-              อัปเดตวันที่ทั้งหมด
-            </button>
+          <div>
+            <div className="text-xs font-medium text-zinc-500 dark:text-slate-400 mb-1">Store Name (ชื่อสาขา)</div>
+            <div className="w-full px-3 py-2 text-sm border border-zinc-200 dark:border-slate-700 rounded-xl bg-zinc-50 dark:bg-slate-900/70 text-zinc-800 dark:text-zinc-200">
+              {storeName || '—'}
+            </div>
           </div>
         </div>
       </div>

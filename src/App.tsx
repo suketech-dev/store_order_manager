@@ -5,20 +5,23 @@ import { EmptyState } from './components/EmptyState';
 import { ExportView } from './components/ExportView';
 import { Header } from './components/Header';
 import { MatrixView } from './components/MatrixView';
-import { AddSkuModal, ConfirmModal, ExportSummaryModal, HistoryModal, ParModal, PresetsModal, ShortcutsModal } from './components/Modals';
+import { ConfirmModal, ExportSummaryModal, HistoryModal, ParModal, PresetsModal, ShortcutsModal } from './components/Modals';
 import { SettingsView } from './components/SettingsView';
 import { ToastContainer } from './components/Toast';
 import { UpdateBanner } from './components/UpdateBanner';
 import type { OrderPreset, OrderSnapshot, OrderTemplate, ParEntry, TabKey, ToastMessage, ToastType } from './types/order';
 import {
+  clearOriginalWorkbookCache,
   downloadBlankTemplateXlsx,
   exportAllTemplatesXlsx,
   exportJsonBackup,
   exportOrderedCsv,
+  exportSeparateTemplatesXlsx,
+  hydrateWorkbookCacheFromDb,
   exportTemplateXlsx,
   importOrderFiles,
 } from './utils/excel';
-import { calcSuggestedQty, itemHasInvalidMult, itemTotal, roundUpToMultiple, shiftTemplatesWeekDates } from './utils/orderMath';
+import { calcSuggestedQty, itemHasInvalidMult, itemTotal, roundUpToMultiple } from './utils/orderMath';
 import {
   clearOrderState,
   loadJsonPref,
@@ -52,13 +55,12 @@ export default function App() {
   const [parMap, setParMap] = useState<Record<string, ParEntry>>(() => loadParMap());
   const [snapshots, setSnapshots] = useState<OrderSnapshot[]>(() => loadSnapshots());
   const [historyOpen, setHistoryOpen] = useState(false);
-  const [exportModal, setExportModal] = useState<{ open: boolean; mode: 'current' | 'all' }>({ open: false, mode: 'current' });
+  const [exportModal, setExportModal] = useState<{ open: boolean; mode: 'current' | 'all' | 'separate' }>({ open: false, mode: 'current' });
 
   const [undoStack, setUndoStack] = useState<OrderTemplate[][]>([]);
   const [redoStack, setRedoStack] = useState<OrderTemplate[][]>([]);
 
   const [toasts, setToasts] = useState<ToastMessage[]>([]);
-  const [addSkuOpen, setAddSkuOpen] = useState(false);
   const [presetsOpen, setPresetsOpen] = useState(false);
   const [parOpen, setParOpen] = useState(false);
   const [shortcutsOpen, setShortcutsOpen] = useState(false);
@@ -86,6 +88,10 @@ export default function App() {
     setTimeout(() => {
       setToasts((prev) => prev.filter((t) => t.id !== id));
     }, 3200);
+  }, []);
+
+  useEffect(() => {
+    void hydrateWorkbookCacheFromDb();
   }, []);
 
   useEffect(() => {
@@ -165,7 +171,6 @@ export default function App() {
         setShortcutsOpen(false);
         setHistoryOpen(false);
         setExportModal((m) => ({ ...m, open: false }));
-        setAddSkuOpen(false);
         setPresetsOpen(false);
         setParOpen(false);
         setConfirmState((c) => ({ ...c, open: false }));
@@ -319,28 +324,6 @@ export default function App() {
     });
   };
 
-  const handleAddSku = (payload: { code: string; desc: string; group: string; promo: string; note: string; mult: number }) => {
-    if (!activeTemplate) return;
-    pushHistory();
-    mutateTemplate(activeTemplate.id, (tpl) => ({
-      ...tpl,
-      items: [
-        ...tpl.items,
-        {
-          l: tpl.items.length + 1,
-          c: payload.code,
-          d: payload.desc,
-          g: payload.group,
-          p: payload.promo,
-          n: payload.note,
-          m: payload.mult,
-          q: tpl.days.map(() => 0),
-        },
-      ],
-    }));
-    addToast(`เพิ่มสินค้า ${payload.code} เข้า ${activeTemplate.id} แล้ว`, 'success');
-  };
-
   const handleSavePreset = (name: string) => {
     if (!activeTemplate) return;
     const items: Record<string, number[]> = {};
@@ -443,7 +426,7 @@ export default function App() {
   };
 
   const exportSummaryStats = useMemo(() => {
-    const scope = exportModal.mode === 'all' ? templates : activeTemplate ? [activeTemplate] : [];
+    const scope = exportModal.mode === 'current' ? (activeTemplate ? [activeTemplate] : []) : templates;
     let orderedSkus = 0;
     let totalUnits = 0;
     let invalidCount = 0;
@@ -478,6 +461,7 @@ export default function App() {
         setUndoStack([]);
         setRedoStack([]);
         clearOrderState();
+        clearOriginalWorkbookCache();
         setActiveTab('matrix');
         addToast('ล้างข้อมูลทั้งหมดและกลับสู่หน้าเปล่าแล้ว', 'success');
       },
@@ -556,7 +540,6 @@ export default function App() {
               onUndo={handleUndo}
               onRedo={handleRedo}
               onAutoRound={handleAutoRound}
-              onOpenAddSku={() => setAddSkuOpen(true)}
               onClearTemplate={handleClearTemplate}
               onOpenPresets={() => setPresetsOpen(true)}
               onOpenPar={() => setParOpen(true)}
@@ -598,6 +581,10 @@ export default function App() {
               if (!hasData) return;
               setExportModal({ open: true, mode: 'all' });
             }}
+            onExportSeparateXlsx={() => {
+              if (!hasData) return;
+              setExportModal({ open: true, mode: 'separate' });
+            }}
             onExportCsv={() => {
               const fname = exportOrderedCsv(templates, storeCode);
               addToast(`ส่งออก ${fname} เรียบร้อยแล้ว`, 'success');
@@ -616,16 +603,6 @@ export default function App() {
             storeCode={storeCode}
             storeName={storeName}
             templates={templates}
-            onSaveStore={(code, name) => {
-              setStoreCode(code);
-              setStoreName(name);
-              addToast('บันทึกข้อมูลสาขาเรียบร้อยแล้ว', 'success');
-            }}
-            onShiftWeek={(startDateStr) => {
-              pushHistory();
-              setTemplates((prev) => shiftTemplatesWeekDates(prev, startDateStr));
-              addToast(`อัปเดตวันที่รอบสัปดาห์ใหม่ครบทั้ง ${templates.length} Templates แล้ว`, 'success');
-            }}
           />
         )}
       </main>
@@ -642,7 +619,6 @@ export default function App() {
         </div>
       )}
 
-      <AddSkuModal open={addSkuOpen} templateId={activeTemplate?.id || ''} onClose={() => setAddSkuOpen(false)} onAdd={handleAddSku} />
       <PresetsModal
         open={presetsOpen}
         template={activeTemplate}
@@ -670,7 +646,7 @@ export default function App() {
       />
       <ExportSummaryModal
         open={exportModal.open}
-        title={exportModal.mode === 'all' ? 'สรุปก่อนส่งออกทุก Template (.xlsx)' : `สรุปก่อนส่งออก ${activeTemplate?.id || ''} (.xlsx)`}
+        title={exportModal.mode === 'separate' ? 'สรุปก่อนส่งออกแยกทุกไฟล์ (D365FO)' : exportModal.mode === 'all' ? 'สรุปก่อนส่งออกรวมทุก Template (.xlsx)' : `สรุปก่อนส่งออก ${activeTemplate?.id || ''} (.xlsx)`}
         templateCount={exportSummaryStats.templateCount}
         orderedSkus={exportSummaryStats.orderedSkus}
         totalUnits={exportSummaryStats.totalUnits}
@@ -678,12 +654,31 @@ export default function App() {
         onClose={() => setExportModal((m) => ({ ...m, open: false }))}
         onConfirmExport={() => {
           setExportModal((m) => ({ ...m, open: false }));
-          if (exportModal.mode === 'all') {
-            const fname = exportAllTemplatesXlsx(templates, storeCode, storeName);
-            addToast(`ส่งออก ${fname} เรียบร้อยแล้ว`, 'success');
+          if (exportModal.mode === 'separate') {
+            void exportSeparateTemplatesXlsx(templates, storeCode, storeName).then((res) => {
+              addToast(
+                res.allPreserved
+                  ? `ส่งออกแยกครบ ${res.count} ไฟล์ตามชื่อต้นฉบับ (พร้อมนำเข้า D365FO)`
+                  : `ส่งออกแยก ${res.count} ไฟล์แล้ว (บางไฟล์ไม่พบต้นฉบับใน IndexedDB)`,
+                res.allPreserved ? 'success' : 'warning',
+              );
+            });
+          } else if (exportModal.mode === 'all') {
+            const res = exportAllTemplatesXlsx(templates, storeCode, storeName);
+            addToast(
+              res.preservedOriginal
+                ? `ส่งออก ${res.fileName} (คงโครงสร้าง D365FO ต้นฉบับครบถ้วน)`
+                : `ส่งออก ${res.fileName} (ไม่พบไฟล์ต้นฉบับ แนะนำอัปโหลด .xlsx ใหม่ก่อนส่งออก D365FO)`,
+              res.preservedOriginal ? 'success' : 'warning',
+            );
           } else if (activeTemplate) {
-            const fname = exportTemplateXlsx(activeTemplate, storeCode, storeName);
-            addToast(`ส่งออก ${fname} เรียบร้อยแล้ว`, 'success');
+            const res = exportTemplateXlsx(activeTemplate, storeCode, storeName);
+            addToast(
+              res.preservedOriginal
+                ? `ส่งออก ${res.fileName} (คงโครงสร้าง D365FO ต้นฉบับครบถ้วน)`
+                : `ส่งออก ${res.fileName} (ไม่พบไฟล์ต้นฉบับในเซสชันนี้ แนะนำอัปโหลด .xlsx ใหม่ก่อนส่งออก D365FO)`,
+              res.preservedOriginal ? 'success' : 'warning',
+            );
           }
         }}
       />

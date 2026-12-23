@@ -6,6 +6,7 @@ import {
   History,
   LayoutGrid,
   Layers,
+  Lock,
   Minus,
   Maximize2,
   Minimize2,
@@ -35,7 +36,6 @@ interface MatrixViewProps {
   onUndo: () => void;
   onRedo: () => void;
   onAutoRound: () => void;
-  onOpenAddSku: () => void;
   onClearTemplate: () => void;
   onOpenPresets: () => void;
   onOpenPar: () => void;
@@ -62,7 +62,6 @@ export function MatrixView({
   onUndo,
   onRedo,
   onAutoRound,
-  onOpenAddSku,
   onClearTemplate,
   onOpenPresets,
   onOpenPar,
@@ -189,6 +188,9 @@ export function MatrixView({
           <div className="flex flex-wrap items-center justify-between gap-2 mb-1">
             <div className="text-xs font-semibold uppercase tracking-wider text-zinc-500 dark:text-slate-400 flex items-center gap-1.5">
               <Layers className="w-3.5 h-3.5" /> เลือก Template (ExportSO)
+              <span className="ml-1 inline-flex items-center gap-1 text-[10px] font-semibold px-2 py-0.5 rounded-full bg-amber-50 dark:bg-amber-950/40 text-amber-800 dark:text-amber-300 border border-amber-200 dark:border-amber-800 normal-case tracking-normal">
+                <Lock className="w-2.5 h-2.5" /> D365FO Lock · แก้ได้เฉพาะ Qty
+              </span>
             </div>
             <div className="text-xs text-zinc-500 dark:text-slate-400 tabular-nums">
               ไฟล์: {activeTemplate.file} · {activeTemplate.days.length} วัน · สั่งแล้ว {orderedSkus}/{activeTemplate.items.length} รายการ ({totalUnits.toLocaleString()} หน่วย)
@@ -333,9 +335,6 @@ export function MatrixView({
           </div>
           <button type="button" onClick={onAutoRound} className="h-9 px-2.5 rounded-lg border border-zinc-300 dark:border-slate-700 bg-white dark:bg-slate-900 hover:bg-zinc-50 dark:hover:bg-slate-800 text-xs font-medium inline-flex items-center gap-1.5 whitespace-nowrap">
             <Wand2 className="w-3.5 h-3.5" /> ปัด Multiple
-          </button>
-          <button type="button" onClick={onOpenAddSku} className="h-9 px-2.5 rounded-lg border border-zinc-200 dark:border-slate-700 bg-white dark:bg-slate-900 hover:bg-zinc-50 dark:hover:bg-slate-800 text-xs font-medium inline-flex items-center gap-1.5 whitespace-nowrap">
-            <Plus className="w-3.5 h-3.5" /> เพิ่มรายการ
           </button>
           <button type="button" onClick={onClearTemplate} className="h-9 px-2.5 rounded-lg border border-rose-200 dark:border-rose-800 bg-rose-50 dark:bg-rose-950/40 hover:bg-rose-100 text-rose-700 dark:text-rose-300 text-xs font-medium inline-flex items-center gap-1.5 whitespace-nowrap">
             <Eraser className="w-3.5 h-3.5" /> ล้างจำนวน

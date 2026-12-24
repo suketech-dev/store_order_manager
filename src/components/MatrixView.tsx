@@ -541,7 +541,7 @@ export function MatrixView({
                     className={`transition-colors ${
                       isFocusMode
                         ? isCmdTargetRow
-                          ? 'bg-[#161616] ring-1 ring-inset ring-white/80'
+                          ? 'bg-[#141414]'
                           : rowIdx % 2 === 1
                             ? 'bg-[#050505]'
                             : 'bg-[#000000]'
@@ -554,7 +554,7 @@ export function MatrixView({
                               : 'bg-white dark:bg-[#000000] hover:bg-zinc-50 dark:hover:bg-[#0a0a0a]'
                     }`}
                   >
-                    <td className={`sticky-col-1 px-1.5 ${isFocusMode ? 'py-1 font-mono text-[11px]' : 'py-1 text-[11px]'} text-center tabular-nums ${stickyBg} ${isFocusMode ? (total > 0 ? 'text-white font-semibold shadow-[inset_2px_0_0_#ffffff]' : 'text-[#8a8a8a]') : isActiveRow ? 'text-zinc-900 dark:text-white font-semibold' : 'text-zinc-500 dark:text-slate-300'}`}>
+                    <td className={`sticky-col-1 px-1.5 ${isFocusMode ? 'py-1 font-mono text-[11px]' : 'py-1 text-[11px]'} text-center tabular-nums ${stickyBg} ${isFocusMode ? (isCmdTargetRow ? 'text-white font-bold shadow-[inset_3px_0_0_#ffffff]' : total > 0 ? 'text-white font-semibold shadow-[inset_2px_0_0_#ffffff]' : 'text-[#8a8a8a]') : isActiveRow ? 'text-zinc-900 dark:text-white font-semibold' : 'text-zinc-500 dark:text-slate-300'}`}>
                       {it.l}
                     </td>
                     <td className={`sticky-col-2 px-2.5 ${isFocusMode ? 'py-1 px-2.5 min-w-[220px] max-w-[300px]' : 'py-1 min-w-[200px]'} ${stickyBg}`}>
@@ -622,9 +622,9 @@ export function MatrixView({
                             <div
                               className={`matrix-cell ${
                                 isCmdFlashCell
-                                  ? 'terminal-flash-cell font-bold'
+                                  ? `terminal-flash-cell font-bold ${v === 0 ? 'justify-center' : ''}`
                                   : isCmdTargetCell
-                                    ? 'terminal-target-cell font-bold'
+                                    ? `terminal-target-cell font-bold ${v === 0 ? '!justify-center' : ''}`
                                     : cellBad
                                       ? 'matrix-cell-invalid'
                                       : v > 0

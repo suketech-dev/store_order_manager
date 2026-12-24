@@ -319,3 +319,16 @@ kbd,
   width: 0;
   height: 0;
 }
+
+
+/* CMD Mode: force ALL UI text to CAPITAL LETTERS (Amadeus Terminal Standard) */
+.amadeus-terminal,
+.amadeus-terminal input,
+.amadeus-terminal button,
+.amadeus-terminal code,
+.amadeus-terminal th,
+.amadeus-terminal td,
+.amadeus-terminal span,
+.amadeus-terminal div {
+  text-transform: uppercase;
+}

@@ -1028,7 +1028,7 @@ export function CommandDialog({
           type="text"
           value={input}
           onChange={(e) => {
-            setInput(e.target.value);
+            setInput(e.target.value.toUpperCase());
             setSelectedSku(undefined);
             setAmbiguousIdx(0);
             setHistoryIdx(-1);
@@ -1040,7 +1040,7 @@ export function CommandDialog({
           autoComplete="off"
           spellCheck={false}
           placeholder="5 2m all · 2 +10 1,3 · F1–F12 switch · /search · x export · ? ref"
-          className="flex-1 bg-transparent text-[13px] font-mono text-white placeholder:text-[#737373] focus:outline-none min-w-0 caret-white"
+          className="flex-1 bg-transparent text-[13px] font-mono text-white uppercase placeholder:uppercase placeholder:text-[#737373] focus:outline-none min-w-0 caret-white"
         />
         {mouseBlockedNotice ? (
           <span className="text-[10px] font-bold px-2 py-0.5 bg-white text-black shrink-0 uppercase tracking-wider">

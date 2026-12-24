@@ -42,43 +42,43 @@ export function CommandCheatsheetRail(_props: CommandCheatsheetRailProps) {
             </div>
             <div className="space-y-1.5 text-zinc-300">
               <div className="flex items-baseline justify-between gap-3">
-                <code className="font-bold text-emerald-300 shrink-0">#5 10 all</code>
+                <code className="uppercase font-bold text-emerald-300 shrink-0">#5 10 all</code>
                 <span className="text-[11.5px] text-[#a1a1aa] font-sans text-right">ใส่จำนวนแถว 5 ทุกวัน</span>
               </div>
               <div className="flex items-baseline justify-between gap-3">
-                <code className="font-bold text-emerald-300 shrink-0">#2 2m 1-5</code>
+                <code className="uppercase font-bold text-emerald-300 shrink-0">#2 2m 1-5</code>
                 <span className="text-[11.5px] text-[#a1a1aa] font-sans text-right">สั่ง 2 เท่าของ Multiple วันที่ 1–5</span>
               </div>
               <div className="flex items-baseline justify-between gap-3">
-                <code className="font-bold text-emerald-300 shrink-0">5 +10 1,3</code>
+                <code className="uppercase font-bold text-emerald-300 shrink-0">5 +10 1,3</code>
                 <span className="text-[11.5px] text-[#a1a1aa] font-sans text-right">บวก/ลบจำนวนเดิม (ใช้ -5 ได้)</span>
               </div>
               <div className="flex items-baseline justify-between gap-3">
-                <code className="font-bold text-emerald-300 shrink-0">1-4 10 wd</code>
+                <code className="uppercase font-bold text-emerald-300 shrink-0">1-4 10 wd</code>
                 <span className="text-[11.5px] text-[#a1a1aa] font-sans text-right">สั่งหลายแถวพร้อมกัน</span>
               </div>
               <div className="flex items-baseline justify-between gap-3">
-                <code className="font-bold text-sky-300 shrink-0">cp 1 2-5</code>
+                <code className="uppercase font-bold text-sky-300 shrink-0">cp 1 2-5</code>
                 <span className="text-[11.5px] text-[#a1a1aa] font-sans text-right">คัดลอกยอดวันที่ 1 ไปวันที่ 2–5</span>
               </div>
               <div className="flex items-baseline justify-between gap-3">
-                <code className="font-bold text-sky-300 shrink-0">5 fw</code>
+                <code className="uppercase font-bold text-sky-300 shrink-0">5 fw</code>
                 <span className="text-[11.5px] text-[#a1a1aa] font-sans text-right">เติมยอดวันแรกให้ครบทั้งสัปดาห์</span>
               </div>
               <div className="flex items-baseline justify-between gap-3">
-                <code className="font-bold text-rose-300 shrink-0">5 c · clr all</code>
+                <code className="uppercase font-bold text-rose-300 shrink-0">5 c · clr all</code>
                 <span className="text-[11.5px] text-[#a1a1aa] font-sans text-right">ล้างแถวเดียว / ล้างทั้งเทมเพลต</span>
               </div>
               <div className="flex items-baseline justify-between gap-3">
-                <code className="font-bold text-white shrink-0">a; b</code>
+                <code className="uppercase font-bold text-white shrink-0">a; b</code>
                 <span className="text-[11.5px] text-[#a1a1aa] font-sans text-right">รันหลายคำสั่งพร้อมกันด้วย ;</span>
               </div>
               <div className="flex items-baseline justify-between gap-3">
-                <code className="font-bold text-amber-300 shrink-0">round</code>
+                <code className="uppercase font-bold text-amber-300 shrink-0">round</code>
                 <span className="text-[11.5px] text-[#a1a1aa] font-sans text-right">ปัดจำนวนที่ผิด Multiple อัตโนมัติ</span>
               </div>
               <div className="flex items-baseline justify-between gap-3">
-                <code className="font-bold text-emerald-300 shrink-0">x · exp</code>
+                <code className="uppercase font-bold text-emerald-300 shrink-0">x · exp</code>
                 <span className="text-[11.5px] text-[#a1a1aa] font-sans text-right">เปิดหน้าตรวจสอบและส่งออกไฟล์</span>
               </div>
             </div>
@@ -90,43 +90,43 @@ export function CommandCheatsheetRail(_props: CommandCheatsheetRailProps) {
             </div>
             <div className="space-y-1.5 text-zinc-300">
               <div className="flex items-baseline justify-between gap-3">
-                <code className="font-bold text-white shrink-0">F1–F12 · t &lt;id&gt;</code>
+                <code className="uppercase font-bold text-white shrink-0">F1–F12 · t &lt;id&gt;</code>
                 <span className="text-[11.5px] text-[#a1a1aa] font-sans text-right">สลับไปยังเทมเพลตที่ต้องการ</span>
               </div>
               <div className="flex items-baseline justify-between gap-3">
-                <code className="font-bold text-white shrink-0">Tab / ⇧Tab · tn / tp</code>
+                <code className="uppercase font-bold text-white shrink-0">Tab / ⇧Tab · tn / tp</code>
                 <span className="text-[11.5px] text-[#a1a1aa] font-sans text-right">ไปเทมเพลตถัดไป / ก่อนหน้า</span>
               </div>
               <div className="flex items-baseline justify-between gap-3">
-                <code className="font-bold text-white shrink-0">↑ ↓ ← →</code>
+                <code className="uppercase font-bold text-white shrink-0">↑ ↓ ← →</code>
                 <span className="text-[11.5px] text-[#a1a1aa] font-sans text-right">เลื่อนตาราง (กด ⇧ เลื่อนเร็วขึ้น)</span>
               </div>
               <div className="flex items-baseline justify-between gap-3">
-                <code className="font-bold text-white shrink-0">#5 · g 45</code>
+                <code className="uppercase font-bold text-white shrink-0">#5 · g 45</code>
                 <span className="text-[11.5px] text-[#a1a1aa] font-sans text-right">ไฮไลต์ / กระโดดไปแถวที่ระบุ</span>
               </div>
               <div className="flex items-baseline justify-between gap-3">
-                <code className="font-bold text-amber-300 shrink-0">/คำค้น</code>
+                <code className="uppercase font-bold text-amber-300 shrink-0">/คำค้น</code>
                 <span className="text-[11.5px] text-[#a1a1aa] font-sans text-right">ค้นหาสดในตาราง (Esc เพื่อล้าง)</span>
               </div>
               <div className="flex items-baseline justify-between gap-3">
-                <code className="font-bold text-sky-300 shrink-0">gr &lt;ชื่อ&gt; · gr all</code>
+                <code className="uppercase font-bold text-sky-300 shrink-0">gr &lt;ชื่อ&gt; · gr all</code>
                 <span className="text-[11.5px] text-[#a1a1aa] font-sans text-right">กรองตาม Group / แสดงทุกกลุ่ม</span>
               </div>
               <div className="flex items-baseline justify-between gap-3">
-                <code className="font-bold text-amber-300 shrink-0">f m · f o · f all</code>
+                <code className="uppercase font-bold text-amber-300 shrink-0">f m · f o · f all</code>
                 <span className="text-[11.5px] text-[#a1a1aa] font-sans text-right">ผิด Mult / เฉพาะที่สั่ง / ล้างกรอง</span>
               </div>
               <div className="flex items-baseline justify-between gap-3">
-                <code className="font-bold text-white shrink-0">u / r · ⌘Z / ⇧⌘Z</code>
+                <code className="uppercase font-bold text-white shrink-0">u / r · ⌘Z / ⇧⌘Z</code>
                 <span className="text-[11.5px] text-[#a1a1aa] font-sans text-right">ย้อนกลับ (Undo) / ทำซ้ำ (Redo)</span>
               </div>
               <div className="flex items-baseline justify-between gap-3">
-                <code className="font-bold text-white shrink-0">Alt+↑ / Alt+↓</code>
+                <code className="uppercase font-bold text-white shrink-0">Alt+↑ / Alt+↓</code>
                 <span className="text-[11.5px] text-[#a1a1aa] font-sans text-right">เรียกดูคำสั่งที่เคยพิมพ์</span>
               </div>
               <div className="flex items-baseline justify-between gap-3">
-                <code className="font-bold text-white shrink-0">? · Esc</code>
+                <code className="uppercase font-bold text-white shrink-0">? · Esc</code>
                 <span className="text-[11.5px] text-[#a1a1aa] font-sans text-right">เปิด/ปิดคู่มือ หรือยกเลิกคำค้น</span>
               </div>
             </div>
@@ -139,14 +139,14 @@ export function CommandCheatsheetRail(_props: CommandCheatsheetRailProps) {
             รูปแบบการระบุวัน (Day Selector)
           </div>
           <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-[11px]">
-            <span><code className="font-bold text-white">all</code> <span className="text-[#9e9ea6] font-sans">ทุกวัน</span></span>
-            <span><code className="font-bold text-white">1</code> <span className="text-[#9e9ea6] font-sans">วันเดียว</span></span>
-            <span><code className="font-bold text-white">1,3,5</code> <span className="text-[#9e9ea6] font-sans">เลือกหลายวัน</span></span>
-            <span><code className="font-bold text-white">1-5</code> <span className="text-[#9e9ea6] font-sans">ช่วงวัน</span></span>
-            <span><code className="font-bold text-emerald-300">wd</code> <span className="text-[#9e9ea6] font-sans">จ.–ศ.</span></span>
-            <span><code className="font-bold text-emerald-300">we</code> <span className="text-[#9e9ea6] font-sans">ส.–อา.</span></span>
-            <span><code className="font-bold text-sky-300">odd</code> <span className="text-[#9e9ea6] font-sans">วันคี่</span></span>
-            <span><code className="font-bold text-sky-300">even</code> <span className="text-[#9e9ea6] font-sans">วันคู่</span></span>
+            <span><code className="uppercase font-bold text-white">all</code> <span className="text-[#9e9ea6] font-sans">ทุกวัน</span></span>
+            <span><code className="uppercase font-bold text-white">1</code> <span className="text-[#9e9ea6] font-sans">วันเดียว</span></span>
+            <span><code className="uppercase font-bold text-white">1,3,5</code> <span className="text-[#9e9ea6] font-sans">เลือกหลายวัน</span></span>
+            <span><code className="uppercase font-bold text-white">1-5</code> <span className="text-[#9e9ea6] font-sans">ช่วงวัน</span></span>
+            <span><code className="uppercase font-bold text-emerald-300">wd</code> <span className="text-[#9e9ea6] font-sans">จ.–ศ.</span></span>
+            <span><code className="uppercase font-bold text-emerald-300">we</code> <span className="text-[#9e9ea6] font-sans">ส.–อา.</span></span>
+            <span><code className="uppercase font-bold text-sky-300">odd</code> <span className="text-[#9e9ea6] font-sans">วันคี่</span></span>
+            <span><code className="uppercase font-bold text-sky-300">even</code> <span className="text-[#9e9ea6] font-sans">วันคู่</span></span>
           </div>
         </div>
 

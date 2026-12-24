@@ -76,7 +76,7 @@ export function TerminalOpenMatrix({
   const hasSelection = cmdPreviewSkuSet.size > 0;
   // Exact real ExportSO Excel column order:
   // LN | Code | Description | Groups (2ch) | Promo/Note | Multiple Qty | Day 1..N | Total
-  const gridTemplate = `40px 84px minmax(240px, 1.9fr) 44px 136px 46px repeat(${dayCount}, 60px) 68px`;
+  const gridTemplate = `44px 88px 340px 46px 140px 48px repeat(${dayCount}, 62px) 72px`;
 
   const firstDate = headerTpl.days[0]?.date ? headerTpl.days[0].date.slice(0, 5) : '';
   const lastDate = headerTpl.days[dayCount - 1]?.date ? headerTpl.days[dayCount - 1].date.slice(0, 5) : '';
@@ -87,7 +87,7 @@ export function TerminalOpenMatrix({
     <div className="terminal-mouse-lock flex-1 min-h-0 flex flex-col bg-[#000000] select-none font-mono overflow-hidden">
       {/* Scrollbars hidden — navigate cleanly via ↑ / ↓ / ← / → keys */}
       <div className="flex-1 min-h-0 flex flex-col overflow-x-auto overflow-y-hidden px-4 sm:px-5 no-scrollbar">
-        <div className="min-w-[920px] flex-1 min-h-0 flex flex-col">
+        <div className="w-fit min-w-full flex-1 min-h-0 flex flex-col">
           {/* Pinned Amadeus Command Page — Cryptic Echo & Banner Header */}
           <div className="shrink-0 bg-[#000000] pt-2 pb-1 z-20">
             <div className="flex items-center justify-between px-1 pb-1 text-[12px]">

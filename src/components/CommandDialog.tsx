@@ -19,6 +19,7 @@ import {
   type ApplyOperation,
 } from '../domain/commandParser';
 import { codeToCrypticChar, modKeyLabel } from '../domain/keyboard';
+import { sortTemplates } from '../utils/orderMath';
 import type { OrderItem, OrderTemplate } from '../types/order';
 
 export interface CommandPreviewTarget {
@@ -619,6 +620,22 @@ export function CommandDialog({
       return;
     }
 
+    // Function keys F1-F12: instant zero-Enter jump to template W1..W12
+    const fnMatch = /^F([1-9]|1[0-2])$/.exec(e.key);
+    if (fnMatch && !e.metaKey && !e.ctrlKey) {
+      const idx = parseInt(fnMatch[1], 10) - 1;
+      const ordered = sortTemplates(templates);
+      const target = ordered[idx];
+      if (target) {
+        e.preventDefault();
+        e.stopPropagation();
+        onSwitchTemplate('id', target.id);
+        setLastExecuted(`F${idx + 1} → ${target.id}`);
+        onRecordCommand?.({ raw: `F${idx + 1}`, summary: `TPL ${target.id}` });
+        return;
+      }
+    }
+
     // Tab:
     // 1) Autocomplete suggestion when visible
     // 2) Select ambiguous SKU without committing (so user can edit qty/days)
@@ -986,7 +1003,7 @@ export function CommandDialog({
       {/* Razor-Thin Monochrome Amadeus Command Prompt (100% Keyboard) */}
       <div className="px-3.5 py-2 flex items-center gap-2.5">
         {template && (
-          <span className="text-[11px] font-bold px-2 py-0.5 bg-white text-black shrink-0 tracking-wide rounded-md">
+          <span className="w-[58px] text-center text-[11px] font-bold px-1.5 py-0.5 bg-white text-black shrink-0 tracking-wide rounded-md tabular-nums">
             {template.id}
           </span>
         )}
@@ -1041,10 +1058,10 @@ export function CommandDialog({
           </span>
         </div>
         <div className="flex items-center shrink-0 tabular-nums">
-          <span className="px-2 py-0.5 border-l border-[#1f1f1f] text-[#a1a1a1]">
+          <span className="w-[72px] text-right px-2 py-0.5 border-l border-[#1f1f1f] text-[#a1a1a1]">
             {input.length} input
           </span>
-          <span className="px-2 py-0.5 border-l border-[#1f1f1f] text-[#a1a1a1]">
+          <span className="w-[82px] text-right px-2 py-0.5 border-l border-[#1f1f1f] text-[#a1a1a1] truncate">
             Line:{' '}
             {parsed.kind === 'apply'
               ? parsed.item.l
@@ -1054,7 +1071,7 @@ export function CommandDialog({
                   ? gridSelection.lineNos.join(',')
                   : 1}
           </span>
-          <span className="hidden sm:inline px-2 py-0.5 border-l border-[#1f1f1f] text-[#a1a1a1]">
+          <span className="hidden sm:inline-block w-[96px] text-right px-2 py-0.5 border-l border-[#1f1f1f] text-[#a1a1a1] truncate">
             Column:{' '}
             {parsed.kind === 'apply' && parsed.dayIndices.length > 0
               ? parsed.dayIndices.map((d) => d + 1).join(',')

@@ -73,10 +73,11 @@ export function TerminalOpenMatrix({
   footerGrand,
 }: TerminalOpenMatrixProps) {
   const dayCount = headerTpl.days.length;
+  const slotCount = Math.max(7, dayCount);
+  const emptyDaySlots = Math.max(0, slotCount - dayCount);
   const hasSelection = cmdPreviewSkuSet.size > 0;
-  // Exact real ExportSO Excel column order:
-  // LN | Code | Description | Groups (2ch) | Promo/Note | Multiple Qty | Day 1..N | Total
-  const gridTemplate = `44px 88px 340px 46px 140px 48px repeat(${dayCount}, 62px) 72px`;
+  // Exact real ExportSO Excel column order with fixed 7-day slot lock (zero shift between 6-day & 7-day files)
+  const gridTemplate = `44px 88px 340px 46px 140px 48px repeat(${slotCount}, 62px) 72px`;
 
   const firstDate = headerTpl.days[0]?.date ? headerTpl.days[0].date.slice(0, 5) : '';
   const lastDate = headerTpl.days[dayCount - 1]?.date ? headerTpl.days[dayCount - 1].date.slice(0, 5) : '';
@@ -90,7 +91,7 @@ export function TerminalOpenMatrix({
         <div className="w-fit min-w-full flex-1 min-h-0 flex flex-col">
           {/* Pinned Amadeus Command Page — Cryptic Echo & Banner Header */}
           <div className="shrink-0 bg-[#000000] pt-2 pb-1 z-20">
-            <div className="flex items-center justify-between px-1 pb-1 text-[12px]">
+            <div className="h-[26px] flex items-center justify-between px-1 text-[12px] whitespace-nowrap">
               <div className="flex items-center gap-2 min-w-0">
                 <span className="text-[#737373] select-none">&gt;</span>
                 <span className="text-white font-bold tracking-wide">
@@ -117,20 +118,20 @@ export function TerminalOpenMatrix({
               <div className="text-[#a1a1a1] tracking-wider">
                 --- D365FO LOCK · EXPORT SO ---
               </div>
-              <div className="flex flex-wrap items-center gap-x-4 gap-y-0.5 tabular-nums">
-                <span className="text-[#ededed] font-semibold">
+              <div className="h-[20px] flex items-center gap-x-3 tabular-nums whitespace-nowrap overflow-hidden">
+                <span className="w-[74px] shrink-0 text-[#ededed] font-semibold">
                   RP/{headerTpl.id}
                 </span>
-                <span className="text-[#8a8a8a] truncate max-w-[320px]">{headerTpl.file}</span>
-                <span>ORD {orderedCount}/{entries.length}</span>
-                <span>DAYS {dayCount}</span>
-                {dateSpan && <span className="text-[#b5b5b5]">{dateSpan}</span>}
+                <span className="w-[180px] shrink-0 text-[#8a8a8a] truncate">{headerTpl.file}</span>
+                <span className="w-[92px] shrink-0">ORD {orderedCount}/{entries.length}</span>
+                <span className="w-[62px] shrink-0">DAYS {dayCount}</span>
+                <span className="w-[100px] shrink-0 text-[#b5b5b5]">{dateSpan}</span>
               </div>
             </div>
 
             {/* Real ExportSO Column Order Ruler */}
             <div
-              className="grid items-center gap-x-2.5 px-1 py-1.5 border-b border-[#242424] text-[11px] uppercase tracking-wider text-[#808080]"
+              className="h-[42px] grid items-center gap-x-2.5 px-1 border-b border-[#242424] text-[11px] uppercase tracking-wider text-[#808080]"
               style={{ gridTemplateColumns: gridTemplate }}
             >
               <div className="text-center">LN</div>
@@ -159,6 +160,9 @@ export function TerminalOpenMatrix({
                   </div>
                 );
               })}
+              {Array.from({ length: emptyDaySlots }).map((_, sIdx) => (
+                <div key={`empty-h-${sIdx}`} aria-hidden="true" />
+              ))}
               <div className="text-right pr-1">Total</div>
             </div>
           </div>
@@ -188,7 +192,7 @@ export function TerminalOpenMatrix({
                   key={`${tpl.id}-${it.c}`}
                   data-sku={it.c}
                   style={{ gridTemplateColumns: gridTemplate }}
-                  className={`grid items-center gap-x-2.5 min-h-[34px] px-1 rounded-[3px] transition-all duration-150 ${
+                  className={`h-[34px] grid items-center gap-x-2.5 px-1 rounded-[3px] ${
                     isTargetRow
                       ? 'bg-[#141414] shadow-[inset_3px_0_0_#ffffff]'
                       : isDimmed
@@ -296,6 +300,9 @@ export function TerminalOpenMatrix({
                     );
                   })}
 
+                  {Array.from({ length: emptyDaySlots }).map((_, sIdx) => (
+                    <div key={`empty-c-${sIdx}`} aria-hidden="true" />
+                  ))}
                   {/* 8. Total */}
                   <div
                     className={`text-right text-[13.5px] tabular-nums pr-1 ${
@@ -344,6 +351,9 @@ export function TerminalOpenMatrix({
                 >
                   {v === 0 ? '·' : v.toLocaleString()}
                 </div>
+              ))}
+              {Array.from({ length: emptyDaySlots }).map((_, sIdx) => (
+                <div key={`empty-f-${sIdx}`} aria-hidden="true" />
               ))}
               <div className="flex justify-end pr-0.5">
                 <span

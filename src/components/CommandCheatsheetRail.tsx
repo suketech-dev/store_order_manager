@@ -88,7 +88,7 @@ export function CommandCheatsheetRail({ recentCommands }: CommandCheatsheetRailP
           </div>
           <div className="space-y-1 text-zinc-300">
             <div className="flex items-baseline justify-between gap-1">
-              <code className="font-bold text-white">Tab / ⇧Tab</code>
+              <code className="font-bold text-white">Tab · F1–F7</code>
               <span className="text-[10px] text-[#a1a1a1] truncate font-sans">สลับแท็บ ( [ ] )</span>
             </div>
             <div className="flex items-baseline justify-between gap-1">

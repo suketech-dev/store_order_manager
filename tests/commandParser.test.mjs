@@ -452,3 +452,12 @@ describe('parseCommand v7.3.0 group filter (gr)', () => {
     assert.equal(r3.kind, 'error');
   });
 });
+
+describe('parseCommand v7.10.0 exit command', () => {
+  it('recognizes exit, quit, and so as exitApp', () => {
+    for (const cmd of ['exit', 'EXIT', 'quit', 'so', 'SO']) {
+      const res = parseCommand(cmd, null);
+      assert.equal(res.kind, 'exitApp', `Expected exitApp for ${cmd}`);
+    }
+  });
+});

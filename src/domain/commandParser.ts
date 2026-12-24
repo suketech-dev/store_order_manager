@@ -22,6 +22,7 @@ export interface ApplyOperation {
 export type ParsedCommandResult =
   | { kind: 'empty' }
   | { kind: 'export' }
+  | { kind: 'exitApp' }
   | { kind: 'help' }
   | { kind: 'undo' }
   | { kind: 'redo' }
@@ -635,6 +636,7 @@ export function parseCommand(
 
   // 1. System commands
   if (lowerTrimmed === 'x' || lowerTrimmed === 'ป' || lowerTrimmed === 'exp') return { kind: 'export' };
+  if (lowerTrimmed === 'exit' || lowerTrimmed === 'quit' || lowerTrimmed === 'so') return { kind: 'exitApp' };
   if (lowerTrimmed === '?' || lowerTrimmed === 'help') return { kind: 'help' };
   if (lowerTrimmed === 'u' || lowerTrimmed === 'undo') return { kind: 'undo' };
   if (lowerTrimmed === 'r' || lowerTrimmed === 'redo') return { kind: 'redo' };

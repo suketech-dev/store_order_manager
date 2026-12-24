@@ -261,7 +261,10 @@ export function HomeScreen({
                         selectedMode === 'graphic' ? 'text-emerald-400' : 'text-[#737373]'
                       }`}
                     />
-                    <span className="text-xs font-semibold">Graphic Mode</span>
+                    <span className="flex flex-col">
+                      <span className="text-xs font-semibold">Graphic Mode</span>
+                      <span className="text-[11px] text-[#737373] font-normal">Menus, buttons &amp; inputs</span>
+                    </span>
                   </span>
                   <span className="text-[11px] font-mono text-[#a1a1a1]">1 · GUI</span>
                 </button>
@@ -281,7 +284,10 @@ export function HomeScreen({
                         selectedMode === 'cryptic' ? 'text-white' : 'text-[#737373]'
                       }`}
                     />
-                    <span className="text-xs font-semibold font-mono">Cryptic Mode</span>
+                    <span className="flex flex-col">
+                      <span className="text-xs font-semibold font-mono">Cryptic Mode</span>
+                      <span className="text-[11px] text-[#737373] font-normal">Fast CLI · Multi-step (;)</span>
+                    </span>
                   </span>
                   <span className="text-[11px] font-mono text-[#a1a1a1]">2 · CMD</span>
                 </button>

@@ -1,4 +1,4 @@
-import {
+import { LogOut, 
   AlertTriangle,
   CheckCircle2,
   Download,
@@ -46,6 +46,7 @@ interface CommandDialogProps {
   onClose: () => void;
   onApplyOperations: (operations: ApplyOperation[]) => void;
   onTriggerExport: () => void;
+  onExitApp?: () => void;
   onImportFiles?: () => void;
   onSwitchToGraphic?: () => void;
   onSwitchTemplate: (target: 'next' | 'prev' | 'id', templateId?: string) => void;
@@ -60,7 +61,6 @@ interface CommandDialogProps {
   onCloseCheatsheetRail?: () => void;
   onToggleCheatsheetRail?: () => void;
   onRecordCommand?: (entry: { raw: string; summary: string }) => void;
-  mouseBlockedNotice?: boolean;
 }
 
 const ERROR_PART_LABELS: Record<'syntax' | 'product' | 'qty' | 'days', string> = {
@@ -79,6 +79,7 @@ export function CommandDialog({
   onClose,
   onApplyOperations,
   onTriggerExport,
+  onExitApp,
   onImportFiles,
   onSwitchToGraphic,
   onSwitchTemplate,
@@ -93,7 +94,6 @@ export function CommandDialog({
   onCloseCheatsheetRail,
   onToggleCheatsheetRail,
   onRecordCommand,
-  mouseBlockedNotice = false,
 }: CommandDialogProps) {
   const [input, setInput] = useState('');
   const [selectedSku, setSelectedSku] = useState<string | undefined>(undefined);
@@ -456,6 +456,11 @@ export function CommandDialog({
       onTriggerExport();
       return;
     }
+    if (parsed.kind === 'exitApp') {
+      setInput('');
+      onExitApp?.();
+      return;
+    }
     if (parsed.kind === 'help') {
       toggleHelpInstant();
       setInput('');
@@ -786,6 +791,16 @@ export function CommandDialog({
       {/* Live Preview / Status Strip (Monochrome — appears only when typing or matching) */}
       {(parsed.kind !== 'empty' || suggestions.length > 0) && (
         <div className="terminal-mouse-lock px-3 sm:px-4 py-1.5 border-b border-[#262626] bg-[#0a0a0a] text-xs">
+          {parsed.kind === 'exitApp' && (
+            <div className="flex items-center justify-between gap-2 text-rose-300">
+              <span className="inline-flex items-center gap-2 font-bold">
+                <LogOut className="w-3.5 h-3.5 shrink-0" />
+                [EXIT] Close session / return to Home (SO · EXIT · QUIT)
+              </span>
+              <span className="text-[11px] px-1.5 py-0.5 bg-rose-400 text-black font-semibold rounded-none">ENTER</span>
+            </div>
+          )}
+
           {parsed.kind === 'export' && (
             <div className="flex items-center justify-between gap-2 text-white">
               <span className="inline-flex items-center gap-2 font-bold">
@@ -1039,14 +1054,10 @@ export function CommandDialog({
           }}
           autoComplete="off"
           spellCheck={false}
-          placeholder="5 2m all · 2 +10 1,3 · F1–F12 switch · /search · x export · ? ref"
+          placeholder="5 2m all; 2 +10 1,3 · F1–F12 · /search · x export · so exit · ? ref"
           className="flex-1 bg-transparent text-[13px] font-mono text-white uppercase placeholder:uppercase placeholder:text-[#737373] focus:outline-none min-w-0 caret-white"
         />
-        {mouseBlockedNotice ? (
-          <span className="text-[11px] font-bold px-2 py-0.5 bg-white text-black shrink-0 uppercase">
-            KEYBOARD ONLY · SESSION LOCKED
-          </span>
-        ) : lastExecuted && parsed.kind === 'empty' ? (
+        {lastExecuted && parsed.kind === 'empty' ? (
           <span className="hidden lg:inline-flex items-center gap-1 text-[11px] text-zinc-300 tabular-nums shrink-0 max-w-[260px] truncate">
             <CheckCircle2 className="w-3 h-3 shrink-0 text-white" /> {lastExecuted}
           </span>

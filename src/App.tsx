@@ -158,9 +158,7 @@ export default function App() {
   const [externalFilter, setExternalFilter] = useState<(CommandFilterPayload & { seq: number }) | null>(null);
   const [externalJumpSku, setExternalJumpSku] = useState<{ sku: string; seq: number } | null>(null);
   const [externalPageNav, setExternalPageNav] = useState<{ direction: 'next' | 'prev'; seq: number } | null>(null);
-  const [mouseBlockedNotice, setMouseBlockedNotice] = useState(false);
   const flashTimerRef = useRef<number | null>(null);
-  const mouseNoticeTimerRef = useRef<number | null>(null);
   const [confirmState, setConfirmState] = useState<{
     open: boolean;
     title: string;
@@ -184,19 +182,13 @@ export default function App() {
     if (interfaceMode !== 'cryptic') setCmdPreview(null);
   }, [interfaceMode]);
 
-  // 100% Keyboard-Only Lock during Order Terminal Mode: intercept & block all mouse interactions
+  // 100% Keyboard-Only Lock during Order Terminal Mode: silently intercept mouse interactions
   useEffect(() => {
-    if (!isOrderMode) {
-      setMouseBlockedNotice(false);
-      return;
-    }
+    if (!isOrderMode) return;
     setToasts([]);
     const blockMouse = (e: Event) => {
       e.preventDefault();
       e.stopPropagation();
-      setMouseBlockedNotice(true);
-      if (mouseNoticeTimerRef.current) window.clearTimeout(mouseNoticeTimerRef.current);
-      mouseNoticeTimerRef.current = window.setTimeout(() => setMouseBlockedNotice(false), 1600);
     };
     const events = ['mousedown', 'mouseup', 'click', 'dblclick', 'contextmenu', 'wheel'];
     events.forEach((ev) => window.addEventListener(ev, blockMouse, { capture: true, passive: false }));
@@ -918,7 +910,6 @@ export default function App() {
       {commandPaletteEnabled && interfaceMode === 'cryptic' && (
         <CommandDialog
           open={isOrderMode}
-          mouseBlockedNotice={mouseBlockedNotice}
           onJumpLine={(item) => setExternalJumpSku({ sku: item.c, seq: Date.now() })}
           onPageNav={(direction) => setExternalPageNav({ direction, seq: Date.now() })}
           cheatsheetOpen={showCheatsheetRail}
@@ -989,6 +980,16 @@ export default function App() {
           onTriggerExport={() => {
             if (!hasData) return;
             setExportModal({ open: true, mode: 'zip' });
+          }}
+          onExitApp={() => {
+            setShowCheatsheetRail(false);
+            setCmdPreview(null);
+            setFlowStep('home');
+            try {
+              window.close();
+            } catch {
+              // Browsers block window.close() on non-script-opened tabs; fallback stays on HomeScreen
+            }
           }}
         />
       )}

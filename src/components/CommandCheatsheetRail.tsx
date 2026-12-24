@@ -129,6 +129,10 @@ export function CommandCheatsheetRail(_props: CommandCheatsheetRailProps) {
                 <code className="uppercase font-bold text-white shrink-0">? · Esc</code>
                 <span className="text-[12px] text-[#a1a1aa] font-sans text-right">เปิด/ปิดคู่มือ หรือยกเลิกคำค้น</span>
               </div>
+              <div className="flex items-baseline justify-between gap-3">
+                <code className="uppercase font-bold text-rose-300 shrink-0">exit · quit · so</code>
+                <span className="text-[12px] text-[#a1a1aa] font-sans text-right">ปิดเซสชัน / กลับหน้า Home</span>
+              </div>
             </div>
           </section>
         </div>
@@ -152,8 +156,8 @@ export function CommandCheatsheetRail(_props: CommandCheatsheetRailProps) {
 
         {/* Footer */}
         <div className="px-4 py-2 border-t border-[#222228] bg-[#060608] text-[12px] text-[#9a9aa2] flex items-center justify-between gap-2">
-          <span>กด ? หรือ ESC เพื่อปิด · โหมดนี้บล็อกการใช้เมาส์ทั้งหมด</span>
-          <span className="font-semibold text-white">ปิดแล้วเปิดแอปใหม่เพื่อสลับโหมด</span>
+          <span>กด ? หรือ ESC เพื่อปิด · สั่งหลายขั้นตอนในคำสั่งเดียวด้วย ;</span>
+          <span className="font-semibold text-rose-300">พิมพ์ EXIT / QUIT / SO เพื่อปิดเซสชัน</span>
         </div>
       </div>
     </div>

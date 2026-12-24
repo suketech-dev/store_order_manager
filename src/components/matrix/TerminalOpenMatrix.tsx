@@ -34,6 +34,13 @@ function HighlightText({ text, query }: { text: string; query: string }) {
   );
 }
 
+/** Formats line number as Amadeus-style zero-padded index (01, 02, ... 10). */
+function padLine(n: number | string): string {
+  const num = Number(n);
+  if (Number.isNaN(num)) return String(n);
+  return num < 10 ? `0${num}` : String(num);
+}
+
 export function TerminalOpenMatrix({
   headerTpl,
   entries,
@@ -48,53 +55,79 @@ export function TerminalOpenMatrix({
 }: TerminalOpenMatrixProps) {
   const dayCount = headerTpl.days.length;
   const hasSelection = cmdPreviewSkuSet.size > 0;
-  const gridTemplate = `36px minmax(200px, 1.8fr) minmax(110px, 1fr) 40px repeat(${dayCount}, 56px) 58px`;
+  const gridTemplate = `36px minmax(220px, 1.85fr) minmax(110px, 1fr) 40px repeat(${dayCount}, 56px) 58px`;
+
+  const firstDate = headerTpl.days[0]?.date ? headerTpl.days[0].date.slice(0, 5) : '';
+  const lastDate = headerTpl.days[dayCount - 1]?.date ? headerTpl.days[dayCount - 1].date.slice(0, 5) : '';
+  const dateSpan = firstDate && lastDate ? `${firstDate}–${lastDate}` : '';
 
   return (
-    <div className="terminal-mouse-lock flex-1 min-h-0 flex flex-col bg-[#000000] select-none">
-      <div data-order-table-scroll="true" className="flex-1 min-h-0 overflow-auto px-4 sm:px-6 pb-3 scrollbar-thin">
+    <div className="terminal-mouse-lock flex-1 min-h-0 flex flex-col bg-[#000000] select-none font-mono">
+      <div data-order-table-scroll="true" className="flex-1 min-h-0 overflow-auto px-4 sm:px-5 pb-3 scrollbar-thin">
         <div className="min-w-[820px]">
-          {/* Open borderless column labels */}
-          <div
-            className="sticky top-0 z-20 grid items-center gap-x-2 py-2.5 bg-[#000000] text-[10px] font-mono uppercase tracking-wider text-[#5a5a5a]"
-            style={{ gridTemplateColumns: gridTemplate }}
-          >
-            <div className="text-center">#</div>
-            <div>Product</div>
-            <div>Note</div>
-            <div className="text-right">M</div>
-            {headerTpl.days.map((d, idx) => {
-              const isCmdCol = cmdPreviewDaySet.has(idx);
-              const weekday = getThaiWeekdayShort(d.date);
-              return (
-                <div
-                  key={idx}
-                  className={`flex flex-col items-center justify-center py-1 rounded-md transition-colors leading-tight ${
-                    isCmdCol ? 'bg-white text-black font-bold' : 'text-[#6a6a6a]'
-                  }`}
-                >
-                  <span>
-                    #{idx + 1}
-                    {weekday ? ` ${weekday}` : ''}
-                  </span>
-                  <span className={`tabular-nums text-[10px] ${isCmdCol ? 'text-black/75' : 'text-[#525252]'}`}>
-                    {d.date ? d.date.slice(0, 5) : `D${idx + 1}`}
-                  </span>
-                </div>
-              );
-            })}
-            <div className="text-right">Total</div>
+          {/* Amadeus Selling Platform Connect — Cryptic Output Header */}
+          <div className="sticky top-0 z-20 bg-[#000000] pt-2 pb-1">
+            <div className="flex items-center justify-between px-2 py-1 mb-1 rounded bg-[#0c0c0c] border border-[#1a1a1a] text-[10.5px] tracking-wide">
+              <div className="flex items-center gap-2 text-[#a1a1a1]">
+                <span className="text-white font-bold">RT/{headerTpl.id}</span>
+                <span className="text-[#333333]">·</span>
+                <span>{headerTpl.file}</span>
+                {dateSpan && (
+                  <>
+                    <span className="text-[#333333]">·</span>
+                    <span className="text-[#d4d4d4] tabular-nums">{dateSpan}</span>
+                  </>
+                )}
+              </div>
+              <div className="flex items-center gap-2.5 text-[10px] text-[#737373] tabular-nums">
+                <span>LN:{entries.length}</span>
+                <span>DAYS:{dayCount}</span>
+                <span className="text-[#a1a1a1]">MODE:CRYPTIC</span>
+              </div>
+            </div>
+
+            {/* Open Borderless Coordinate Ruler */}
+            <div
+              className="grid items-center gap-x-2 px-1 py-1.5 border-b border-[#1c1c1c] text-[10px] uppercase tracking-wider text-[#666666]"
+              style={{ gridTemplateColumns: gridTemplate }}
+            >
+              <div className="text-center">LN</div>
+              <div>SKU / Description</div>
+              <div>Note / Promo</div>
+              <div className="text-right">M</div>
+              {headerTpl.days.map((d, idx) => {
+                const isCmdCol = cmdPreviewDaySet.has(idx);
+                const weekday = getThaiWeekdayShort(d.date);
+                return (
+                  <div
+                    key={idx}
+                    className={`flex flex-col items-center justify-center py-0.5 rounded transition-colors leading-tight ${
+                      isCmdCol ? 'bg-white text-black font-bold' : 'text-[#737373]'
+                    }`}
+                  >
+                    <span>
+                      {idx + 1}
+                      {weekday ? ` ${weekday}` : ''}
+                    </span>
+                    <span className={`tabular-nums text-[9.5px] ${isCmdCol ? 'text-black/75' : 'text-[#525252]'}`}>
+                      {d.date ? d.date.slice(0, 5) : `D${idx + 1}`}
+                    </span>
+                  </div>
+                );
+              })}
+              <div className="text-right pr-1">Sum</div>
+            </div>
           </div>
 
-          {/* Open floating rows — zero table gridlines */}
-          <div className="space-y-0.5 py-1">
+          {/* Open Cryptic Stream Rows — zero vertical gridlines */}
+          <div className="space-y-[1px] py-1">
             {entries.map(({ tpl, it }) => {
               const total = itemTotal(it);
               const isTargetRow = tpl.id === activeTemplateId && cmdPreviewSkuSet.has(it.c);
               const isDimmed = hasSelection && !isTargetRow;
               const bad = itemHasInvalidMult(it);
 
-              // Compute live preview row total when preview values target this row
+              // Live preview row total when preview values target this row
               let previewRowTotal = total;
               if (isTargetRow) {
                 previewRowTotal = it.q.reduce((sum, rawQ, dIdx) => {
@@ -110,7 +143,7 @@ export function TerminalOpenMatrix({
                   key={`${tpl.id}-${it.c}`}
                   data-sku={it.c}
                   style={{ gridTemplateColumns: gridTemplate }}
-                  className={`grid items-center gap-x-2 min-h-[34px] px-1 rounded-lg transition-all duration-150 ${
+                  className={`grid items-center gap-x-2 min-h-[29px] px-1 rounded transition-all duration-150 ${
                     isTargetRow
                       ? 'bg-[#121212] shadow-[inset_2px_0_0_#ffffff]'
                       : isDimmed
@@ -118,28 +151,28 @@ export function TerminalOpenMatrix({
                         : 'opacity-100'
                   }`}
                 >
-                  {/* Line No */}
+                  {/* Amadeus Zero-Padded Line Index */}
                   <div
-                    className={`text-center font-mono text-[11px] tabular-nums ${
+                    className={`text-center text-[11px] tabular-nums ${
                       isTargetRow
                         ? 'text-white font-bold'
                         : total > 0
                           ? 'text-white font-semibold'
-                          : 'text-[#525252]'
+                          : 'text-[#5a5a5a]'
                     }`}
                   >
-                    <HighlightText text={String(it.l)} query={cmdPreviewQuery} />
+                    <HighlightText text={padLine(it.l)} query={cmdPreviewQuery} />
                   </div>
 
                   {/* SKU + Product Name */}
                   <div className="flex items-baseline gap-2.5 min-w-0">
-                    <span className="font-mono text-[11px] text-[#666666] w-[66px] shrink-0 tabular-nums">
+                    <span className="text-[11px] text-[#737373] w-[68px] shrink-0 tabular-nums">
                       <HighlightText text={it.c} query={cmdPreviewQuery} />
                     </span>
                     <span
                       title={it.d}
-                      className={`text-[13px] truncate ${
-                        isTargetRow || total > 0 ? 'text-white font-semibold' : 'text-[#d4d4d4]'
+                      className={`text-[12.5px] font-sans truncate ${
+                        isTargetRow || total > 0 ? 'text-white font-semibold' : 'text-[#d8d8d8]'
                       }`}
                     >
                       <HighlightText text={it.d} query={cmdPreviewQuery} />
@@ -149,11 +182,11 @@ export function TerminalOpenMatrix({
                   {/* Note / Promo */}
                   <div
                     title={[it.p, it.n].filter(Boolean).join(' · ') || ''}
-                    className="text-[11px] text-[#666666] truncate"
+                    className="text-[11px] font-sans text-[#6b6b6b] truncate"
                   >
                     {it.p ? (
                       <>
-                        <span className="text-[#b8b8b8] font-medium">{it.p}</span>
+                        <span className="text-[#c4c4c4] font-medium">{it.p}</span>
                         {it.n ? ` · ${it.n}` : ''}
                       </>
                     ) : (
@@ -161,12 +194,12 @@ export function TerminalOpenMatrix({
                     )}
                   </div>
 
-                  {/* Mult */}
-                  <div className="text-right font-mono text-[11px] tabular-nums text-[#5a5a5a]">
+                  {/* Multiple */}
+                  <div className="text-right text-[11px] tabular-nums text-[#666666]">
                     {it.m}
                   </div>
 
-                  {/* 7-Day Floating Matrix Values */}
+                  {/* 7-Day Cryptic Values */}
                   {headerTpl.days.map((_, colIdx) => {
                     const v = Number(it.q[colIdx]) || 0;
                     const cellKey = `${tpl.id}-${it.c}-${colIdx}`;
@@ -180,16 +213,16 @@ export function TerminalOpenMatrix({
                     return (
                       <div key={colIdx} className="flex items-center justify-center">
                         <span
-                          className={`min-w-[44px] h-[24px] px-1.5 inline-flex items-center justify-center rounded-md font-mono text-[12px] tabular-nums transition-all duration-150 ${
+                          className={`min-w-[42px] h-[21px] px-1 inline-flex items-center justify-center rounded-[3px] text-[12px] tabular-nums transition-all duration-150 ${
                             isFlash
-                              ? 'bg-white text-black font-bold scale-105'
+                              ? 'bg-white text-black font-bold'
                               : isTargetCell
                                 ? 'bg-white text-black font-bold'
                                 : cellBad
                                   ? 'border border-dashed border-white text-white font-bold'
                                   : v > 0
-                                    ? 'bg-[#1a1a1a] text-white font-semibold'
-                                    : 'text-[#2b2b2b]'
+                                    ? 'bg-[#171717] text-white font-bold'
+                                    : 'text-[#2a2a2a]'
                           }`}
                         >
                           {displayVal === 0 && !isTargetCell ? '·' : displayVal.toLocaleString()}
@@ -198,16 +231,16 @@ export function TerminalOpenMatrix({
                     );
                   })}
 
-                  {/* Row Total */}
+                  {/* Row Sum */}
                   <div
-                    className={`text-right font-mono text-[12px] tabular-nums pr-1 ${
+                    className={`text-right text-[12px] tabular-nums pr-1 ${
                       showPreviewTotal
                         ? 'text-white font-bold'
                         : bad
                           ? 'text-white font-bold underline decoration-dashed'
                           : total > 0
-                            ? 'text-white font-semibold'
-                            : 'text-[#2b2b2b]'
+                            ? 'text-white font-bold'
+                            : 'text-[#2e2e2e]'
                     }`}
                   >
                     {showPreviewTotal
@@ -221,32 +254,32 @@ export function TerminalOpenMatrix({
             })}
 
             {entries.length === 0 && (
-              <div className="py-16 text-center font-mono text-xs text-[#525252]">
-                ไม่พบรายการที่ตรงกับเงื่อนไขการค้นหา
+              <div className="py-16 text-center text-xs text-[#525252]">
+                NO MATCH FOUND · ตรวจสอบคำค้นหาหรือกด ESC เพื่อล้างตัวกรอง
               </div>
             )}
           </div>
 
-          {/* Airy floating summary row (no box) */}
+          {/* Amadeus Cryptic Footer Total Strip */}
           <div
-            className="sticky bottom-0 z-10 grid items-center gap-x-2 py-2.5 mt-2 border-t border-[#181818] bg-[#000000] text-[12px] font-mono"
+            className="sticky bottom-0 z-10 grid items-center gap-x-2 px-1 py-2 mt-1.5 border-t border-[#1e1e1e] bg-[#000000] text-[11.5px]"
             style={{ gridTemplateColumns: gridTemplate }}
           >
-            <div />
-            <div className="text-[#666666] text-[11px]">{entries.length} รายการ</div>
+            <div className="text-center text-[10px] text-[#525252]">TOT</div>
+            <div className="text-[#737373] text-[11px]">{entries.length} LINES</div>
             <div />
             <div />
             {footerByDay.map((v, idx) => (
               <div
                 key={idx}
-                className={`text-center tabular-nums ${v > 0 ? 'text-[#d4d4d4] font-semibold' : 'text-[#333333]'}`}
+                className={`text-center tabular-nums ${v > 0 ? 'text-[#ededed] font-bold' : 'text-[#333333]'}`}
               >
                 {v === 0 ? '·' : v.toLocaleString()}
               </div>
             ))}
-            <div className="flex justify-end">
+            <div className="flex justify-end pr-0.5">
               <span
-                className={`px-2 py-0.5 rounded-md tabular-nums font-bold ${
+                className={`px-2 py-0.5 rounded-[3px] tabular-nums font-bold ${
                   footerGrand > 0 ? 'bg-white text-black' : 'text-[#444444]'
                 }`}
               >

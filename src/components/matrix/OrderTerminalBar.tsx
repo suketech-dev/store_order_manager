@@ -25,32 +25,36 @@ export function OrderTerminalBar({
   totalUnits,
 }: OrderTerminalBarProps) {
   return (
-    <div className="terminal-mouse-lock bg-[#0a0a0a] border border-[#222222] rounded-md px-3 py-1.5 shrink-0 flex flex-wrap items-center justify-between gap-2 font-mono">
+    <div className="terminal-mouse-lock bg-[#080808] border-b border-[#1f1f1f] px-4 py-1.5 shrink-0 flex flex-wrap items-center justify-between gap-2 font-mono">
       <div className="flex flex-wrap items-center gap-2 min-w-0">
-        <span className="inline-flex items-center gap-1.5 text-[10px] font-semibold text-white tracking-wider uppercase shrink-0">
+        <span className="inline-flex items-center gap-1.5 text-[10px] font-bold text-white tracking-widest uppercase shrink-0">
           <span className="w-1.5 h-1.5 rounded-full bg-white inline-block" />
-          TERMINAL
+          CRYPTIC SHELL
         </span>
-        <span className="text-[#2e2e2e] select-none">|</span>
+        <span className="text-[#2a2a2a] select-none">|</span>
 
-        <div className="flex flex-wrap items-center gap-0.5">
-          {sortedTemplates.map((t) => {
+        {/* Amadeus Workspace-style Template Tabs */}
+        <div className="flex flex-wrap items-center gap-1">
+          {sortedTemplates.map((t, idx) => {
             const active = t.id === activeTemplate.id;
             const units = t.items.reduce((s, it) => s + itemTotal(it), 0);
             return (
               <span
                 key={t.id}
-                className={`px-2 py-0.5 rounded text-[11px] inline-flex items-center gap-1.5 ${
+                className={`px-2 py-0.5 rounded-[3px] text-[10.5px] inline-flex items-center gap-1.5 transition-colors ${
                   active
-                    ? 'bg-white text-black font-semibold'
-                    : 'text-[#888888]'
+                    ? 'bg-white text-black font-bold'
+                    : 'bg-[#101010] text-[#7a7a7a] border border-[#1d1d1d]'
                 }`}
               >
+                <span className={`text-[9px] tabular-nums ${active ? 'text-black/60' : 'text-[#4d4d4d]'}`}>
+                  W{idx + 1}
+                </span>
                 <span>{t.id}</span>
                 {units > 0 && (
                   <span
-                    className={`text-[10px] tabular-nums ${
-                      active ? 'text-black/75 font-bold' : 'text-[#ededed]'
+                    className={`text-[9.5px] tabular-nums ${
+                      active ? 'text-black/80 font-bold' : 'text-[#ededed]'
                     }`}
                   >
                     {units.toLocaleString()}
@@ -62,33 +66,33 @@ export function OrderTerminalBar({
         </div>
 
         {(search.trim() || onlyOrdered || onlyInvalid || groupFilter) && (
-          <div className="flex flex-wrap items-center gap-1.5 pl-2 border-l border-[#222222] text-[10px]">
+          <div className="flex flex-wrap items-center gap-1 pl-2 border-l border-[#222222] text-[10px]">
             {search.trim() && (
-              <span className="px-1.5 py-0.5 bg-white text-black font-semibold rounded">/{search.trim()}</span>
+              <span className="px-1.5 py-0.5 bg-white text-black font-bold rounded-[3px]">/{search.trim()}</span>
             )}
             {onlyOrdered && (
-              <span className="px-1.5 py-0.5 bg-white text-black font-semibold rounded">ORDERED</span>
+              <span className="px-1.5 py-0.5 bg-white text-black font-bold rounded-[3px]">F:ORD</span>
             )}
             {onlyInvalid && (
-              <span className="px-1.5 py-0.5 border border-dashed border-white text-white font-semibold rounded">
-                MULT-ERR:{invalidCount}
+              <span className="px-1.5 py-0.5 border border-dashed border-white text-white font-bold rounded-[3px]">
+                ERR:{invalidCount}
               </span>
             )}
             {groupFilter && (
-              <span className="px-1.5 py-0.5 border border-[#333333] text-[#ededed] rounded">{groupFilter}</span>
+              <span className="px-1.5 py-0.5 border border-[#333333] text-[#ededed] rounded-[3px]">{groupFilter}</span>
             )}
           </div>
         )}
       </div>
 
-      <div className="flex items-center gap-2.5 shrink-0 text-[11px]">
-        <span className="text-[#a1a1a1] tabular-nums">
+      <div className="flex items-center gap-2.5 shrink-0 text-[10.5px]">
+        <span className="text-[#8a8a8a] tabular-nums">
           ORD <strong className="text-white">{orderedSkus}/{activeTemplate.items.length}</strong>{' '}
-          <span className="text-[#737373]">({totalUnits.toLocaleString()})</span>
+          <span className="text-[#666666]">({totalUnits.toLocaleString()})</span>
         </span>
-        <span className="text-[#2e2e2e]">|</span>
-        <span className="hidden sm:inline text-[10px] text-[#888888] tracking-wide">D365FO:LOCK</span>
-        <span className="text-[10px] text-[#ededed] font-semibold tracking-wider">KB-100%</span>
+        <span className="text-[#262626]">|</span>
+        <span className="hidden sm:inline text-[10px] text-[#737373] tracking-wide">D365:LOCK</span>
+        <span className="text-[10px] text-[#ededed] font-bold tracking-wider">KB-100%</span>
       </div>
     </div>
   );

@@ -1048,29 +1048,31 @@ export function CommandDialog({
             Tab สลับแท็บ · ↑↓ เลื่อน · {modKeyLabel()}Z Undo · {modKeyLabel()}K ปิด
           </span>
         )}
-        <span className="hidden sm:inline text-[10px] px-1.5 py-0.5 border border-[#333333] bg-[#111111] text-[#a1a1a1] rounded-md shrink-0">
+        <span className="hidden sm:inline text-[10px] text-[#737373] shrink-0">
           ? REF
         </span>
-        <span className="hidden sm:inline text-[10px] px-1.5 py-0.5 border border-[#333333] bg-[#111111] text-[#a1a1a1] rounded-md shrink-0">
+        <span className="hidden sm:inline text-[#2e2e2e] shrink-0">·</span>
+        <span className="hidden sm:inline text-[10px] text-[#737373] shrink-0">
           {modKeyLabel()}K ปิด
         </span>
       </div>
 
-      {/* Block 6: Fixed Bottom Status Bar — each metric owns its own fixed box */}
-      <div className="px-3 py-1.5 border-t border-[#1f1f1f] bg-[#080808] flex items-center justify-between gap-2 text-[10px] font-mono text-[#737373] select-none">
-        <div className="flex items-center gap-1.5 min-w-0">
-          <span className="h-[22px] px-2 rounded-[3px] border border-[#222222] bg-[#0e0e0e] text-[#ededed] font-bold inline-flex items-center shrink-0">
+      {/* Block 6: Fixed Bottom Status Bar — borderless fixed-width terminal slots */}
+      <div className="px-3.5 h-[26px] border-t border-[#1c1c1c] bg-[#000000] flex items-center justify-between gap-3 text-[10.5px] font-mono text-[#737373] select-none">
+        <div className="flex items-center gap-3 min-w-0">
+          <span className="text-[#ededed] font-bold shrink-0">
             Main Page
           </span>
-          <span className="w-[144px] h-[22px] px-2 rounded-[3px] border border-[#1e1e1e] bg-[#0e0e0e] text-[#9e9e9e] inline-flex items-center truncate shrink-0">
+          <span className="text-[#2e2e2e] shrink-0">|</span>
+          <span className="w-[144px] text-[#9e9e9e] truncate shrink-0">
             CMD · {template ? template.id : 'NONE'}
           </span>
         </div>
-        <div className="flex items-center gap-1.5 shrink-0 tabular-nums">
-          <span className="w-[78px] h-[22px] px-2 rounded-[3px] border border-[#1e1e1e] bg-[#0e0e0e] inline-flex items-center justify-end text-[#a1a1a1]">
+        <div className="flex items-center gap-3 shrink-0 tabular-nums">
+          <span className="w-[78px] text-right text-[#8a8a8a]">
             {input.length} input
           </span>
-          <span className="w-[86px] h-[22px] px-2 rounded-[3px] border border-[#1e1e1e] bg-[#0e0e0e] inline-flex items-center justify-end text-[#a1a1a1] truncate">
+          <span className="w-[86px] text-right text-[#a1a1a1] truncate">
             Line:{' '}
             {parsed.kind === 'apply'
               ? parsed.item.l
@@ -1080,7 +1082,7 @@ export function CommandDialog({
                   ? gridSelection.lineNos.join(',')
                   : 1}
           </span>
-          <span className="hidden sm:inline-flex w-[100px] h-[22px] px-2 rounded-[3px] border border-[#1e1e1e] bg-[#0e0e0e] items-center justify-end text-[#a1a1a1] truncate">
+          <span className="hidden sm:inline-block w-[100px] text-right text-[#a1a1a1] truncate">
             Col:{' '}
             {parsed.kind === 'apply' && parsed.dayIndices.length > 0
               ? parsed.dayIndices.map((d) => d + 1).join(',')
@@ -1088,7 +1090,8 @@ export function CommandDialog({
                 ? gridSelection.dayIndices.map((d) => d + 1).join(',')
                 : 'ALL'}
           </span>
-          <span className="hidden md:inline-flex w-[168px] h-[22px] px-2 rounded-[3px] border border-[#2a2a2a] bg-[#141414] items-center justify-center text-[#ededed] font-bold">
+          <span className="hidden md:inline-block text-[#2e2e2e]">|</span>
+          <span className="hidden md:inline-block w-[168px] text-right text-[#d4d4d4] font-semibold">
             Office ID: D365FO:LOCK
           </span>
         </div>

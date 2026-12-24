@@ -212,7 +212,7 @@ export default function App() {
       if (ts) {
         setLastSavedAt(new Date(ts).toLocaleTimeString('th-TH', { hour: '2-digit', minute: '2-digit' }));
       } else {
-        addToast('ไม่สามารถบันทึก Draft ลง IndexedDB ได้ กรุณาสำรองไฟล์ JSON/Excel', 'warning');
+        addToast('Unable to save draft to IndexedDB. Please export a JSON/Excel backup.', 'warning');
       }
     });
   }, [dbReady, templates, storeCode, storeName, activeTemplateId, hasData, addToast]);
@@ -296,7 +296,7 @@ export default function App() {
     async (files: FileList | File[]) => {
       const res = await importOrderFiles(files, templates, storeCode, storeName);
       if (res.importedCount === 0) {
-        addToast('ไม่พบโครงสร้างตาราง ExportSO หรือ JSON ที่รองรับ', 'warning');
+        addToast('No supported ExportSO or JSON structure found.', 'warning');
         return;
       }
       setTemplates(res.templates);
@@ -308,9 +308,9 @@ export default function App() {
       setActiveTab('matrix');
       setFlowStep((prev) => (prev === 'import' ? 'selectMode' : prev));
       const baseMsg = res.isJsonReplace
-        ? `นำเข้าข้อมูลสำเร็จ ${res.importedCount} Templates`
-        : `นำเข้าไฟล์ Excel สำเร็จ ${res.importedCount} Templates`;
-      addToast(res.failedFiles > 0 ? `${baseMsg} (ข้าม ${res.failedFiles} ไฟล์)` : baseMsg, res.failedFiles > 0 ? 'warning' : 'success');
+        ? `Imported ${res.importedCount} templates.`
+        : `Imported ${res.importedCount} Excel templates.`;
+      addToast(res.failedFiles > 0 ? `${baseMsg} (skipped ${res.failedFiles} files)` : baseMsg, res.failedFiles > 0 ? 'warning' : 'success');
     },
     [templates, storeCode, storeName, addToast],
   );
@@ -678,7 +678,7 @@ export default function App() {
         clearOriginalWorkbookCache();
         setLastSavedAt(null);
         setActiveTab('matrix');
-        addToast('ล้างข้อมูลทั้งหมดและกลับสู่หน้าเปล่าแล้ว', 'success');
+        addToast('Cleared all workspace data.', 'success');
       },
     });
   };
@@ -797,12 +797,12 @@ export default function App() {
                     RP/NO-FILE · D365FO:LOCK · READY
                   </div>
                   <p className="text-[#8a8a8a] leading-relaxed">
-                    ยังไม่มีไฟล์ ExportSO (.xlsx) ในเครื่อง พิมพ์คำสั่งด้านล่างเพื่อเริ่มต้น:
+                    No ExportSO (.xlsx) files loaded. Enter a command below to start:
                   </p>
                   <div className="space-y-1 text-[12px] pt-1">
-                    <div><span className="text-white font-bold">imp</span> <span className="text-[#737373]">— เปิดหน้าต่างเลือกไฟล์ ExportSO (.xlsx)</span></div>
-                    <div><span className="text-white font-bold">gui</span> <span className="text-[#737373]">— สลับไป Graphic Mode (หรือกด ⌘/Ctrl+K)</span></div>
-                    <div><span className="text-white font-bold">?</span> <span className="text-[#737373]">— เปิดโพยคำสั่งทั้งหมด</span></div>
+                    <div><span className="text-white font-bold">imp</span> <span className="text-[#737373]">— Open ExportSO (.xlsx) file picker</span></div>
+                    <div><span className="text-white font-bold">gui</span> <span className="text-[#737373]">— Switch to Graphic Mode (or press ⌘/Ctrl+K)</span></div>
+                    <div><span className="text-white font-bold">?</span> <span className="text-[#737373]">— Toggle command reference</span></div>
                   </div>
                 </div>
               </div>
@@ -896,11 +896,11 @@ export default function App() {
             }}
             onExportCsv={() => {
               const fname = exportOrderedCsv(templates, storeCode);
-              addToast(`ส่งออก ${fname} เรียบร้อยแล้ว`, 'success');
+              addToast(`Exported ${fname}.`, 'success');
             }}
             onExportJson={() => {
               const fname = exportJsonBackup(templates, storeCode, storeName);
-              addToast(`สำรองข้อมูล ${fname} เรียบร้อยแล้ว`, 'success');
+              addToast(`Saved backup ${fname}.`, 'success');
             }}
             onPickFiles={() => fileInputRef.current?.click()}
             onClearAll={handleClearAllData}
@@ -955,8 +955,8 @@ export default function App() {
             }
             const toastMsg =
               operations.length === 1
-                ? `ตั้งค่า L${operations[0].item.l} ${operations[0].item.c} = ${operations[0].qtyLabel} (${operations[0].dayIndices.length} วัน) แล้ว`
-                : `บันทึกชุดคำสั่ง ${operations.length} รายการ (${patches.length} ช่อง) แล้ว`;
+                ? `Set L${operations[0].item.l} ${operations[0].item.c} = ${operations[0].qtyLabel} (${operations[0].dayIndices.length}D).`
+                : `Applied batch: ${operations.length} items (${patches.length} cells).`;
             setQuantities(patches, { recordHistory: true, toastMessage: toastMsg });
             setCmdFlashCells(flashKeys);
             if (flashTimerRef.current) window.clearTimeout(flashTimerRef.current);
@@ -968,7 +968,7 @@ export default function App() {
             if (target === 'id' && templateId) {
               setActiveTemplateId(templateId);
               setActiveTab('matrix');
-              addToast(`สลับไปยัง Template ${templateId} แล้ว`, 'info');
+              addToast(`Switched to template ${templateId}.`, 'info');
               return;
             }
             const curIdx = ordered.findIndex((t) => t.id === (activeTemplate?.id || ''));
@@ -979,7 +979,7 @@ export default function App() {
                   : (curIdx - 1 + ordered.length) % ordered.length;
               setActiveTemplateId(ordered[nextIdx].id);
               setActiveTab('matrix');
-              addToast(`สลับไปยัง Template ${ordered[nextIdx].id} แล้ว`, 'info');
+              addToast(`Switched to template ${ordered[nextIdx].id}.`, 'info');
             }
           }}
           onApplyFilter={(filter) => {
@@ -1003,8 +1003,8 @@ export default function App() {
             <div className="w-16 h-16 mx-auto rounded-2xl bg-emerald-500/15 text-emerald-400 flex items-center justify-center mb-4">
               <UploadCloud className="w-8 h-8" />
             </div>
-            <div className="text-xl font-bold text-zinc-900 dark:text-zinc-100">วางไฟล์เพื่อนำเข้าทันที</div>
-            <div className="text-sm text-zinc-500 mt-1">รองรับ .xlsx, .xls และ .json (หลายไฟล์พร้อมกัน)</div>
+            <div className="text-xl font-bold text-zinc-900 dark:text-zinc-100">Drop files to import</div>
+            <div className="text-sm text-zinc-500 mt-1">Supports .xlsx, .xls, and .json (multi-file)</div>
           </div>
         </div>
       )}
@@ -1038,14 +1038,14 @@ export default function App() {
         open={exportModal.open}
         title={
           exportModal.mode === 'zip'
-            ? 'ตรวจ Pre-Flight ก่อนดาวน์โหลด ZIP (D365FO)'
+            ? 'Pre-Flight Check Before ZIP Download (D365FO)'
             : exportModal.mode === 'separate'
-              ? 'สรุปก่อนส่งออกแยกทุกไฟล์ (D365FO)'
+              ? 'Export Summary: Separate Files (D365FO)'
               : exportModal.mode === 'all'
-                ? 'สรุปก่อนส่งออกรวมทุก Template (.xlsx)'
-                : `สรุปก่อนส่งออก ${activeTemplate?.id || ''} (.xlsx)`
+                ? 'Export Summary: Combined Workbook (.xlsx)'
+                : `Export Summary: ${activeTemplate?.id || ''} (.xlsx)`
         }
-        confirmLabel={exportModal.mode === 'zip' ? 'ยืนยันดาวน์โหลด ZIP' : exportModal.mode === 'separate' ? 'ยืนยันส่งออกแยกไฟล์' : 'ยืนยันส่งออก Excel'}
+        confirmLabel={exportModal.mode === 'zip' ? 'Confirm ZIP Download' : exportModal.mode === 'separate' ? 'Confirm Separate Export' : 'Confirm Excel Export'}
         report={preFlightReport}
         onClose={() => setExportModal((m) => ({ ...m, open: false }))}
         onConfirmExport={() => {
@@ -1054,8 +1054,8 @@ export default function App() {
             void exportAllAsZipForD365FO(templates, storeCode, storeName).then((res) => {
               addToast(
                 res.allPreserved
-                  ? `ดาวน์โหลด ${res.fileName} ครบ ${res.count} ไฟล์ (พร้อมนำเข้า D365FO)`
-                  : `ดาวน์โหลด ${res.fileName} แล้ว (ขาดไฟล์ต้นฉบับ ${res.missingOriginalCount} ไฟล์)`,
+                  ? `Downloaded ${res.fileName} (${res.count} files, D365FO-ready).`
+                  : `Downloaded ${res.fileName} (missing ${res.missingOriginalCount} original files).`,
                 res.allPreserved ? 'success' : 'warning',
               );
             });
@@ -1063,8 +1063,8 @@ export default function App() {
             void exportSeparateTemplatesXlsx(templates, storeCode, storeName).then((res) => {
               addToast(
                 res.allPreserved
-                  ? `ส่งออกแยกครบ ${res.count} ไฟล์ตามชื่อต้นฉบับ (พร้อมนำเข้า D365FO)`
-                  : `ส่งออกแยก ${res.count} ไฟล์แล้ว (บางไฟล์ไม่พบต้นฉบับใน IndexedDB)`,
+                  ? `Exported ${res.count} separate files with original D365FO names.`
+                  : `Exported ${res.count} files (some originals missing from IndexedDB).`,
                 res.allPreserved ? 'success' : 'warning',
               );
             });

@@ -90,10 +90,10 @@ export function UpdateBanner() {
           </div>
           <div className="min-w-0">
             <div className="text-xs font-semibold text-[#ededed]">
-              มีเวอร์ชันใหม่ v{nextVersion}
+              New version v{nextVersion} available
             </div>
             <div className="text-[11px] text-[#8a8a8a] truncate">
-              ข้อมูลในเครื่องจะไม่สูญหายหลังรีเฟรช
+              Your local workspace data will be preserved.
             </div>
           </div>
         </div>
@@ -103,12 +103,12 @@ export function UpdateBanner() {
             onClick={() => void handleApplyUpdate()}
             className="h-8 px-3 rounded-lg bg-emerald-500 hover:bg-emerald-400 text-black text-xs font-semibold inline-flex items-center gap-1 transition whitespace-nowrap"
           >
-            <RefreshCw className="w-3.5 h-3.5" /> อัปเดต
+            <RefreshCw className="w-3.5 h-3.5" /> Update
           </button>
           <button
             type="button"
             onClick={() => setDismissed(true)}
-            aria-label="ปิดการแจ้งเตือนอัปเดต"
+            aria-label="ปิดการแจ้งเตือนUpdate"
             className="w-7 h-7 rounded-lg hover:bg-[#1a1a1a] text-[#8a8a8a] hover:text-[#ededed] inline-flex items-center justify-center transition"
           >
             <X className="w-3.5 h-3.5" />
@@ -126,7 +126,7 @@ export function UpdateBanner() {
         className="fixed bottom-4 left-4 right-4 sm:left-auto sm:right-4 z-40 rounded-xl border border-amber-500/40 bg-[#141108] text-amber-200 shadow-lg px-3.5 py-2 flex items-center gap-2 text-xs font-medium view-animate"
       >
         <WifiOff className="w-3.5 h-3.5 shrink-0" />
-        <span>โหมดออฟไลน์ · ข้อมูลยังบันทึกในเครื่องและส่งออก Excel/ZIP ได้ปกติ</span>
+        <span>Offline · Changes save locally and Excel/ZIP export still works.</span>
       </div>
     );
   }

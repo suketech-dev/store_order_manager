@@ -110,21 +110,21 @@ export function BootSplashScreen({ dbReady, onComplete }: BootSplashScreenProps)
           {status === 'checking' && (
             <div className="flex items-center justify-center gap-2 text-[#a1a1a1]">
               <Loader2 className="w-4 h-4 animate-spin text-emerald-400" />
-              <span>กำลังโหลดข้อมูลและตรวจสอบอัปเดตระบบ...</span>
+              <span>Loading workspace and checking for updates...</span>
             </div>
           )}
 
           {status === 'latest' && (
             <div className="flex items-center justify-center gap-2 text-emerald-400">
               <CheckCircle2 className="w-4 h-4" />
-              <span>ระบบเป็นเวอร์ชันล่าสุดแล้ว (v{__APP_VERSION__})</span>
+              <span>Up to date (v{__APP_VERSION__})</span>
             </div>
           )}
 
           {status === 'offline' && (
             <div className="flex items-center justify-center gap-2 text-amber-300">
               <WifiOff className="w-4 h-4" />
-              <span>โหมดออฟไลน์ · ข้ามไปขั้นตอนนำเข้าไฟล์อัตโนมัติ</span>
+              <span>Offline mode · Proceeding to Import</span>
             </div>
           )}
 
@@ -133,7 +133,7 @@ export function BootSplashScreen({ dbReady, onComplete }: BootSplashScreenProps)
               <div className="flex items-center justify-center gap-2 text-emerald-300">
                 <Sparkles className="w-4 h-4" />
                 <span>
-                  พบอัปเดตเวอร์ชันใหม่{' '}
+                  Update available{' '}
                   {nextVersion && nextVersion !== 'latest' ? `v${nextVersion}` : ''}
                 </span>
               </div>
@@ -144,14 +144,14 @@ export function BootSplashScreen({ dbReady, onComplete }: BootSplashScreenProps)
                   className="h-9 px-4 rounded-lg bg-emerald-500 hover:bg-emerald-400 text-black font-sans font-semibold text-xs inline-flex items-center gap-1.5 transition"
                 >
                   <RefreshCw className="w-3.5 h-3.5" />
-                  อัปเดตทันที
+                  Update Now
                 </button>
                 <button
                   type="button"
                   onClick={onComplete}
                   className="h-9 px-4 rounded-lg border border-[#333333] bg-[#111111] hover:bg-[#1a1a1a] text-[#ededed] font-sans font-medium text-xs transition"
                 >
-                  ข้ามไปต่อ
+                  Skip
                 </button>
               </div>
             </div>

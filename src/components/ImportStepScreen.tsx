@@ -67,10 +67,10 @@ export function ImportStepScreen({
           </div>
 
           <h1 className="text-xl sm:text-2xl font-bold tracking-tight text-white">
-            นำเข้าไฟล์ ExportSO (.xlsx)
+            Import ExportSO Files (.xlsx)
           </h1>
           <p className="text-xs sm:text-sm text-[#a1a1a1] mt-2 max-w-lg mx-auto leading-relaxed">
-            ลากวางหรือเลือกไฟล์ต้นฉบับจาก D365FO (รองรับหลายไฟล์พร้อมกัน) เมื่อนำเข้าเสร็จระบบจะพาไปเลือกโหมดทำงานทันที
+            Drag & drop or select original D365FO template files (multi-file supported). After import, you will proceed to Select Mode.
           </p>
 
           <div className="mt-6 flex flex-wrap items-center justify-center gap-3">
@@ -80,7 +80,7 @@ export function ImportStepScreen({
               className="h-11 px-6 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-black text-sm font-semibold shadow-sm transition inline-flex items-center gap-2"
             >
               <UploadCloud className="w-4 h-4" />
-              {hasExisting ? 'นำเข้าไฟล์ใหม่ (.xlsx)' : 'เลือกไฟล์ ExportSO (.xlsx)'}
+              {hasExisting ? 'Import New Files (.xlsx)' : 'Select ExportSO Files (.xlsx)'}
             </button>
 
             {hasExisting && (
@@ -89,7 +89,7 @@ export function ImportStepScreen({
                 onClick={onContinueWithExisting}
                 className="h-11 px-6 rounded-xl border border-[#333333] bg-[#111111] hover:bg-[#1a1a1a] text-white text-sm font-semibold transition inline-flex items-center gap-2"
               >
-                <span>ใช้ไฟล์เดิมทำต่อ</span>
+                <span>Continue with Saved Files</span>
                 <ArrowRight className="w-4 h-4" />
               </button>
             )}
@@ -100,10 +100,10 @@ export function ImportStepScreen({
               <div className="flex flex-wrap items-center justify-between gap-2 text-xs">
                 <span className="inline-flex items-center gap-1.5 text-emerald-400 font-semibold">
                   <CheckCircle2 className="w-3.5 h-3.5" />
-                  พบข้อมูลงานค้างในเครื่อง ({storeInfo})
+                  Saved workspace found ({storeInfo})
                 </span>
                 <span className="font-mono text-[#a1a1a1]">
-                  {templates.length} เทมเพลต · {orderedSkus} รายการสั่งแล้ว
+                  {templates.length} templates · {orderedSkus} ordered SKUs
                 </span>
               </div>
               <div className="flex flex-wrap gap-1.5">

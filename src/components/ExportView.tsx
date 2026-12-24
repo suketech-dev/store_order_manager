@@ -53,9 +53,9 @@ export function ExportView({
               <FileSpreadsheet className="w-5 h-5" />
             </div>
             <div>
-              <h3 className="text-base font-semibold text-[#ededed]">ส่งออกข้อมูล (Export)</h3>
+              <h3 className="text-base font-semibold text-[#ededed]">Export Data</h3>
               <p className="text-xs text-[#8a8a8a] mt-0.5">
-                ตรวจ Pre-Flight และคงโครงสร้างต้นฉบับ D365FO ก่อนส่งออกทุกครั้ง
+                Runs Pre-Flight checks and preserves original D365FO template XML.
               </p>
             </div>
           </div>
@@ -66,7 +66,7 @@ export function ExportView({
               onClick={onExportZipForD365}
               className="px-4 py-3 rounded-xl bg-emerald-500 hover:bg-emerald-400 disabled:opacity-40 disabled:cursor-not-allowed text-black text-sm font-semibold flex items-center justify-center gap-2 transition sm:col-span-2 shadow-sm"
             >
-              <Archive className="w-4 h-4" /> ดาวน์โหลดรวมเป็น ZIP (1 คลิกสำหรับ D365FO)
+              <Archive className="w-4 h-4" /> Download ZIP (Separate Files for D365FO)
             </button>
             <button
               type="button"
@@ -74,7 +74,7 @@ export function ExportView({
               onClick={onExportSeparateXlsx}
               className="px-4 py-2.5 rounded-xl border border-emerald-500/35 bg-emerald-500/10 hover:bg-emerald-500/20 disabled:opacity-40 disabled:cursor-not-allowed text-emerald-300 text-sm font-medium flex items-center justify-center gap-2 transition"
             >
-              <Download className="w-4 h-4" /> ส่งออกแยกทุกไฟล์
+              <Download className="w-4 h-4" /> Export Separate Files
             </button>
             <button
               type="button"
@@ -82,7 +82,7 @@ export function ExportView({
               onClick={onExportCurrentXlsx}
               className="px-4 py-2.5 rounded-xl border border-sky-500/35 bg-sky-500/10 hover:bg-sky-500/20 disabled:opacity-40 disabled:cursor-not-allowed text-sky-300 text-sm font-medium flex items-center justify-center gap-2 transition"
             >
-              <Download className="w-4 h-4" /> ส่งออก Template ปัจจุบัน
+              <Download className="w-4 h-4" /> Export Current Template
             </button>
             <button
               type="button"
@@ -90,7 +90,7 @@ export function ExportView({
               onClick={onExportAllXlsx}
               className="px-4 py-2.5 rounded-xl border border-[#333333] bg-[#111111] hover:bg-[#1a1a1a] disabled:opacity-40 disabled:cursor-not-allowed text-[#ededed] text-sm font-medium flex items-center justify-center gap-2 transition sm:col-span-2"
             >
-              <Download className="w-4 h-4 text-[#a1a1a1]" /> รวมทุก Template ในไฟล์เดียว (.xlsx)
+              <Download className="w-4 h-4 text-[#a1a1a1]" /> Combine All Templates (.xlsx)
             </button>
             <button
               type="button"
@@ -98,7 +98,7 @@ export function ExportView({
               onClick={onExportCsv}
               className="px-4 py-2.5 rounded-xl border border-[#262626] bg-[#111111] hover:bg-[#1a1a1a] disabled:opacity-40 disabled:cursor-not-allowed text-[#a1a1a1] hover:text-white text-sm font-medium transition"
             >
-              ส่งออกรายการที่สั่ง (.csv)
+              Export Ordered Items (.csv)
             </button>
             <button
               type="button"
@@ -106,7 +106,7 @@ export function ExportView({
               onClick={onExportJson}
               className="px-4 py-2.5 rounded-xl border border-[#262626] bg-[#111111] hover:bg-[#1a1a1a] disabled:opacity-40 disabled:cursor-not-allowed text-[#a1a1a1] hover:text-white text-sm font-medium transition"
             >
-              สำรองข้อมูล (.json)
+              Backup Data (.json)
             </button>
           </div>
         </div>

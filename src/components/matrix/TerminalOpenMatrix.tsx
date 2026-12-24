@@ -113,7 +113,7 @@ export function TerminalOpenMatrix({
         </div>
 
         <div className="flex items-center gap-2 text-[#525252] shrink-0">
-          <span className="hidden sm:inline text-[10px] text-[#5a5a5a] mr-1">↑↓ เลื่อน</span>
+          <span className="hidden sm:inline text-[10px] text-[#5a5a5a] mr-1">↑↓ Scroll</span>
           <History className="w-3.5 h-3.5" aria-hidden="true" />
           <SquareSplitHorizontal className="w-3.5 h-3.5" aria-hidden="true" />
           <Columns2 className="w-3.5 h-3.5" aria-hidden="true" />

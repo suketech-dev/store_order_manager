@@ -58,10 +58,10 @@ export function ModeSelectScreen({
             <span className="text-emerald-400 font-semibold">v{__APP_VERSION__}</span>
           </div>
           <h1 className="text-2xl sm:text-3xl font-bold tracking-tight text-white">
-            เลือกโหมดหน้าจอการทำงาน
+            Select Interface Mode
           </h1>
           <p className="text-xs sm:text-sm text-[#8a8a8a] max-w-xl mx-auto leading-relaxed">
-            ทั้ง 2 โหมดทำงานแยกอิสระ แต่ใช้ฐานข้อมูลชุดเดียวกันและซิงก์ข้อมูลถึงกันทันที — สลับโหมดได้ตลอดเวลาด้วย{' '}
+            Both modes operate independently on one shared dataset with real-time sync — switch anytime with{' '}
             <kbd className="px-1.5 py-0.5 rounded bg-[#141414] border border-[#2e2e2e] text-[#ededed] font-mono text-[11px]">
               {modKeyLabel()}K
             </kbd>
@@ -90,15 +90,15 @@ export function ModeSelectScreen({
                   Graphic Mode
                 </h2>
                 <p className="text-xs font-mono text-[#737373] mt-0.5">
-                  หน้าจอกราฟิก · Import › Order › Export
+                  GUI · Import › Order › Export
                 </p>
               </div>
               <p className="text-xs sm:text-[13px] text-[#a1a1a1] leading-relaxed">
-                คลิกเลือกเมนู กรอกยอดสั่งซื้อลงในช่องตาราง คล้ายเว็บไซต์ทั่วไป เหมาะสำหรับผู้เริ่มต้นและงานตรวจก่อนส่งออก
+                Click menus and enter quantities directly in table cells. Ideal for new users and pre-export review.
               </p>
             </div>
             <div className="pt-3 border-t border-[#1c1c1c] flex items-center justify-between text-xs font-medium text-emerald-400">
-              <span>เข้าสู่ Graphic Mode</span>
+              <span>Enter Graphic Mode</span>
               <span className="font-mono group-hover:translate-x-1 transition-transform">→</span>
             </div>
           </button>
@@ -127,11 +127,11 @@ export function ModeSelectScreen({
                 </p>
               </div>
               <p className="text-xs sm:text-[13px] text-[#a1a1a1] leading-relaxed">
-                พิมพ์ชุดคำสั่งสื่อสารกับระบบโดยตรง สลับไฟล์ด้วย <span className="font-mono text-[#ededed]">F1–F12 / Tab</span> คลีนไร้แถบเลื่อน เหมาะสำหรับพนักงานที่ชำนาญ
+                Type direct commands to work at full speed. Switch templates with <span className="font-mono text-[#ededed]">F1–F12 / Tab</span>. Clean, scrollbar-free terminal.
               </p>
             </div>
             <div className="pt-3 border-t border-[#1c1c1c] flex items-center justify-between text-xs font-medium text-white">
-              <span>เข้าสู่ Cryptic Mode</span>
+              <span>Enter Cryptic Mode</span>
               <span className="font-mono group-hover:translate-x-1 transition-transform">→</span>
             </div>
           </button>
@@ -143,11 +143,11 @@ export function ModeSelectScreen({
             <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 shrink-0" />
             {templateCount > 0 ? (
               <span className="text-[#ededed] truncate">
-                พบข้อมูลงานค้างในเครื่อง: <strong className="text-emerald-400">{templateCount}</strong> เทมเพลต ·{' '}
-                <strong>{orderedSkus}</strong> รายการสั่งแล้ว ({storeInfo})
+                Saved workspace: <strong className="text-emerald-400">{templateCount}</strong> templates ·{' '}
+                <strong>{orderedSkus}</strong> ordered SKUs ({storeInfo})
               </span>
             ) : (
-              <span>ยังไม่มีไฟล์งานในเครื่อง · พร้อมนำเข้าไฟล์ ExportSO (.xlsx)</span>
+              <span>No files loaded · Ready to import ExportSO (.xlsx)</span>
             )}
           </div>
           <div className="flex items-center gap-3 shrink-0">
@@ -157,7 +157,7 @@ export function ModeSelectScreen({
                 onClick={onBackToImport}
                 className="text-[#a1a1a1] hover:text-white transition underline-offset-2 hover:underline"
               >
-                ← เปลี่ยนไฟล์
+                ← Change Files
               </button>
             )}
             <div className="inline-flex items-center gap-1.5 text-[#8a8a8a]">

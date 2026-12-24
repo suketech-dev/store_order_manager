@@ -36,10 +36,10 @@ export function EmptyState({ onPickFiles, onDropFiles }: EmptyStateProps) {
           <FileSpreadsheet className="w-8 h-8" />
         </div>
         <h2 className="text-xl sm:text-3xl font-bold tracking-tight text-white">
-          เริ่มใบสั่งซื้อรอบสัปดาห์นี้
+          Start Weekly Order
         </h2>
         <p className="text-sm sm:text-[15px] text-[#a1a1a1] mt-2.5 max-w-lg mx-auto leading-relaxed">
-          อัปโหลดไฟล์ <span className="font-semibold text-[#ededed]">ExportSO (.xlsx)</span> ที่สร้างจาก D365FO วันจันทร์ เพื่อกรอกยอดสั่งซื้อ ระบบจะล็อกโครงสร้างเดิมและบันทึกอัตโนมัติในเครื่องแม้ออฟไลน์
+          Upload Monday's original <span className="font-semibold text-[#ededed]">ExportSO (.xlsx)</span> files from D365FO. Template structure stays locked and saves locally offline.
         </p>
 
         <div className="mt-7 flex items-center justify-center">
@@ -49,15 +49,15 @@ export function EmptyState({ onPickFiles, onDropFiles }: EmptyStateProps) {
             className="h-11 px-7 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-black text-sm font-semibold shadow-sm transition inline-flex items-center gap-2"
           >
             <UploadCloud className="w-4 h-4" />
-            เลือกไฟล์ ExportSO (.xlsx)
+            Select ExportSO Files (.xlsx)
           </button>
         </div>
 
         <div className="mt-9 pt-6 border-t border-[#1f1f1f] grid grid-cols-1 sm:grid-cols-3 gap-3 text-left">
           {[
-            ['1', 'bg-sky-500/15 border border-sky-500/30 text-sky-300', 'Load file (D365FO)', 'อัปโหลด .xlsx ต้นฉบับหลาย Template พร้อมกัน ระบบเก็บลง IndexedDB อัตโนมัติ'],
-            ['2', 'bg-amber-500/15 border border-amber-500/30 text-amber-300', 'Order (เฉพาะ Qty 0–9)', 'คีย์เร็วด้วยคีย์บอร์ด ตรวจความถูกต้องทันที และทำงานต่อได้แม้เน็ตหลุด'],
-            ['3', 'bg-emerald-500/15 border border-emerald-500/30 text-emerald-300', 'Review & Export ZIP', 'ล็อกส่งออกหากพบข้อผิดพลาด และดาวน์โหลด .xlsx ตามชื่อไฟล์ต้นฉบับ'],
+            ['1', 'bg-sky-500/15 border border-sky-500/30 text-sky-300', 'Load file (D365FO)', 'Upload multiple original .xlsx templates at once; stored locally in IndexedDB.'],
+            ['2', 'bg-amber-500/15 border border-amber-500/30 text-amber-300', 'Order (Qty 0–9 Only)', 'Fast keyboard entry with instant validation and full offline support.'],
+            ['3', 'bg-emerald-500/15 border border-emerald-500/30 text-emerald-300', 'Review & Export ZIP', 'Pre-flight check blocks errors; exports .xlsx files with original D365FO names.'],
           ].map(([step, badge, title, desc]) => (
             <div key={step} className="rounded-2xl bg-[#111111] border border-[#262626] p-4">
               <div className={`w-7 h-7 rounded-lg flex items-center justify-center text-xs font-bold mb-2.5 ${badge}`}>{step}</div>

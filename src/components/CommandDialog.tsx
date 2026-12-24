@@ -821,7 +821,7 @@ export function CommandDialog({
           {parsed.kind === 'undo' && (
             <div className="flex items-center justify-between gap-2 text-white">
               <span className="inline-flex items-center gap-2 font-bold">
-                <Undo2 className="w-3.5 h-3.5 shrink-0" /> [UNDO] ย้อนกลับการแก้ไขล่าสุด (หรือกด {modKeyLabel()}Z ทันที)
+                <Undo2 className="w-3.5 h-3.5 shrink-0" /> [UNDO] Undoการแก้ไขล่าสุด (หรือกด {modKeyLabel()}Z ทันที)
               </span>
               <span className="text-[10px] px-1.5 py-0.5 bg-white text-black font-semibold rounded-md">ENTER</span>
             </div>
@@ -830,7 +830,7 @@ export function CommandDialog({
           {parsed.kind === 'redo' && (
             <div className="flex items-center justify-between gap-2 text-white">
               <span className="inline-flex items-center gap-2 font-bold">
-                <Redo2 className="w-3.5 h-3.5 shrink-0" /> [REDO] ทำซ้ำการแก้ไข (หรือกด ⇧{modKeyLabel()}Z ทันที)
+                <Redo2 className="w-3.5 h-3.5 shrink-0" /> [REDO] Redoการแก้ไข (หรือกด ⇧{modKeyLabel()}Z ทันที)
               </span>
               <span className="text-[10px] px-1.5 py-0.5 bg-white text-black font-semibold rounded-md">ENTER</span>
             </div>
@@ -861,7 +861,7 @@ export function CommandDialog({
             <div className="flex items-center justify-between gap-2 text-white">
               <span className="inline-flex items-center gap-2 font-bold">
                 <Navigation className="w-3.5 h-3.5 shrink-0" />
-                {parsed.direction === 'next' ? '[PAGE] ไปหน้าถัดไป' : '[PAGE] ย้อนกลับหน้าก่อนหน้า'}
+                {parsed.direction === 'next' ? '[PAGE] ไปหน้าถัดไป' : '[PAGE] Undoหน้าก่อนหน้า'}
               </span>
               <span className="text-[10px] px-1.5 py-0.5 bg-white text-black font-semibold rounded-md">ENTER</span>
             </div>
@@ -1051,12 +1051,12 @@ export function CommandDialog({
           }}
           autoComplete="off"
           spellCheck={false}
-          placeholder="สั่งยอด (Enter): 5 2m all · 2 +10 1,3 | ทันที: Tab สลับแท็บ · /ค้นหา · f m · ?"
+          placeholder="Enter: 5 2m all · 2 +10 1,3 | Instant: Tab switch · /search · f m · ?"
           className="flex-1 bg-transparent text-[13px] font-mono text-white placeholder:text-[#737373] focus:outline-none min-w-0 caret-white"
         />
         {mouseBlockedNotice ? (
           <span className="text-[10px] font-bold px-2 py-0.5 bg-white text-black shrink-0 uppercase tracking-wider">
-            KEYBOARD ONLY · {modKeyLabel()}K ปิด
+            KEYBOARD ONLY · {modKeyLabel()}K Exit
           </span>
         ) : lastExecuted && parsed.kind === 'empty' ? (
           <span className="hidden lg:inline-flex items-center gap-1 text-[11px] text-zinc-300 tabular-nums shrink-0 max-w-[260px] truncate">
@@ -1064,7 +1064,7 @@ export function CommandDialog({
           </span>
         ) : (
           <span className="hidden xl:inline text-[11px] text-zinc-400 shrink-0">
-            Tab สลับแท็บ · ↑↓ เลื่อน · {modKeyLabel()}Z Undo · {modKeyLabel()}K ปิด
+            Tab switch · ↑↓ scroll · {modKeyLabel()}Z Undo · {modKeyLabel()}K Exit
           </span>
         )}
         <span className="hidden sm:inline text-[10px] text-[#737373] shrink-0">
@@ -1072,7 +1072,7 @@ export function CommandDialog({
         </span>
         <span className="hidden sm:inline text-[#2e2e2e] shrink-0">·</span>
         <span className="hidden sm:inline text-[10px] text-[#737373] shrink-0">
-          {modKeyLabel()}K ปิด
+          {modKeyLabel()}K Exit
         </span>
       </div>
 

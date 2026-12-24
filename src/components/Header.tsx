@@ -86,19 +86,19 @@ export function Header({
           {isOnline ? (
             <span className="hidden lg:inline-flex items-center gap-1.5 text-[11px] font-medium px-2.5 py-1 rounded-full bg-emerald-50/80 dark:bg-emerald-500/10 text-emerald-800 dark:text-emerald-300 border border-emerald-200 dark:border-emerald-500/25 tabular-nums">
               <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 shadow-[0_0_6px_rgba(16,185,129,0.75)]" />
-              {lastSavedAt ? `ออนไลน์ · บันทึกแล้ว ${lastSavedAt}` : 'ออนไลน์ · บันทึกอัตโนมัติ'}
+              {lastSavedAt ? `Online · Saved ${lastSavedAt}` : 'Online · Auto-saved'}
             </span>
           ) : (
             <span className="inline-flex items-center gap-1 text-[11px] font-medium px-2.5 py-1 rounded-full bg-amber-50 dark:bg-amber-950/60 text-amber-900 dark:text-amber-200 border border-amber-300 dark:border-amber-700">
               <WifiOff className="w-3 h-3 shrink-0" />
-              <span className="hidden sm:inline">ออฟไลน์ · บันทึกในเครื่องแล้ว</span>
+              <span className="hidden sm:inline">Offline · Saved locally</span>
             </span>
           )}
           <button
             type="button"
             onClick={onSwitchToCryptic}
-            aria-label="สลับไป Cryptic Mode (Command Page)"
-            title="สลับไป Cryptic Mode (⌘/Ctrl+K)"
+            aria-label="Switch to Cryptic Mode (Command Page)"
+            title="Switch to Cryptic Mode (⌘/Ctrl+K)"
             className="h-8 px-2 rounded-lg border border-zinc-200 dark:border-[#262626] bg-zinc-100 dark:bg-[#111111] hover:bg-zinc-200 dark:hover:bg-[#1a1a1a] text-zinc-700 dark:text-[#ededed] inline-flex items-center gap-1.5 text-[11px] font-mono font-semibold transition whitespace-nowrap"
           >
             <Terminal className="w-3.5 h-3.5" />
@@ -107,8 +107,8 @@ export function Header({
           <button
             type="button"
             onClick={onOpenShortcuts}
-            aria-label="ดูคีย์ลัดทั้งหมด"
-            title="คีย์ลัด (?)"
+            aria-label="View keyboard shortcuts"
+            title="Shortcuts (?)"
             className="w-8 h-8 rounded-lg border border-zinc-200 dark:border-[#262626] bg-white dark:bg-[#111111] hover:bg-zinc-100 dark:hover:bg-[#1a1a1a] text-zinc-700 dark:text-[#ededed] inline-flex items-center justify-center transition"
           >
             <Keyboard className="w-4 h-4" />
@@ -120,7 +120,7 @@ export function Header({
             className="h-8 px-2.5 rounded-lg bg-emerald-600 hover:bg-emerald-700 dark:bg-emerald-500 dark:hover:bg-emerald-400 disabled:opacity-45 disabled:cursor-not-allowed text-white dark:text-black font-semibold text-xs sm:text-sm font-medium transition flex items-center gap-1.5 shadow-sm whitespace-nowrap"
           >
             <Download className="w-4 h-4" />
-            <span className="hidden sm:inline">ส่งออก ZIP</span>
+            <span className="hidden sm:inline">Export ZIP</span>
           </button>
         </div>
       </div>

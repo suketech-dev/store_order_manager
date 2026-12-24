@@ -82,7 +82,7 @@ export function MatrixCardGrid({
                   </div>
                 </div>
                 <div className="text-right shrink-0">
-                  <div className="text-[10px] text-zinc-400">Weekly Total</div>
+                  <div className="text-[11px] text-zinc-400">Weekly Total</div>
                   <div
                     className={`text-sm font-bold tabular-nums ${
                       total > 0 ? 'text-emerald-700 dark:text-emerald-400' : 'text-zinc-400'

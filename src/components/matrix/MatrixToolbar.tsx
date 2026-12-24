@@ -161,7 +161,7 @@ export function MatrixToolbar({
             <span title={`File: ${activeTemplate.file}`} className="hidden lg:inline text-[#666666] font-mono tabular-nums">
               {activeTemplate.days.length}d · {orderedSkus}/{activeTemplate.items.length} · {totalUnits.toLocaleString()}u
             </span>
-            <span className="inline-flex items-center gap-1 text-[10px] font-mono text-[#888888]">
+            <span className="inline-flex items-center gap-1 text-[11px] font-mono text-[#888888]">
               <Lock className="w-2.5 h-2.5 text-amber-400" /> QTY ONLY
             </span>
             <div className="inline-flex items-center gap-0.5">
@@ -210,7 +210,7 @@ export function MatrixToolbar({
               placeholder="Search SKU or name..."
               className="w-full h-8 pl-8 pr-7 text-xs rounded-md bg-[#0a0a0a] border border-[#242424] text-white placeholder-[#525252] focus:outline-none focus:border-[#525252] transition-colors"
             />
-            <span className="hidden sm:inline-block absolute right-2 top-1/2 -translate-y-1/2 text-[10px] font-mono text-[#525252] pointer-events-none">
+            <span className="hidden sm:inline-block absolute right-2 top-1/2 -translate-y-1/2 text-[11px] font-mono text-[#525252] pointer-events-none">
               /
             </span>
           </div>

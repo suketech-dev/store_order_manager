@@ -792,7 +792,7 @@ export function CommandDialog({
                 <Download className="w-3.5 h-3.5 shrink-0" />
                 [EXPORT] Open Pre-Flight check & download D365FO ZIP
               </span>
-              <span className="text-[10px] px-1.5 py-0.5 bg-white text-black font-semibold rounded-md">ENTER</span>
+              <span className="text-[11px] px-1.5 py-0.5 bg-white text-black font-semibold rounded-md">ENTER</span>
             </div>
           )}
 
@@ -802,7 +802,7 @@ export function CommandDialog({
                 <HelpCircle className="w-3.5 h-3.5 shrink-0" />
                 [REF] Toggle command reference popup
               </span>
-              <span className="text-[10px] px-1.5 py-0.5 bg-white text-black font-semibold rounded-md">ENTER</span>
+              <span className="text-[11px] px-1.5 py-0.5 bg-white text-black font-semibold rounded-md">ENTER</span>
             </div>
           )}
 
@@ -811,7 +811,7 @@ export function CommandDialog({
               <span className="inline-flex items-center gap-2 font-bold">
                 <Undo2 className="w-3.5 h-3.5 shrink-0" /> [UNDO] Undo last change (or press {modKeyLabel()}Z)
               </span>
-              <span className="text-[10px] px-1.5 py-0.5 bg-white text-black font-semibold rounded-md">ENTER</span>
+              <span className="text-[11px] px-1.5 py-0.5 bg-white text-black font-semibold rounded-md">ENTER</span>
             </div>
           )}
 
@@ -820,7 +820,7 @@ export function CommandDialog({
               <span className="inline-flex items-center gap-2 font-bold">
                 <Redo2 className="w-3.5 h-3.5 shrink-0" /> [REDO] Redo last change (or press ⇧{modKeyLabel()}Z)
               </span>
-              <span className="text-[10px] px-1.5 py-0.5 bg-white text-black font-semibold rounded-md">ENTER</span>
+              <span className="text-[11px] px-1.5 py-0.5 bg-white text-black font-semibold rounded-md">ENTER</span>
             </div>
           )}
 
@@ -829,7 +829,7 @@ export function CommandDialog({
               <span className="inline-flex items-center gap-2 font-bold">
                 <Wand2 className="w-3.5 h-3.5 shrink-0" /> [ROUND] Round up all invalid multiples in {template?.id}
               </span>
-              <span className="text-[10px] px-1.5 py-0.5 bg-white text-black font-semibold rounded-md">ENTER</span>
+              <span className="text-[11px] px-1.5 py-0.5 bg-white text-black font-semibold rounded-md">ENTER</span>
             </div>
           )}
 
@@ -839,7 +839,7 @@ export function CommandDialog({
                 <Navigation className="w-3.5 h-3.5 shrink-0" />
                 [LIVE JUMP] Jump to L{parsed.lineNo} · {parsed.item.c} — {parsed.item.d}
               </span>
-              <span className="text-[10px] px-1.5 py-0.5 border border-[#333333] bg-[#111111] text-zinc-200 font-semibold rounded-md">
+              <span className="text-[11px] px-1.5 py-0.5 border border-[#333333] bg-[#111111] text-zinc-200 font-semibold rounded-md">
                 LIVE · ESC clear
               </span>
             </div>
@@ -851,7 +851,7 @@ export function CommandDialog({
                 <Navigation className="w-3.5 h-3.5 shrink-0" />
                 {parsed.direction === 'next' ? '[PAGE] Next page' : '[PAGE] Previous page'}
               </span>
-              <span className="text-[10px] px-1.5 py-0.5 bg-white text-black font-semibold rounded-md">ENTER</span>
+              <span className="text-[11px] px-1.5 py-0.5 bg-white text-black font-semibold rounded-md">ENTER</span>
             </div>
           )}
 
@@ -865,7 +865,7 @@ export function CommandDialog({
                     ? '[TPL] Previous template'
                     : `[TPL] Switch to ${parsed.templateId}`}
               </span>
-              <span className="text-[10px] px-1.5 py-0.5 bg-white text-black font-semibold rounded-md">ENTER</span>
+              <span className="text-[11px] px-1.5 py-0.5 bg-white text-black font-semibold rounded-md">ENTER</span>
             </div>
           )}
 
@@ -874,7 +874,7 @@ export function CommandDialog({
               <span className="inline-flex items-center gap-2 font-bold">
                 <Filter className="w-3.5 h-3.5 shrink-0" /> [LIVE FILTER] {parsed.label}
               </span>
-              <span className="text-[10px] px-1.5 py-0.5 border border-[#333333] bg-[#111111] text-zinc-200 font-semibold rounded-md">
+              <span className="text-[11px] px-1.5 py-0.5 border border-[#333333] bg-[#111111] text-zinc-200 font-semibold rounded-md">
                 LIVE · ENTER keep · ESC clear
               </span>
             </div>
@@ -884,7 +884,7 @@ export function CommandDialog({
             <div className="space-y-1.5 py-0.5">
               <div className="text-zinc-200 font-bold flex items-center justify-between gap-2">
                 <span>[MATCH {suggestions.length}] ↑/↓ select · TAB fill #Line</span>
-                <span className="text-[10px] px-1.5 py-0.5 bg-white text-black font-semibold rounded-md">TAB</span>
+                <span className="text-[11px] px-1.5 py-0.5 bg-white text-black font-semibold rounded-md">TAB</span>
               </div>
               <div className="max-h-32 overflow-y-auto grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-1 scrollbar-thin">
                 {suggestions.map((m, idx) => (
@@ -904,7 +904,7 @@ export function CommandDialog({
                       <span className="mr-1.5">{m.c}</span>
                       <span>{m.d}</span>
                     </div>
-                    <span className="text-[10px] shrink-0 tabular-nums">M:{m.m}</span>
+                    <span className="text-[11px] shrink-0 tabular-nums">M:{m.m}</span>
                   </div>
                 ))}
               </div>
@@ -914,7 +914,7 @@ export function CommandDialog({
           {parsed.kind === 'error' && suggestions.length === 0 && (
             <div className="flex items-center gap-2 text-zinc-200">
               <XCircle className="w-3.5 h-3.5 text-white shrink-0" />
-              <span className="font-bold px-1 bg-zinc-200 text-black text-[10px] shrink-0">
+              <span className="font-bold px-1 bg-zinc-200 text-black text-[11px] shrink-0">
                 ERR:{ERROR_PART_LABELS[parsed.part]}
               </span>
               <span className="truncate">{parsed.message}</span>
@@ -945,7 +945,7 @@ export function CommandDialog({
                       <span className="mr-1.5">{m.c}</span>
                       <span>{m.d}</span>
                     </div>
-                    <span className="text-[10px] shrink-0 tabular-nums">M:{m.m}</span>
+                    <span className="text-[11px] shrink-0 tabular-nums">M:{m.m}</span>
                   </div>
                 ))}
               </div>
@@ -957,7 +957,7 @@ export function CommandDialog({
               <div className="flex flex-wrap items-center gap-x-2.5 gap-y-1 min-w-0">
                 <span className="inline-flex items-center gap-1.5 font-bold text-white">
                   <CheckCircle2 className="w-3.5 h-3.5 shrink-0" />
-                  <span className="text-[10px] px-1 py-0 bg-white text-black">L{parsed.item.l}</span>
+                  <span className="text-[11px] px-1 py-0 bg-white text-black">L{parsed.item.l}</span>
                   {parsed.item.c}
                 </span>
                 <span className="text-zinc-200 truncate max-w-[260px] sm:max-w-[360px]">{parsed.item.d}</span>
@@ -968,14 +968,14 @@ export function CommandDialog({
                   {parsed.dayIndices.map((dIdx) => (
                     <span
                       key={dIdx}
-                      className="px-1 py-0 border border-zinc-500 text-[10px] tabular-nums text-zinc-100"
+                      className="px-1 py-0 border border-zinc-500 text-[11px] tabular-nums text-zinc-100"
                     >
                       #{dIdx + 1}
                     </span>
                   ))}
                 </div>
                 {parsed.multipleWarning && (
-                  <span className="inline-flex items-center gap-1 text-white font-bold border border-dashed border-white px-1.5 py-0 text-[10px]">
+                  <span className="inline-flex items-center gap-1 text-white font-bold border border-dashed border-white px-1.5 py-0 text-[11px]">
                     [!] {parsed.multipleWarning}
                   </span>
                 )}
@@ -1002,12 +1002,12 @@ export function CommandDialog({
                   </span>
                 ))}
                 {parsed.multipleWarning && (
-                  <span className="text-white font-bold border border-dashed border-white px-1 text-[10px]">
+                  <span className="text-white font-bold border border-dashed border-white px-1 text-[11px]">
                     [!] MULT WARN
                   </span>
                 )}
               </div>
-              <span className="text-[10px] px-1.5 py-0.5 bg-white text-black font-semibold rounded-md shrink-0">
+              <span className="text-[11px] px-1.5 py-0.5 bg-white text-black font-semibold rounded-md shrink-0">
                 ENTER COMMIT
               </span>
             </div>
@@ -1043,7 +1043,7 @@ export function CommandDialog({
           className="flex-1 bg-transparent text-[13px] font-mono text-white uppercase placeholder:uppercase placeholder:text-[#737373] focus:outline-none min-w-0 caret-white"
         />
         {mouseBlockedNotice ? (
-          <span className="text-[10px] font-bold px-2 py-0.5 bg-white text-black shrink-0 uppercase tracking-wider">
+          <span className="text-[11px] font-bold px-2 py-0.5 bg-white text-black shrink-0 uppercase tracking-wider">
             KEYBOARD ONLY · SESSION LOCKED
           </span>
         ) : lastExecuted && parsed.kind === 'empty' ? (
@@ -1055,17 +1055,17 @@ export function CommandDialog({
             Tab switch · ↑↓ scroll · {modKeyLabel()}Z Undo · x Export
           </span>
         )}
-        <span className="hidden sm:inline text-[10px] text-[#737373] shrink-0">
+        <span className="hidden sm:inline text-[11px] text-[#737373] shrink-0">
           ? REF
         </span>
         <span className="hidden sm:inline text-[#2e2e2e] shrink-0">·</span>
-        <span className="hidden sm:inline text-[10px] text-[#737373] shrink-0">
+        <span className="hidden sm:inline text-[11px] text-[#737373] shrink-0">
           SESSION LOCKED
         </span>
       </div>
 
       {/* Block 6: Fixed Bottom Status Bar — borderless fixed-width terminal slots */}
-      <div className="px-3.5 h-[26px] border-t border-[#1c1c1c] bg-[#000000] flex items-center justify-between gap-3 text-[10.5px] font-mono text-[#737373] select-none">
+      <div className="px-3.5 h-[26px] border-t border-[#1c1c1c] bg-[#000000] flex items-center justify-between gap-3 text-[11px] font-mono text-[#737373] select-none">
         <div className="flex items-center gap-3 min-w-0">
           <span className="text-[#ededed] font-bold shrink-0">
             Main Page

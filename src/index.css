@@ -5,7 +5,7 @@
 @layer base {
   html,
   body {
-    font-family: 'IBM Plex Sans Thai', 'IBM Plex Sans', system-ui, -apple-system, sans-serif;
+    font-family: 'Google Sans', 'IBM Plex Sans Thai', system-ui, -apple-system, sans-serif;
     background-color: #000000;
     color: #ededed;
     color-scheme: dark;
@@ -294,9 +294,8 @@ kbd,
   font-family: 'IBM Plex Mono', 'IBM Plex Sans Thai', ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
 }
 
-.font-sans,
-.amadeus-terminal .font-sans {
-  font-family: 'IBM Plex Sans Thai', system-ui, -apple-system, BlinkMacSystemFont, sans-serif;
+.font-sans {
+  font-family: 'Google Sans', 'IBM Plex Sans Thai', system-ui, -apple-system, BlinkMacSystemFont, sans-serif;
 }
 
 .amadeus-terminal .font-mono,

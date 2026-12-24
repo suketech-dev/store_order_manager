@@ -43,7 +43,7 @@ export function OrderTerminalBar({
           />
           <div className="flex items-center gap-2 min-w-0 text-xs">
             <span className="font-bold text-white tracking-tight font-sans">OrderDesk</span>
-            <span className="text-[10px] font-mono text-emerald-400">v{__APP_VERSION__}</span>
+            <span className="text-[11px] font-mono text-emerald-400">v{__APP_VERSION__}</span>
             <span className="text-[#27272a]">|</span>
             <span className="shrink-0 text-[11px] text-[#a1a1a1] truncate max-w-[260px]" title={storeCfg}>
               {storeCfg}
@@ -59,7 +59,7 @@ export function OrderTerminalBar({
           </div>
 
           {(search.trim() || onlyOrdered || onlyInvalid || groupFilter) && (
-            <div className="flex items-center gap-1.5 pl-2.5 border-l border-[#262626] text-[10px] shrink-0">
+            <div className="flex items-center gap-1.5 pl-2.5 border-l border-[#262626] text-[11px] shrink-0">
               {search.trim() && (
                 <span className="px-1.5 py-0.5 bg-white text-black font-bold rounded-none">/{search.trim()}</span>
               )}
@@ -81,7 +81,7 @@ export function OrderTerminalBar({
         </div>
 
         {/* Unified Right Status Strip */}
-        <div className="flex items-center gap-2.5 shrink-0 text-[10.5px]">
+        <div className="flex items-center gap-2.5 shrink-0 text-[11px]">
           <span className="hidden xl:inline-block text-[#737373] truncate max-w-[180px]" title={activeTemplate.file}>
             {activeTemplate.file}
           </span>
@@ -108,20 +108,20 @@ export function OrderTerminalBar({
             return (
               <span
                 key={t.id}
-                className={`w-[104px] px-2.5 border-r border-[#222222] text-[10.5px] inline-flex items-center justify-between gap-1 shrink-0 rounded-none ${
+                className={`w-[104px] px-2.5 border-r border-[#222222] text-[11px] inline-flex items-center justify-between gap-1 shrink-0 rounded-none ${
                   active
                     ? 'bg-white text-black font-bold'
                     : 'bg-[#050505] text-[#8a8a8a]'
                 }`}
               >
                 <span className="inline-flex items-center gap-1 min-w-0">
-                  <span className={`text-[9.5px] tabular-nums ${active ? 'text-black/60' : 'text-[#525252]'}`}>
+                  <span className={`text-[11px] tabular-nums ${active ? 'text-black/60' : 'text-[#525252]'}`}>
                     F{idx + 1}
                   </span>
                   <span className="truncate">{t.id}</span>
                 </span>
                 <span
-                  className={`text-[9.5px] tabular-nums text-right ${
+                  className={`text-[11px] tabular-nums text-right ${
                     units > 0
                       ? active ? 'text-black/85 font-bold' : 'text-[#d4d4d4]'
                       : 'text-transparent'
@@ -134,7 +134,7 @@ export function OrderTerminalBar({
           })}
         </div>
 
-        <div className="flex items-stretch shrink-0 text-[10.5px] border-l border-[#222222]">
+        <div className="flex items-stretch shrink-0 text-[11px] border-l border-[#222222]">
           <span className="px-3 inline-flex items-center bg-[#141414] text-white font-bold border-r border-[#222222]">
             1. ORDER
           </span>

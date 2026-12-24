@@ -441,7 +441,7 @@ export function MatrixView({
         <div data-order-table-scroll="true" className="flex-1 min-h-0 overflow-auto scrollbar-thin">
           <table className={`order-matrix-table w-full text-sm ${isFocusMode ? "terminal-grid-table table-auto" : "min-w-[960px]"}`}>
             <thead className="sticky top-0 z-[25] bg-[#0a0a0a]">
-              <tr className={`${isFocusMode ? "text-[10px] bg-[#050505] text-[#737373]" : "text-[11px] bg-[#050505] text-[#8a8a8a]"}`}>
+              <tr className={`${isFocusMode ? "text-[11px] bg-[#050505] text-[#737373]" : "text-[11px] bg-[#050505] text-[#8a8a8a]"}`}>
                 <th className={`sticky-col-1 px-1 py-1 text-center bg-[#050505] ${isFocusMode ? "w-[40px]" : "w-[44px]"}`}>#</th>
                 <th className={`sticky-col-2 px-2 py-1 text-left font-normal bg-[#050505] ${isFocusMode ? "min-w-[175px]" : "min-w-[200px]"}`}>SO Number</th>
                 {effShowGroup && <th className="px-2 py-1 bg-[#050505]" />}
@@ -457,14 +457,14 @@ export function MatrixView({
                     {isFocusMode ? (
                       <span
                         title="SO Number is locked"
-                        className="block truncate text-[9.5px] font-mono font-normal text-[#8a8a8a] tracking-tight tabular-nums"
+                        className="block truncate text-[11px] font-mono font-normal text-[#8a8a8a] tracking-tight tabular-nums"
                       >
                         {d.so || '—'}
                       </span>
                     ) : (
                       <span
                         title="SO Number is locked"
-                        className="inline-block w-[78px] truncate text-center text-[10px] font-mono text-[#737373] px-1 py-0.5 select-all cursor-default"
+                        className="inline-block w-[78px] truncate text-center text-[11px] font-mono text-[#737373] px-1 py-0.5 select-all cursor-default"
                       >
                         {d.so || '—'}
                       </span>
@@ -475,7 +475,7 @@ export function MatrixView({
                 <th className="sticky-col-right px-2 py-1 bg-[#050505]" />
               </tr>
               <tr className="text-[11px] font-semibold bg-[#0a0a0a] text-[#ededed]">
-                <th className={`sticky-col-1 px-1 py-1.5 text-center bg-[#0a0a0a] ${isFocusMode ? "w-[40px] text-[#a1a1a1] font-mono text-[10px]" : "w-[44px]"}`}>Line</th>
+                <th className={`sticky-col-1 px-1 py-1.5 text-center bg-[#0a0a0a] ${isFocusMode ? "w-[40px] text-[#a1a1a1] font-mono text-[11px]" : "w-[44px]"}`}>Line</th>
                 <th className={`sticky-col-2 px-2 py-1.5 text-left bg-[#0a0a0a] ${isFocusMode ? "min-w-[175px]" : "min-w-[200px]"}`}>SKU / Description</th>
                 {effShowGroup && <th className="px-2 py-2 text-left bg-[#0a0a0a]">Group</th>}
                 {effShowNote && <th className={`px-2 bg-[#0a0a0a] ${isFocusMode ? 'py-1.5 px-2.5 min-w-[140px]' : 'py-2 min-w-[140px]'} text-left`}>Promo / Note</th>}
@@ -497,7 +497,7 @@ export function MatrixView({
                     >
                       {isFocusMode ? (
                         <div className="flex flex-col items-center leading-tight">
-                          <span className="inline-flex items-center gap-1 font-mono text-[10px]">
+                          <span className="inline-flex items-center gap-1 font-mono text-[11px]">
                             <span className={`font-bold ${isCmdCol ? 'text-black' : 'text-white'}`}>#{idx + 1}</span>
                             {weekday && <span className={`font-normal ${isCmdCol ? 'text-black/75' : 'text-[#a1a1a1]'}`}>{weekday}</span>}
                           </span>
@@ -509,7 +509,7 @@ export function MatrixView({
                         <div className="inline-flex flex-col items-center justify-center gap-0.5">
                           <span className="inline-flex items-center gap-1 tabular-nums font-mono text-[11px]">
                             {weekday && (
-                              <span className={`text-[10px] font-semibold ${isActiveCol ? 'text-white' : 'text-[#666666]'}`}>
+                              <span className={`text-[11px] font-semibold ${isActiveCol ? 'text-white' : 'text-[#666666]'}`}>
                                 {weekday}
                               </span>
                             )}
@@ -522,12 +522,12 @@ export function MatrixView({
                               type="button"
                               onClick={() => onCopyPrevDay(headerTpl.id, idx)}
                               title="Copy from previous day"
-                              className="text-[10px] text-[#6b6b73] hover:text-white inline-flex items-center gap-0.5 font-normal transition"
+                              className="text-[11px] text-[#6b6b73] hover:text-white inline-flex items-center gap-0.5 font-normal transition"
                             >
                               <Copy className="w-2.5 h-2.5" /> Copy
                             </button>
                           ) : (
-                            <span className="text-[10px] font-mono text-[#4a4a52] select-none">
+                            <span className="text-[11px] font-mono text-[#4a4a52] select-none">
                               {!isGlobal ? 'Day 1' : ' '}
                             </span>
                           )}
@@ -592,7 +592,7 @@ export function MatrixView({
                         <>
                           <div className="flex items-center gap-1.5">
                             {isGlobal && (
-                              <span className="text-[10px] font-semibold px-1.5 py-0.5 rounded bg-zinc-200 dark:bg-[#262626] text-zinc-900 dark:text-white">
+                              <span className="text-[11px] font-semibold px-1.5 py-0.5 rounded bg-zinc-200 dark:bg-[#262626] text-zinc-900 dark:text-white">
                                 {tpl.id}
                               </span>
                             )}
@@ -621,7 +621,7 @@ export function MatrixView({
                           </div>
                         ) : (
                           <>
-                            {it.p && <div className="text-[10px] text-amber-700 dark:text-amber-400 font-medium truncate max-w-[160px]" title={it.p}>{it.p}</div>}
+                            {it.p && <div className="text-[11px] text-amber-700 dark:text-amber-400 font-medium truncate max-w-[160px]" title={it.p}>{it.p}</div>}
                             <div className="text-[11px] text-zinc-500 dark:text-[#a1a1a1] truncate max-w-[160px]" title={it.n || ''}>
                               {it.n || (it.p ? '' : '—')}
                             </div>

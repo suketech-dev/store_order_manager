@@ -35,7 +35,7 @@ export function Header({
         <div className="flex items-center gap-3 shrink-0 text-[11px] font-mono whitespace-nowrap">
           <span className="text-[#525252]">v{__APP_VERSION__}</span>
           <span className="text-[#262626]">|</span>
-          <span className="px-1.5 py-0.5 rounded bg-[#141414] border border-[#262626] text-[#ededed] text-[10px] font-medium tracking-wide">
+          <span className="px-1.5 py-0.5 rounded bg-[#141414] border border-[#262626] text-[#ededed] text-[11px] font-medium tracking-wide">
             GUI
           </span>
           <span className="text-[#262626]">|</span>

@@ -49,14 +49,14 @@ export function ConfirmModal({
       <div
         role="dialog"
         aria-modal="true"
-        className="cmd-mouse-lock fixed inset-0 z-50 flex items-center justify-center bg-black/85 p-4 font-mono"
+        className="amadeus-terminal cmd-mouse-lock fixed inset-0 z-50 flex items-center justify-center bg-black/85 p-4 font-mono"
         onMouseDown={(e) => { e.preventDefault(); e.stopPropagation(); }}
         onClick={(e) => { e.preventDefault(); e.stopPropagation(); }}
       >
         <div className="bg-[#000000] border border-[#ededed] rounded-none w-full max-w-md overflow-hidden">
           <div className="px-4 py-2.5 border-b border-[#262626] bg-[#0a0a0a] flex items-center justify-between">
             <h3 className="text-xs font-bold uppercase tracking-wider text-white">{title}</h3>
-            <span className="text-[10px] text-[#737373]">KB-ONLY</span>
+            <span className="text-[11px] text-[#737373]">KB-ONLY</span>
           </div>
           <div className="p-4 text-xs text-[#d4d4d4] leading-relaxed">{message}</div>
           <div className="px-4 py-2.5 bg-[#0a0a0a] border-t border-[#262626] flex items-center justify-between gap-2 text-xs">
@@ -555,14 +555,14 @@ export function ExportSummaryModal({
       <div
         role="dialog"
         aria-modal="true"
-        className="cmd-mouse-lock fixed inset-0 z-50 flex items-center justify-center bg-black/90 p-4 font-mono"
+        className="amadeus-terminal cmd-mouse-lock fixed inset-0 z-50 flex items-center justify-center bg-black/90 p-4 font-mono"
         onMouseDown={(e) => { e.preventDefault(); e.stopPropagation(); }}
         onClick={(e) => { e.preventDefault(); e.stopPropagation(); }}
       >
         <div className="bg-[#000000] border border-[#ededed] rounded-none w-full max-w-2xl max-h-[88vh] flex flex-col overflow-hidden">
           <div className="px-4 py-2.5 bg-[#0a0a0a] border-b border-[#262626] flex items-center justify-between gap-2">
             <span className="text-xs font-bold uppercase tracking-wider text-white truncate">{title}</span>
-            <span className={`px-2 py-0.5 border text-[10px] font-bold uppercase rounded-none ${
+            <span className={`px-2 py-0.5 border text-[11px] font-bold uppercase rounded-none ${
               report.overallStatus === 'pass'
                 ? 'border-emerald-500 text-emerald-300 bg-emerald-500/10'
                 : report.overallStatus === 'warn'
@@ -575,15 +575,15 @@ export function ExportSummaryModal({
 
           <div className="grid grid-cols-3 divide-x divide-[#262626] border-b border-[#262626] text-center bg-[#050505]">
             <div className="py-2.5">
-              <div className="text-[10px] text-[#737373] uppercase">Templates</div>
+              <div className="text-[11px] text-[#737373] uppercase">Templates</div>
               <div className="text-base font-bold text-white tabular-nums">{report.templateCount}</div>
             </div>
             <div className="py-2.5">
-              <div className="text-[10px] text-[#737373] uppercase">Ordered SKUs</div>
+              <div className="text-[11px] text-[#737373] uppercase">Ordered SKUs</div>
               <div className="text-base font-bold text-white tabular-nums">{report.orderedSkus}</div>
             </div>
             <div className="py-2.5">
-              <div className="text-[10px] text-emerald-400 uppercase">Total Units</div>
+              <div className="text-[11px] text-emerald-400 uppercase">Total Units</div>
               <div className="text-base font-bold text-emerald-300 tabular-nums">{report.totalUnits.toLocaleString()}</div>
             </div>
           </div>
@@ -595,7 +595,7 @@ export function ExportSummaryModal({
                   <div className="text-white font-semibold">{chk.label}</div>
                   <div className="text-[11px] text-[#8a8a8a]">{chk.detail}</div>
                 </div>
-                <span className={`shrink-0 text-[10px] font-bold uppercase px-1.5 py-0.5 border rounded-none ${
+                <span className={`shrink-0 text-[11px] font-bold uppercase px-1.5 py-0.5 border rounded-none ${
                   chk.status === 'pass'
                     ? 'border-emerald-500/50 text-emerald-400'
                     : chk.status === 'warn'

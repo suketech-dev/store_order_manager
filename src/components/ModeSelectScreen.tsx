@@ -73,7 +73,7 @@ export function ModeSelectScreen({
               <div className="w-9 h-9 rounded-lg bg-emerald-500/10 text-emerald-400 flex items-center justify-center">
                 <MousePointerClick className="w-5 h-5" />
               </div>
-              <span className="text-[10px] font-mono px-2 py-0.5 bg-[#141418] text-[#a1a1a1]">1 · GUI</span>
+              <span className="text-[11px] font-mono px-2 py-0.5 bg-[#141418] text-[#a1a1a1]">1 · GUI</span>
             </div>
             <div>
               <h2 className="text-base font-bold text-white group-hover:text-emerald-300 transition">Graphic Mode</h2>
@@ -90,7 +90,7 @@ export function ModeSelectScreen({
               <div className="w-9 h-9 rounded-none bg-white/10 text-white flex items-center justify-center">
                 <Terminal className="w-5 h-5" />
               </div>
-              <span className="text-[10px] font-mono px-2 py-0.5 bg-[#141418] text-[#d4d4d4]">2 · CMD</span>
+              <span className="text-[11px] font-mono px-2 py-0.5 bg-[#141418] text-[#d4d4d4]">2 · CMD</span>
             </div>
             <div>
               <h2 className="text-base font-bold text-white font-mono">Cryptic Mode</h2>

@@ -68,7 +68,7 @@ export function ExportView({
             <div className="w-9 h-9 rounded-md bg-white text-black flex items-center justify-center shrink-0">
               <FileSpreadsheet className="w-4 h-4" />
             </div>
-            <span className="inline-flex items-center gap-1 text-[10px] font-mono text-[#888888] group-hover:text-white transition-colors">
+            <span className="inline-flex items-center gap-1 text-[11px] font-mono text-[#888888] group-hover:text-white transition-colors">
               .XLSX <ArrowUpRight className="w-3.5 h-3.5" />
             </span>
           </div>
@@ -90,7 +90,7 @@ export function ExportView({
             <div className="w-9 h-9 rounded-md bg-[#171717] border border-[#2a2a2a] text-white flex items-center justify-center shrink-0">
               <Archive className="w-4 h-4" />
             </div>
-            <span className="inline-flex items-center gap-1 text-[10px] font-mono text-[#888888] group-hover:text-white transition-colors">
+            <span className="inline-flex items-center gap-1 text-[11px] font-mono text-[#888888] group-hover:text-white transition-colors">
               .ZIP <ArrowUpRight className="w-3.5 h-3.5" />
             </span>
           </div>
@@ -109,12 +109,12 @@ export function ExportView({
           <table className="w-full text-xs">
             <thead className="text-[#666666] uppercase border-b border-[#1f1f1f] bg-[#050505]">
               <tr>
-                <th className="px-4 py-2.5 text-left font-medium tracking-wider text-[10px]">ID</th>
-                <th className="px-4 py-2.5 text-left font-medium tracking-wider text-[10px]">Filename</th>
-                <th className="px-3 py-2.5 text-center font-medium tracking-wider text-[10px]">Days</th>
-                <th className="px-3 py-2.5 text-right font-medium tracking-wider text-[10px]">Ordered</th>
-                <th className="px-3 py-2.5 text-right font-medium tracking-wider text-[10px]">Units</th>
-                <th className="px-4 py-2.5 text-center font-medium tracking-wider text-[10px]">XML</th>
+                <th className="px-4 py-2.5 text-left font-medium tracking-wider text-[11px]">ID</th>
+                <th className="px-4 py-2.5 text-left font-medium tracking-wider text-[11px]">Filename</th>
+                <th className="px-3 py-2.5 text-center font-medium tracking-wider text-[11px]">Days</th>
+                <th className="px-3 py-2.5 text-right font-medium tracking-wider text-[11px]">Ordered</th>
+                <th className="px-3 py-2.5 text-right font-medium tracking-wider text-[11px]">Units</th>
+                <th className="px-4 py-2.5 text-center font-medium tracking-wider text-[11px]">XML</th>
               </tr>
             </thead>
             <tbody className="divide-y divide-[#1a1a1a]">

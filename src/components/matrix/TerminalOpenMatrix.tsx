@@ -113,7 +113,7 @@ export function TerminalOpenMatrix({
                     {idx + 1}
                     {weekday ? ` ${weekday}` : ''}
                   </span>
-                  <span className={`tabular-nums text-[10.5px] ${isCmdCol ? 'text-black/75' : 'text-[#5c5c5c]'}`}>
+                  <span className={`tabular-nums text-[11px] ${isCmdCol ? 'text-black/75' : 'text-[#5c5c5c]'}`}>
                     {d.date ? d.date.slice(0, 5) : `D${idx + 1}`}
                   </span>
                 </div>
@@ -189,7 +189,7 @@ export function TerminalOpenMatrix({
                   </div>
 
                   {/* 4. Groups (2-char uppercase, clean borderless text) */}
-                  <div className="text-center text-[11.5px] font-bold tracking-wider">
+                  <div className="text-center text-[12px] font-bold tracking-wider">
                     {grp ? (
                       <span title={it.g} className={isTargetRow ? 'text-sky-200' : 'text-sky-300/75'}>
                         <HighlightText text={grp} query={cmdPreviewQuery} />
@@ -202,7 +202,7 @@ export function TerminalOpenMatrix({
                   {/* 5. Promo / Note */}
                   <div
                     title={noteInfo.full}
-                    className={`text-[11.5px] font-sans truncate ${
+                    className={`text-[12px] font-sans truncate ${
                       it.p ? 'text-[#bdbdbd] font-medium' : 'text-[#6e6e6e]'
                     }`}
                   >

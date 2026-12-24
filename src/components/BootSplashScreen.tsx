@@ -161,7 +161,7 @@ export function BootSplashScreen({ dbReady, onComplete }: BootSplashScreenProps)
           )}
         </div>
 
-        <div className="flex items-center justify-center gap-1.5 text-[10px] font-mono text-[#525252] whitespace-nowrap">
+        <div className="flex items-center justify-center gap-1.5 text-[11px] font-mono text-[#525252] whitespace-nowrap">
           <span className="text-emerald-400">1. Update</span>
           <span>›</span>
           <span>2. Import</span>

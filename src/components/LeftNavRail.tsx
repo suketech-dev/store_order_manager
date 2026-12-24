@@ -35,7 +35,7 @@ export function LeftNavRail({ activeTab, onChangeTab }: LeftNavRailProps) {
               <span className="absolute -left-1.5 top-1.5 bottom-1.5 w-[2px] bg-white" />
             )}
             <Icon className="w-4 h-4" strokeWidth={active ? 2 : 1.6} />
-            <span className="text-[10px] font-medium leading-none tracking-tight">
+            <span className="text-[11px] font-medium leading-none tracking-tight">
               {label}
             </span>
           </button>

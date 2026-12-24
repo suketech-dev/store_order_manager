@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { CheckCircle2, Loader2, PackageCheck, RefreshCw, Sparkles, WifiOff } from 'lucide-react';
+import { CheckCircle2, Loader2, RefreshCw, Sparkles, WifiOff } from 'lucide-react';
 
 interface BootSplashScreenProps {
   dbReady: boolean;
@@ -92,25 +92,28 @@ export function BootSplashScreen({ dbReady, onComplete }: BootSplashScreenProps)
 
   return (
     <div className="min-h-screen bg-[#000000] text-[#ededed] flex flex-col items-center justify-center p-6 select-none">
-      <div className="w-full max-w-md rounded-2xl border border-[#262626] bg-[#0a0a0a] p-7 text-center space-y-5">
-        <div className="w-14 h-14 mx-auto rounded-2xl bg-[#111111] border border-emerald-500/40 text-emerald-400 flex items-center justify-center">
-          <PackageCheck className="w-7 h-7" />
-        </div>
+      <div className="w-full max-w-md rounded-2xl border border-[#1f1f23] bg-[#0a0a0a] p-8 text-center space-y-5">
+        <img
+          src="/icon.svg"
+          alt="ExportSO"
+          className="w-14 h-14 mx-auto rounded-xl select-none"
+          draggable={false}
+        />
 
         <div className="space-y-1">
           <h1 className="text-lg font-bold tracking-tight text-white">
             Store Order Management
           </h1>
           <p className="text-xs font-mono text-[#737373]">
-            ExportSO · D365FO Locked · v{__APP_VERSION__}
+            ExportSO · D365FO:LOCK · v{__APP_VERSION__}
           </p>
         </div>
 
-        <div className="pt-2 border-t border-[#1c1c1c] text-xs font-mono space-y-2.5">
+        <div className="pt-4 border-t border-[#1c1c1f] text-xs font-mono space-y-2.5">
           {status === 'checking' && (
             <div className="flex items-center justify-center gap-2 text-[#a1a1a1]">
               <Loader2 className="w-4 h-4 animate-spin text-emerald-400" />
-              <span>Loading workspace and checking for updates...</span>
+              <span>Checking for updates...</span>
             </div>
           )}
 
@@ -124,7 +127,7 @@ export function BootSplashScreen({ dbReady, onComplete }: BootSplashScreenProps)
           {status === 'offline' && (
             <div className="flex items-center justify-center gap-2 text-amber-300">
               <WifiOff className="w-4 h-4" />
-              <span>Offline mode · Proceeding to Import</span>
+              <span>Offline mode</span>
             </div>
           )}
 
@@ -149,7 +152,7 @@ export function BootSplashScreen({ dbReady, onComplete }: BootSplashScreenProps)
                 <button
                   type="button"
                   onClick={onComplete}
-                  className="h-9 px-4 rounded-lg border border-[#333333] bg-[#111111] hover:bg-[#1a1a1a] text-[#ededed] font-sans font-medium text-xs transition"
+                  className="h-9 px-4 rounded-lg border border-[#2e2e33] bg-[#121215] hover:bg-[#1a1a1e] text-[#ededed] font-sans font-medium text-xs transition"
                 >
                   Skip
                 </button>
@@ -158,8 +161,16 @@ export function BootSplashScreen({ dbReady, onComplete }: BootSplashScreenProps)
           )}
         </div>
 
-        <div className="text-[10px] font-mono text-[#525252] tracking-wide">
-          1. CHECK UPDATE › 2. IMPORT › 3. SELECT MODE › 4. ORDER › 5. ZIP
+        <div className="flex items-center justify-center gap-1.5 text-[10px] font-mono text-[#525252] whitespace-nowrap">
+          <span className="text-emerald-400">1. Update</span>
+          <span>›</span>
+          <span>2. Import</span>
+          <span>›</span>
+          <span>3. Mode</span>
+          <span>›</span>
+          <span>4. Order</span>
+          <span>›</span>
+          <span>5. Export</span>
         </div>
       </div>
     </div>

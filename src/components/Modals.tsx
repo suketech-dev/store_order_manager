@@ -11,6 +11,7 @@ export function ConfirmModal({
   message,
   confirmLabel = 'Confirm',
   cancelLabel = 'Cancel',
+  terminalMode = false,
   onCancel,
   onConfirm,
 }: {
@@ -19,37 +20,81 @@ export function ConfirmModal({
   message: string;
   confirmLabel?: string;
   cancelLabel?: string;
+  terminalMode?: boolean;
   onCancel: () => void;
   onConfirm: () => void;
 }) {
+  useEffect(() => {
+    if (!open) return;
+    const onKey = (e: KeyboardEvent) => {
+      if (e.isComposing) return;
+      if (e.key === 'Escape' || (terminalMode && (e.key === 'n' || e.key === 'N'))) {
+        e.preventDefault();
+        e.stopPropagation();
+        onCancel();
+      } else if (e.key === 'Enter' || (terminalMode && (e.key === 'y' || e.key === 'Y'))) {
+        e.preventDefault();
+        e.stopPropagation();
+        onConfirm();
+      }
+    };
+    window.addEventListener('keydown', onKey, true);
+    return () => window.removeEventListener('keydown', onKey, true);
+  }, [open, terminalMode, onCancel, onConfirm]);
+
   if (!open) return null;
+
+  if (terminalMode) {
+    return (
+      <div
+        role="dialog"
+        aria-modal="true"
+        className="cmd-mouse-lock fixed inset-0 z-50 flex items-center justify-center bg-black/85 p-4 font-mono"
+        onMouseDown={(e) => { e.preventDefault(); e.stopPropagation(); }}
+        onClick={(e) => { e.preventDefault(); e.stopPropagation(); }}
+      >
+        <div className="bg-[#000000] border border-[#ededed] rounded-none w-full max-w-md overflow-hidden">
+          <div className="px-4 py-2.5 border-b border-[#262626] bg-[#0a0a0a] flex items-center justify-between">
+            <h3 className="text-xs font-bold uppercase tracking-wider text-white">{title}</h3>
+            <span className="text-[10px] text-[#737373]">KB-ONLY</span>
+          </div>
+          <div className="p-4 text-xs text-[#d4d4d4] leading-relaxed">{message}</div>
+          <div className="px-4 py-2.5 bg-[#0a0a0a] border-t border-[#262626] flex items-center justify-between gap-2 text-xs">
+            <span className="px-2.5 py-1 border border-[#333333] text-[#a1a1a1]">[ESC / N] {cancelLabel}</span>
+            <span className="px-2.5 py-1 border border-rose-500 bg-rose-500/20 text-rose-200 font-bold">[ENTER / Y] {confirmLabel}</span>
+          </div>
+        </div>
+      </div>
+    );
+  }
+
   return (
     <div
       role="dialog"
       aria-modal="true"
-      className="fixed inset-0 z-50 flex items-center justify-center bg-zinc-900/50 backdrop-blur-sm p-4"
+      className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-sm p-4"
       onClick={onCancel}
     >
       <div
-        className="bg-white dark:bg-[#0a0a0a] border border-zinc-200 dark:border-[#2e2e2e] rounded-2xl shadow-2xl w-full max-w-md overflow-hidden view-animate"
+        className="bg-[#0a0a0a] border border-[#26262b] rounded-2xl shadow-2xl w-full max-w-md overflow-hidden view-animate"
         onClick={(e) => e.stopPropagation()}
       >
-        <div className="px-5 py-4 border-b border-zinc-200 dark:border-[#262626]">
-          <h3 className="text-base font-semibold text-zinc-900 dark:text-zinc-100">{title}</h3>
+        <div className="px-5 py-4 border-b border-[#1c1c1f]">
+          <h3 className="text-sm font-semibold text-white">{title}</h3>
         </div>
-        <div className="p-5 text-sm text-zinc-600 dark:text-zinc-300 leading-relaxed">{message}</div>
-        <div className="px-5 py-3 bg-zinc-50 dark:bg-[#0d0d0d] border-t border-zinc-200 dark:border-[#262626] flex justify-end gap-2">
+        <div className="p-5 text-xs sm:text-sm text-[#a1a1a1] leading-relaxed">{message}</div>
+        <div className="px-5 py-3 border-t border-[#1c1c1f] flex justify-end gap-2">
           <button
             type="button"
             onClick={onCancel}
-            className="px-4 py-2 rounded-xl border border-zinc-300 dark:border-[#2e2e2e] bg-white dark:bg-[#050505] hover:bg-zinc-100 dark:hover:bg-[#1a1a1a] text-sm font-medium"
+            className="h-9 px-4 rounded-lg bg-[#141418] hover:bg-[#1e1e24] text-[#ededed] text-xs font-medium transition"
           >
             {cancelLabel}
           </button>
           <button
             type="button"
             onClick={onConfirm}
-            className="px-4 py-2 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-sm font-medium"
+            className="h-9 px-4 rounded-lg bg-rose-600 hover:bg-rose-500 text-white text-xs font-semibold transition"
           >
             {confirmLabel}
           </button>
@@ -186,7 +231,7 @@ export function PresetsModal({
   const list = presets.filter((p) => p.templateId === template.id);
 
   return (
-    <div role="dialog" aria-modal="true" className="fixed inset-0 z-50 flex items-center justify-center bg-zinc-900/50 backdrop-blur-sm p-4" onClick={onClose}>
+    <div role="dialog" aria-modal="true" className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-sm p-4" onClick={onClose}>
       <div className="bg-white dark:bg-[#0a0a0a] border border-zinc-200 dark:border-[#2e2e2e] rounded-2xl shadow-2xl w-full max-w-lg overflow-hidden view-animate" onClick={(e) => e.stopPropagation()}>
         <div className="px-5 py-4 border-b border-zinc-200 dark:border-[#262626] flex items-center justify-between">
           <h3 className="text-base font-semibold text-zinc-900 dark:text-zinc-100 flex items-center gap-2">
@@ -456,6 +501,7 @@ export function ExportSummaryModal({
   title,
   confirmLabel = 'Confirm Export',
   report,
+  terminalMode = false,
   onClose,
   onConfirmExport,
 }: {
@@ -463,9 +509,31 @@ export function ExportSummaryModal({
   title: string;
   confirmLabel?: string;
   report: PreFlightReport;
+  terminalMode?: boolean;
   onClose: () => void;
   onConfirmExport: () => void;
 }) {
+  useEffect(() => {
+    if (!open) return;
+    const onKey = (e: KeyboardEvent) => {
+      if (e.isComposing) return;
+      if (e.key === 'Escape' || (terminalMode && (e.key === 'n' || e.key === 'N'))) {
+        e.preventDefault();
+        e.stopPropagation();
+        onClose();
+      } else if (
+        (e.key === 'Enter' || (terminalMode && (e.key === 'y' || e.key === 'Y'))) &&
+        report.canExport
+      ) {
+        e.preventDefault();
+        e.stopPropagation();
+        onConfirmExport();
+      }
+    };
+    window.addEventListener('keydown', onKey, true);
+    return () => window.removeEventListener('keydown', onKey, true);
+  }, [open, terminalMode, report.canExport, onClose, onConfirmExport]);
+
   if (!open) return null;
 
   const badgeStyles =
@@ -482,8 +550,92 @@ export function ExportSummaryModal({
         ? 'Review Warnings'
         : 'Errors Found';
 
+  if (terminalMode) {
+    return (
+      <div
+        role="dialog"
+        aria-modal="true"
+        className="cmd-mouse-lock fixed inset-0 z-50 flex items-center justify-center bg-black/90 p-4 font-mono"
+        onMouseDown={(e) => { e.preventDefault(); e.stopPropagation(); }}
+        onClick={(e) => { e.preventDefault(); e.stopPropagation(); }}
+      >
+        <div className="bg-[#000000] border border-[#ededed] rounded-none w-full max-w-2xl max-h-[88vh] flex flex-col overflow-hidden">
+          <div className="px-4 py-2.5 bg-[#0a0a0a] border-b border-[#262626] flex items-center justify-between gap-2">
+            <span className="text-xs font-bold uppercase tracking-wider text-white truncate">{title}</span>
+            <span className={`px-2 py-0.5 border text-[10px] font-bold uppercase rounded-none ${
+              report.overallStatus === 'pass'
+                ? 'border-emerald-500 text-emerald-300 bg-emerald-500/10'
+                : report.overallStatus === 'warn'
+                  ? 'border-amber-500 text-amber-300 bg-amber-500/10'
+                  : 'border-rose-500 text-rose-300 bg-rose-500/10'
+            }`}>
+              {badgeText}
+            </span>
+          </div>
+
+          <div className="grid grid-cols-3 divide-x divide-[#262626] border-b border-[#262626] text-center bg-[#050505]">
+            <div className="py-2.5">
+              <div className="text-[10px] text-[#737373] uppercase">Templates</div>
+              <div className="text-base font-bold text-white tabular-nums">{report.templateCount}</div>
+            </div>
+            <div className="py-2.5">
+              <div className="text-[10px] text-[#737373] uppercase">Ordered SKUs</div>
+              <div className="text-base font-bold text-white tabular-nums">{report.orderedSkus}</div>
+            </div>
+            <div className="py-2.5">
+              <div className="text-[10px] text-emerald-400 uppercase">Total Units</div>
+              <div className="text-base font-bold text-emerald-300 tabular-nums">{report.totalUnits.toLocaleString()}</div>
+            </div>
+          </div>
+
+          <div className="divide-y divide-[#1a1a1a] overflow-y-auto scrollbar-none">
+            {report.checks.map((chk) => (
+              <div key={chk.id} className="px-4 py-2 flex items-start justify-between gap-3 text-xs">
+                <div className="min-w-0">
+                  <div className="text-white font-semibold">{chk.label}</div>
+                  <div className="text-[11px] text-[#8a8a8a]">{chk.detail}</div>
+                </div>
+                <span className={`shrink-0 text-[10px] font-bold uppercase px-1.5 py-0.5 border rounded-none ${
+                  chk.status === 'pass'
+                    ? 'border-emerald-500/50 text-emerald-400'
+                    : chk.status === 'warn'
+                      ? 'border-amber-500/50 text-amber-300'
+                      : 'border-rose-500/50 text-rose-300'
+                }`}>
+                  {chk.status}
+                </span>
+              </div>
+            ))}
+          </div>
+
+          {report.issues.length > 0 && (
+            <div className="px-4 py-2.5 border-t border-amber-500/40 bg-amber-950/20 text-[11px] text-amber-200 space-y-1 max-h-28 overflow-y-auto scrollbar-none">
+              <div className="font-bold uppercase">Issues ({report.issues.length})</div>
+              {report.issues.map((iss, idx) => (
+                <div key={`${iss.templateId}-${iss.skuCode || 'tpl'}-${idx}`}>
+                  [{iss.templateId}{iss.skuCode ? ` · ${iss.skuCode}` : ''}] {iss.message}
+                </div>
+              ))}
+            </div>
+          )}
+
+          <div className="px-4 py-2.5 bg-[#0a0a0a] border-t border-[#262626] flex items-center justify-between gap-2 text-xs">
+            <span className="px-2.5 py-1 border border-[#333333] text-[#a1a1a1]">[ESC / N] Cancel</span>
+            <span className={`px-2.5 py-1 border font-bold ${
+              report.canExport
+                ? 'border-emerald-400 bg-emerald-500/20 text-emerald-200'
+                : 'border-rose-500/60 bg-rose-500/10 text-rose-300'
+            }`}>
+              {report.canExport ? `[ENTER / Y] ${confirmLabel}` : `BLOCKED: ${report.failCount} ERROR(S)`}
+            </span>
+          </div>
+        </div>
+      </div>
+    );
+  }
+
   return (
-    <div role="dialog" aria-modal="true" className="fixed inset-0 z-50 flex items-center justify-center bg-zinc-900/50 backdrop-blur-sm p-4" onClick={onClose}>
+    <div role="dialog" aria-modal="true" className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-sm p-4" onClick={onClose}>
       <div className="bg-white dark:bg-[#0a0a0a] border border-zinc-200 dark:border-[#2e2e2e] rounded-2xl shadow-2xl w-full max-w-lg max-h-[88vh] flex flex-col overflow-hidden view-animate" onClick={(e) => e.stopPropagation()}>
         <div className="px-5 py-4 border-b border-zinc-200 dark:border-[#262626] flex items-center justify-between gap-2">
           <div className="min-w-0">

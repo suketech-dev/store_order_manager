@@ -65,14 +65,39 @@
 }
 
 html.dark .qty-input {
-  background: #0a0a0a;
-  border-color: #262626;
+  background: transparent;
+  border-color: transparent;
   color: #ededed;
 }
 
+html.dark .qty-input:hover {
+  background: #141418;
+  border-color: #27272a;
+}
+
 html.dark .qty-input:focus {
-  border-color: #38bdf8;
-  box-shadow: 0 0 0 2px rgba(56, 189, 248, 0.25);
+  background: #111614;
+  border-color: #10b981;
+  box-shadow: 0 0 0 2px rgba(16, 185, 129, 0.22);
+}
+
+html.dark .qty-input.has-value {
+  background-color: rgba(16, 185, 129, 0.12);
+  border-color: rgba(16, 185, 129, 0.35);
+  color: #6ee7b7;
+}
+
+html.dark .qty-input.invalid-mult {
+  background-color: rgba(245, 158, 11, 0.12);
+  border: 1px dashed rgba(245, 158, 11, 0.65);
+  color: #fcd34d;
+}
+
+.cmd-mouse-lock {
+  cursor: default !important;
+}
+.cmd-mouse-lock * {
+  cursor: default !important;
 }
 
 .qty-input::placeholder {

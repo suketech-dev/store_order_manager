@@ -406,7 +406,7 @@ export function MatrixView({
       )}
 
       {/* Open Borderless View (Terminal Mode) / Grid Table (Graphic Mode) */}
-      <div className={`flex-1 min-h-[260px] flex flex-col overflow-hidden ${isFocusMode ? "terminal-mouse-lock bg-[#000000]" : "bg-white dark:bg-[#000000] border border-zinc-200 dark:border-[#262626] rounded-lg shadow-soft"}`}>
+      <div className={`flex-1 min-h-[260px] flex flex-col overflow-hidden ${isFocusMode ? "terminal-mouse-lock bg-[#000000]" : "bg-[#000000] -mx-3 sm:-mx-4"}`}>
         {isFocusMode ? (
           <TerminalOpenMatrix
             headerTpl={headerTpl}
@@ -463,7 +463,7 @@ export function MatrixView({
                     ) : (
                       <span
                         title="SO Number is locked"
-                        className="inline-block w-[78px] truncate text-center text-[10px] font-mono text-zinc-600 dark:text-[#8a8a8a] bg-zinc-200/60 dark:bg-[#111111] border border-zinc-200 dark:border-[#262626] rounded px-1.5 py-0.5 select-all cursor-default"
+                        className="inline-block w-[78px] truncate text-center text-[10px] font-mono text-[#737373] px-1 py-0.5 select-all cursor-default"
                       >
                         {d.so || '—'}
                       </span>
@@ -688,10 +688,10 @@ export function MatrixView({
                     })}
                     {!isFocusMode && (
                       <td className="px-2 py-1 text-center whitespace-nowrap">
-                        <button type="button" onClick={() => onFillRowWeek(tpl.id, it.c)} title="Fill day-1 qty across week" className="text-[11px] px-1.5 py-0.5 rounded bg-zinc-100 dark:bg-[#050505] hover:bg-emerald-100 dark:hover:bg-emerald-900/40 text-zinc-700 dark:text-zinc-300 mr-1">
+                        <button type="button" onClick={() => onFillRowWeek(tpl.id, it.c)} title="Fill day-1 qty across week" className="text-[11px] px-1.5 py-0.5 rounded text-[#737373] hover:text-emerald-300 hover:bg-emerald-500/10 transition mr-0.5">
                           Fill All
                         </button>
-                        <button type="button" onClick={() => onClearRow(tpl.id, it.c)} title="Clear this row" className="text-[11px] px-1.5 py-0.5 rounded bg-zinc-100 dark:bg-[#050505] hover:bg-rose-100 dark:hover:bg-rose-950/50 text-rose-600">
+                        <button type="button" onClick={() => onClearRow(tpl.id, it.c)} title="Clear this row" className="text-[11px] px-1.5 py-0.5 rounded text-[#737373] hover:text-rose-400 hover:bg-rose-500/10 transition">
                           ×
                         </button>
                       </td>

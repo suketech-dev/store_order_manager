@@ -12,7 +12,6 @@ import {
   Search,
   SlidersHorizontal,
   Table2,
-  Terminal,
   Undo2,
   Wand2,
 } from 'lucide-react';
@@ -55,9 +54,9 @@ interface MatrixToolbarProps {
   onOpenPresets: () => void;
   onOpenPar: () => void;
   onOpenHistory: () => void;
-  commandPaletteEnabled: boolean;
-  commandOpen: boolean;
-  onOpenCommandPalette: () => void;
+  commandPaletteEnabled?: boolean;
+  commandOpen?: boolean;
+  onOpenCommandPalette?: () => void;
   modLabel: string;
   searchInputRef: React.RefObject<HTMLInputElement>;
   onFocusFirstCell: () => void;
@@ -98,9 +97,6 @@ export function MatrixToolbar({
   onOpenPresets,
   onOpenPar,
   onOpenHistory,
-  commandPaletteEnabled,
-  commandOpen,
-  onOpenCommandPalette,
   modLabel,
   searchInputRef,
   onFocusFirstCell,
@@ -127,86 +123,76 @@ export function MatrixToolbar({
   }, [toolsMenuOpen]);
 
   return (
-    <>
+    <div className="shrink-0 bg-[#0a0a0a] border-b border-[#1f1f23] -mx-3 sm:-mx-4 px-3 sm:px-4">
+      {/* Strip 1: Flat Underline Template Tabs (no nested boxes) */}
       {!compactMode && (
-        <div className="bg-white dark:bg-[#0a0a0a] border border-zinc-200 dark:border-[#262626] rounded-xl px-2.5 py-1.5 shadow-soft shrink-0">
-          <div className="flex flex-wrap items-center justify-between gap-2">
-            <div className="flex flex-wrap gap-1.5">
-              {sortedTemplates.map((t) => {
-                const active = t.id === activeTemplate.id;
-                const ord = t.items.filter((it) => itemTotal(it) > 0).length;
-                const units = t.items.reduce((s, it) => s + itemTotal(it), 0);
-                return (
-                  <button
-                    key={t.id}
-                    type="button"
-                    onClick={() => onSelectTemplate(t.id)}
-                    className={`px-2.5 py-1 rounded-lg border text-xs font-medium transition flex items-center gap-1.5 ${
-                      active
-                        ? 'bg-zinc-900 text-white border-zinc-900 dark:bg-white dark:text-black dark:border-white font-semibold'
-                        : 'bg-zinc-50 dark:bg-[#111111] hover:bg-zinc-100 dark:hover:bg-[#1a1a1a] text-zinc-800 dark:text-zinc-200 border-zinc-200 dark:border-[#262626]'
-                    }`}
-                  >
-                    <span>{t.id}</span>
-                    <span
-                      className={`text-[11px] px-1.5 py-0.5 rounded-full tabular-nums ${
-                        active
-                          ? 'bg-white/15 text-white dark:bg-black/15 dark:text-black'
-                          : 'bg-white dark:bg-[#1a1a1a] text-zinc-500 border border-zinc-200 dark:border-[#262626]'
-                      }`}
-                    >
-                      {t.items.length} SKU
+        <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[#17171a]">
+          <div className="flex items-center gap-0.5 overflow-x-auto scrollbar-none">
+            {sortedTemplates.map((t) => {
+              const active = t.id === activeTemplate.id;
+              const ord = t.items.filter((it) => itemTotal(it) > 0).length;
+              const units = t.items.reduce((s, it) => s + itemTotal(it), 0);
+              return (
+                <button
+                  key={t.id}
+                  type="button"
+                  onClick={() => onSelectTemplate(t.id)}
+                  className={`h-9 px-3 text-xs transition inline-flex items-center gap-1.5 whitespace-nowrap border-b-2 ${
+                    active
+                      ? 'border-white text-white font-semibold'
+                      : 'border-transparent text-[#737373] hover:text-[#d4d4d8]'
+                  }`}
+                >
+                  <span>{t.id}</span>
+                  <span className={`text-[11px] tabular-nums ${active ? 'text-[#a1a1a1]' : 'text-[#52525b]'}`}>
+                    {t.items.length}
+                  </span>
+                  {ord > 0 && (
+                    <span className="text-[11px] font-mono font-semibold tabular-nums text-emerald-400">
+                      {units.toLocaleString()}
                     </span>
-                    {ord > 0 && (
-                      <span
-                        className={`text-[11px] px-1.5 py-0.5 rounded-full tabular-nums font-semibold ${
-                          active ? 'bg-emerald-400 text-black font-bold' : 'bg-emerald-100 text-emerald-800 dark:bg-emerald-500/15 dark:text-emerald-300'
-                        }`}
-                      >
-                        {units.toLocaleString()}
-                      </span>
-                    )}
-                  </button>
-                );
-              })}
-            </div>
-            <div className="flex flex-wrap items-center gap-2">
-              <span title={`File: ${activeTemplate.file}`} className="hidden md:inline text-xs text-zinc-500 dark:text-[#8a8a8a] tabular-nums">
-                {activeTemplate.days.length} days · {orderedSkus}/{activeTemplate.items.length} SKUs ({totalUnits.toLocaleString()} units)
-              </span>
-              <span className="inline-flex items-center gap-1 text-[10px] font-semibold px-2 py-0.5 rounded-full bg-amber-500/10 text-amber-300 border border-amber-500/30 font-mono">
-                <Lock className="w-2.5 h-2.5" /> Qty Only
-              </span>
-              <div className="inline-flex h-7 rounded-lg border border-zinc-200 dark:border-[#262626] bg-zinc-50 dark:bg-[#111111] p-0.5 gap-0.5">
-                <button
-                  type="button"
-                  onClick={onToggleGroup}
-                  className={`h-full px-2 rounded-md text-xs font-medium transition ${
-                    showGroup ? 'bg-[#1f1f1f] text-[#ededed] border border-[#3f3f46]' : 'text-[#737373] hover:text-[#a1a1a1] border border-transparent'
-                  }`}
-                >
-                  Group
+                  )}
                 </button>
-                <button
-                  type="button"
-                  onClick={onToggleNote}
-                  className={`h-full px-2 rounded-md text-xs font-medium transition ${
-                    showNote ? 'bg-[#1f1f1f] text-[#ededed] border border-[#3f3f46]' : 'text-[#737373] hover:text-[#a1a1a1] border border-transparent'
-                  }`}
-                >
-                  Promo/Note
-                </button>
-              </div>
+              );
+            })}
+          </div>
+
+          <div className="flex items-center gap-3 py-1.5 text-[11px]">
+            <span title={`File: ${activeTemplate.file}`} className="hidden lg:inline text-[#737373] font-mono tabular-nums">
+              {activeTemplate.days.length}d · {orderedSkus}/{activeTemplate.items.length} SKU · {totalUnits.toLocaleString()} u
+            </span>
+            <span className="inline-flex items-center gap-1 text-[10px] font-mono text-amber-300/90">
+              <Lock className="w-2.5 h-2.5" /> QTY ONLY
+            </span>
+            <div className="inline-flex items-center gap-1">
+              <button
+                type="button"
+                onClick={onToggleGroup}
+                className={`px-2 py-0.5 rounded text-[11px] font-medium transition ${
+                  showGroup ? 'bg-[#1c1c21] text-white' : 'text-[#737373] hover:text-[#d4d4d8]'
+                }`}
+              >
+                Group
+              </button>
+              <button
+                type="button"
+                onClick={onToggleNote}
+                className={`px-2 py-0.5 rounded text-[11px] font-medium transition ${
+                  showNote ? 'bg-[#1c1c21] text-white' : 'text-[#737373] hover:text-[#d4d4d8]'
+                }`}
+              >
+                Promo/Note
+              </button>
             </div>
           </div>
         </div>
       )}
 
-      {/* Streamlined Toolbar (secondary tools grouped under Tools ▾) */}
-      <div className="bg-white dark:bg-[#0a0a0a] border border-zinc-200 dark:border-[#262626] rounded-xl px-2.5 py-1.5 shadow-soft shrink-0 flex flex-wrap 2xl:flex-nowrap items-center gap-1.5 justify-between">
-        <div className="flex flex-wrap 2xl:flex-nowrap items-center gap-2 flex-1 min-w-0">
-          <div className="relative flex-1 min-w-[180px] max-w-[280px]">
-            <Search className="w-3.5 h-3.5 text-zinc-400 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
+      {/* Strip 2: Clean Flat Filter & Action Bar */}
+      <div className="py-2 flex flex-wrap 2xl:flex-nowrap items-center justify-between gap-2">
+        <div className="flex flex-wrap items-center gap-2.5 flex-1 min-w-0">
+          <div className="relative flex-1 min-w-[180px] max-w-[260px]">
+            <Search className="w-3.5 h-3.5 text-[#737373] absolute left-2.5 top-1/2 -translate-y-1/2 pointer-events-none" />
             <input
               ref={searchInputRef}
               value={search}
@@ -222,13 +208,14 @@ export function MatrixToolbar({
               }}
               type="text"
               placeholder="Search SKU / name... (/)"
-              className="w-full h-9 pl-8 pr-2.5 text-xs sm:text-sm border border-zinc-200 dark:border-[#262626] rounded-lg bg-white dark:bg-[#111111] focus:outline-none focus:ring-2 focus:ring-zinc-500/20 focus:border-zinc-900 dark:focus:border-white"
+              className="w-full h-8 pl-8 pr-2.5 text-xs rounded-md bg-[#121215] text-white placeholder-[#636369] focus:outline-none focus:ring-1 focus:ring-emerald-500/70"
             />
           </div>
+
           <select
             value={groupFilter}
             onChange={(e) => onGroupFilterChange(e.target.value)}
-            className="h-9 px-2.5 text-xs sm:text-sm border border-zinc-200 dark:border-[#262626] rounded-lg bg-white dark:bg-[#111111] max-w-[180px]"
+            className="h-8 px-2.5 text-xs rounded-md bg-[#121215] text-[#e4e4e7] max-w-[170px] focus:outline-none focus:ring-1 focus:ring-emerald-500/70"
           >
             <option value="">All Groups ({groups.length})</option>
             {groups.map((g) => (
@@ -237,34 +224,36 @@ export function MatrixToolbar({
               </option>
             ))}
           </select>
-          <label className="inline-flex items-center gap-1.5 h-9 px-2.5 text-xs font-medium cursor-pointer select-none whitespace-nowrap rounded-lg border border-zinc-200 dark:border-[#262626] bg-zinc-50 dark:bg-[#111111]">
+
+          <label className="inline-flex items-center gap-1.5 text-xs text-[#a1a1a1] hover:text-white cursor-pointer select-none whitespace-nowrap">
             <input
               type="checkbox"
               checked={onlyOrdered}
               onChange={(e) => onOnlyOrderedChange(e.target.checked)}
-              className="rounded accent-zinc-900 dark:accent-white"
+              className="rounded accent-emerald-500"
             />
             Ordered Only
           </label>
-          <label className="inline-flex items-center gap-1.5 h-9 px-2.5 text-xs font-medium text-amber-800 dark:text-amber-300 cursor-pointer select-none whitespace-nowrap rounded-lg border border-dashed border-amber-300 dark:border-amber-500/40 bg-amber-50/70 dark:bg-amber-500/10">
+
+          <label className="inline-flex items-center gap-1.5 text-xs text-amber-300/90 hover:text-amber-200 cursor-pointer select-none whitespace-nowrap">
             <input
               type="checkbox"
               checked={onlyInvalid}
               onChange={(e) => onOnlyInvalidChange(e.target.checked)}
-              className="rounded accent-zinc-900 dark:accent-white"
+              className="rounded accent-amber-400"
             />
-            Invalid Mult (<span className="font-bold tabular-nums">{invalidCount}</span>)
+            Invalid Mult (<span className="font-mono font-semibold tabular-nums">{invalidCount}</span>)
           </label>
         </div>
 
         <div className="flex flex-wrap items-center gap-1.5">
-          <div className="inline-flex h-9 rounded-lg border border-zinc-200 dark:border-[#262626] bg-zinc-50 dark:bg-[#111111] overflow-hidden">
+          <div className="inline-flex items-center">
             <button
               type="button"
               disabled={!canUndo}
               onClick={onUndo}
               title={`Undo (${modLabel}+Z)`}
-              className="w-9 h-full inline-flex items-center justify-center hover:bg-zinc-100 dark:hover:bg-[#1a1a1a] disabled:opacity-35 border-r border-zinc-200 dark:border-[#262626]"
+              className="w-8 h-8 rounded-md inline-flex items-center justify-center text-[#a1a1a1] hover:text-white hover:bg-[#17171b] disabled:opacity-30 transition"
             >
               <Undo2 className="w-4 h-4" />
             </button>
@@ -273,36 +262,37 @@ export function MatrixToolbar({
               disabled={!canRedo}
               onClick={onRedo}
               title={`Redo (${modLabel}+Shift+Z)`}
-              className="w-9 h-full inline-flex items-center justify-center hover:bg-zinc-100 dark:hover:bg-[#1a1a1a] disabled:opacity-35"
+              className="w-8 h-8 rounded-md inline-flex items-center justify-center text-[#a1a1a1] hover:text-white hover:bg-[#17171b] disabled:opacity-30 transition"
             >
               <Redo2 className="w-4 h-4" />
             </button>
           </div>
+
           <button
             type="button"
             onClick={onAutoRound}
-            className="h-9 px-2.5 rounded-lg border border-zinc-300 dark:border-[#262626] bg-white dark:bg-[#111111] hover:bg-zinc-50 dark:hover:bg-[#1a1a1a] text-xs font-medium inline-flex items-center gap-1.5 whitespace-nowrap"
+            className="h-8 px-2.5 rounded-md bg-[#121215] hover:bg-[#1c1c21] text-[#ededed] text-xs font-medium inline-flex items-center gap-1.5 whitespace-nowrap transition"
           >
-            <Wand2 className="w-3.5 h-3.5" /> Round Mult
+            <Wand2 className="w-3.5 h-3.5 text-emerald-400" /> Round Mult
           </button>
+
           <button
             type="button"
             onClick={onClearTemplate}
-            className="h-9 px-2.5 rounded-lg border border-rose-200 dark:border-rose-500/35 bg-rose-50/70 dark:bg-rose-500/10 hover:bg-rose-100 dark:hover:bg-rose-500/20 text-rose-700 dark:text-rose-300 text-xs font-medium inline-flex items-center gap-1.5 whitespace-nowrap"
+            className="h-8 px-2.5 rounded-md bg-rose-500/10 hover:bg-rose-500/20 text-rose-300 text-xs font-medium inline-flex items-center gap-1.5 whitespace-nowrap transition"
           >
             <Eraser className="w-3.5 h-3.5" /> Clear Qty
           </button>
 
-          {/* Consolidated Secondary Tools Dropdown */}
           <div ref={toolsMenuRef} className="relative">
             <button
               type="button"
               onClick={() => setToolsMenuOpen((o) => !o)}
               aria-expanded={toolsMenuOpen}
-              className={`h-9 px-2.5 rounded-lg border text-xs font-medium inline-flex items-center gap-1.5 whitespace-nowrap transition ${
+              className={`h-8 px-2.5 rounded-md text-xs font-medium inline-flex items-center gap-1.5 whitespace-nowrap transition ${
                 toolsMenuOpen || globalSearch
-                  ? 'border-zinc-900 dark:border-white bg-zinc-100 dark:bg-[#171717] text-zinc-900 dark:text-white'
-                  : 'border-zinc-200 dark:border-[#262626] bg-zinc-50 dark:bg-[#111111] hover:bg-zinc-100 dark:hover:bg-[#1a1a1a] text-zinc-700 dark:text-zinc-200'
+                  ? 'bg-[#1f1f26] text-white'
+                  : 'bg-[#121215] hover:bg-[#1c1c21] text-[#d4d4d8]'
               }`}
             >
               <SlidersHorizontal className="w-3.5 h-3.5" />
@@ -310,16 +300,16 @@ export function MatrixToolbar({
               <ChevronDown className="w-3 h-3 opacity-70" />
             </button>
             {toolsMenuOpen && (
-              <div className="absolute right-0 mt-1.5 w-56 rounded-xl border border-zinc-200 dark:border-[#262626] bg-white dark:bg-[#111111] shadow-xl z-40 py-1.5 text-xs">
+              <div className="absolute right-0 mt-1.5 w-52 rounded-xl border border-[#26262b] bg-[#0f0f12] shadow-2xl z-40 py-1 text-xs">
                 <button
                   type="button"
                   onClick={() => {
                     setToolsMenuOpen(false);
                     onOpenPresets();
                   }}
-                  className="w-full px-3 py-2 text-left hover:bg-zinc-100 dark:hover:bg-[#1a1a1a] flex items-center gap-2 text-zinc-800 dark:text-zinc-200"
+                  className="w-full px-3 py-2 text-left hover:bg-[#1a1a20] flex items-center gap-2 text-[#e4e4e7]"
                 >
-                  <Bookmark className="w-3.5 h-3.5 text-emerald-600 dark:text-emerald-400" /> Order Presets
+                  <Bookmark className="w-3.5 h-3.5 text-emerald-400" /> Order Presets
                 </button>
                 <button
                   type="button"
@@ -327,9 +317,9 @@ export function MatrixToolbar({
                     setToolsMenuOpen(false);
                     onOpenPar();
                   }}
-                  className="w-full px-3 py-2 text-left hover:bg-zinc-100 dark:hover:bg-[#1a1a1a] flex items-center gap-2 text-zinc-800 dark:text-zinc-200"
+                  className="w-full px-3 py-2 text-left hover:bg-[#1a1a20] flex items-center gap-2 text-[#e4e4e7]"
                 >
-                  <Calculator className="w-3.5 h-3.5 text-emerald-600 dark:text-emerald-400" /> Par Level Calc
+                  <Calculator className="w-3.5 h-3.5 text-emerald-400" /> Par Level Calc
                 </button>
                 <button
                   type="button"
@@ -337,18 +327,18 @@ export function MatrixToolbar({
                     setToolsMenuOpen(false);
                     onOpenHistory();
                   }}
-                  className="w-full px-3 py-2 text-left hover:bg-zinc-100 dark:hover:bg-[#1a1a1a] flex items-center gap-2 text-zinc-800 dark:text-zinc-200"
+                  className="w-full px-3 py-2 text-left hover:bg-[#1a1a20] flex items-center gap-2 text-[#e4e4e7]"
                 >
-                  <History className="w-3.5 h-3.5 text-zinc-500" /> Version Snapshots
+                  <History className="w-3.5 h-3.5 text-[#8a8a8a]" /> Version Snapshots
                 </button>
-                <div className="my-1 border-t border-zinc-100 dark:border-[#262626]" />
-                <label className="w-full px-3 py-2 hover:bg-zinc-100 dark:hover:bg-[#1a1a1a] flex items-center justify-between gap-2 cursor-pointer text-zinc-800 dark:text-zinc-200">
+                <div className="my-1 border-t border-[#1e1e23]" />
+                <label className="w-full px-3 py-2 hover:bg-[#1a1a20] flex items-center justify-between gap-2 cursor-pointer text-[#e4e4e7]">
                   <span>Search All Templates</span>
                   <input
                     type="checkbox"
                     checked={globalSearch}
                     onChange={(e) => onGlobalSearchChange(e.target.checked)}
-                    className="rounded accent-zinc-900 dark:accent-white"
+                    className="rounded accent-emerald-500"
                   />
                 </label>
                 <button
@@ -357,7 +347,7 @@ export function MatrixToolbar({
                     setToolsMenuOpen(false);
                     onToggleViewMode();
                   }}
-                  className="w-full px-3 py-2 text-left hover:bg-zinc-100 dark:hover:bg-[#1a1a1a] flex items-center gap-2 text-zinc-800 dark:text-zinc-200"
+                  className="w-full px-3 py-2 text-left hover:bg-[#1a1a20] flex items-center gap-2 text-[#e4e4e7]"
                 >
                   {viewMode === 'cards' ? <Table2 className="w-3.5 h-3.5" /> : <LayoutGrid className="w-3.5 h-3.5" />}
                   {viewMode === 'cards' ? 'Switch to Table View' : 'Switch to Card View'}
@@ -368,7 +358,7 @@ export function MatrixToolbar({
                     setToolsMenuOpen(false);
                     onToggleCompact();
                   }}
-                  className="w-full px-3 py-2 text-left hover:bg-zinc-100 dark:hover:bg-[#1a1a1a] flex items-center gap-2 text-zinc-800 dark:text-zinc-200"
+                  className="w-full px-3 py-2 text-left hover:bg-[#1a1a20] flex items-center gap-2 text-[#e4e4e7]"
                 >
                   {compactMode ? <Maximize2 className="w-3.5 h-3.5" /> : <Minimize2 className="w-3.5 h-3.5" />}
                   {compactMode ? 'Show Template Tabs' : 'Compact Mode (Hide Tabs)'}
@@ -378,6 +368,6 @@ export function MatrixToolbar({
           </div>
         </div>
       </div>
-    </>
+    </div>
   );
 }

@@ -78,7 +78,7 @@ export function OrderTerminalBar({
             {activeTemplate.file}
           </span>
           <span className="text-[#2e2e2e] hidden md:inline-block">|</span>
-          <span className="text-[#a1a1a1]">D365FO:LOCK</span>
+          <span className="text-[#a1a1a1]">D365FO:LOCK · MOUSE:OFF</span>
           <span className="text-[#2e2e2e]">|</span>
           <span className="text-white font-bold">KB-100%</span>
         </div>

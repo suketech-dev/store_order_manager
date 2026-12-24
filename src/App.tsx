@@ -9,7 +9,7 @@ import { MatrixView } from './components/MatrixView';
 import { BootSplashScreen } from './components/BootSplashScreen';
 import { ImportStepScreen } from './components/ImportStepScreen';
 import { ModeSelectScreen } from './components/ModeSelectScreen';
-import { ConfirmModal, ExportSummaryModal, HistoryModal, ParModal, PresetsModal, ShortcutsModal } from './components/Modals';
+import { ConfirmModal, ExportSummaryModal, HistoryModal, ParModal, PresetsModal } from './components/Modals';
 import { ToastContainer } from './components/Toast';
 import { UpdateBanner } from './components/UpdateBanner';
 import type { InterfaceMode, OrderPreset, OrderSnapshot, OrderTemplate, ParEntry, TabKey, ToastMessage, ToastType } from './types/order';
@@ -87,7 +87,6 @@ export default function App() {
   const [toasts, setToasts] = useState<ToastMessage[]>([]);
   const [presetsOpen, setPresetsOpen] = useState(false);
   const [parOpen, setParOpen] = useState(false);
-  const [shortcutsOpen, setShortcutsOpen] = useState(false);
   const [commandOpen, setCommandOpen] = useState(false);
   const [showCheatsheetRail, setShowCheatsheetRail] = useState(false);
   const [recentCommands, setRecentCommands] = useState<RecentCommandItem[]>([]);
@@ -322,7 +321,6 @@ export default function App() {
       if (mod && e.code === 'KeyE' && hasData) {
         e.preventDefault();
         setCommandOpen(false);
-        setShortcutsOpen(false);
         setHistoryOpen(false);
         setPresetsOpen(false);
         setParOpen(false);
@@ -342,7 +340,6 @@ export default function App() {
       }
       if (e.code === 'Escape' || e.key === 'Escape') {
         if (isOrderMode) return;
-        setShortcutsOpen(false);
         setHistoryOpen(false);
         setExportModal((m) => ({ ...m, open: false }));
         setPresetsOpen(false);
@@ -355,10 +352,7 @@ export default function App() {
       const typing = tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT';
       if (typing || commandOpen) return;
 
-      if (e.key === '?' || (e.code === 'Slash' && e.shiftKey)) {
-        e.preventDefault();
-        setShortcutsOpen(true);
-      } else if ((e.key === '/' || (e.code === 'Slash' && !e.shiftKey)) && hasData && activeTab === 'matrix') {
+      if ((e.key === '/' || (e.code === 'Slash' && !e.shiftKey)) && hasData && activeTab === 'matrix') {
         e.preventDefault();
         searchInputRef.current?.focus();
         searchInputRef.current?.select();
@@ -728,7 +722,13 @@ export default function App() {
   }
 
   return (
-    <div className={`h-[100dvh] flex flex-col overflow-hidden print:h-auto print:overflow-visible ${isOrderMode ? "amadeus-terminal fixed inset-0 z-40 h-screen w-screen bg-[#000000] border border-[#262626] rounded-none" : ""}`}>
+    <div
+      className={`h-[100dvh] flex flex-col overflow-hidden print:h-auto print:overflow-visible ${isOrderMode ? "amadeus-terminal cmd-mouse-lock fixed inset-0 z-40 h-screen w-screen bg-[#000000] border border-[#262626] rounded-none" : ""}`}
+      onMouseDownCapture={isOrderMode ? (e) => { e.preventDefault(); e.stopPropagation(); } : undefined}
+      onClickCapture={isOrderMode ? (e) => { e.preventDefault(); e.stopPropagation(); } : undefined}
+      onDoubleClickCapture={isOrderMode ? (e) => { e.preventDefault(); e.stopPropagation(); } : undefined}
+      onContextMenuCapture={isOrderMode ? (e) => { e.preventDefault(); e.stopPropagation(); } : undefined}
+    >
       <input
         ref={fileInputRef}
         type="file"
@@ -754,7 +754,6 @@ export default function App() {
           storeInfo={storeInfoText}
           isOnline={isOnline}
           lastSavedAt={lastSavedAt}
-          onOpenShortcuts={() => setShortcutsOpen(true)}
 
         />
       )}
@@ -994,6 +993,7 @@ export default function App() {
         }
         confirmLabel={exportModal.mode === 'zip' ? 'Confirm ZIP Download' : exportModal.mode === 'separate' ? 'Confirm Separate Export' : 'Confirm Excel Export'}
         report={preFlightReport}
+        terminalMode={isOrderMode}
         onClose={() => setExportModal((m) => ({ ...m, open: false }))}
         onConfirmExport={() => {
           setExportModal((m) => ({ ...m, open: false }));
@@ -1034,13 +1034,13 @@ export default function App() {
           }
         }}
       />
-      <ShortcutsModal open={shortcutsOpen} onClose={() => setShortcutsOpen(false)} commandPaletteEnabled={commandPaletteEnabled} />
       <ConfirmModal
         open={confirmState.open}
         title={confirmState.title}
         message={confirmState.message}
         confirmLabel={confirmState.confirmLabel}
         cancelLabel={confirmState.cancelLabel}
+        terminalMode={isOrderMode}
         onCancel={() => setConfirmState((c) => ({ ...c, open: false }))}
         onConfirm={confirmState.onConfirm}
       />

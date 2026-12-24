@@ -25,10 +25,10 @@ export function CommandCheatsheetRail({ recentCommands }: CommandCheatsheetRailP
       </div>
 
       <div className="flex-1 min-h-0 overflow-y-auto px-3 py-2.5 space-y-3 scrollbar-thin">
-        {/* Order & Smart Qty */}
+        {/* Order & Smart Qty (Requires Enter) */}
         <section className="space-y-1">
           <div className="text-[10px] font-bold uppercase tracking-wider text-[#a1a1a1] border-b border-[#1f1f1f] pb-0.5">
-            สั่งยอด (QTY)
+            สั่งยอด (กด ENTER)
           </div>
           <div className="space-y-1 text-zinc-300">
             <div className="flex items-baseline justify-between gap-1">
@@ -51,71 +51,54 @@ export function CommandCheatsheetRail({ recentCommands }: CommandCheatsheetRailP
               <code className="font-bold text-white">a; b</code>
               <span className="text-[10px] text-[#a1a1a1] truncate">สั่งหลายแถว</span>
             </div>
+            <div className="flex items-baseline justify-between gap-1">
+              <code className="font-bold text-white">round · x</code>
+              <span className="text-[10px] text-[#a1a1a1] truncate">ปัด Mult/ส่งออก</span>
+            </div>
           </div>
         </section>
 
-        {/* Navigation & Scroll (100% Keyboard) */}
+        {/* Zero-Enter Instant Navigation & Filters */}
         <section className="space-y-1 pt-1">
           <div className="text-[10px] font-bold uppercase tracking-wider text-[#a1a1a1] border-b border-[#1f1f1f] pb-0.5">
-            นำทาง & เลื่อนตาราง
+            ทันที (ไม่ต้อง ENTER)
           </div>
           <div className="space-y-1 text-zinc-300">
             <div className="flex items-baseline justify-between gap-1">
-              <code className="font-bold text-white">↑ / ↓ / ← / →</code>
-              <span className="text-[10px] text-[#a1a1a1] truncate">เลื่อนตาราง</span>
-            </div>
-            <div className="flex items-baseline justify-between gap-1">
-              <code className="font-bold text-white">Shift+↑ / ↓</code>
-              <span className="text-[10px] text-[#a1a1a1] truncate">เลื่อนเร็ว</span>
-            </div>
-            <div className="flex items-baseline justify-between gap-1">
-              <code className="font-bold text-white">Alt+↑ / ↓</code>
-              <span className="text-[10px] text-[#a1a1a1] truncate">คำสั่งล่าสุด</span>
-            </div>
-            <div className="flex items-baseline justify-between gap-1">
-              <code className="font-bold text-white">g 45</code>
-              <span className="text-[10px] text-[#a1a1a1] truncate">กระโดดไปแถว</span>
-            </div>
-            <div className="flex items-baseline justify-between gap-1">
-              <code className="font-bold text-white">t f1.8</code>
-              <span className="text-[10px] text-[#a1a1a1] truncate">สลับแท็บ</span>
+              <code className="font-bold text-white">Tab / ⇧Tab</code>
+              <span className="text-[10px] text-[#a1a1a1] truncate">สลับแท็บ ( [ ] )</span>
             </div>
             <div className="flex items-baseline justify-between gap-1">
               <code className="font-bold text-white">tn / tp</code>
-              <span className="text-[10px] text-[#a1a1a1] truncate">แท็บถัดไป/ก่อน</span>
+              <span className="text-[10px] text-[#a1a1a1] truncate">สลับแท็บทันที</span>
             </div>
-          </div>
-        </section>
-
-        {/* Filter & Quick Actions */}
-        <section className="space-y-1 pt-1">
-          <div className="text-[10px] font-bold uppercase tracking-wider text-[#a1a1a1] border-b border-[#1f1f1f] pb-0.5">
-            กรอง & คำสั่งระบบ
-          </div>
-          <div className="space-y-1 text-zinc-300">
+            <div className="flex items-baseline justify-between gap-1">
+              <code className="font-bold text-white">↑ / ↓ / ← / →</code>
+              <span className="text-[10px] text-[#a1a1a1] truncate">เลื่อน (⇧ เร็ว)</span>
+            </div>
+            <div className="flex items-baseline justify-between gap-1">
+              <code className="font-bold text-white">g 45</code>
+              <span className="text-[10px] text-[#a1a1a1] truncate">เลื่อนไปแถวสด</span>
+            </div>
             <div className="flex items-baseline justify-between gap-1">
               <code className="font-bold text-white">/milk</code>
-              <span className="text-[10px] text-[#a1a1a1] truncate">ค้นหา (/ ล้าง)</span>
+              <span className="text-[10px] text-[#a1a1a1] truncate">ค้นหาสด (Esc ล้าง)</span>
             </div>
             <div className="flex items-baseline justify-between gap-1">
               <code className="font-bold text-white">f m · f o</code>
-              <span className="text-[10px] text-[#a1a1a1] truncate">ผิด Mult/ที่สั่ง</span>
+              <span className="text-[10px] text-[#a1a1a1] truncate">กรองทันที (⌥M/O)</span>
             </div>
             <div className="flex items-baseline justify-between gap-1">
               <code className="font-bold text-white">f all</code>
-              <span className="text-[10px] text-[#a1a1a1] truncate">แสดงทั้งหมด</span>
+              <span className="text-[10px] text-[#a1a1a1] truncate">แสดงหมด (⌥A)</span>
             </div>
             <div className="flex items-baseline justify-between gap-1">
-              <code className="font-bold text-white">u / r</code>
+              <code className="font-bold text-white">⌘Z / ⇧⌘Z</code>
               <span className="text-[10px] text-[#a1a1a1] truncate">Undo / Redo</span>
             </div>
             <div className="flex items-baseline justify-between gap-1">
-              <code className="font-bold text-white">round</code>
-              <span className="text-[10px] text-[#a1a1a1] truncate">ปัด Multiple</span>
-            </div>
-            <div className="flex items-baseline justify-between gap-1">
-              <code className="font-bold text-white">x</code>
-              <span className="text-[10px] text-[#a1a1a1] truncate">ส่งออก ZIP</span>
+              <code className="font-bold text-white">Alt+↑ / ↓</code>
+              <span className="text-[10px] text-[#a1a1a1] truncate">ประวัติคำสั่ง</span>
             </div>
             <div className="flex items-baseline justify-between gap-1">
               <code className="font-bold text-white">ชื่อ + Tab</code>
@@ -146,7 +129,7 @@ export function CommandCheatsheetRail({ recentCommands }: CommandCheatsheetRailP
       </div>
 
       <div className="px-2.5 py-1.5 border-t border-[#262626] text-[10px] text-zinc-300 flex items-center justify-between shrink-0">
-        <span>? ซ่อน/แสดง</span>
+        <span>? โพยทันที</span>
         <span className="font-bold text-white">⌘K เปิด/ปิด</span>
       </div>
     </aside>

@@ -95,6 +95,8 @@ export function CommandDialog({
   const prevFocusRef = useRef<HTMLElement | null>(null);
   const ambiguousRefs = useRef<(HTMLDivElement | null)[]>([]);
   const suggestionRefs = useRef<(HTMLDivElement | null)[]>([]);
+  const liveSearchActiveRef = useRef(false);
+  const keepLiveSearchOnClearRef = useRef(false);
 
   // Lock focus permanently inside the Terminal Prompt while Order Mode is open
   useEffect(() => {
@@ -105,6 +107,8 @@ export function CommandDialog({
       setAmbiguousIdx(0);
       setSuggestionIdx(0);
       setHistoryIdx(-1);
+      liveSearchActiveRef.current = false;
+      keepLiveSearchOnClearRef.current = false;
       requestAnimationFrame(() => inputRef.current?.focus());
 
       const keepFocus = () => {
@@ -167,6 +171,74 @@ export function CommandDialog({
       suggestionRefs.current[suggestionIdx]?.scrollIntoView({ block: 'nearest' });
     }
   }, [suggestions.length, suggestionIdx]);
+
+  // Zero-Enter Live Search: apply "/<query>" immediately as you type
+  useEffect(() => {
+    if (!open) return;
+    if (input.startsWith('/')) {
+      liveSearchActiveRef.current = true;
+      keepLiveSearchOnClearRef.current = false;
+      const q = input.slice(1).trim();
+      const timer = window.setTimeout(() => {
+        onApplyFilter({
+          search: q,
+          label: q ? `ค้นหา "${q}"` : 'ล้างคำค้นหา',
+        });
+      }, 70);
+      return () => window.clearTimeout(timer);
+    }
+
+    if (liveSearchActiveRef.current) {
+      liveSearchActiveRef.current = false;
+      if (keepLiveSearchOnClearRef.current) {
+        keepLiveSearchOnClearRef.current = false;
+      } else {
+        onApplyFilter({ search: '', label: 'ล้างคำค้นหา' });
+      }
+    }
+  }, [open, input, onApplyFilter]);
+
+  // Zero-Enter Auto-Execute for unambiguous non-destructive navigation & filter commands:
+  // tn / tp (template switch) and f m / f o / f all (quick filter toggles)
+  useEffect(() => {
+    if (!open) return;
+    const raw = input.trim();
+    if (!raw) return;
+
+    if (parsed.kind === 'switchTemplate' && (parsed.target === 'next' || parsed.target === 'prev')) {
+      onSwitchTemplate(parsed.target);
+      const label = parsed.target === 'next' ? 'NEXT TPL' : 'PREV TPL';
+      setCmdHistory((prev) => [raw, ...prev.filter((c) => c !== raw)].slice(0, MAX_CMD_HISTORY));
+      onRecordCommand?.({ raw, summary: label });
+      setLastExecuted(label);
+      setInput('');
+      setSelectedSku(undefined);
+      setAmbiguousIdx(0);
+      setSuggestionIdx(0);
+      setHistoryIdx(-1);
+      requestAnimationFrame(() => inputRef.current?.focus());
+      return;
+    }
+
+    if (parsed.kind === 'filter' && !raw.startsWith('/')) {
+      onApplyFilter({
+        search: parsed.search,
+        onlyOrdered: parsed.onlyOrdered,
+        onlyInvalid: parsed.onlyInvalid,
+        reset: parsed.reset,
+        label: parsed.label,
+      });
+      setCmdHistory((prev) => [raw, ...prev.filter((c) => c !== raw)].slice(0, MAX_CMD_HISTORY));
+      onRecordCommand?.({ raw, summary: parsed.label });
+      setLastExecuted(parsed.label);
+      setInput('');
+      setSelectedSku(undefined);
+      setAmbiguousIdx(0);
+      setSuggestionIdx(0);
+      setHistoryIdx(-1);
+      requestAnimationFrame(() => inputRef.current?.focus());
+    }
+  }, [open, input, parsed, onSwitchTemplate, onApplyFilter, onRecordCommand]);
 
   // Sync live highlight & auto-scroll target to MatrixView above
   useEffect(() => {
@@ -233,6 +305,15 @@ export function CommandDialog({
     el.scrollBy({ left: deltaX, behavior: 'auto' });
   };
 
+  const toggleHelpInstant = () => {
+    if (onToggleCheatsheetRail && typeof window !== 'undefined' && window.innerWidth >= 1024) {
+      onToggleCheatsheetRail();
+    } else {
+      setShowHelp((v) => !v);
+    }
+    requestAnimationFrame(() => inputRef.current?.focus());
+  };
+
   const recordHistory = (raw: string, feedback: string) => {
     if (raw) {
       setCmdHistory((prev) => [raw, ...prev.filter((c) => c !== raw)].slice(0, MAX_CMD_HISTORY));
@@ -264,13 +345,8 @@ export function CommandDialog({
       return;
     }
     if (parsed.kind === 'help') {
-      if (onToggleCheatsheetRail && typeof window !== 'undefined' && window.innerWidth >= 1024) {
-        onToggleCheatsheetRail();
-      } else {
-        setShowHelp((v) => !v);
-      }
+      toggleHelpInstant();
       setInput('');
-      requestAnimationFrame(() => inputRef.current?.focus());
       return;
     }
     if (parsed.kind === 'undo') {
@@ -310,6 +386,10 @@ export function CommandDialog({
       return;
     }
     if (parsed.kind === 'filter') {
+      if (raw.startsWith('/')) {
+        // Lock the live search filter and clear the prompt so user can order right away
+        keepLiveSearchOnClearRef.current = true;
+      }
       onApplyFilter({
         search: parsed.search,
         onlyOrdered: parsed.onlyOrdered,
@@ -329,8 +409,20 @@ export function CommandDialog({
       recordHistory(raw, summary);
       return;
     }
+    // Single-Enter commit on ambiguous SKU: select highlighted SKU and commit immediately (1 Enter instead of 2)
     if (parsed.kind === 'ambiguous' && parsed.matches[ambiguousIdx]) {
-      setSelectedSku(parsed.matches[ambiguousIdx].c);
+      const chosenSku = parsed.matches[ambiguousIdx].c;
+      const resolved = parseCommand(input, template, chosenSku, templates);
+      if (resolved.kind === 'apply') {
+        onApplyOperations(resolved.operations);
+        const summary =
+          resolved.operations.length === 1
+            ? `L${resolved.item.l} ${resolved.item.c} = ${resolved.operations[0].qtyLabel} (${resolved.dayIndices.length}D)`
+            : `BATCH ${resolved.operations.length} ITEMS`;
+        recordHistory(raw, summary);
+        return;
+      }
+      setSelectedSku(chosenSku);
       return;
     }
     if (suggestions.length > 0 && suggestions[suggestionIdx]) {
@@ -349,7 +441,7 @@ export function CommandDialog({
       return;
     }
 
-    // Escape clears current input or closes inline help only — NEVER exits Order Terminal Mode (use Cmd/Ctrl+K)
+    // Escape clears current input (and cancels live search) or closes inline help — NEVER exits Order Terminal Mode
     if (e.key === 'Escape') {
       e.preventDefault();
       e.stopPropagation();
@@ -358,6 +450,7 @@ export function CommandDialog({
         return;
       }
       if (input.length > 0) {
+        keepLiveSearchOnClearRef.current = false;
         setInput('');
         setSelectedSku(undefined);
         setAmbiguousIdx(0);
@@ -365,6 +458,28 @@ export function CommandDialog({
         setHistoryIdx(-1);
       }
       return;
+    }
+
+    // Alt + M / O / A: Instant zero-Enter filter toggles (layout-independent)
+    if (e.altKey && !e.ctrlKey && !e.metaKey) {
+      if (e.code === 'KeyM') {
+        e.preventDefault();
+        onApplyFilter({ onlyInvalid: true, label: 'เฉพาะ Multiple ผิด' });
+        setLastExecuted('FILTER: MULT ผิด');
+        return;
+      }
+      if (e.code === 'KeyO') {
+        e.preventDefault();
+        onApplyFilter({ onlyOrdered: true, label: 'เฉพาะรายการที่สั่ง' });
+        setLastExecuted('FILTER: ที่สั่งแล้ว');
+        return;
+      }
+      if (e.code === 'KeyA') {
+        e.preventDefault();
+        onApplyFilter({ reset: true, label: 'แสดงทั้งหมด' });
+        setLastExecuted('FILTER: ALL');
+        return;
+      }
     }
 
     // Alt + ArrowUp / ArrowDown: recall previous commands from history
@@ -403,13 +518,50 @@ export function CommandDialog({
       return;
     }
 
-    // Tab autocomplete when suggestions are visible (block Tab from leaving prompt!)
+    // Tab:
+    // 1) Autocomplete suggestion when visible
+    // 2) Select ambiguous SKU without committing (so user can edit qty/days)
+    // 3) Zero-Enter Template switch when prompt is empty (Tab = next, Shift+Tab = prev)
     if (e.key === 'Tab') {
       e.preventDefault();
       if (suggestions.length > 0 && suggestions[suggestionIdx]) {
         applySuggestion(suggestions[suggestionIdx]);
+        return;
+      }
+      if (parsed.kind === 'ambiguous' && parsed.matches[ambiguousIdx]) {
+        setSelectedSku(parsed.matches[ambiguousIdx].c);
+        return;
+      }
+      if (input.length === 0 && templates.length > 1) {
+        const dir = e.shiftKey ? 'prev' : 'next';
+        onSwitchTemplate(dir);
+        setLastExecuted(dir === 'next' ? 'NEXT TPL' : 'PREV TPL');
       }
       return;
+    }
+
+    // Zero-Enter single-key hotkeys when prompt is empty (layout-independent TH/EN)
+    if (input.length === 0 && !e.ctrlKey && !e.metaKey && !e.altKey) {
+      // ? toggles Cheatsheet Rail / Help immediately without Enter
+      if (e.key === '?' || (e.code === 'Slash' && e.shiftKey)) {
+        e.preventDefault();
+        toggleHelpInstant();
+        setLastExecuted('TOGGLE REF');
+        return;
+      }
+      // ] / [ switches Next / Prev Template immediately without Enter
+      if (e.code === 'BracketRight' && !e.shiftKey && templates.length > 1) {
+        e.preventDefault();
+        onSwitchTemplate('next');
+        setLastExecuted('NEXT TPL');
+        return;
+      }
+      if (e.code === 'BracketLeft' && !e.shiftKey && templates.length > 1) {
+        e.preventDefault();
+        onSwitchTemplate('prev');
+        setLastExecuted('PREV TPL');
+        return;
+      }
     }
 
     // Ambiguous SKU chooser navigation
@@ -487,13 +639,13 @@ export function CommandDialog({
       {showHelp && (
         <div className="terminal-mouse-lock px-3 py-2 border-b border-[#262626] bg-[#0a0a0a] text-[11px] text-zinc-300 grid grid-cols-1 sm:grid-cols-3 gap-2">
           <div>
-            <span className="text-white font-bold">สั่งยอด:</span> 5 10 all · #2 2m 1-5 · 5 +10 1,3 · 5 c · a; b
+            <span className="text-white font-bold">สั่งยอด (ENTER):</span> 5 10 all · #2 2m 1-5 · 5 +10 1,3 · 5 c · a; b
           </div>
           <div>
-            <span className="text-white font-bold">นำทาง:</span> ↑↓ เลื่อน · Shift+↑↓ เร็ว · g 45 · t f1.8 · tn/tp
+            <span className="text-white font-bold">ทันที (ไม่ต้อง ENTER):</span> Tab / [ ] สลับแท็บ · /milk ค้นหา · f m/o/all · g 45 · ? โพย
           </div>
           <div>
-            <span className="text-white font-bold">ระบบ:</span> /milk · f m/o/all · u/r · round · x ส่งออก · ⌘K เปิด/ปิด
+            <span className="text-white font-bold">ระบบ:</span> ↑↓ เลื่อน · {modKeyLabel()}Z Undo · round · x ส่งออก · {modKeyLabel()}K เปิด/ปิด
           </div>
         </div>
       )}
@@ -524,7 +676,7 @@ export function CommandDialog({
           {parsed.kind === 'undo' && (
             <div className="flex items-center justify-between gap-2 text-white">
               <span className="inline-flex items-center gap-2 font-bold">
-                <Undo2 className="w-3.5 h-3.5 shrink-0" /> [UNDO] ย้อนกลับการแก้ไขล่าสุด
+                <Undo2 className="w-3.5 h-3.5 shrink-0" /> [UNDO] ย้อนกลับการแก้ไขล่าสุด (หรือกด {modKeyLabel()}Z ทันที)
               </span>
               <span className="text-[10px] px-1.5 py-0.5 bg-white text-black font-semibold rounded-md">ENTER</span>
             </div>
@@ -533,7 +685,7 @@ export function CommandDialog({
           {parsed.kind === 'redo' && (
             <div className="flex items-center justify-between gap-2 text-white">
               <span className="inline-flex items-center gap-2 font-bold">
-                <Redo2 className="w-3.5 h-3.5 shrink-0" /> [REDO] ทำซ้ำการแก้ไข
+                <Redo2 className="w-3.5 h-3.5 shrink-0" /> [REDO] ทำซ้ำการแก้ไข (หรือกด ⇧{modKeyLabel()}Z ทันที)
               </span>
               <span className="text-[10px] px-1.5 py-0.5 bg-white text-black font-semibold rounded-md">ENTER</span>
             </div>
@@ -552,9 +704,11 @@ export function CommandDialog({
             <div className="flex items-center justify-between gap-2 text-white">
               <span className="inline-flex items-center gap-2 font-bold">
                 <Navigation className="w-3.5 h-3.5 shrink-0" />
-                [JUMP] ไปยังแถว L{parsed.lineNo} · {parsed.item.c} — {parsed.item.d}
+                [LIVE JUMP] เลื่อนไปแถว L{parsed.lineNo} · {parsed.item.c} — {parsed.item.d}
               </span>
-              <span className="text-[10px] px-1.5 py-0.5 bg-white text-black font-semibold rounded-md">ENTER</span>
+              <span className="text-[10px] px-1.5 py-0.5 border border-[#333333] bg-[#111111] text-zinc-200 font-semibold rounded-md">
+                LIVE · ESC ล้าง
+              </span>
             </div>
           )}
 
@@ -585,9 +739,11 @@ export function CommandDialog({
           {parsed.kind === 'filter' && (
             <div className="flex items-center justify-between gap-2 text-white">
               <span className="inline-flex items-center gap-2 font-bold">
-                <Filter className="w-3.5 h-3.5 shrink-0" /> [FILTER] {parsed.label}
+                <Filter className="w-3.5 h-3.5 shrink-0" /> [LIVE FILTER] {parsed.label}
               </span>
-              <span className="text-[10px] px-1.5 py-0.5 bg-white text-black font-semibold rounded-md">ENTER</span>
+              <span className="text-[10px] px-1.5 py-0.5 border border-[#333333] bg-[#111111] text-zinc-200 font-semibold rounded-md">
+                LIVE · ENTER คงตัวกรอง · ESC ล้าง
+              </span>
             </div>
           )}
 
@@ -636,7 +792,7 @@ export function CommandDialog({
             <div className="space-y-1.5 py-0.5">
               <div className="text-white font-bold flex items-center gap-1.5">
                 <AlertTriangle className="w-3.5 h-3.5 shrink-0" />
-                [SELECT] &ldquo;{parsed.query}&rdquo; ตรง {parsed.matches.length} รายการ — กด ↑/↓ เลือก แล้วกด ENTER
+                [SELECT] &ldquo;{parsed.query}&rdquo; ตรง {parsed.matches.length} รายการ — กด ↑/↓ เลือก · ENTER ลงยอดทันที (หรือ TAB แก้ต่อ)
               </div>
               <div className="max-h-36 overflow-y-auto grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-1 scrollbar-thin">
                 {parsed.matches.map((m, idx) => (
@@ -750,7 +906,7 @@ export function CommandDialog({
           }}
           autoComplete="off"
           spellCheck={false}
-          placeholder="พิมพ์คำสั่ง เช่น 5 2m all · 2 +10 1,3 · g 45 · t f1.8 · /milk"
+          placeholder="สั่งยอด (Enter): 5 2m all · 2 +10 1,3 | ทันที: Tab สลับแท็บ · /ค้นหา · f m · ?"
           className="flex-1 bg-transparent text-[13px] font-mono text-white placeholder:text-[#737373] focus:outline-none min-w-0 caret-white"
         />
         {mouseBlockedNotice ? (
@@ -763,7 +919,7 @@ export function CommandDialog({
           </span>
         ) : (
           <span className="hidden xl:inline text-[11px] text-zinc-400 shrink-0">
-            ↑↓ เลื่อนตาราง · Alt+↑↓ ประวัติ · {modKeyLabel()}+K ปิด
+            Tab สลับแท็บ · ↑↓ เลื่อน · {modKeyLabel()}Z Undo · {modKeyLabel()}K ปิด
           </span>
         )}
         <span className="hidden sm:inline text-[10px] px-1.5 py-0.5 border border-[#333333] bg-[#111111] text-[#a1a1a1] rounded-md shrink-0">

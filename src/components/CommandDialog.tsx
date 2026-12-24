@@ -53,6 +53,8 @@ interface CommandDialogProps {
   onRedo: () => void;
   onAutoRound: () => void;
   onPreviewChange?: (preview: CommandPreviewTarget | null) => void;
+  cheatsheetOpen?: boolean;
+  onCloseCheatsheetRail?: () => void;
   onToggleCheatsheetRail?: () => void;
   onRecordCommand?: (entry: { raw: string; summary: string }) => void;
   mouseBlockedNotice?: boolean;
@@ -82,6 +84,8 @@ export function CommandDialog({
   onRedo,
   onAutoRound,
   onPreviewChange,
+  cheatsheetOpen = false,
+  onCloseCheatsheetRail,
   onToggleCheatsheetRail,
   onRecordCommand,
   mouseBlockedNotice = false,
@@ -408,7 +412,7 @@ export function CommandDialog({
   };
 
   const toggleHelpInstant = () => {
-    if (onToggleCheatsheetRail && typeof window !== 'undefined' && window.innerWidth >= 1024) {
+    if (onToggleCheatsheetRail) {
       onToggleCheatsheetRail();
     } else {
       setShowHelp((v) => !v);
@@ -547,6 +551,10 @@ export function CommandDialog({
     if (e.key === 'Escape') {
       e.preventDefault();
       e.stopPropagation();
+      if (cheatsheetOpen && onCloseCheatsheetRail) {
+        onCloseCheatsheetRail();
+        return;
+      }
       if (showHelp) {
         setShowHelp(false);
         return;

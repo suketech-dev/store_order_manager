@@ -82,7 +82,7 @@ export default function App() {
   const [parOpen, setParOpen] = useState(false);
   const [shortcutsOpen, setShortcutsOpen] = useState(false);
   const [commandOpen, setCommandOpen] = useState(false);
-  const [showCheatsheetRail, setShowCheatsheetRail] = useState(true);
+  const [showCheatsheetRail, setShowCheatsheetRail] = useState(false);
   const [recentCommands, setRecentCommands] = useState<RecentCommandItem[]>([]);
   const [cmdPreview, setCmdPreview] = useState<CommandPreviewTarget | null>(null);
   const [cmdFlashCells, setCmdFlashCells] = useState<string[]>([]);
@@ -798,6 +798,8 @@ export default function App() {
           mouseBlockedNotice={mouseBlockedNotice}
           onJumpLine={(item) => setExternalJumpSku({ sku: item.c, seq: Date.now() })}
           onPageNav={(direction) => setExternalPageNav({ direction, seq: Date.now() })}
+          cheatsheetOpen={showCheatsheetRail}
+          onCloseCheatsheetRail={() => setShowCheatsheetRail(false)}
           onToggleCheatsheetRail={() => setShowCheatsheetRail((v) => !v)}
           onRecordCommand={(entry) =>
             setRecentCommands((prev) => [entry, ...prev].slice(0, 6))

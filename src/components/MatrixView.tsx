@@ -420,19 +420,19 @@ export function MatrixView({
           />
         ) : (
         <div data-order-table-scroll="true" className="flex-1 min-h-0 overflow-auto scrollbar-thin">
-          <table className={`w-full text-sm border-collapse ${isFocusMode ? "terminal-grid-table table-auto" : "min-w-[960px]"}`}>
-            <thead className={`sticky top-0 z-20 border-b ${isFocusMode ? "bg-[#0a0a0a] border-[#262626]" : "bg-zinc-50 dark:bg-[#0a0a0a] border-zinc-200 dark:border-[#262626]"}`}>
-              <tr className={`border-b ${isFocusMode ? "text-[10px] bg-[#050505] text-[#737373] border-[#1f1f1f]" : "text-[11px] bg-zinc-100 dark:bg-[#050505] text-zinc-500 dark:text-[#8a8a8a] border-zinc-200 dark:border-[#1f1f1f]"}`}>
-                <th className={`sticky-col-1 px-1 py-1 text-center ${isFocusMode ? "w-[40px] bg-[#050505]" : "w-[44px] bg-zinc-100 dark:bg-[#050505]"}`}>#</th>
-                <th className={`sticky-col-2 px-2 py-1 text-left font-normal ${isFocusMode ? "min-w-[175px] bg-[#050505]" : "min-w-[200px] bg-zinc-100 dark:bg-[#050505]"}`}>SO Number</th>
-                {effShowGroup && <th className="px-2 py-1" />}
-                {effShowNote && <th className="px-2 py-1" />}
-                <th className="px-1.5 py-1" />
+          <table className={`order-matrix-table w-full text-sm ${isFocusMode ? "terminal-grid-table table-auto" : "min-w-[960px]"}`}>
+            <thead className="sticky top-0 z-[25] bg-[#0a0a0a]">
+              <tr className={`${isFocusMode ? "text-[10px] bg-[#050505] text-[#737373]" : "text-[11px] bg-[#050505] text-[#8a8a8a]"}`}>
+                <th className={`sticky-col-1 px-1 py-1 text-center bg-[#050505] ${isFocusMode ? "w-[40px]" : "w-[44px]"}`}>#</th>
+                <th className={`sticky-col-2 px-2 py-1 text-left font-normal bg-[#050505] ${isFocusMode ? "min-w-[175px]" : "min-w-[200px]"}`}>SO Number</th>
+                {effShowGroup && <th className="px-2 py-1 bg-[#050505]" />}
+                {effShowNote && <th className="px-2 py-1 bg-[#050505]" />}
+                <th className="px-1.5 py-1 bg-[#050505]" />
                 {headerTpl.days.map((d, idx) => (
                   <th
                     key={idx}
                     className={`${isFocusMode ? 'px-1 py-1' : 'px-1.5 py-1'} text-center transition-colors ${
-                      !isFocusMode && activeCell.col === idx ? 'bg-zinc-200/80 dark:bg-[#171717]' : ''
+                      !isFocusMode && activeCell.col === idx ? 'bg-[#171717]' : 'bg-[#050505]'
                     }`}
                   >
                     {isFocusMode ? (
@@ -452,15 +452,15 @@ export function MatrixView({
                     )}
                   </th>
                 ))}
-                {!isFocusMode && <th className="px-2 py-1.5" />}
-                <th className={`sticky-col-right px-2 py-1 ${isFocusMode ? "bg-[#050505]" : "bg-zinc-100 dark:bg-[#050505]"}`} />
+                {!isFocusMode && <th className="px-2 py-1.5 bg-[#050505]" />}
+                <th className="sticky-col-right px-2 py-1 bg-[#050505]" />
               </tr>
-              <tr className={`text-[11px] font-semibold ${isFocusMode ? "bg-[#0a0a0a] text-[#ededed]" : "bg-zinc-50 dark:bg-[#0a0a0a] text-zinc-800 dark:text-[#ededed]"}`}>
-                <th className={`sticky-col-1 px-1 py-1.5 text-center ${isFocusMode ? "w-[40px] bg-[#0a0a0a] text-[#a1a1a1] font-mono text-[10px]" : "w-[44px] bg-zinc-50 dark:bg-[#0a0a0a]"}`}>Line</th>
-                <th className={`sticky-col-2 px-2 py-1.5 text-left ${isFocusMode ? "min-w-[175px] bg-[#0a0a0a]" : "min-w-[200px] bg-zinc-50 dark:bg-[#0a0a0a]"}`}>รหัส / ชื่อสินค้า</th>
-                {effShowGroup && <th className="px-2 py-2 text-left">Group</th>}
-                {effShowNote && <th className={`px-2 ${isFocusMode ? 'py-1.5 px-2.5 min-w-[140px]' : 'py-2 min-w-[140px]'} text-left`}>Promo / Note</th>}
-                <th className={`${isFocusMode ? 'px-2 py-1.5 w-[42px] text-[#a1a1a1]' : 'px-2 py-2'} text-right`}>Mult</th>
+              <tr className="text-[11px] font-semibold bg-[#0a0a0a] text-[#ededed]">
+                <th className={`sticky-col-1 px-1 py-1.5 text-center bg-[#0a0a0a] ${isFocusMode ? "w-[40px] text-[#a1a1a1] font-mono text-[10px]" : "w-[44px]"}`}>Line</th>
+                <th className={`sticky-col-2 px-2 py-1.5 text-left bg-[#0a0a0a] ${isFocusMode ? "min-w-[175px]" : "min-w-[200px]"}`}>รหัส / ชื่อสินค้า</th>
+                {effShowGroup && <th className="px-2 py-2 text-left bg-[#0a0a0a]">Group</th>}
+                {effShowNote && <th className={`px-2 bg-[#0a0a0a] ${isFocusMode ? 'py-1.5 px-2.5 min-w-[140px]' : 'py-2 min-w-[140px]'} text-left`}>Promo / Note</th>}
+                <th className={`bg-[#0a0a0a] ${isFocusMode ? 'px-2 py-1.5 w-[42px] text-[#a1a1a1]' : 'px-2 py-2'} text-right`}>Mult</th>
                 {headerTpl.days.map((d, idx) => {
                   const isActiveCol = !isFocusMode && activeCell.col === idx;
                   const weekday = getThaiWeekdayShort(d.date);
@@ -469,8 +469,8 @@ export function MatrixView({
                       key={idx}
                       className={`${isFocusMode ? 'px-1 py-1 w-[62px]' : 'px-1.5 py-2'} text-center whitespace-nowrap transition-colors ${
                         isActiveCol
-                          ? 'bg-sky-50 dark:bg-sky-500/15 text-sky-900 dark:text-sky-300'
-                          : ''
+                          ? 'bg-[#0c2233] text-sky-300'
+                          : 'bg-[#0a0a0a]'
                       }`}
                     >
                       {isFocusMode ? (
@@ -508,8 +508,8 @@ export function MatrixView({
                     </th>
                   );
                 })}
-                {!isFocusMode && <th className="px-2 py-2 text-center">ด่วน</th>}
-                <th className={`sticky-col-right ${isFocusMode ? "px-2 py-1.5 w-[52px] bg-[#0a0a0a] border-l border-[#262626]" : "px-3 py-2 border-l bg-zinc-50 dark:bg-[#0a0a0a] border-zinc-200 dark:border-[#262626]"} text-right`}>รวม</th>
+                {!isFocusMode && <th className="px-2 py-2 text-center bg-[#0a0a0a]">ด่วน</th>}
+                <th className={`sticky-col-right bg-[#0a0a0a] border-l border-[#262626] ${isFocusMode ? "px-2 py-1.5 w-[52px]" : "px-3 py-2"} text-right`}>รวม</th>
               </tr>
             </thead>
             <tbody className={`divide-y ${isFocusMode ? "divide-[#1a1a1a]" : "divide-zinc-200/80 dark:divide-[#1a1a1a]"}`}>

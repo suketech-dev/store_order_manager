@@ -107,11 +107,27 @@ html.dark tbody tr:has(.note-input:focus) {
   background-color: #111111 !important;
 }
 
+.order-matrix-table {
+  border-collapse: separate;
+  border-spacing: 0;
+}
+.order-matrix-table thead tr:first-child th {
+  border-bottom: 1px solid #1f1f1f;
+}
+.order-matrix-table thead tr:last-child th {
+  border-bottom: 1px solid #262626;
+}
+.order-matrix-table tbody td {
+  border-bottom: 1px solid #1a1a1a;
+}
+.order-matrix-table tfoot td {
+  border-top: 1px solid #262626;
+}
 .sticky-col-1 { position: sticky; left: 0; z-index: 10; background: inherit; }
 .sticky-col-2 { position: sticky; left: 44px; z-index: 10; background: inherit; }
-.sticky-col-right { position: sticky; right: 0; z-index: 10; background: inherit; box-shadow: -3px 0 6px -4px rgba(0,0,0,0.18); }
-thead .sticky-col-1, thead .sticky-col-2, thead .sticky-col-right { z-index: 20; }
-tfoot .sticky-col-right { z-index: 20; }
+.sticky-col-right { position: sticky; right: 0; z-index: 10; background: inherit; box-shadow: -3px 0 6px -4px rgba(0,0,0,0.28); }
+thead .sticky-col-1, thead .sticky-col-2, thead .sticky-col-right { z-index: 30; }
+tfoot .sticky-col-right { z-index: 30; }
 
 .scrollbar-thin::-webkit-scrollbar { width: 7px; height: 7px; }
 .scrollbar-thin::-webkit-scrollbar-track { background: #f4f4f5; }

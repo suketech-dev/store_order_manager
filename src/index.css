@@ -283,3 +283,14 @@ kbd,
 .amadeus-terminal .font-sans {
   font-family: 'IBM Plex Sans Thai', system-ui, -apple-system, BlinkMacSystemFont, sans-serif !important;
 }
+
+/* Hidden scrollbars for Command Mode (navigate via Arrow keys ↑/↓/←/→) */
+.no-scrollbar {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+  width: 0;
+  height: 0;
+}

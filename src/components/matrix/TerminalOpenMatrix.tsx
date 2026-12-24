@@ -42,6 +42,24 @@ function padLine(n: number | string): string {
   return num < 10 ? `0${num}` : String(num);
 }
 
+/** Returns compact 2-character uppercase Group code for rapid scanning. */
+function shortGroup(g?: string): string {
+  const clean = (g || '').trim();
+  return clean ? clean.slice(0, 2).toUpperCase() : '';
+}
+
+/** Trims Promo / Note down to only essential short text so other columns stay roomy. */
+function compactPromoNote(p?: string, n?: string): { primary: string; full: string } {
+  const promo = (p || '').replace(/\s+/g, ' ').trim();
+  const note = (n || '').replace(/\s+/g, ' ').trim();
+  const full = [promo, note].filter(Boolean).join(' · ');
+  if (!full) return { primary: '', full: '' };
+  const base = promo || note;
+  const maxLen = 16;
+  const primary = base.length > maxLen ? `${base.slice(0, maxLen).trim()}…` : base;
+  return { primary, full };
+}
+
 export function TerminalOpenMatrix({
   headerTpl,
   entries,
@@ -56,7 +74,8 @@ export function TerminalOpenMatrix({
 }: TerminalOpenMatrixProps) {
   const dayCount = headerTpl.days.length;
   const hasSelection = cmdPreviewSkuSet.size > 0;
-  const gridTemplate = `34px minmax(220px, 1.85fr) minmax(110px, 1fr) 38px repeat(${dayCount}, 56px) 58px`;
+  // LN | GR(2ch) | SKU / Description (generous) | Promo/Note (capped 124px) | M | Days | SUM
+  const gridTemplate = `32px 34px minmax(230px, 2.2fr) 124px 36px repeat(${dayCount}, 52px) 56px`;
 
   const firstDate = headerTpl.days[0]?.date ? headerTpl.days[0].date.slice(0, 5) : '';
   const lastDate = headerTpl.days[dayCount - 1]?.date ? headerTpl.days[dayCount - 1].date.slice(0, 5) : '';
@@ -65,10 +84,10 @@ export function TerminalOpenMatrix({
 
   return (
     <div className="terminal-mouse-lock flex-1 min-h-0 flex flex-col bg-[#000000] select-none font-mono overflow-hidden">
-      {/* Horizontal scroll wrapper keeps header, rows, and footer aligned while isolating vertical scroll to rows only */}
-      <div className="flex-1 min-h-0 flex flex-col overflow-x-auto overflow-y-hidden px-4 sm:px-5 scrollbar-thin">
+      {/* Scrollbars removed — navigate cleanly via ↑ / ↓ / ← / → keys */}
+      <div className="flex-1 min-h-0 flex flex-col overflow-x-auto overflow-y-hidden px-4 sm:px-5 no-scrollbar">
         <div className="min-w-[820px] flex-1 min-h-0 flex flex-col">
-          {/* Pinned Amadeus Command Page — Cryptic Echo & Banner Header (zero bleed-through) */}
+          {/* Pinned Amadeus Command Page — Cryptic Echo & Banner Header */}
           <div className="shrink-0 bg-[#000000] pt-2 pb-1 z-20">
             <div className="flex items-center justify-between px-1 pb-1 text-[11px]">
               <div className="flex items-center gap-2 min-w-0">
@@ -83,6 +102,7 @@ export function TerminalOpenMatrix({
                 )}
               </div>
               <div className="flex items-center gap-1.5 text-[#5a5a5a] shrink-0">
+                <span className="hidden sm:inline text-[9.5px] text-[#525252] mr-1">↑↓ เลื่อน</span>
                 <History className="w-3.5 h-3.5" aria-hidden="true" />
                 <SquareSplitHorizontal className="w-3.5 h-3.5" aria-hidden="true" />
                 <Columns2 className="w-3.5 h-3.5" aria-hidden="true" />
@@ -112,8 +132,9 @@ export function TerminalOpenMatrix({
               style={{ gridTemplateColumns: gridTemplate }}
             >
               <div className="text-center">LN</div>
+              <div className="text-center">GR</div>
               <div>SKU / Description</div>
-              <div>Note / Promo</div>
+              <div>Promo/Note</div>
               <div className="text-right">M</div>
               {headerTpl.days.map((d, idx) => {
                 const isCmdCol = cmdPreviewDaySet.has(idx);
@@ -139,13 +160,15 @@ export function TerminalOpenMatrix({
             </div>
           </div>
 
-          {/* Dedicated vertical scroll area for rows only */}
-          <div data-order-table-scroll="true" className="flex-1 min-h-0 overflow-y-auto overflow-x-hidden py-1 space-y-[1px] scrollbar-thin">
+          {/* Dedicated vertical scroll area — hidden scrollbar, Arrow Key navigation only */}
+          <div data-order-table-scroll="true" className="flex-1 min-h-0 overflow-y-auto overflow-x-hidden py-1 space-y-[1px] no-scrollbar">
             {entries.map(({ tpl, it }) => {
               const total = itemTotal(it);
               const isTargetRow = tpl.id === activeTemplateId && cmdPreviewSkuSet.has(it.c);
               const isDimmed = hasSelection && !isTargetRow;
               const bad = itemHasInvalidMult(it);
+              const grp = shortGroup(it.g);
+              const noteInfo = compactPromoNote(it.p, it.n);
 
               let previewRowTotal = total;
               if (isTargetRow) {
@@ -170,6 +193,7 @@ export function TerminalOpenMatrix({
                         : 'opacity-100'
                   }`}
                 >
+                  {/* LN */}
                   <div className="flex items-center justify-center">
                     <span
                       className={`inline-flex items-center justify-center min-w-[24px] px-1 py-0.5 rounded-[2px] text-[11px] leading-none tabular-nums transition-colors ${
@@ -184,6 +208,25 @@ export function TerminalOpenMatrix({
                     </span>
                   </div>
 
+                  {/* GR — 2-char compact Group code */}
+                  <div className="flex items-center justify-center">
+                    {grp ? (
+                      <span
+                        title={it.g}
+                        className={`inline-flex items-center justify-center w-[26px] py-0.5 rounded-[2px] text-[10px] font-bold tracking-wider leading-none ${
+                          isTargetRow
+                            ? 'bg-[#262626] text-white'
+                            : 'bg-[#0f0f0f] text-[#8f8f8f]'
+                        }`}
+                      >
+                        <HighlightText text={grp} query={cmdPreviewQuery} />
+                      </span>
+                    ) : (
+                      <span className="text-[10px] text-[#262626]">··</span>
+                    )}
+                  </div>
+
+                  {/* SKU + Description */}
                   <div className="flex items-baseline gap-2.5 min-w-0">
                     <span className="text-[11px] text-[#737373] w-[68px] shrink-0 tabular-nums">
                       <HighlightText text={it.c} query={cmdPreviewQuery} />
@@ -198,24 +241,22 @@ export function TerminalOpenMatrix({
                     </span>
                   </div>
 
+                  {/* Compact Promo / Note (capped 124px, essential text only) */}
                   <div
-                    title={[it.p, it.n].filter(Boolean).join(' · ') || ''}
-                    className="text-[11px] font-sans text-[#6b6b6b] truncate"
+                    title={noteInfo.full}
+                    className={`text-[10.5px] font-sans truncate ${
+                      it.p ? 'text-[#bdbdbd] font-medium' : 'text-[#666666]'
+                    }`}
                   >
-                    {it.p ? (
-                      <>
-                        <span className="text-[#c4c4c4] font-medium">{it.p}</span>
-                        {it.n ? ` · ${it.n}` : ''}
-                      </>
-                    ) : (
-                      it.n || ''
-                    )}
+                    {noteInfo.primary}
                   </div>
 
+                  {/* Multiple */}
                   <div className="text-right text-[11px] tabular-nums text-[#666666]">
                     {it.m}
                   </div>
 
+                  {/* 7-Day Grid Cells */}
                   {headerTpl.days.map((_, colIdx) => {
                     const v = Number(it.q[colIdx]) || 0;
                     const cellKey = `${tpl.id}-${it.c}-${colIdx}`;
@@ -230,7 +271,7 @@ export function TerminalOpenMatrix({
                     return (
                       <div key={colIdx} className="flex items-center justify-center">
                         <span
-                          className={`min-w-[42px] h-[20px] px-1 inline-flex items-center justify-center rounded-[2px] text-[12px] tabular-nums transition-all duration-150 ${
+                          className={`min-w-[40px] h-[20px] px-1 inline-flex items-center justify-center rounded-[2px] text-[12px] tabular-nums transition-all duration-150 ${
                             isFlash
                               ? 'bg-white text-black font-bold'
                               : isTargetCell
@@ -252,6 +293,7 @@ export function TerminalOpenMatrix({
                     );
                   })}
 
+                  {/* Row Sum */}
                   <div
                     className={`text-right text-[12px] tabular-nums pr-1 ${
                       showPreviewTotal
@@ -280,13 +322,14 @@ export function TerminalOpenMatrix({
             )}
           </div>
 
-          {/* Pinned Amadeus Cryptic Footer Total Strip + ")>" — zero bleed-through below */}
+          {/* Pinned Amadeus Cryptic Footer Total Strip + ")>" */}
           <div className="shrink-0 bg-[#000000] border-t border-[#1e1e1e] z-20">
             <div
               className="grid items-center gap-x-2 px-1 py-1.5 text-[11.5px]"
               style={{ gridTemplateColumns: gridTemplate }}
             >
               <div className="text-center text-[10px] text-[#525252]">TOT</div>
+              <div />
               <div className="text-[#737373] text-[11px]">{entries.length} LINES</div>
               <div />
               <div />

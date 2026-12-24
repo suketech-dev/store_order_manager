@@ -59,7 +59,7 @@ export function OrderTerminalBar({
                 </span>
               )}
               {groupFilter && (
-                <span className="px-1.5 py-0.5 border border-[#333333] text-[#ededed] rounded-[2px]">{groupFilter}</span>
+                <span className="px-1.5 py-0.5 border border-[#333333] text-[#ededed] rounded-[2px]">G:{groupFilter.trim().slice(0, 2).toUpperCase()}</span>
               )}
             </div>
           )}

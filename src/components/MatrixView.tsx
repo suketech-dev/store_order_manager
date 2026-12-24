@@ -121,7 +121,11 @@ export function MatrixView({
     const source = isGlobal ? templates : [activeTemplate];
     source.forEach((tpl) => {
       tpl.items.forEach((it) => {
-        if (groupFilter && it.g !== groupFilter) return;
+        if (groupFilter) {
+          const gf = groupFilter.trim().toUpperCase();
+          const itemGrp = (it.g || '').trim().toUpperCase();
+          if (gf.length === 2 ? !itemGrp.startsWith(gf) : it.g !== groupFilter) return;
+        }
         if (onlyOrdered && itemTotal(it) <= 0) return;
         if (onlyInvalid && !itemHasInvalidMult(it)) return;
         if (q) {

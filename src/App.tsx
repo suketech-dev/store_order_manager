@@ -8,8 +8,7 @@ import { Header } from './components/Header';
 import { LeftNavRail } from './components/LeftNavRail';
 import { MatrixView } from './components/MatrixView';
 import { BootSplashScreen } from './components/BootSplashScreen';
-import { ImportStepScreen } from './components/ImportStepScreen';
-import { ModeSelectScreen } from './components/ModeSelectScreen';
+import { HomeScreen } from './components/HomeScreen';
 import { ConfirmModal, ExportSummaryModal, HistoryModal, ParModal, PresetsModal } from './components/Modals';
 import { ToastContainer } from './components/Toast';
 import type { InterfaceMode, OrderPreset, OrderSnapshot, OrderTemplate, ParEntry, TabKey, ToastMessage, ToastType } from './types/order';
@@ -57,7 +56,7 @@ export default function App() {
   const [templates, setTemplates] = useState<OrderTemplate[]>(initial?.templates ?? []);
   const [storeCode, setStoreCode] = useState<string>(initial?.storeCode ?? '');
   const [storeName, setStoreName] = useState<string>(initial?.storeName ?? '');
-  type AppFlowStep = 'boot' | 'import' | 'selectMode' | 'app';
+  type AppFlowStep = 'boot' | 'home' | 'app';
   const SESSION_FLOW_KEY = 'exportso_session_flow_v1';
   const SESSION_MODE_KEY = 'exportso_session_mode_v1';
   const SESSION_TAB_KEY = 'exportso_session_tab_v1';
@@ -67,7 +66,8 @@ export default function App() {
     const out: { flow?: AppFlowStep; mode?: InterfaceMode; tab?: TabKey; tpl?: string } = {};
     try {
       const sf = sessionStorage.getItem(SESSION_FLOW_KEY);
-      if (sf === 'import' || sf === 'selectMode' || sf === 'app') out.flow = sf;
+      if (sf === 'home' || sf === 'import' || sf === 'selectMode') out.flow = 'home';
+      else if (sf === 'app') out.flow = 'app';
       const sm = sessionStorage.getItem(SESSION_MODE_KEY);
       if (sm === 'graphic' || sm === 'cryptic') out.mode = sm;
       const st = sessionStorage.getItem(SESSION_TAB_KEY);
@@ -81,8 +81,7 @@ export default function App() {
     try {
       const h = (window.location.hash || '').replace(/^#\/?/, '');
       const parts = h.split('/').filter(Boolean);
-      if (parts[0] === 'import') out.flow = 'import';
-      else if (parts[0] === 'mode') out.flow = 'selectMode';
+      if (parts[0] === 'home' || parts[0] === 'import' || parts[0] === 'mode') out.flow = 'home';
       else if (parts[0] === 'app') {
         out.flow = 'app';
         if (parts[1] === 'graphic' || parts[1] === 'cryptic') out.mode = parts[1];
@@ -116,11 +115,9 @@ export default function App() {
       const nextHash =
         flowStep === 'boot'
           ? ''
-          : flowStep === 'import'
-            ? '#/import'
-            : flowStep === 'selectMode'
-              ? '#/mode'
-              : `#/app/${interfaceMode}/${activeTab}`;
+          : flowStep === 'home'
+            ? '#/home'
+            : `#/app/${interfaceMode}/${activeTab}`;
       if (window.location.hash !== nextHash) {
         window.history.replaceState(null, '', nextHash || window.location.pathname + window.location.search);
       }
@@ -370,7 +367,7 @@ export default function App() {
       setUndoStack([]);
       setRedoStack([]);
       setActiveTab('matrix');
-      setFlowStep((prev) => (prev === 'import' ? 'selectMode' : prev));
+      // Stay on Home Screen after import so user picks GUI or CMD directly
       const baseMsg = res.isJsonReplace
         ? `Imported ${res.importedCount} templates.`
         : `Imported ${res.importedCount} Excel templates.`;
@@ -742,40 +739,20 @@ export default function App() {
     return (
       <BootSplashScreen
         dbReady={dbReady}
-        onComplete={() => setFlowStep('import')}
+        onComplete={() => setFlowStep('home')}
       />
     );
   }
 
-  if (flowStep === 'import') {
+  if (flowStep === 'home') {
     return (
       <>
         {sharedFileInput}
-        <ImportStepScreen
+        <HomeScreen
           templates={templates}
           storeInfo={storeInfoText}
           onPickFiles={() => fileInputRef.current?.click()}
           onDropFiles={(files) => void handleImportFiles(files)}
-          onContinueWithExisting={() => setFlowStep('selectMode')}
-        />
-        <ToastContainer toasts={toasts} />
-      </>
-    );
-  }
-
-  if (flowStep === 'selectMode') {
-    const orderedSkus = templates.reduce(
-      (sum, tpl) => sum + tpl.items.filter((it) => itemTotal(it) > 0).length,
-      0,
-    );
-    return (
-      <>
-        {sharedFileInput}
-        <ModeSelectScreen
-          templateCount={templates.length}
-          orderedSkus={orderedSkus}
-          storeInfo={storeInfoText}
-          onBackToImport={() => setFlowStep('import')}
           onSelectMode={(mode) => {
             setInterfaceMode(mode);
             setActiveTab('matrix');
@@ -848,12 +825,16 @@ export default function App() {
                 </div>
               </div>
             ) : (
-              <ImportStepScreen
+              <HomeScreen
                 templates={templates}
                 storeInfo={storeInfoText}
                 onPickFiles={() => fileInputRef.current?.click()}
                 onDropFiles={(files) => void handleImportFiles(files)}
-                onContinueWithExisting={() => setActiveTab('matrix')}
+                onSelectMode={(mode) => {
+                  setInterfaceMode(mode);
+                  setActiveTab('matrix');
+                  setFlowStep('app');
+                }}
               />
             )
           ) : (

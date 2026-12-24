@@ -5,7 +5,7 @@
 @layer base {
   html,
   body {
-    font-family: 'Inter', 'Noto Sans Thai', system-ui, -apple-system, sans-serif;
+    font-family: 'IBM Plex Sans Thai', 'IBM Plex Sans', system-ui, -apple-system, sans-serif;
     background-color: #000000;
     color: #ededed;
     color-scheme: dark;
@@ -142,7 +142,7 @@ html.dark .scrollbar-thin::-webkit-scrollbar-thumb { background: #262626; }
   background-color: #000000 !important;
   background-image: none !important;
   color: #ededed !important;
-  font-family: 'IBM Plex Sans Thai', 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+  font-family: 'IBM Plex Sans Thai', system-ui, -apple-system, BlinkMacSystemFont, sans-serif;
   cursor: none !important;
   user-select: none !important;
 }
@@ -227,7 +227,7 @@ html.dark .scrollbar-thin::-webkit-scrollbar-thumb { background: #262626; }
   width: 100%;
   height: 28px;
   padding: 0 10px;
-  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+  font-family: 'IBM Plex Mono', 'IBM Plex Sans Thai', ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
   font-variant-numeric: tabular-nums;
   font-size: 12px;
   line-height: 1;
@@ -258,7 +258,22 @@ html.dark .scrollbar-thin::-webkit-scrollbar-thumb { background: #262626; }
 }
 
 
-/* IBM Plex Pairing for Amadeus Command Mode (v5.16.0) */
+/* Global IBM Plex Typography System (v5.17.0 — All Modes) */
+.font-mono,
+code,
+pre,
+kbd,
+.amadeus-terminal .font-mono,
+.amadeus-terminal code,
+.amadeus-terminal input {
+  font-family: 'IBM Plex Mono', 'IBM Plex Sans Thai', ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+}
+
+.font-sans,
+.amadeus-terminal .font-sans {
+  font-family: 'IBM Plex Sans Thai', system-ui, -apple-system, BlinkMacSystemFont, sans-serif;
+}
+
 .amadeus-terminal .font-mono,
 .amadeus-terminal code,
 .amadeus-terminal input {
@@ -266,5 +281,5 @@ html.dark .scrollbar-thin::-webkit-scrollbar-thumb { background: #262626; }
 }
 
 .amadeus-terminal .font-sans {
-  font-family: 'IBM Plex Sans Thai', 'Inter', system-ui, -apple-system, sans-serif !important;
+  font-family: 'IBM Plex Sans Thai', system-ui, -apple-system, BlinkMacSystemFont, sans-serif !important;
 }

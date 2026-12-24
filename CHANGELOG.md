@@ -1,5 +1,10 @@
 # Changelog
 
+## [5.8.2] - 2026-12-24
+### Added & Improved (Order Terminal Keyboard Controls)
+- **Arrow Keys Table Scrolling (`↑`/`↓`/`←`/`→`)**: Press `ArrowUp`/`ArrowDown` directly inside Order Terminal Mode to scroll the order table smoothly (with `Shift+↑/↓` or `PageUp`/`PageDown` for fast page scrolling, `ArrowLeft`/`ArrowRight` for horizontal scroll when the prompt is empty, and `Alt+↑/↓` for command history recall). Ambiguous SKU selection and Tab autocomplete lists continue to take priority when active.
+- **Capture-Phase `⌘/Ctrl+K` Toggle**: Intercepts `⌘/Ctrl+K` (layout-independent TH/EN) at capture phase and inside the terminal prompt to reliably open and close Order Terminal Mode without browser shortcut interference.
+
 ## [5.8.1] - 2026-12-24
 ### Polished (Design Critique & WCAG 2.1 AA Craft Pass)
 - **Fixed-Width SKU Rail (`w-[66px]`)**: Aligns all product descriptions into a straight vertical column and expands `Promo / Note` width (`140px–220px`) to prevent premature note truncation.

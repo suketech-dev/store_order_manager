@@ -278,15 +278,19 @@ export default function App() {
       if (e.isComposing) return;
       const mod = e.ctrlKey || e.metaKey;
 
-      if (mod && e.code === 'KeyK' && commandPaletteEnabled && hasData && activeTab === 'matrix') {
+      if (mod && (e.code === 'KeyK' || e.key.toLowerCase() === 'k') && commandPaletteEnabled && hasData && activeTab === 'matrix') {
         e.preventDefault();
+        e.stopPropagation();
         setShortcutsOpen(false);
         setHistoryOpen(false);
         setPresetsOpen(false);
         setParOpen(false);
         setExportModal((m) => ({ ...m, open: false }));
         setConfirmState((c) => ({ ...c, open: false }));
-        setCommandOpen((o) => !o);
+        setCommandOpen((o) => {
+          if (o) setCmdPreview(null);
+          return !o;
+        });
         return;
       }
       if (mod && e.code === 'KeyE' && hasData) {
@@ -350,8 +354,8 @@ export default function App() {
         }
       }
     };
-    window.addEventListener('keydown', onKeyDown);
-    return () => window.removeEventListener('keydown', onKeyDown);
+    window.addEventListener('keydown', onKeyDown, true);
+    return () => window.removeEventListener('keydown', onKeyDown, true);
   }, [handleUndo, handleRedo, hasData, activeTab, commandPaletteEnabled, commandOpen, templates, activeTemplate]);
 
   // Global drag-and-drop overlay

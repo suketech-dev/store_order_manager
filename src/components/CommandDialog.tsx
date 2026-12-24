@@ -220,10 +220,17 @@ export function CommandDialog({
 
   if (!open) return null;
 
-  const scrollOrderTable = (deltaRatio: number) => {
+  const scrollOrderTable = (deltaY: number, isRatio = false) => {
     const el = document.querySelector<HTMLElement>('[data-order-table-scroll="true"]');
     if (!el) return;
-    el.scrollBy({ top: Math.round(el.clientHeight * deltaRatio), behavior: 'smooth' });
+    const top = isRatio ? Math.round(el.clientHeight * deltaY) : deltaY;
+    el.scrollBy({ top, behavior: isRatio ? 'smooth' : 'auto' });
+  };
+
+  const scrollOrderTableX = (deltaX: number) => {
+    const el = document.querySelector<HTMLElement>('[data-order-table-scroll="true"]');
+    if (!el) return;
+    el.scrollBy({ left: deltaX, behavior: 'auto' });
   };
 
   const recordHistory = (raw: string, feedback: string) => {
@@ -334,6 +341,14 @@ export function CommandDialog({
   const handleKeyDown = (e: React.KeyboardEvent<HTMLInputElement>) => {
     if (e.nativeEvent.isComposing) return;
 
+    // Toggle Order Terminal closed via Cmd/Ctrl+K (layout-independent TH/EN)
+    if ((e.metaKey || e.ctrlKey) && (e.code === 'KeyK' || e.key.toLowerCase() === 'k')) {
+      e.preventDefault();
+      e.stopPropagation();
+      onClose();
+      return;
+    }
+
     if (e.key === 'Escape') {
       e.preventDefault();
       e.stopPropagation();
@@ -345,44 +360,10 @@ export function CommandDialog({
       return;
     }
 
-    // 100% Keyboard Table Scrolling (PageDown / PageUp / Alt+Arrow)
-    if (e.key === 'PageDown' || (e.altKey && e.key === 'ArrowDown')) {
+    // Alt + ArrowUp / ArrowDown: recall previous commands from history
+    if (e.altKey && (e.key === 'ArrowUp' || e.key === 'ArrowDown')) {
       e.preventDefault();
-      scrollOrderTable(0.75);
-      return;
-    }
-    if (e.key === 'PageUp' || (e.altKey && e.key === 'ArrowUp')) {
-      e.preventDefault();
-      scrollOrderTable(-0.75);
-      return;
-    }
-
-    // Tab autocomplete when suggestions are visible (block Tab from leaving prompt!)
-    if (e.key === 'Tab') {
-      e.preventDefault();
-      if (suggestions.length > 0 && suggestions[suggestionIdx]) {
-        applySuggestion(suggestions[suggestionIdx]);
-      }
-      return;
-    }
-
-    if (parsed.kind === 'ambiguous' && (e.key === 'ArrowDown' || e.key === 'ArrowUp')) {
-      e.preventDefault();
-      const len = parsed.matches.length;
-      setAmbiguousIdx((idx) => (e.key === 'ArrowDown' ? (idx + 1) % len : (idx - 1 + len) % len));
-      return;
-    }
-
-    if (suggestions.length > 0 && (e.key === 'ArrowDown' || e.key === 'ArrowUp')) {
-      e.preventDefault();
-      const len = suggestions.length;
-      setSuggestionIdx((idx) => (e.key === 'ArrowDown' ? (idx + 1) % len : (idx - 1 + len) % len));
-      return;
-    }
-
-    // Terminal-style command history navigation
-    if (parsed.kind !== 'ambiguous' && cmdHistory.length > 0 && (e.key === 'ArrowUp' || e.key === 'ArrowDown')) {
-      e.preventDefault();
+      if (cmdHistory.length === 0) return;
       if (e.key === 'ArrowUp') {
         const nextIdx = Math.min(historyIdx + 1, cmdHistory.length - 1);
         setHistoryIdx(nextIdx);
@@ -401,6 +382,67 @@ export function CommandDialog({
         }
       }
       return;
+    }
+
+    // Fast page-by-page table scroll (PageDown / PageUp / Shift+Arrow)
+    if (e.key === 'PageDown' || (e.shiftKey && e.key === 'ArrowDown')) {
+      e.preventDefault();
+      scrollOrderTable(0.75, true);
+      return;
+    }
+    if (e.key === 'PageUp' || (e.shiftKey && e.key === 'ArrowUp')) {
+      e.preventDefault();
+      scrollOrderTable(-0.75, true);
+      return;
+    }
+
+    // Tab autocomplete when suggestions are visible (block Tab from leaving prompt!)
+    if (e.key === 'Tab') {
+      e.preventDefault();
+      if (suggestions.length > 0 && suggestions[suggestionIdx]) {
+        applySuggestion(suggestions[suggestionIdx]);
+      }
+      return;
+    }
+
+    // Ambiguous SKU chooser navigation
+    if (parsed.kind === 'ambiguous' && (e.key === 'ArrowDown' || e.key === 'ArrowUp')) {
+      e.preventDefault();
+      const len = parsed.matches.length;
+      setAmbiguousIdx((idx) => (e.key === 'ArrowDown' ? (idx + 1) % len : (idx - 1 + len) % len));
+      return;
+    }
+
+    // Autocomplete suggestion navigation
+    if (suggestions.length > 0 && (e.key === 'ArrowDown' || e.key === 'ArrowUp')) {
+      e.preventDefault();
+      const len = suggestions.length;
+      setSuggestionIdx((idx) => (e.key === 'ArrowDown' ? (idx + 1) % len : (idx - 1 + len) % len));
+      return;
+    }
+
+    // Direct Arrow Keys Table Scrolling (↑/↓ vertical, ←/→ horizontal when prompt is empty)
+    if (!e.ctrlKey && !e.metaKey && !e.altKey) {
+      if (e.key === 'ArrowDown') {
+        e.preventDefault();
+        scrollOrderTable(96);
+        return;
+      }
+      if (e.key === 'ArrowUp') {
+        e.preventDefault();
+        scrollOrderTable(-96);
+        return;
+      }
+      if (input.length === 0 && e.key === 'ArrowRight') {
+        e.preventDefault();
+        scrollOrderTableX(120);
+        return;
+      }
+      if (input.length === 0 && e.key === 'ArrowLeft') {
+        e.preventDefault();
+        scrollOrderTableX(-120);
+        return;
+      }
     }
 
     if (e.key === 'Enter') {
@@ -441,7 +483,7 @@ export function CommandDialog({
             <span className="text-white font-bold">สั่งยอด:</span> 5 10 all · #2 2m 1-5 · 5 +10 1,3 · 5 c · a; b
           </div>
           <div>
-            <span className="text-white font-bold">นำทาง:</span> PgUp/PgDn · g 45 · pn/pp · t f1.8 · tn/tp
+            <span className="text-white font-bold">นำทาง:</span> ↑↓ เลื่อน · PgUp/Dn · g 45 · pn/pp · t f1.8
           </div>
           <div>
             <span className="text-white font-bold">ระบบ:</span> /milk · f m/o/all · u/r · round · x ส่งออก · Esc ออก
@@ -706,7 +748,7 @@ export function CommandDialog({
         />
         {mouseBlockedNotice ? (
           <span className="text-[10px] font-bold px-2 py-0.5 bg-white text-black shrink-0 uppercase tracking-wider">
-            KEYBOARD ONLY · ESC EXIT
+            KEYBOARD ONLY · {modKeyLabel()}K / ESC
           </span>
         ) : lastExecuted && parsed.kind === 'empty' ? (
           <span className="hidden lg:inline-flex items-center gap-1 text-[11px] text-zinc-300 tabular-nums shrink-0 max-w-[260px] truncate">
@@ -714,14 +756,14 @@ export function CommandDialog({
           </span>
         ) : (
           <span className="hidden xl:inline text-[11px] text-zinc-400 shrink-0">
-            PgUp/PgDn เลื่อน · {modKeyLabel()}+Z Undo
+            ↑↓ เลื่อนตาราง · Alt+↑↓ ประวัติ · {modKeyLabel()}+K ปิด
           </span>
         )}
         <span className="hidden sm:inline text-[10px] px-1.5 py-0.5 border border-[#333333] bg-[#111111] text-[#a1a1a1] rounded-md shrink-0">
           ? REF
         </span>
         <span className="hidden sm:inline text-[10px] px-1.5 py-0.5 border border-[#333333] bg-[#111111] text-[#a1a1a1] rounded-md shrink-0">
-          ESC EXIT
+          {modKeyLabel()}K / ESC
         </span>
       </div>
     </section>

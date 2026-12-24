@@ -61,8 +61,16 @@ export function CommandCheatsheetRail({ recentCommands }: CommandCheatsheetRailP
           </div>
           <div className="space-y-1 text-zinc-300">
             <div className="flex items-baseline justify-between gap-1">
-              <code className="font-bold text-white">PgUp/PgDn</code>
+              <code className="font-bold text-white">↑ / ↓ / ← / →</code>
               <span className="text-[10px] text-[#a1a1a1] truncate">เลื่อนตาราง</span>
+            </div>
+            <div className="flex items-baseline justify-between gap-1">
+              <code className="font-bold text-white">PgUp/PgDn</code>
+              <span className="text-[10px] text-[#a1a1a1] truncate">เลื่อนทีละหน้า</span>
+            </div>
+            <div className="flex items-baseline justify-between gap-1">
+              <code className="font-bold text-white">Alt+↑ / ↓</code>
+              <span className="text-[10px] text-[#a1a1a1] truncate">คำสั่งล่าสุด</span>
             </div>
             <div className="flex items-baseline justify-between gap-1">
               <code className="font-bold text-white">g 45</code>
@@ -143,7 +151,7 @@ export function CommandCheatsheetRail({ recentCommands }: CommandCheatsheetRailP
 
       <div className="px-2.5 py-1.5 border-t border-[#262626] text-[10px] text-zinc-300 flex items-center justify-between shrink-0">
         <span>? ซ่อน/แสดง</span>
-        <span className="font-bold text-white">ESC ออก</span>
+        <span className="font-bold text-white">⌘K / ESC ปิด</span>
       </div>
     </aside>
   );

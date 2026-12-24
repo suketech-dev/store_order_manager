@@ -38,7 +38,7 @@ export function Header({
           />
           <div className="min-w-0">
             <div className="text-xs sm:text-sm font-semibold text-white truncate leading-tight">
-              Store Order
+              ExportSO · D365FO
               <span className="ml-1.5 text-[10px] font-mono font-normal text-emerald-400">
                 v{__APP_VERSION__}
               </span>

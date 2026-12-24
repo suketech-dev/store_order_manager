@@ -44,7 +44,7 @@ function stripTsTypes(src) {
     .replace(/function\s+isStepDownEvent\s*\([^)]*\)\s*:\s*boolean/g, 'function isStepDownEvent(e)')
     .replace(/function\s+isMacPlatform\s*\(\)\s*:\s*boolean/g, 'function isMacPlatform()')
     .replace(/function\s+modKeyLabel\s*\(\)\s*:\s*string/g, 'function modKeyLabel()')
-    .replace(/function\s+getThaiWeekdayShort\s*\([^)]*\)\s*:\s*string/g, 'function getThaiWeekdayShort(dateStr)')
+    .replace(/function\s+getWeekdayShortEn\s*\([^)]*\)\s*:\s*string/g, 'function getWeekdayShortEn(dateStr)')
     .replace(/\s+as\s+const/g, '')
     .replace(/new Set<[^\n;]+\(\)/g, 'new Set()')
     .replace(/new Map<[^\n;]+\(\)/g, 'new Map()')
@@ -360,17 +360,17 @@ describe('applyQuantityPatches (unified setQuantities)', () => {
   });
 });
 
-describe('getThaiWeekdayShort (table header weekday labels)', () => {
-  it('parses DD/MM/YYYY, Buddhist Era, and ISO dates into Thai short weekdays', () => {
-    assert.equal(getThaiWeekdayShort('28/10/2024'), 'จ.');
-    assert.equal(getThaiWeekdayShort('29/10/2024'), 'อ.');
-    assert.equal(getThaiWeekdayShort('30/10/2024'), 'พ.');
-    assert.equal(getThaiWeekdayShort('31/10/2024'), 'พฤ.');
-    assert.equal(getThaiWeekdayShort('01/11/2024'), 'ศ.');
-    assert.equal(getThaiWeekdayShort('02/11/2024'), 'ส.');
-    assert.equal(getThaiWeekdayShort('03/11/2024'), 'อา.');
-    assert.equal(getThaiWeekdayShort('28/10/2567'), 'จ.');
-    assert.equal(getThaiWeekdayShort('2024-10-28'), 'จ.');
+describe('getThaiWeekdayShort / getWeekdayShortEn (table header weekday labels)', () => {
+  it('parses DD/MM/YYYY, Buddhist Era, and ISO dates into EN uppercase 3-letter weekdays', () => {
+    assert.equal(getThaiWeekdayShort('28/10/2024'), 'MON');
+    assert.equal(getThaiWeekdayShort('29/10/2024'), 'TUE');
+    assert.equal(getThaiWeekdayShort('30/10/2024'), 'WED');
+    assert.equal(getThaiWeekdayShort('31/10/2024'), 'THU');
+    assert.equal(getThaiWeekdayShort('01/11/2024'), 'FRI');
+    assert.equal(getThaiWeekdayShort('02/11/2024'), 'SAT');
+    assert.equal(getThaiWeekdayShort('03/11/2024'), 'SUN');
+    assert.equal(getThaiWeekdayShort('28/10/2567'), 'MON');
+    assert.equal(getThaiWeekdayShort('2024-10-28'), 'MON');
     assert.equal(getThaiWeekdayShort(''), '');
   });
 });
@@ -426,5 +426,29 @@ describe('parseCommand v7.0.0 session-locked mode & export', () => {
     assert.deepEqual(parseCommand('exp', tpl), { kind: 'export' });
     assert.equal(parseCommand('gui', tpl).kind, 'error');
     assert.equal(parseCommand('imp', tpl).kind, 'error');
+  });
+});
+
+describe('parseCommand v7.3.0 group filter (gr)', () => {
+  it('filters by exact/partial group name and resets with gr all', () => {
+    const tpl = {
+      id: 'A1.6',
+      file: 'a16.xlsx',
+      storeCode: '14599',
+      storeName: 'One Bangkok',
+      days: [{ so: 'SO1', date: '28/10/2026' }],
+      items: [
+        { l: 1, c: 'A1', d: 'Cup', g: 'PP-Paper & Package', m: 1, q: [0], p: '', n: '' },
+        { l: 2, c: 'B1', d: 'Press', g: 'BE-Brewing Equipment', m: 1, q: [0], p: '', n: '' },
+      ],
+    };
+    const r1 = parseCommand('gr paper', tpl);
+    assert.equal(r1.kind, 'filter');
+    assert.equal(r1.group, 'PP-Paper & Package');
+    const r2 = parseCommand('gr all', tpl);
+    assert.equal(r2.kind, 'filter');
+    assert.equal(r2.group, '');
+    const r3 = parseCommand('gr unknown', tpl);
+    assert.equal(r3.kind, 'error');
   });
 });

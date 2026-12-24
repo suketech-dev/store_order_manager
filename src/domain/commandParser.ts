@@ -36,6 +36,7 @@ export type ParsedCommandResult =
   | {
       kind: 'filter';
       search?: string;
+      group?: string;
       onlyOrdered?: boolean;
       onlyInvalid?: boolean;
       reset?: boolean;
@@ -681,6 +682,50 @@ export function parseCommand(
       kind: 'filter',
       search: q,
       label: q ? `ค้นหา "${q}" ในตาราง` : 'ล้างคำค้นหาในตาราง',
+    };
+  }
+
+  // Group filter command: "gr <name>", "gr all" / "gr clear" / "gr *"
+  if (/^(?:gr|grp)(?:\s+(.*))?$/i.test(trimmed)) {
+    const rawArg = (trimmed.replace(/^(?:gr|grp)/i, '') || '').trim();
+    const argLower = rawArg.toLowerCase();
+    const availableGroups = template
+      ? [...new Set(template.items.map((it) => it.g).filter(Boolean))].sort()
+      : [];
+
+    if (!rawArg) {
+      const sample = availableGroups.slice(0, 6).join(', ');
+      return {
+        kind: 'error',
+        part: 'syntax',
+        message: availableGroups.length
+          ? `Use "gr <name>" or "gr all" — Groups (${availableGroups.length}): ${sample}${availableGroups.length > 6 ? ', ...' : ''}`
+          : 'No groups found in active template.',
+      };
+    }
+
+    if (argLower === 'all' || argLower === 'clear' || argLower === '*' || argLower === '0') {
+      return {
+        kind: 'filter',
+        group: '',
+        label: 'Group filter cleared (All Groups)',
+      };
+    }
+
+    const exact = availableGroups.find((g) => g.toLowerCase() === argLower);
+    const matched = exact || availableGroups.find((g) => g.toLowerCase().includes(argLower));
+    if (matched) {
+      return {
+        kind: 'filter',
+        group: matched,
+        label: `Group filter: ${matched}`,
+      };
+    }
+
+    return {
+      kind: 'error',
+      part: 'product',
+      message: `Group "${rawArg}" not found — try: ${availableGroups.slice(0, 5).join(', ') || 'gr all'}`,
     };
   }
 

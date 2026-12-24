@@ -32,6 +32,7 @@ export interface CommandPreviewTarget {
 
 export interface CommandFilterPayload {
   search?: string;
+  group?: string;
   onlyOrdered?: boolean;
   onlyInvalid?: boolean;
   reset?: boolean;
@@ -235,6 +236,7 @@ export function CommandDialog({
     if (parsed.kind === 'filter' && !raw.startsWith('/')) {
       onApplyFilter({
         search: parsed.search,
+        group: parsed.group,
         onlyOrdered: parsed.onlyOrdered,
         onlyInvalid: parsed.onlyInvalid,
         reset: parsed.reset,
@@ -502,6 +504,7 @@ export function CommandDialog({
       }
       onApplyFilter({
         search: parsed.search,
+        group: parsed.group,
         onlyOrdered: parsed.onlyOrdered,
         onlyInvalid: parsed.onlyInvalid,
         reset: parsed.reset,

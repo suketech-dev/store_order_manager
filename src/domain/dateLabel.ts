@@ -1,10 +1,10 @@
-const THAI_WEEKDAYS_SHORT = ['อา.', 'จ.', 'อ.', 'พ.', 'พฤ.', 'ศ.', 'ส.'] as const;
+const WEEKDAYS_SHORT_EN = ['SUN', 'MON', 'TUE', 'WED', 'THU', 'FRI', 'SAT'] as const;
 
 /**
  * Parses ExportSO date strings ("28/10/2024", "28/10/2567", or "2024-10-28")
- * and returns the short Thai weekday label (e.g. "จ.", "อ.", "พ.", "พฤ.", "ศ.", "ส.", "อา.").
+ * and returns the uppercase 3-letter English weekday label (MON..SUN).
  */
-export function getThaiWeekdayShort(dateStr: string | undefined | null): string {
+export function getWeekdayShortEn(dateStr: string | undefined | null): string {
   if (!dateStr) return '';
   const clean = dateStr.trim();
   let day = 0;
@@ -30,5 +30,8 @@ export function getThaiWeekdayShort(dateStr: string | undefined | null): string 
 
   const dt = new Date(year, month - 1, day);
   if (Number.isNaN(dt.getTime())) return '';
-  return THAI_WEEKDAYS_SHORT[dt.getDay()] ?? '';
+  return WEEKDAYS_SHORT_EN[dt.getDay()] ?? '';
 }
+
+/** Backwards-compatible alias returning EN 3-letter weekday (MON..SUN). */
+export const getThaiWeekdayShort = getWeekdayShortEn;

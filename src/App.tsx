@@ -11,7 +11,6 @@ import { ImportStepScreen } from './components/ImportStepScreen';
 import { ModeSelectScreen } from './components/ModeSelectScreen';
 import { ConfirmModal, ExportSummaryModal, HistoryModal, ParModal, PresetsModal } from './components/Modals';
 import { ToastContainer } from './components/Toast';
-import { UpdateBanner } from './components/UpdateBanner';
 import type { InterfaceMode, OrderPreset, OrderSnapshot, OrderTemplate, ParEntry, TabKey, ToastMessage, ToastType } from './types/order';
 import {
   clearDraftDb,
@@ -59,9 +58,55 @@ export default function App() {
   const [storeName, setStoreName] = useState<string>(initial?.storeName ?? '');
   const [activeTemplateId, setActiveTemplateId] = useState<string>(initial?.activeTemplateId ?? '');
   type AppFlowStep = 'boot' | 'import' | 'selectMode' | 'app';
-  const [flowStep, setFlowStep] = useState<AppFlowStep>('boot');
-  const [interfaceMode, setInterfaceMode] = useState<InterfaceMode>('graphic');
-  const [activeTab, setActiveTab] = useState<TabKey>('matrix');
+  const SESSION_FLOW_KEY = 'exportso_session_flow_v1';
+  const SESSION_MODE_KEY = 'exportso_session_mode_v1';
+  const SESSION_TAB_KEY = 'exportso_session_tab_v1';
+
+  const [flowStep, setFlowStep] = useState<AppFlowStep>(() => {
+    try {
+      const saved = sessionStorage.getItem(SESSION_FLOW_KEY) as AppFlowStep | null;
+      if (saved === 'import' || saved === 'selectMode' || saved === 'app') {
+        if ((saved === 'selectMode' || saved === 'app') && !(initial?.templates?.length)) {
+          return 'import';
+        }
+        return saved;
+      }
+    } catch {
+      // ignore storage errors
+    }
+    return 'boot';
+  });
+  const [interfaceMode, setInterfaceMode] = useState<InterfaceMode>(() => {
+    try {
+      const saved = sessionStorage.getItem(SESSION_MODE_KEY) as InterfaceMode | null;
+      if (saved === 'graphic' || saved === 'cryptic') return saved;
+    } catch {
+      // ignore storage errors
+    }
+    return 'graphic';
+  });
+  const [activeTab, setActiveTab] = useState<TabKey>(() => {
+    try {
+      const saved = sessionStorage.getItem(SESSION_TAB_KEY) as TabKey | null;
+      if (saved === 'matrix' || saved === 'export') return saved;
+    } catch {
+      // ignore storage errors
+    }
+    return 'matrix';
+  });
+
+  // Persist session state across browser reloads (cleared automatically on close & reopen)
+  useEffect(() => {
+    try {
+      if (flowStep !== 'boot') {
+        sessionStorage.setItem(SESSION_FLOW_KEY, flowStep);
+      }
+      sessionStorage.setItem(SESSION_MODE_KEY, interfaceMode);
+      sessionStorage.setItem(SESSION_TAB_KEY, activeTab);
+    } catch {
+      // ignore storage errors
+    }
+  }, [flowStep, interfaceMode, activeTab]);
   const syncChannelRef = useRef<BroadcastChannel | null>(null);
   const syncSourceIdRef = useRef<string>(`tab-${Date.now()}-${Math.random().toString(36).slice(2, 8)}`);
   const skipNextBroadcastRef = useRef(false);
@@ -1044,7 +1089,6 @@ export default function App() {
         onCancel={() => setConfirmState((c) => ({ ...c, open: false }))}
         onConfirm={confirmState.onConfirm}
       />
-      {!isOrderMode && <UpdateBanner />}
       {!isOrderMode && <ToastContainer toasts={toasts} />}
     </div>
   );

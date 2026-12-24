@@ -155,6 +155,7 @@ export function MatrixView({
       setOnlyInvalid(false);
     } else {
       if (externalFilter.search !== undefined) setSearch(externalFilter.search);
+      if (externalFilter.group !== undefined) setGroupFilter(externalFilter.group);
       if (externalFilter.onlyOrdered !== undefined) setOnlyOrdered(externalFilter.onlyOrdered);
       if (externalFilter.onlyInvalid !== undefined) setOnlyInvalid(externalFilter.onlyInvalid);
     }

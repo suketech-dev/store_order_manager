@@ -55,7 +55,7 @@ export function ConfirmModal({
       >
         <div className="bg-[#000000] border border-[#ededed] rounded-none w-full max-w-md overflow-hidden">
           <div className="px-4 py-2.5 border-b border-[#262626] bg-[#0a0a0a] flex items-center justify-between">
-            <h3 className="text-xs font-bold uppercase tracking-wider text-white">{title}</h3>
+            <h3 className="text-xs font-bold uppercase text-white">{title}</h3>
             <span className="text-[11px] text-[#737373]">KB-ONLY</span>
           </div>
           <div className="p-4 text-xs text-[#d4d4d4] leading-relaxed">{message}</div>
@@ -170,7 +170,7 @@ export function ShortcutsModal({
         </div>
         <div className="p-5 space-y-4 overflow-y-auto scrollbar-thin text-sm">
           <div>
-            <div className="text-xs font-semibold uppercase tracking-wider text-emerald-400 dark:text-emerald-400 mb-1.5">
+            <div className="text-xs font-semibold uppercase text-emerald-400 dark:text-emerald-400 mb-1.5">
               Order Grid
             </div>
             <div className="space-y-1.5">
@@ -186,7 +186,7 @@ export function ShortcutsModal({
           </div>
 
           <div>
-            <div className="text-xs font-semibold uppercase tracking-wider text-emerald-400 dark:text-emerald-400 mb-1.5">
+            <div className="text-xs font-semibold uppercase text-emerald-400 dark:text-emerald-400 mb-1.5">
               System Shortcuts
             </div>
             <div className="space-y-1.5">
@@ -561,7 +561,7 @@ export function ExportSummaryModal({
       >
         <div className="bg-[#000000] border border-[#ededed] rounded-none w-full max-w-2xl max-h-[88vh] flex flex-col overflow-hidden">
           <div className="px-4 py-2.5 bg-[#0a0a0a] border-b border-[#262626] flex items-center justify-between gap-2">
-            <span className="text-xs font-bold uppercase tracking-wider text-white truncate">{title}</span>
+            <span className="text-xs font-bold uppercase text-white truncate">{title}</span>
             <span className={`px-2 py-0.5 border text-[11px] font-bold uppercase rounded-none ${
               report.overallStatus === 'pass'
                 ? 'border-emerald-500 text-emerald-300 bg-emerald-500/10'

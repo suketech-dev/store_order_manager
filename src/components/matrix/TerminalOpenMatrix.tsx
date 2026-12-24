@@ -90,7 +90,7 @@ export function TerminalOpenMatrix({
         <div className="w-fit min-w-full flex-1 min-h-0 flex flex-col">
           {/* Pinned Column Ruler */}
           <div
-            className="shrink-0 h-[40px] grid items-center gap-x-2.5 border-b border-[#1c1c1c] text-[11px] uppercase tracking-wider text-[#6e6e6e]"
+            className="shrink-0 h-[40px] grid items-center gap-x-2.5 border-b border-[#1c1c1c] text-[11px] uppercase text-[#6e6e6e]"
             style={{ gridTemplateColumns: gridTemplate }}
           >
             <div className="text-center">LN</div>
@@ -189,7 +189,7 @@ export function TerminalOpenMatrix({
                   </div>
 
                   {/* 4. Groups (2-char uppercase, clean borderless text) */}
-                  <div className="text-center text-[12px] font-bold tracking-wider">
+                  <div className="text-center text-[12px] font-bold">
                     {grp ? (
                       <span title={it.g} className={isTargetRow ? 'text-sky-200' : 'text-sky-300/75'}>
                         <HighlightText text={grp} query={cmdPreviewQuery} />

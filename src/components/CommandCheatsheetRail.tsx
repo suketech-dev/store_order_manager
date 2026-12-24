@@ -20,7 +20,7 @@ export function CommandCheatsheetRail(_props: CommandCheatsheetRailProps) {
       <div className="w-full max-w-[820px] rounded-none border border-[#2f2f35] bg-[#09090b] shadow-2xl overflow-hidden">
         {/* Header */}
         <div className="px-4 py-2.5 border-b border-[#222228] bg-[#111114] flex items-center justify-between gap-2">
-          <span className="font-bold text-white inline-flex items-center gap-2 text-[12px] tracking-wide">
+          <span className="font-bold text-white inline-flex items-center gap-2 text-[12px]">
             <Terminal className="w-4 h-4 text-emerald-400" aria-hidden="true" />
             OrderDesk · คู่มือคำสั่ง (Command Reference)
           </span>
@@ -37,7 +37,7 @@ export function CommandCheatsheetRail(_props: CommandCheatsheetRailProps) {
         {/* 2-Column Command Matrix with Thai Descriptions */}
         <div className="p-4 grid grid-cols-1 md:grid-cols-2 gap-6 text-[12px]">
           <section className="space-y-2">
-            <div className="text-[12px] font-bold uppercase tracking-wider text-emerald-400 border-b border-[#222228] pb-1">
+            <div className="text-[12px] font-bold uppercase text-emerald-400 border-b border-[#222228] pb-1">
               สั่งซื้อและแก้ไข (กด Enter)
             </div>
             <div className="space-y-1.5 text-zinc-300">
@@ -85,7 +85,7 @@ export function CommandCheatsheetRail(_props: CommandCheatsheetRailProps) {
           </section>
 
           <section className="space-y-2">
-            <div className="text-[12px] font-bold uppercase tracking-wider text-sky-400 border-b border-[#222228] pb-1">
+            <div className="text-[12px] font-bold uppercase text-sky-400 border-b border-[#222228] pb-1">
               นำทาง, กรองข้อมูล และระบบ
             </div>
             <div className="space-y-1.5 text-zinc-300">
@@ -135,7 +135,7 @@ export function CommandCheatsheetRail(_props: CommandCheatsheetRailProps) {
 
         {/* Day Selector Reference Strip */}
         <div className="px-4 py-2.5 border-t border-[#222228] bg-[#0b0b0e]">
-          <div className="text-[12px] font-bold uppercase tracking-wider text-amber-300 mb-1.5">
+          <div className="text-[12px] font-bold uppercase text-amber-300 mb-1.5">
             รูปแบบการระบุวัน (Day Selector)
           </div>
           <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-[12px]">

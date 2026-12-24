@@ -834,7 +834,7 @@ export default function App() {
             isOrderMode ? (
               <div className="flex-1 flex items-center justify-center bg-[#000000] text-[#a1a1a1] font-mono p-6 select-none">
                 <div className="max-w-xl w-full space-y-3 text-[13px] border-l-2 border-[#333333] pl-5">
-                  <div className="text-white font-bold tracking-wide">
+                  <div className="text-white font-bold">
                     RP/NO-FILE · D365FO:LOCK · READY
                   </div>
                   <p className="text-[#8a8a8a] leading-relaxed">

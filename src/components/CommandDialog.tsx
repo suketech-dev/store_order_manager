@@ -1018,7 +1018,7 @@ export function CommandDialog({
       {/* Razor-Thin Monochrome Amadeus Command Prompt (100% Keyboard) */}
       <div className="px-3.5 py-2 border-t border-[#262626] bg-[#000000] flex items-center gap-2.5">
         {template && (
-          <span className="w-[64px] text-center text-[11px] font-bold px-1.5 py-0.5 bg-white text-black shrink-0 tracking-wide rounded-none tabular-nums">
+          <span className="w-[64px] text-center text-[11px] font-bold px-1.5 py-0.5 bg-white text-black shrink-0 rounded-none tabular-nums">
             {template.id}
           </span>
         )}
@@ -1043,7 +1043,7 @@ export function CommandDialog({
           className="flex-1 bg-transparent text-[13px] font-mono text-white uppercase placeholder:uppercase placeholder:text-[#737373] focus:outline-none min-w-0 caret-white"
         />
         {mouseBlockedNotice ? (
-          <span className="text-[11px] font-bold px-2 py-0.5 bg-white text-black shrink-0 uppercase tracking-wider">
+          <span className="text-[11px] font-bold px-2 py-0.5 bg-white text-black shrink-0 uppercase">
             KEYBOARD ONLY · SESSION LOCKED
           </span>
         ) : lastExecuted && parsed.kind === 'empty' ? (

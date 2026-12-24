@@ -968,7 +968,7 @@ export default function App() {
         onCancel={() => setConfirmState((c) => ({ ...c, open: false }))}
         onConfirm={confirmState.onConfirm}
       />
-      <UpdateBanner />
+      {!isOrderMode && <UpdateBanner />}
       {!isOrderMode && <ToastContainer toasts={toasts} />}
     </div>
   );

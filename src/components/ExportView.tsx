@@ -118,9 +118,9 @@ export function ExportView({
                 <FileUp className="w-5 h-5" />
               </div>
               <div>
-                <h3 className="text-base font-semibold text-[#ededed]">นำเข้าไฟล์ (.xlsx / .xls / .json)</h3>
+                <h3 className="text-base font-semibold text-[#ededed]">Import Files (.xlsx / .xls / .json)</h3>
                 <p className="text-xs text-[#8a8a8a] mt-0.5">
-                  เลือกหลายไฟล์พร้อมกันได้ ระบบจะเก็บไฟล์ต้นฉบับลง IndexedDB อัตโนมัติ
+                  Select multiple files at once. Originals are stored locally in IndexedDB.
                 </p>
               </div>
             </div>
@@ -130,18 +130,18 @@ export function ExportView({
               className="w-full border-2 border-dashed border-[#262626] hover:border-sky-500/60 rounded-xl p-6 text-center transition bg-[#111111] hover:bg-[#151515] group"
             >
               <UploadCloud className="w-8 h-8 text-sky-400/80 group-hover:text-sky-400 mx-auto mb-2 transition" />
-              <p className="text-sm font-medium text-[#ededed]">คลิกเพื่อเลือกไฟล์ .xlsx, .xls หรือ .json</p>
-              <p className="text-xs text-[#8a8a8a] mt-1">รองรับการเลือกหลาย Template ในครั้งเดียว</p>
+              <p className="text-sm font-medium text-[#ededed]">Click to select .xlsx, .xls, or .json files</p>
+              <p className="text-xs text-[#8a8a8a] mt-1">Supports multi-template selection</p>
             </button>
           </div>
           <div className="pt-3 border-t border-[#1f1f1f] flex items-center justify-between gap-2">
-            <span className="text-xs text-[#8a8a8a]">ล้างข้อมูลที่นำเข้าทั้งหมดเพื่อกลับสู่หน้าเปล่า</span>
+            <span className="text-xs text-[#8a8a8a]">Clear all imported data and reset workspace</span>
             <button
               type="button"
               onClick={onClearAll}
               className="px-3 py-1.5 rounded-lg border border-rose-500/35 bg-rose-500/10 hover:bg-rose-500/20 text-rose-300 text-xs font-medium inline-flex items-center gap-1.5 transition shrink-0"
             >
-              <Trash2 className="w-3.5 h-3.5" /> ล้างข้อมูลทั้งหมด
+              <Trash2 className="w-3.5 h-3.5" /> Clear All Data
             </button>
           </div>
         </div>
@@ -152,7 +152,7 @@ export function ExportView({
         <div className="px-4 py-3 border-b border-[#262626] flex flex-wrap items-center justify-between gap-2">
           <div className="flex items-center gap-2 text-sm font-semibold text-[#ededed]">
             <Lock className="w-4 h-4 text-amber-400" />
-            สถานะไฟล์ต้นฉบับ D365FO
+            D365FO Original Template Status
             {(storeCode || storeName) && (
               <span className="text-xs font-normal text-[#8a8a8a]">
                 · {[storeCode ? `Code Sun: ${storeCode}` : '', storeName].filter(Boolean).join(' ')}
@@ -160,7 +160,7 @@ export function ExportView({
             )}
           </div>
           <span className="text-[11px] font-medium px-2.5 py-0.5 rounded-full bg-amber-500/10 text-amber-300 border border-amber-500/30">
-            Locked Template · แก้ได้เฉพาะ Qty
+            Locked Template · Qty Only
           </span>
         </div>
         <div className="overflow-x-auto scrollbar-thin">
@@ -168,19 +168,19 @@ export function ExportView({
             <thead className="bg-[#111111] border-b border-[#262626] text-xs text-[#a1a1a1]">
               <tr>
                 <th className="px-4 py-2.5 text-left font-medium">Template</th>
-                <th className="px-4 py-2.5 text-left font-medium">ชื่อไฟล์ต้นฉบับ</th>
-                <th className="px-3 py-2.5 text-center font-medium">วัน</th>
+                <th className="px-4 py-2.5 text-left font-medium">Original Filename</th>
+                <th className="px-3 py-2.5 text-center font-medium">Days</th>
                 <th className="px-3 py-2.5 text-right font-medium">SKU</th>
-                <th className="px-3 py-2.5 text-right font-medium">สั่งแล้ว</th>
-                <th className="px-3 py-2.5 text-right font-medium">รวมหน่วย</th>
-                <th className="px-4 py-2.5 text-center font-medium">ต้นฉบับ D365FO</th>
+                <th className="px-3 py-2.5 text-right font-medium">Ordered</th>
+                <th className="px-3 py-2.5 text-right font-medium">Total Units</th>
+                <th className="px-4 py-2.5 text-center font-medium">Original XML</th>
               </tr>
             </thead>
             <tbody className="divide-y divide-[#1a1a1a]">
               {sorted.length === 0 ? (
                 <tr>
                   <td colSpan={7} className="px-4 py-8 text-center text-xs text-[#8a8a8a]">
-                    ยังไม่มีไฟล์ Template ที่โหลดเข้าสู่ระบบ
+                    No templates loaded yet.
                   </td>
                 </tr>
               ) : (
@@ -201,11 +201,11 @@ export function ExportView({
                       <td className="px-4 py-2.5 text-center">
                         {hasOrig ? (
                           <span className="inline-flex items-center gap-1 text-[11px] font-medium text-emerald-400">
-                            <CheckCircle2 className="w-3.5 h-3.5" /> พร้อม
+                            <CheckCircle2 className="w-3.5 h-3.5" /> Ready
                           </span>
                         ) : (
                           <span className="inline-flex items-center gap-1 text-[11px] font-medium text-amber-400">
-                            <AlertTriangle className="w-3.5 h-3.5" /> ไม่พบ
+                            <AlertTriangle className="w-3.5 h-3.5" /> Missing
                           </span>
                         )}
                       </td>

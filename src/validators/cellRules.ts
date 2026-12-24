@@ -5,7 +5,7 @@ export function isValidQtyInteger(val: unknown): boolean {
 
 export function getQtyErrorMessage(val: unknown): string | null {
   if (!isValidQtyInteger(val)) {
-    return `ค่าที่กรอกไม่ถูกต้อง (${String(val)}) — กรุณากรอกตัวเลขจำนวนเต็ม 0–9 เท่านั้น`;
+    return `Invalid quantity (${String(val)}) — enter whole digits 0–9 only`;
   }
   return null;
 }
@@ -13,7 +13,7 @@ export function getQtyErrorMessage(val: unknown): string | null {
 export function getMultipleWarningMessage(qty: number, mult: number): string | null {
   if (mult > 1 && qty > 0 && qty % mult !== 0) {
     const suggested = Math.ceil(qty / mult) * mult;
-    return `ยอดไม่ลงตัวกับ Multiple (${mult}) — แนะนำปรับเป็น ${suggested.toLocaleString()} หรือกดปุ่มปัดยอด`;
+    return `Not a multiple of ${mult} — suggested: ${suggested.toLocaleString()}`;
   }
   return null;
 }

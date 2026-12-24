@@ -280,7 +280,7 @@ export default function App() {
     setRedoStack((r) => [...r, JSON.parse(JSON.stringify(templates))]);
     setUndoStack((u) => u.slice(0, -1));
     setTemplates(prev);
-    addToast('ย้อนกลับการแก้ไขล่าสุดแล้ว', 'info');
+    addToast('Undid last change.', 'info');
   }, [undoStack, templates, addToast]);
 
   const handleRedo = useCallback(() => {
@@ -289,7 +289,7 @@ export default function App() {
     setUndoStack((u) => [...u, JSON.parse(JSON.stringify(templates))]);
     setRedoStack((r) => r.slice(0, -1));
     setTemplates(next);
-    addToast('ทำซ้ำการแก้ไขแล้ว', 'info');
+    addToast('Redid last change.', 'info');
   }, [redoStack, templates, addToast]);
 
   const handleImportFiles = useCallback(
@@ -440,7 +440,7 @@ export default function App() {
   }, [handleImportFiles]);
 
   const storeInfoText = useMemo(() => {
-    if (!hasData) return 'ยังไม่ได้โหลดไฟล์ · อัปโหลด Excel (.xlsx) หรือ JSON เพื่อเริ่มต้น';
+    if (!hasData) return 'No files loaded · Upload Excel (.xlsx) or JSON to begin';
     const ref = templates.find((t) => t.days.length >= 7) || templates[0];
     const dStart = ref?.days?.[0]?.date || '';
     const dEnd = ref?.days?.[ref.days.length - 1]?.date || '';
@@ -459,7 +459,7 @@ export default function App() {
       dayIdx,
       qty: Number(it.q[dayIdx - 1]) || 0,
     }));
-    setQuantities(patches, { recordHistory: true, toastMessage: 'คัดลอกยอดจากวันก่อนหน้าเรียบร้อยแล้ว' });
+    setQuantities(patches, { recordHistory: true, toastMessage: 'Copied quantities from previous day.' });
   };
 
   const handleFillRowWeek = (tplId: string, skuCode: string) => {
@@ -505,12 +505,12 @@ export default function App() {
       });
     });
     if (patches.length === 0) {
-      addToast('ยอดทั้งหมดลงตัวกับ Multiple แล้ว', 'success');
+      addToast('All quantities already match Multiple rules.', 'success');
       return;
     }
     setQuantities(patches, {
       recordHistory: true,
-      toastMessage: `ปัดยอดขึ้นตาม Multiple แล้ว ${patches.length} ช่อง`,
+      toastMessage: `Rounded up ${patches.length} cell(s) to Multiple.`,
     });
   };
 
@@ -518,10 +518,10 @@ export default function App() {
     if (!activeTemplate) return;
     setConfirmState({
       open: true,
-      title: `ล้างยอดสั่งซื้อทั้งหมดใน ${activeTemplate.id}?`,
-      message: 'ตัวเลขทั้งหมดจะถูกเปลี่ยนเป็น 0 แต่คุณยังกด Ctrl+Z เพื่อย้อนกลับได้',
-      confirmLabel: 'ล้างยอดเป็น 0',
-      cancelLabel: 'เก็บยอดเดิมไว้',
+      title: `Clear all quantities in ${activeTemplate.id}?`,
+      message: 'All quantities will be reset to 0. You can still Undo with Ctrl+Z.',
+      confirmLabel: 'Clear to 0',
+      cancelLabel: 'Keep Values',
       onConfirm: () => {
         setConfirmState((c) => ({ ...c, open: false }));
         const patches: QuantityPatch[] = [];
@@ -535,10 +535,10 @@ export default function App() {
         if (patches.length > 0) {
           setQuantities(patches, {
             recordHistory: true,
-            toastMessage: `ล้างจำนวนใน ${activeTemplate.id} แล้ว`,
+            toastMessage: `Cleared quantities in ${activeTemplate.id}.`,
           });
         } else {
-          addToast(`ยอดใน ${activeTemplate.id} เป็น 0 อยู่แล้ว`, 'info');
+          addToast(`All quantities in ${activeTemplate.id} are already 0.`, 'info');
         }
       },
     });
@@ -562,7 +562,7 @@ export default function App() {
     ];
     setPresets(next);
     void savePresetsToDb(next);
-    addToast(`บันทึกชุดสั่ง "${name}" แล้ว`, 'success');
+    addToast(`Saved preset "${name}".`, 'success');
   };
 
   const handleLoadPreset = (preset: OrderPreset) => {
@@ -582,7 +582,7 @@ export default function App() {
     });
     setQuantities(patches, {
       recordHistory: true,
-      toastMessage: `โหลดชุดสั่ง "${preset.name}" เรียบร้อยแล้ว`,
+      toastMessage: `Loaded preset "${preset.name}".`,
     });
     setPresetsOpen(false);
   };
@@ -613,7 +613,7 @@ export default function App() {
     });
     setQuantities(patches, {
       recordHistory: true,
-      toastMessage: `นำยอดแนะนำจาก Par Level ลงตารางแล้ว (${patches.length} รายการ)`,
+      toastMessage: `Applied Par Level suggestions (${patches.length} items).`,
     });
     setParOpen(false);
   };
@@ -632,7 +632,7 @@ export default function App() {
     const next = [snap, ...snapshots].slice(0, 5);
     setSnapshots(next);
     void saveSnapshotsToDb(next).then((ok) => {
-      addToast(ok ? `บันทึก Snapshot "${label}" แล้ว` : 'พื้นที่จัดเก็บ IndexedDB เต็ม กรุณาลบ Snapshot เก่า', ok ? 'success' : 'warning');
+      addToast(ok ? `Saved snapshot "${label}".` : 'IndexedDB storage full. Delete an older snapshot first.', ok ? 'success' : 'warning');
     });
   };
 
@@ -640,7 +640,7 @@ export default function App() {
     pushHistory();
     setTemplates(JSON.parse(JSON.stringify(snap.templates)));
     setHistoryOpen(false);
-    addToast(`กู้คืน Snapshot "${snap.label}" แล้ว`, 'success');
+    addToast(`Restored snapshot "${snap.label}".`, 'success');
   };
 
   const handleDeleteSnapshot = (id: string) => {
@@ -656,15 +656,15 @@ export default function App() {
 
   const handleClearAllData = () => {
     if (!hasData) {
-      addToast('ระบบอยู่ในหน้าเปล่าอยู่แล้ว', 'info');
+      addToast('Workspace is already empty.', 'info');
       return;
     }
     setConfirmState({
       open: true,
-      title: 'ล้างข้อมูลใบสั่งซื้อทั้งหมด?',
-      message: 'ไฟล์ต้นฉบับและ Draft ในเครื่องจะถูกลบออกทั้งหมดเพื่อกลับสู่หน้าเริ่มต้น',
-      confirmLabel: 'ล้างข้อมูลทั้งหมด',
-      cancelLabel: 'เก็บข้อมูลไว้',
+      title: 'Clear all workspace data?',
+      message: 'All original templates and local drafts will be permanently deleted.',
+      confirmLabel: 'Clear All',
+      cancelLabel: 'Keep Data',
       onConfirm: () => {
         setConfirmState((c) => ({ ...c, open: false }));
         setTemplates([]);
@@ -1072,16 +1072,16 @@ export default function App() {
             const res = exportAllTemplatesXlsx(templates, storeCode, storeName);
             addToast(
               res.preservedOriginal
-                ? `ส่งออก ${res.fileName} (คงโครงสร้าง D365FO ต้นฉบับครบถ้วน)`
-                : `ส่งออก ${res.fileName} (ไม่พบไฟล์ต้นฉบับ แนะนำอัปโหลด .xlsx ใหม่ก่อนส่งออก D365FO)`,
+                ? `Exported ${res.fileName} (original D365FO XML preserved)`
+                : `Exported ${res.fileName} (original file missing; re-upload .xlsx for D365FO)`,
               res.preservedOriginal ? 'success' : 'warning',
             );
           } else if (activeTemplate) {
             const res = exportTemplateXlsx(activeTemplate, storeCode, storeName);
             addToast(
               res.preservedOriginal
-                ? `ส่งออก ${res.fileName} (คงโครงสร้าง D365FO ต้นฉบับครบถ้วน)`
-                : `ส่งออก ${res.fileName} (ไม่พบไฟล์ต้นฉบับในเซสชันนี้ แนะนำอัปโหลด .xlsx ใหม่ก่อนส่งออก D365FO)`,
+                ? `Exported ${res.fileName} (original D365FO XML preserved)`
+                : `Exported ${res.fileName} (original file missing in session; re-upload .xlsx for D365FO)`,
               res.preservedOriginal ? 'success' : 'warning',
             );
           }

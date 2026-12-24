@@ -194,7 +194,7 @@ export function CommandDialog({
       const timer = window.setTimeout(() => {
         onApplyFilter({
           search: q,
-          label: q ? `ค้นหา "${q}"` : 'ล้างคำค้นหา',
+          label: q ? `Search "${q}"` : 'Clear search',
         });
       }, 70);
       return () => window.clearTimeout(timer);
@@ -205,7 +205,7 @@ export function CommandDialog({
       if (keepLiveSearchOnClearRef.current) {
         keepLiveSearchOnClearRef.current = false;
       } else {
-        onApplyFilter({ search: '', label: 'ล้างคำค้นหา' });
+        onApplyFilter({ search: '', label: 'Clear search' });
       }
     }
   }, [open, input, onApplyFilter]);
@@ -593,19 +593,19 @@ export function CommandDialog({
     if (e.altKey && !e.ctrlKey && !e.metaKey) {
       if (e.code === 'KeyM') {
         e.preventDefault();
-        onApplyFilter({ onlyInvalid: true, label: 'เฉพาะ Multiple ผิด' });
-        setLastExecuted('FILTER: MULT ผิด');
+        onApplyFilter({ onlyInvalid: true, label: 'Invalid Multiple Only' });
+        setLastExecuted('FILTER: INVALID MULT');
         return;
       }
       if (e.code === 'KeyO') {
         e.preventDefault();
-        onApplyFilter({ onlyOrdered: true, label: 'เฉพาะรายการที่สั่ง' });
-        setLastExecuted('FILTER: ที่สั่งแล้ว');
+        onApplyFilter({ onlyOrdered: true, label: 'Ordered Only' });
+        setLastExecuted('FILTER: ORDERED');
         return;
       }
       if (e.code === 'KeyA') {
         e.preventDefault();
-        onApplyFilter({ reset: true, label: 'แสดงทั้งหมด' });
+        onApplyFilter({ reset: true, label: 'Show All' });
         setLastExecuted('FILTER: ALL');
         return;
       }
@@ -784,13 +784,13 @@ export function CommandDialog({
       {showHelp && (
         <div className="terminal-mouse-lock px-3 py-2 border-b border-[#262626] bg-[#0a0a0a] text-[11px] text-zinc-300 grid grid-cols-1 sm:grid-cols-3 gap-2">
           <div>
-            <span className="text-white font-bold">สั่งยอด (ENTER):</span> 5 10 all · #2 2m 1-5 · 5 +10 1,3 · 5 c · a; b
+            <span className="text-white font-bold">ORDER (ENTER):</span> 5 10 all · #2 2m 1-5 · 5 +10 1,3 · 5 c · a; b
           </div>
           <div>
-            <span className="text-white font-bold">ทันที (ไม่ต้อง ENTER):</span> Tab / [ ] สลับแท็บ · /milk ค้นหา · f m/o/all · g 45 · ? โพย
+            <span className="text-white font-bold">INSTANT (NO ENTER):</span> Tab / [ ] switch · /milk search · f m/o/all · g 45 · ? ref
           </div>
           <div>
-            <span className="text-white font-bold">ระบบ:</span> ↑↓ เลื่อน · {modKeyLabel()}Z Undo · round · x ส่งออก · {modKeyLabel()}K เปิด/ปิด
+            <span className="text-white font-bold">SYS:</span> ↑↓ scroll · {modKeyLabel()}Z Undo · round · x export · {modKeyLabel()}K toggle
           </div>
         </div>
       )}
@@ -802,7 +802,7 @@ export function CommandDialog({
             <div className="flex items-center justify-between gap-2 text-white">
               <span className="inline-flex items-center gap-2 font-bold">
                 <Download className="w-3.5 h-3.5 shrink-0" />
-                [EXPORT] เปิดหน้าตรวจสอบ Pre-Flight และส่งออกไฟล์ D365FO ZIP
+                [EXPORT] Open Pre-Flight check & download D365FO ZIP
               </span>
               <span className="text-[10px] px-1.5 py-0.5 bg-white text-black font-semibold rounded-md">ENTER</span>
             </div>
@@ -812,7 +812,7 @@ export function CommandDialog({
             <div className="flex items-center justify-between gap-2 text-white">
               <span className="inline-flex items-center gap-2 font-bold">
                 <HelpCircle className="w-3.5 h-3.5 shrink-0" />
-                [REF] ซ่อน / แสดงแถบโพยคำสั่งด้านขวา
+                [REF] Toggle command reference popup
               </span>
               <span className="text-[10px] px-1.5 py-0.5 bg-white text-black font-semibold rounded-md">ENTER</span>
             </div>
@@ -821,7 +821,7 @@ export function CommandDialog({
           {parsed.kind === 'undo' && (
             <div className="flex items-center justify-between gap-2 text-white">
               <span className="inline-flex items-center gap-2 font-bold">
-                <Undo2 className="w-3.5 h-3.5 shrink-0" /> [UNDO] Undoการแก้ไขล่าสุด (หรือกด {modKeyLabel()}Z ทันที)
+                <Undo2 className="w-3.5 h-3.5 shrink-0" /> [UNDO] Undo last change (or press {modKeyLabel()}Z)
               </span>
               <span className="text-[10px] px-1.5 py-0.5 bg-white text-black font-semibold rounded-md">ENTER</span>
             </div>
@@ -830,7 +830,7 @@ export function CommandDialog({
           {parsed.kind === 'redo' && (
             <div className="flex items-center justify-between gap-2 text-white">
               <span className="inline-flex items-center gap-2 font-bold">
-                <Redo2 className="w-3.5 h-3.5 shrink-0" /> [REDO] Redoการแก้ไข (หรือกด ⇧{modKeyLabel()}Z ทันที)
+                <Redo2 className="w-3.5 h-3.5 shrink-0" /> [REDO] Redo last change (or press ⇧{modKeyLabel()}Z)
               </span>
               <span className="text-[10px] px-1.5 py-0.5 bg-white text-black font-semibold rounded-md">ENTER</span>
             </div>
@@ -839,7 +839,7 @@ export function CommandDialog({
           {parsed.kind === 'autoRound' && (
             <div className="flex items-center justify-between gap-2 text-white">
               <span className="inline-flex items-center gap-2 font-bold">
-                <Wand2 className="w-3.5 h-3.5 shrink-0" /> [ROUND] ปัดยอดขึ้นตาม Multiple ที่ผิดทั้งหมดใน {template?.id}
+                <Wand2 className="w-3.5 h-3.5 shrink-0" /> [ROUND] Round up all invalid multiples in {template?.id}
               </span>
               <span className="text-[10px] px-1.5 py-0.5 bg-white text-black font-semibold rounded-md">ENTER</span>
             </div>
@@ -849,10 +849,10 @@ export function CommandDialog({
             <div className="flex items-center justify-between gap-2 text-white">
               <span className="inline-flex items-center gap-2 font-bold">
                 <Navigation className="w-3.5 h-3.5 shrink-0" />
-                [LIVE JUMP] เลื่อนไปแถว L{parsed.lineNo} · {parsed.item.c} — {parsed.item.d}
+                [LIVE JUMP] Jump to L{parsed.lineNo} · {parsed.item.c} — {parsed.item.d}
               </span>
               <span className="text-[10px] px-1.5 py-0.5 border border-[#333333] bg-[#111111] text-zinc-200 font-semibold rounded-md">
-                LIVE · ESC ล้าง
+                LIVE · ESC clear
               </span>
             </div>
           )}
@@ -861,7 +861,7 @@ export function CommandDialog({
             <div className="flex items-center justify-between gap-2 text-white">
               <span className="inline-flex items-center gap-2 font-bold">
                 <Navigation className="w-3.5 h-3.5 shrink-0" />
-                {parsed.direction === 'next' ? '[PAGE] ไปหน้าถัดไป' : '[PAGE] Undoหน้าก่อนหน้า'}
+                {parsed.direction === 'next' ? '[PAGE] Next page' : '[PAGE] Previous page'}
               </span>
               <span className="text-[10px] px-1.5 py-0.5 bg-white text-black font-semibold rounded-md">ENTER</span>
             </div>
@@ -872,10 +872,10 @@ export function CommandDialog({
               <span className="inline-flex items-center gap-2 font-bold">
                 <Layers className="w-3.5 h-3.5 shrink-0" />
                 {parsed.target === 'next'
-                  ? '[TPL] สลับไปยัง Template ถัดไป'
+                  ? '[TPL] Next template'
                   : parsed.target === 'prev'
-                    ? '[TPL] สลับไปยัง Template ก่อนหน้า'
-                    : `[TPL] สลับไปยัง Template ${parsed.templateId}`}
+                    ? '[TPL] Previous template'
+                    : `[TPL] Switch to ${parsed.templateId}`}
               </span>
               <span className="text-[10px] px-1.5 py-0.5 bg-white text-black font-semibold rounded-md">ENTER</span>
             </div>
@@ -887,7 +887,7 @@ export function CommandDialog({
                 <Filter className="w-3.5 h-3.5 shrink-0" /> [LIVE FILTER] {parsed.label}
               </span>
               <span className="text-[10px] px-1.5 py-0.5 border border-[#333333] bg-[#111111] text-zinc-200 font-semibold rounded-md">
-                LIVE · ENTER คงตัวกรอง · ESC ล้าง
+                LIVE · ENTER keep · ESC clear
               </span>
             </div>
           )}
@@ -895,7 +895,7 @@ export function CommandDialog({
           {suggestions.length > 0 && (
             <div className="space-y-1.5 py-0.5">
               <div className="text-zinc-200 font-bold flex items-center justify-between gap-2">
-                <span>[MATCH {suggestions.length}] กด ↑/↓ เลือก · กด TAB เติม #Line</span>
+                <span>[MATCH {suggestions.length}] ↑/↓ select · TAB fill #Line</span>
                 <span className="text-[10px] px-1.5 py-0.5 bg-white text-black font-semibold rounded-md">TAB</span>
               </div>
               <div className="max-h-32 overflow-y-auto grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-1 scrollbar-thin">
@@ -937,7 +937,7 @@ export function CommandDialog({
             <div className="space-y-1.5 py-0.5">
               <div className="text-white font-bold flex items-center gap-1.5">
                 <AlertTriangle className="w-3.5 h-3.5 shrink-0" />
-                [SELECT] &ldquo;{parsed.query}&rdquo; ตรง {parsed.matches.length} รายการ — กด ↑/↓ เลือก · ENTER ลงยอดทันที (หรือ TAB แก้ต่อ)
+                [SELECT] &ldquo;{parsed.query}&rdquo; matched {parsed.matches.length} items — ↑/↓ select · ENTER commit (or TAB edit)
               </div>
               <div className="max-h-36 overflow-y-auto grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-1 scrollbar-thin">
                 {parsed.matches.map((m, idx) => (

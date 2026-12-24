@@ -93,8 +93,8 @@ export function runPreFlightValidation(templates: OrderTemplate[]): PreFlightRep
           pushIssue({
             templateId: tpl.id,
             message: !soMatch
-              ? `เลข SO หรือจำนวนคอลัมน์วันไม่ตรงต้นฉบับ (${origSos.length} vs ${currSos.length}) — อัปโหลดไฟล์ .xlsx ต้นฉบับใหม่ก่อนส่งออก`
-              : `ลำดับหรือจำนวนรายการ SKU ไม่ตรงต้นฉบับ (${origCodes.length} vs ${tpl.items.length}) — อัปโหลดไฟล์ .xlsx ต้นฉบับใหม่ก่อนส่งออก`,
+              ? `SO count or day columns do not match original (${origSos.length} vs ${currSos.length}) — re-upload original .xlsx before export`
+              : `SKU order or count does not match original (${origCodes.length} vs ${tpl.items.length}) — re-upload original .xlsx before export`,
             severity: 'fail',
           });
         }
@@ -102,14 +102,14 @@ export function runPreFlightValidation(templates: OrderTemplate[]): PreFlightRep
         structureMismatchCount++;
         pushIssue({
           templateId: tpl.id,
-          message: 'ไม่สามารถอ่านโครงสร้างไฟล์ต้นฉบับได้ — อัปโหลดไฟล์ .xlsx ต้นฉบับใหม่',
+          message: 'Unable to read original template structure — please re-upload original .xlsx',
           severity: 'fail',
         });
       }
     } else {
       pushIssue({
         templateId: tpl.id,
-        message: 'ไม่พบไฟล์ .xlsx ต้นฉบับใน IndexedDB — อัปโหลดไฟล์ใหม่เพื่อให้โครงสร้างตรง D365FO 100%',
+        message: 'Original .xlsx not found in IndexedDB — re-upload to guarantee D365FO compatibility',
         severity: 'warn',
       });
     }
@@ -121,7 +121,7 @@ export function runPreFlightValidation(templates: OrderTemplate[]): PreFlightRep
           pushIssue({
             templateId: tpl.id,
             skuCode: it.c,
-            message: `วันที่ ${tpl.days[dayIdx]?.date || dayIdx + 1} มีค่าผิดรูปแบบ (${String(rawQty)}) — กรอกเฉพาะจำนวนเต็ม 0–9`,
+            message: `Day ${tpl.days[dayIdx]?.date || dayIdx + 1} has invalid value (${String(rawQty)}) — digits 0–9 only`,
             severity: 'fail',
           });
         }
@@ -136,7 +136,7 @@ export function runPreFlightValidation(templates: OrderTemplate[]): PreFlightRep
           pushIssue({
             templateId: tpl.id,
             skuCode: it.c,
-            message: `ยอดไม่ลงตัวกับ Multiple (${it.m}) — กดปัดยอดหรือแก้ไขให้หารด้วย ${it.m} ลงตัว`,
+            message: `Not divisible by Multiple (${it.m}) — round up or adjust to a multiple of ${it.m}`,
             severity: 'warn',
           });
         }
@@ -148,40 +148,40 @@ export function runPreFlightValidation(templates: OrderTemplate[]): PreFlightRep
   const checks: PreFlightCheck[] = [
     {
       id: 'original-cache',
-      label: 'ไฟล์ต้นฉบับ D365FO ใน IndexedDB',
+      label: 'Original D365FO Templates in IndexedDB',
       detail:
         missingOrig === 0
-          ? `ครบ ${originalPresentCount}/${templates.length} Templates`
-          : `พบ ${originalPresentCount}/${templates.length} Templates (ขาด ${missingOrig} ไฟล์)`,
+          ? `${originalPresentCount}/${templates.length} Templates ready`
+          : `${originalPresentCount}/${templates.length} Templates found (${missingOrig} missing)`,
       status: missingOrig === 0 ? 'pass' : 'warn',
     },
     {
       id: 'structure-lock',
-      label: 'โครงสร้าง SO / Line / SKU ตรงต้นฉบับ',
+      label: 'SO / Line / SKU Structure Integrity',
       detail:
         originalPresentCount === 0
-          ? 'รอไฟล์ต้นฉบับเพื่อเทียบโครงสร้าง'
+          ? 'Waiting for original files to compare'
           : structureMismatchCount === 0
-            ? 'ตรงต้นฉบับ 100% (ไม่แก้คอลัมน์ที่ล็อก)'
-            : `พบไม่ตรงต้นฉบับ ${structureMismatchCount} Templates — ล็อกการส่งออกจนกว่าจะอัปโหลดใหม่`,
+            ? 'Matches original 100% (locked columns intact)'
+            : `${structureMismatchCount} template mismatch(es) — export blocked until re-uploaded`,
       status: structureMismatchCount > 0 ? 'fail' : originalPresentCount === 0 ? 'warn' : 'pass',
     },
     {
       id: 'qty-integer',
-      label: 'ความถูกต้องของค่า Qty (จำนวนเต็ม 0–9)',
+      label: 'Quantity Validity (Whole Digits 0–9)',
       detail:
         invalidQtyCount === 0
-          ? 'ผ่านทั้งหมด ไม่มีค่าติดลบ/ทศนิยม/NaN'
-          : `พบค่าผิดรูปแบบ ${invalidQtyCount} ช่อง — ล็อกการส่งออกจนกว่าจะแก้ไข`,
+          ? 'All cells valid (no negative/decimal/NaN)'
+          : `${invalidQtyCount} invalid cell(s) — export blocked until fixed`,
       status: invalidQtyCount > 0 ? 'fail' : 'pass',
     },
     {
       id: 'multiple-qty',
-      label: 'ความลงตัวของ Multiple Qty',
+      label: 'Multiple Qty Compliance',
       detail:
         invalidMultipleCount === 0
-          ? 'ยอดสั่งซื้อทุกรายการลงตัว'
-          : `พบ ${invalidMultipleCount} รายการไม่ลงตัว (ส่งออกต่อได้หรือกลับไปปัดยอด)`,
+          ? 'All ordered items match multiple rules'
+          : `${invalidMultipleCount} non-multiple item(s) (warning only)`,
       status: invalidMultipleCount > 0 ? 'warn' : 'pass',
     },
   ];

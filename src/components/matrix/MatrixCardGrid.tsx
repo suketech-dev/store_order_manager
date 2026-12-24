@@ -33,7 +33,7 @@ export function MatrixCardGrid({
   return (
     <div className="flex-1 min-h-0 overflow-auto p-2.5 space-y-2.5 scrollbar-thin">
       <div className="sticky top-0 z-10 flex items-center gap-1.5 overflow-x-auto pb-2 bg-white/95 dark:bg-[#0a0a0a]/95 backdrop-blur-sm">
-        <span className="text-[11px] text-zinc-500 whitespace-nowrap mr-1">วันส่ง:</span>
+        <span className="text-[11px] text-zinc-500 whitespace-nowrap mr-1">Day:</span>
         {headerTpl.days.map((d, idx) => (
           <button
             key={idx}
@@ -82,7 +82,7 @@ export function MatrixCardGrid({
                   </div>
                 </div>
                 <div className="text-right shrink-0">
-                  <div className="text-[10px] text-zinc-400">รวมสัปดาห์</div>
+                  <div className="text-[10px] text-zinc-400">Weekly Total</div>
                   <div
                     className={`text-sm font-bold tabular-nums ${
                       total > 0 ? 'text-emerald-700 dark:text-emerald-400' : 'text-zinc-400'
@@ -102,7 +102,7 @@ export function MatrixCardGrid({
                       })
                     }
                     className="w-9 h-9 rounded-lg border border-zinc-300 dark:border-[#262626] bg-white dark:bg-[#111111] hover:bg-zinc-100 inline-flex items-center justify-center"
-                    aria-label="ลดจำนวน"
+                    aria-label="Decrease quantity"
                   >
                     <Minus className="w-4 h-4" />
                   </button>
@@ -133,7 +133,7 @@ export function MatrixCardGrid({
                       })
                     }
                     className="w-9 h-9 rounded-lg bg-emerald-600 hover:bg-emerald-700 dark:bg-emerald-500 dark:hover:bg-emerald-400 text-white dark:text-black inline-flex items-center justify-center"
-                    aria-label="เพิ่มจำนวน"
+                    aria-label="Increase quantity"
                   >
                     <Plus className="w-4 h-4" />
                   </button>
@@ -143,7 +143,7 @@ export function MatrixCardGrid({
                   onClick={() => onFillRowWeek(tpl.id, it.c)}
                   className="px-2.5 py-1.5 rounded-lg bg-zinc-100 dark:bg-[#171717] hover:bg-zinc-200 dark:hover:bg-[#262626] text-[11px] font-medium"
                 >
-                  เติมทั้งสัปดาห์
+                  Fill Week
                 </button>
               </div>
             </div>
@@ -151,7 +151,7 @@ export function MatrixCardGrid({
         })}
       </div>
       {slice.length === 0 && (
-        <div className="py-12 text-center text-sm text-zinc-400">ไม่พบรายการที่ตรงกับเงื่อนไขการค้นหา</div>
+        <div className="py-12 text-center text-sm text-zinc-400">No items match your search filter.</div>
       )}
     </div>
   );

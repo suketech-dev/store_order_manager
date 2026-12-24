@@ -14,7 +14,7 @@ export function CommandCheatsheetRail({ recentCommands }: CommandCheatsheetRailP
     <div
       role="dialog"
       aria-modal="true"
-      aria-label="โพยคำสั่ง Order Terminal"
+      aria-label="Order Terminal Command Reference"
       className="terminal-mouse-lock fixed inset-0 z-50 flex items-center justify-center bg-black/75 backdrop-blur-[2px] p-4 select-none font-mono print:hidden"
     >
       <div className="w-full max-w-[680px] rounded-lg border border-[#2f2f2f] bg-[#0a0a0a] shadow-2xl overflow-hidden">
@@ -29,7 +29,7 @@ export function CommandCheatsheetRail({ recentCommands }: CommandCheatsheetRailP
               <Keyboard className="w-3 h-3" /> KB-ONLY
             </span>
             <span className="text-[10.5px] px-2 py-0.5 bg-white text-black font-bold rounded-[2px]">
-              ? / ESC ปิด
+              ? / ESC CLOSE
             </span>
           </div>
         </div>
@@ -109,15 +109,15 @@ export function CommandCheatsheetRail({ recentCommands }: CommandCheatsheetRailP
               </div>
               <div className="flex items-baseline justify-between gap-2">
                 <code className="font-bold text-white">#5 · g 45</code>
-                <span className="text-[11.5px] text-[#9e9e9e] font-sans">ไฮไลต์ / กระโดดแถว</span>
+                <span className="text-[11.5px] text-[#9e9e9e] font-sans">Highlight / jump line</span>
               </div>
               <div className="flex items-baseline justify-between gap-2">
                 <code className="font-bold text-white">/milk</code>
-                <span className="text-[11.5px] text-[#9e9e9e] font-sans">ค้นหาสด (Esc ล้าง)</span>
+                <span className="text-[11.5px] text-[#9e9e9e] font-sans">Live search (Esc clears)</span>
               </div>
               <div className="flex items-baseline justify-between gap-2">
                 <code className="font-bold text-white">f m · f o · f all</code>
-                <span className="text-[11.5px] text-[#9e9e9e] font-sans">กรองสด (⌥M/O/A)</span>
+                <span className="text-[11.5px] text-[#9e9e9e] font-sans">Live filter (⌥M/O/A)</span>
               </div>
               <div className="flex items-baseline justify-between gap-2">
                 <code className="font-bold text-white">⌘Z / ⇧⌘Z</code>
@@ -125,7 +125,7 @@ export function CommandCheatsheetRail({ recentCommands }: CommandCheatsheetRailP
               </div>
               <div className="flex items-baseline justify-between gap-2">
                 <code className="font-bold text-white">Alt+↑ / ↓</code>
-                <span className="text-[11.5px] text-[#9e9e9e] font-sans">ประวัติคำสั่งเก่า</span>
+                <span className="text-[11.5px] text-[#9e9e9e] font-sans">Previous command</span>
               </div>
             </div>
           </section>
@@ -153,8 +153,8 @@ export function CommandCheatsheetRail({ recentCommands }: CommandCheatsheetRailP
 
         {/* Footer */}
         <div className="px-4 py-2 border-t border-[#222222] bg-[#080808] text-[11px] text-[#9a9a9a] flex items-center justify-between">
-          <span>กด ? หรือ ESC เพื่อCloseและคีย์ต่อทันที</span>
-          <span className="font-bold text-white">⌘K เปิด/ปิด Command Mode</span>
+          <span>Press ? or ESC to close and keep typing</span>
+          <span className="font-bold text-white">⌘K Toggle Command Mode</span>
         </div>
       </div>
     </div>

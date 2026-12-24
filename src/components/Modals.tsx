@@ -9,8 +9,8 @@ export function ConfirmModal({
   open,
   title,
   message,
-  confirmLabel = 'ยืนยัน',
-  cancelLabel = 'ยกเลิก',
+  confirmLabel = 'Confirm',
+  cancelLabel = 'Cancel',
   onCancel,
   onConfirm,
 }: {
@@ -86,28 +86,28 @@ export function ShortcutsModal({
 
   const mod = modKeyLabel();
   const gridRows: [string, string][] = [
-    ['ค้นหารหัส/ชื่อสินค้า (กด Enter กระโดดเข้าช่องแรก)', '/'],
-    ['เลื่อนช่องในตารางแบบ Excel', '↑ ↓ ← →'],
-    ['เลื่อนลง / เลื่อนขึ้น 1 แถว', 'Enter / Shift + Enter'],
-    ['เพิ่ม / ลดทีละ Multiple Qty', '+ / -'],
-    ['เติมค่าช่องปัจจุบันครบทุกวันในแถว', `${mod} + Enter`],
-    ['ล้างค่าช่องเป็น 0', 'Delete / Backspace'],
+    ['Search SKU/product (Enter jumps to first cell)', '/'],
+    ['Move across cells (Excel-style)', '↑ ↓ ← →'],
+    ['Move down / up 1 row', 'Enter / Shift + Enter'],
+    ['Step up / down by Multiple Qty', '+ / -'],
+    ['Fill current cell qty across full row', `${mod} + Enter`],
+    ['Clear cell to 0', 'Delete / Backspace'],
   ];
 
   const globalRows: [string, string][] = [
-    ...(commandPaletteEnabled ? [['เปิด/ปิดแถบคำสั่งด่วนด้านล่าง (Cryptic · Amadeus)', `${mod} + K`] as [string, string]] : []),
-    ['เปิดหน้าตรวจสอบและส่งออก ZIP', `${mod} + E`],
-    ['สลับ Template ก่อนหน้า / ถัดไป', '[ / ]'],
-    ['ย้อนกลับ (Undo)', `${mod} + Z`],
-    ['ทำซ้ำ (Redo)', `${mod} + Shift + Z`],
-    ['เปิดหน้าต่างคีย์ลัด / ปิดหน้าต่าง', '? / Esc'],
+    ...(commandPaletteEnabled ? [['Toggle Cryptic Command Mode', `${mod} + K`] as [string, string]] : []),
+    ['Open Pre-Flight & ZIP Export', `${mod} + E`],
+    ['Previous / Next Template', '[ / ]'],
+    ['Undo', `${mod} + Z`],
+    ['Redo', `${mod} + Shift + Z`],
+    ['Toggle Shortcuts / Close Modal', '? / Esc'],
   ];
 
   return (
     <div
       role="dialog"
       aria-modal="true"
-      aria-label="คีย์ลัดสำหรับทำงานไว"
+      aria-label="Keyboard shortcuts"
       className="fixed inset-0 z-50 flex items-center justify-center bg-zinc-900/50 backdrop-blur-sm p-4"
       onClick={onClose}
     >
@@ -117,16 +117,16 @@ export function ShortcutsModal({
       >
         <div className="px-5 py-4 border-b border-zinc-200 dark:border-[#262626] flex items-center justify-between">
           <h3 className="text-base font-semibold text-zinc-900 dark:text-zinc-100 flex items-center gap-2">
-            <Keyboard className="w-4 h-4 text-emerald-400 dark:text-emerald-400" /> คีย์ลัดสำหรับทำงานไว (รองรับแป้นไทย/อังกฤษ)
+            <Keyboard className="w-4 h-4 text-emerald-400 dark:text-emerald-400" /> Keyboard Shortcuts (EN/TH Layout Supported)
           </h3>
-          <button type="button" onClick={onClose} aria-label="ปิด" className="p-1 rounded-lg hover:bg-zinc-100 dark:hover:bg-[#1a1a1a]">
+          <button type="button" onClick={onClose} aria-label="Close" className="p-1 rounded-lg hover:bg-zinc-100 dark:hover:bg-[#1a1a1a]">
             <X className="w-4 h-4" />
           </button>
         </div>
         <div className="p-5 space-y-4 overflow-y-auto scrollbar-thin text-sm">
           <div>
             <div className="text-xs font-semibold uppercase tracking-wider text-emerald-400 dark:text-emerald-400 mb-1.5">
-              ตารางกรอกจำนวนสั่งซื้อ
+              Order Grid
             </div>
             <div className="space-y-1.5">
               {gridRows.map(([label, key]) => (
@@ -142,7 +142,7 @@ export function ShortcutsModal({
 
           <div>
             <div className="text-xs font-semibold uppercase tracking-wider text-emerald-400 dark:text-emerald-400 mb-1.5">
-              คีย์ลัดระบบ
+              System Shortcuts
             </div>
             <div className="space-y-1.5">
               {globalRows.map(([label, key]) => (
@@ -159,13 +159,13 @@ export function ShortcutsModal({
           {commandPaletteEnabled && (
             <div className="rounded-xl border border-emerald-200 dark:border-emerald-800/80 bg-emerald-50/50 dark:bg-emerald-950/25 p-3 space-y-1.5">
               <div className="text-xs font-semibold text-emerald-900 dark:text-emerald-200 flex items-center gap-1.5">
-                <Terminal className="w-3.5 h-3.5" /> ตัวอย่างคำสั่งด่วน Cryptic ({mod}+K)
+                <Terminal className="w-3.5 h-3.5" /> Quick Cryptic Commands ({mod}+K)
               </div>
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-1.5 text-xs text-zinc-700 dark:text-zinc-300">
-                <div><code className="font-mono font-semibold text-emerald-800 dark:text-emerald-300">22 20 all</code> · ใส่ 20 ทุกวัน</div>
-                <div><code className="font-mono font-semibold text-emerald-800 dark:text-emerald-300">24 10 2,4,6</code> · วันที่ 2, 4, 6</div>
-                <div><code className="font-mono font-semibold text-emerald-800 dark:text-emerald-300">24 12 1-5</code> · ช่วงวันที่ 1 ถึง 5</div>
-                <div><code className="font-mono font-semibold text-emerald-800 dark:text-emerald-300">x</code> · เปิดหน้าตรวจสอบส่งออก</div>
+                <div><code className="font-mono font-semibold text-emerald-800 dark:text-emerald-300">22 20 all</code> · Set 20 all days</div>
+                <div><code className="font-mono font-semibold text-emerald-800 dark:text-emerald-300">24 10 2,4,6</code> · Days 2, 4, 6</div>
+                <div><code className="font-mono font-semibold text-emerald-800 dark:text-emerald-300">24 12 1-5</code> · Days 1 to 5</div>
+                <div><code className="font-mono font-semibold text-emerald-800 dark:text-emerald-300">x</code> · Open Export Pre-Flight</div>
               </div>
             </div>
           )}
@@ -202,9 +202,9 @@ export function PresetsModal({
       <div className="bg-white dark:bg-[#0a0a0a] border border-zinc-200 dark:border-[#2e2e2e] rounded-2xl shadow-2xl w-full max-w-lg overflow-hidden view-animate" onClick={(e) => e.stopPropagation()}>
         <div className="px-5 py-4 border-b border-zinc-200 dark:border-[#262626] flex items-center justify-between">
           <h3 className="text-base font-semibold text-zinc-900 dark:text-zinc-100 flex items-center gap-2">
-            <Bookmark className="w-4 h-4 text-emerald-400" /> ชุดสั่งซื้อ (Presets) · {template.id}
+            <Bookmark className="w-4 h-4 text-emerald-400" /> Order Presets · {template.id}
           </h3>
-          <button type="button" onClick={onClose} aria-label="ปิด" className="p-1 rounded-lg hover:bg-zinc-100 dark:hover:bg-[#1a1a1a]">
+          <button type="button" onClick={onClose} aria-label="Close" className="p-1 rounded-lg hover:bg-zinc-100 dark:hover:bg-[#1a1a1a]">
             <X className="w-4 h-4" />
           </button>
         </div>
@@ -214,7 +214,7 @@ export function PresetsModal({
               value={name}
               onChange={(e) => setName(e.target.value)}
               type="text"
-              placeholder="ตั้งชื่อชุดสั่ง เช่น สัปดาห์ปกติ / วันหยุดยาว"
+              placeholder="Preset name (e.g. Regular Week / Holiday)"
               className="flex-1 px-3 py-2 text-sm border border-zinc-300 dark:border-[#2e2e2e] rounded-xl bg-white dark:bg-[#050505]"
             />
             <button
@@ -226,24 +226,24 @@ export function PresetsModal({
               }}
               className="px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-sm font-medium whitespace-nowrap"
             >
-              บันทึกชุดปัจจุบัน
+              Save Current Preset
             </button>
           </div>
           <div className="max-h-72 overflow-y-auto space-y-2 scrollbar-thin">
             {list.length === 0 ? (
-              <div className="text-center text-sm text-zinc-400 py-8">ยังไม่มีชุดสั่งซื้อที่บันทึกไว้สำหรับ {template.id}</div>
+              <div className="text-center text-sm text-zinc-400 py-8">No saved presets for {template.id}.</div>
             ) : (
               list.map((p) => (
                 <div key={p.id} className="flex items-center justify-between gap-3 p-3 rounded-xl border border-zinc-200 dark:border-[#262626] bg-zinc-50 dark:bg-[#111111]">
                   <div className="min-w-0">
                     <div className="text-sm font-semibold text-zinc-900 dark:text-zinc-100 truncate">{p.name}</div>
-                    <div className="text-xs text-zinc-500">{p.createdAt} · {Object.keys(p.items).length} รายการ</div>
+                    <div className="text-xs text-zinc-500">{p.createdAt} · {Object.keys(p.items).length} items</div>
                   </div>
                   <div className="flex items-center gap-1.5 shrink-0">
                     <button type="button" onClick={() => onLoadPreset(p)} className="px-3 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-medium">
-                      โหลดใช้
+                      Load
                     </button>
-                    <button type="button" onClick={() => onDeletePreset(p.id)} aria-label="ลบชุดสั่ง" className="p-1.5 rounded-lg border border-rose-200 dark:border-rose-800 text-rose-600 hover:bg-rose-50 dark:hover:bg-rose-950/40">
+                    <button type="button" onClick={() => onDeletePreset(p.id)} aria-label="Delete preset" className="p-1.5 rounded-lg border border-rose-200 dark:border-rose-800 text-rose-600 hover:bg-rose-50 dark:hover:bg-rose-950/40">
                       <Trash2 className="w-3.5 h-3.5" />
                     </button>
                   </div>
@@ -287,16 +287,16 @@ export function ParModal({
       <div className="bg-white dark:bg-[#0a0a0a] border border-zinc-200 dark:border-[#2e2e2e] rounded-2xl shadow-2xl w-full max-w-3xl max-h-[85vh] flex flex-col overflow-hidden view-animate" onClick={(e) => e.stopPropagation()}>
         <div className="px-5 py-4 border-b border-zinc-200 dark:border-[#262626] flex items-center justify-between">
           <h3 className="text-base font-semibold text-zinc-900 dark:text-zinc-100 flex items-center gap-2">
-            <Calculator className="w-4 h-4 text-emerald-400" /> คำนวณยอดแนะนำจาก Par Level · {template.id}
+            <Calculator className="w-4 h-4 text-emerald-400" /> Par Level Calculator · {template.id}
           </h3>
-          <button type="button" onClick={onClose} aria-label="ปิด" className="p-1 rounded-lg hover:bg-zinc-100 dark:hover:bg-[#1a1a1a]">
+          <button type="button" onClick={onClose} aria-label="Close" className="p-1 rounded-lg hover:bg-zinc-100 dark:hover:bg-[#1a1a1a]">
             <X className="w-4 h-4" />
           </button>
         </div>
         <div className="px-5 py-3 border-b border-zinc-100 dark:border-[#262626] flex flex-wrap items-center gap-2">
-          <input value={search} onChange={(e) => setSearch(e.target.value)} type="text" placeholder="ค้นหารหัสหรือชื่อสินค้า..." className="flex-1 min-w-[180px] px-3 py-1.5 text-sm border border-zinc-300 dark:border-[#2e2e2e] rounded-xl bg-white dark:bg-[#050505]" />
+          <input value={search} onChange={(e) => setSearch(e.target.value)} type="text" placeholder="Search SKU or product..." className="flex-1 min-w-[180px] px-3 py-1.5 text-sm border border-zinc-300 dark:border-[#2e2e2e] rounded-xl bg-white dark:bg-[#050505]" />
           <div className="flex items-center gap-2 text-xs">
-            <span className="text-zinc-500">ลงยอดวันที่:</span>
+            <span className="text-zinc-500">Target day:</span>
             <select value={dayIdx} onChange={(e) => setDayIdx(Number(e.target.value))} className="px-2.5 py-1.5 border border-zinc-300 dark:border-[#2e2e2e] rounded-lg bg-white dark:bg-[#050505]">
               {template.days.map((d, i) => (
                 <option key={i} value={i}>{d.date || `Day ${i + 1}`}</option>
@@ -308,11 +308,11 @@ export function ParModal({
           <table className="w-full text-xs sm:text-sm">
             <thead className="sticky top-0 bg-zinc-50 dark:bg-[#050505] border-b border-zinc-200 dark:border-[#262626]">
               <tr>
-                <th className="px-4 py-2 text-left">SKU / สินค้า</th>
+                <th className="px-4 py-2 text-left">SKU / Description</th>
                 <th className="px-2 py-2 text-right">Mult</th>
                 <th className="px-2 py-2 text-right">Par</th>
-                <th className="px-2 py-2 text-right">คงเหลือ</th>
-                <th className="px-4 py-2 text-right">ยอดแนะนำ</th>
+                <th className="px-2 py-2 text-right">On Hand</th>
+                <th className="px-4 py-2 text-right">Suggested</th>
               </tr>
             </thead>
             <tbody className="divide-y divide-zinc-100 dark:divide-[#1f1f1f]">
@@ -343,14 +343,14 @@ export function ParModal({
         </div>
         <div className="px-5 py-3 bg-zinc-50 dark:bg-[#0d0d0d] border-t border-zinc-200 dark:border-[#262626] flex flex-wrap items-center justify-between gap-2">
           <div className="flex items-center gap-2 text-xs text-zinc-500 dark:text-[#a1a1a1] tabular-nums">
-            <span>แสดง {rows.length} / {matched.length} รายการ</span>
+            <span>Showing {rows.length} / {matched.length} items</span>
             {hasMore && (
               <button
                 type="button"
                 onClick={() => setShowAll(true)}
                 className="px-2.5 py-1 rounded-lg border border-emerald-300 dark:border-emerald-700 bg-emerald-50 dark:bg-emerald-950/40 text-emerald-800 dark:text-emerald-300 font-medium hover:bg-emerald-100"
               >
-                แสดงทั้งหมด ({matched.length})
+                Show All ({matched.length})
               </button>
             )}
             {showAll && matched.length > 80 && !q && (
@@ -359,14 +359,14 @@ export function ParModal({
                 onClick={() => setShowAll(false)}
                 className="px-2.5 py-1 rounded-lg border border-zinc-300 dark:border-[#2e2e2e] text-zinc-600 dark:text-zinc-300 font-medium"
               >
-                ย่อเหลือ 80 รายการ
+                Collapse to 80
               </button>
             )}
           </div>
           <div className="flex items-center gap-2">
-            <button type="button" onClick={onClose} className="px-4 py-2 rounded-xl border border-zinc-300 dark:border-[#2e2e2e] text-sm font-medium">ยกเลิก</button>
+            <button type="button" onClick={onClose} className="px-4 py-2 rounded-xl border border-zinc-300 dark:border-[#2e2e2e] text-sm font-medium">Cancel</button>
             <button type="button" onClick={() => onApplyPar(dayIdx)} className="px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-sm font-medium">
-              นำยอดแนะนำลงตาราง
+              Apply Suggestions
             </button>
           </div>
         </div>
@@ -398,9 +398,9 @@ export function HistoryModal({
       <div className="bg-white dark:bg-[#0a0a0a] border border-zinc-200 dark:border-[#2e2e2e] rounded-2xl shadow-2xl w-full max-w-lg overflow-hidden view-animate" onClick={(e) => e.stopPropagation()}>
         <div className="px-5 py-4 border-b border-zinc-200 dark:border-[#262626] flex items-center justify-between">
           <h3 className="text-base font-semibold text-zinc-900 dark:text-zinc-100 flex items-center gap-2">
-            <History className="w-4 h-4 text-emerald-400 dark:text-emerald-400" /> ประวัติเวอร์ชันร่าง (สูงสุด 5 รายการ)
+            <History className="w-4 h-4 text-emerald-400 dark:text-emerald-400" /> Draft Snapshots (up to 5)
           </h3>
-          <button type="button" onClick={onClose} aria-label="ปิด" className="p-1 rounded-lg hover:bg-zinc-100 dark:hover:bg-[#1a1a1a]">
+          <button type="button" onClick={onClose} aria-label="Close" className="p-1 rounded-lg hover:bg-zinc-100 dark:hover:bg-[#1a1a1a]">
             <X className="w-4 h-4" />
           </button>
         </div>
@@ -410,30 +410,30 @@ export function HistoryModal({
               value={label}
               onChange={(e) => setLabel(e.target.value)}
               type="text"
-              placeholder="ตั้งชื่อจุดบันทึก เช่น ก่อนปัด Multiple / เช็กสต็อกรอบเช้า"
+              placeholder="Snapshot label (e.g. Before rounding)"
               className="flex-1 px-3 py-2 text-sm border border-zinc-300 dark:border-[#2e2e2e] rounded-xl bg-white dark:bg-[#050505]"
             />
             <button
               type="button"
               onClick={() => {
-                onSaveSnapshot(label.trim() || `บันทึกเมื่อ ${new Date().toLocaleTimeString('th-TH', { hour: '2-digit', minute: '2-digit' })}`);
+                onSaveSnapshot(label.trim() || `Saved ${new Date().toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit' })}`);
                 setLabel('');
               }}
               className="px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-sm font-medium whitespace-nowrap"
             >
-              บันทึก Snapshot
+              Save Snapshot
             </button>
           </div>
           <div className="max-h-72 overflow-y-auto space-y-2 scrollbar-thin">
             {snapshots.length === 0 ? (
-              <div className="text-center text-sm text-zinc-400 py-8">ยังไม่มีประวัติเวอร์ชันที่บันทึกไว้</div>
+              <div className="text-center text-sm text-zinc-400 py-8">No saved snapshots yet.</div>
             ) : (
               snapshots.map((snap) => (
                 <div key={snap.id} className="flex items-center justify-between gap-3 p-3 rounded-xl border border-zinc-200 dark:border-[#262626] bg-zinc-50 dark:bg-[#111111]">
                   <div className="min-w-0">
                     <div className="text-sm font-semibold text-zinc-900 dark:text-zinc-100 truncate">{snap.label}</div>
                     <div className="text-[11px] text-zinc-500 flex items-center gap-1.5 mt-0.5 tabular-nums">
-                      <Clock className="w-3 h-3" /> {snap.createdAt} · สั่งแล้ว {snap.orderedSkus} SKU ({snap.totalUnits.toLocaleString()} หน่วย)
+                      <Clock className="w-3 h-3" /> {snap.createdAt} · {snap.orderedSkus} SKUs ({snap.totalUnits.toLocaleString()} units)
                     </div>
                   </div>
                   <div className="flex items-center gap-1.5 shrink-0">
@@ -442,12 +442,12 @@ export function HistoryModal({
                       onClick={() => onRestoreSnapshot(snap)}
                       className="px-2.5 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-medium inline-flex items-center gap-1"
                     >
-                      <RotateCcw className="w-3 h-3" /> กู้คืน
+                      <RotateCcw className="w-3 h-3" /> Restore
                     </button>
                     <button
                       type="button"
                       onClick={() => onDeleteSnapshot(snap.id)}
-                      aria-label="ลบ Snapshot"
+                      aria-label="Delete snapshot"
                       className="p-1.5 rounded-lg border border-rose-200 dark:border-rose-800 text-rose-600 hover:bg-rose-50 dark:hover:bg-rose-950/40"
                     >
                       <Trash2 className="w-3.5 h-3.5" />
@@ -466,7 +466,7 @@ export function HistoryModal({
 export function ExportSummaryModal({
   open,
   title,
-  confirmLabel = 'ยืนยันส่งออก Excel',
+  confirmLabel = 'Confirm Export',
   report,
   onClose,
   onConfirmExport,
@@ -489,10 +489,10 @@ export function ExportSummaryModal({
 
   const badgeText =
     report.overallStatus === 'pass'
-      ? 'พร้อมนำเข้า D365FO'
+      ? 'Ready for D365FO Import'
       : report.overallStatus === 'warn'
-        ? 'ควรตรวจสอบคำเตือน'
-        : 'พบข้อผิดพลาด';
+        ? 'Review Warnings'
+        : 'Errors Found';
 
   return (
     <div role="dialog" aria-modal="true" className="fixed inset-0 z-50 flex items-center justify-center bg-zinc-900/50 backdrop-blur-sm p-4" onClick={onClose}>
@@ -501,7 +501,7 @@ export function ExportSummaryModal({
           <div className="min-w-0">
             <h3 className="text-base font-semibold text-zinc-900 dark:text-zinc-100 truncate">{title}</h3>
           </div>
-          <button type="button" onClick={onClose} aria-label="ปิด" className="p-1 rounded-lg hover:bg-zinc-100 dark:hover:bg-[#1a1a1a] shrink-0">
+          <button type="button" onClick={onClose} aria-label="Close" className="p-1 rounded-lg hover:bg-zinc-100 dark:hover:bg-[#1a1a1a] shrink-0">
             <X className="w-4 h-4" />
           </button>
         </div>
@@ -512,11 +512,11 @@ export function ExportSummaryModal({
               <div className="text-lg font-bold tabular-nums">{report.templateCount}</div>
             </div>
             <div className="rounded-xl bg-zinc-50 dark:bg-[#050505] border border-zinc-200 dark:border-[#262626] p-2.5">
-              <div className="text-[11px] text-zinc-500">SKU ที่สั่ง</div>
+              <div className="text-[11px] text-zinc-500">Ordered SKUs</div>
               <div className="text-lg font-bold tabular-nums">{report.orderedSkus}</div>
             </div>
             <div className="rounded-xl bg-emerald-50 dark:bg-emerald-950/40 border border-emerald-200 dark:border-emerald-800/80 p-2.5">
-              <div className="text-[11px] text-emerald-400 dark:text-emerald-300">รวมหน่วย</div>
+              <div className="text-[11px] text-emerald-400 dark:text-emerald-300">Total Units</div>
               <div className="text-lg font-bold text-emerald-800 dark:text-emerald-200 tabular-nums">{report.totalUnits.toLocaleString()}</div>
             </div>
           </div>
@@ -552,7 +552,7 @@ export function ExportSummaryModal({
           {report.issues.length > 0 && (
             <div className="rounded-xl border border-amber-200 dark:border-amber-900/60 bg-amber-50/70 dark:bg-amber-950/20 p-3 space-y-1.5">
               <div className="text-[11px] font-semibold text-amber-900 dark:text-amber-200">
-                รายละเอียดที่พบ (แสดงสูงสุด {report.issues.length} รายการ)
+                Details ({report.issues.length} items)
               </div>
               <ul className="space-y-1 text-[11px] text-amber-900/90 dark:text-amber-200/90">
                 {report.issues.map((iss, idx) => (
@@ -568,7 +568,7 @@ export function ExportSummaryModal({
           )}
         </div>
         <div className="px-5 py-3 bg-zinc-50 dark:bg-[#0d0d0d] border-t border-zinc-200 dark:border-[#262626] flex justify-end gap-2">
-          <button type="button" onClick={onClose} className="px-4 py-2 rounded-xl border border-zinc-300 dark:border-[#2e2e2e] text-sm font-medium">ยกเลิก</button>
+          <button type="button" onClick={onClose} className="px-4 py-2 rounded-xl border border-zinc-300 dark:border-[#2e2e2e] text-sm font-medium">Cancel</button>
           <button
             type="button"
             disabled={!report.canExport}
@@ -581,7 +581,7 @@ export function ExportSummaryModal({
           >
             <Download className="w-4 h-4" />{' '}
             {!report.canExport
-              ? `แก้ไขให้ครบก่อนส่งออก (พบ ${report.failCount} จุด)`
+              ? `Fix errors before export (${report.failCount} found)`
               : confirmLabel}
           </button>
         </div>

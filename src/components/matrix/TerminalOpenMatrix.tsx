@@ -316,7 +316,7 @@ export function TerminalOpenMatrix({
 
             {entries.length === 0 && (
               <div className="py-16 text-center text-sm text-[#5c5c5c]">
-                NO MATCH FOUND · ตรวจสอบคำค้นหาหรือกด ESC เพื่อล้างตัวกรอง
+                NO MATCH FOUND · Check query or press ESC to clear filter
               </div>
             )}
           </div>

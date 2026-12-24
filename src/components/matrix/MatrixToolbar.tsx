@@ -171,11 +171,11 @@ export function MatrixToolbar({
               })}
             </div>
             <div className="flex flex-wrap items-center gap-2">
-              <span title={`ไฟล์: ${activeTemplate.file}`} className="hidden md:inline text-xs text-zinc-500 dark:text-[#8a8a8a] tabular-nums">
-                {activeTemplate.days.length} วัน · สั่งแล้ว {orderedSkus}/{activeTemplate.items.length} รายการ ({totalUnits.toLocaleString()} หน่วย)
+              <span title={`File: ${activeTemplate.file}`} className="hidden md:inline text-xs text-zinc-500 dark:text-[#8a8a8a] tabular-nums">
+                {activeTemplate.days.length} days · {orderedSkus}/{activeTemplate.items.length} SKUs ({totalUnits.toLocaleString()} units)
               </span>
               <span className="inline-flex items-center gap-1 text-[10px] font-semibold px-2 py-0.5 rounded-full bg-amber-500/10 text-amber-300 border border-amber-500/30 font-mono">
-                <Lock className="w-2.5 h-2.5" /> แก้ได้เฉพาะ Qty
+                <Lock className="w-2.5 h-2.5" /> Qty Only
               </span>
               <div className="inline-flex h-7 rounded-lg border border-zinc-200 dark:border-[#262626] bg-zinc-50 dark:bg-[#111111] p-0.5 gap-0.5">
                 <button
@@ -202,7 +202,7 @@ export function MatrixToolbar({
         </div>
       )}
 
-      {/* Streamlined Toolbar (secondary tools grouped under เครื่องมือ ▾) */}
+      {/* Streamlined Toolbar (secondary tools grouped under Tools ▾) */}
       <div className="bg-white dark:bg-[#0a0a0a] border border-zinc-200 dark:border-[#262626] rounded-xl px-2.5 py-1.5 shadow-soft shrink-0 flex flex-wrap 2xl:flex-nowrap items-center gap-1.5 justify-between">
         <div className="flex flex-wrap 2xl:flex-nowrap items-center gap-2 flex-1 min-w-0">
           <div className="relative flex-1 min-w-[180px] max-w-[280px]">
@@ -221,7 +221,7 @@ export function MatrixToolbar({
                 }
               }}
               type="text"
-              placeholder="ค้นหา SKU / ชื่อ... (กด /)"
+              placeholder="Search SKU / name... (/)"
               className="w-full h-9 pl-8 pr-2.5 text-xs sm:text-sm border border-zinc-200 dark:border-[#262626] rounded-lg bg-white dark:bg-[#111111] focus:outline-none focus:ring-2 focus:ring-zinc-500/20 focus:border-zinc-900 dark:focus:border-white"
             />
           </div>
@@ -230,7 +230,7 @@ export function MatrixToolbar({
             onChange={(e) => onGroupFilterChange(e.target.value)}
             className="h-9 px-2.5 text-xs sm:text-sm border border-zinc-200 dark:border-[#262626] rounded-lg bg-white dark:bg-[#111111] max-w-[180px]"
           >
-            <option value="">ทุกกลุ่มสินค้า ({groups.length})</option>
+            <option value="">All Groups ({groups.length})</option>
             {groups.map((g) => (
               <option key={g} value={g}>
                 {g}
@@ -244,7 +244,7 @@ export function MatrixToolbar({
               onChange={(e) => onOnlyOrderedChange(e.target.checked)}
               className="rounded accent-zinc-900 dark:accent-white"
             />
-            เฉพาะที่สั่ง
+            Ordered Only
           </label>
           <label className="inline-flex items-center gap-1.5 h-9 px-2.5 text-xs font-medium text-amber-800 dark:text-amber-300 cursor-pointer select-none whitespace-nowrap rounded-lg border border-dashed border-amber-300 dark:border-amber-500/40 bg-amber-50/70 dark:bg-amber-500/10">
             <input
@@ -253,7 +253,7 @@ export function MatrixToolbar({
               onChange={(e) => onOnlyInvalidChange(e.target.checked)}
               className="rounded accent-zinc-900 dark:accent-white"
             />
-            Multiple ผิด (<span className="font-bold tabular-nums">{invalidCount}</span>)
+            Invalid Mult (<span className="font-bold tabular-nums">{invalidCount}</span>)
           </label>
         </div>
 
@@ -262,7 +262,7 @@ export function MatrixToolbar({
             <button
               type="button"
               onClick={onOpenCommandPalette}
-              title={`เปิดช่องคำสั่งด่วน (${modLabel}+K)`}
+              title={`Open Command Mode (${modLabel}+K)`}
               className={`h-9 px-2.5 rounded-lg border text-xs font-medium inline-flex items-center gap-1.5 whitespace-nowrap transition ${
                 commandOpen
                   ? 'border-zinc-900 bg-zinc-900 text-white dark:border-white dark:bg-white dark:text-black shadow-sm'
@@ -270,7 +270,7 @@ export function MatrixToolbar({
               }`}
             >
               <Terminal className="w-3.5 h-3.5" />
-              <span className="hidden sm:inline">คำสั่ง</span>
+              <span className="hidden sm:inline">CMD</span>
               <kbd
                 className={`text-[10px] font-mono px-1 py-0.5 rounded border ${
                   commandOpen
@@ -307,14 +307,14 @@ export function MatrixToolbar({
             onClick={onAutoRound}
             className="h-9 px-2.5 rounded-lg border border-zinc-300 dark:border-[#262626] bg-white dark:bg-[#111111] hover:bg-zinc-50 dark:hover:bg-[#1a1a1a] text-xs font-medium inline-flex items-center gap-1.5 whitespace-nowrap"
           >
-            <Wand2 className="w-3.5 h-3.5" /> ปัด Multiple
+            <Wand2 className="w-3.5 h-3.5" /> Round Mult
           </button>
           <button
             type="button"
             onClick={onClearTemplate}
             className="h-9 px-2.5 rounded-lg border border-rose-200 dark:border-rose-500/35 bg-rose-50/70 dark:bg-rose-500/10 hover:bg-rose-100 dark:hover:bg-rose-500/20 text-rose-700 dark:text-rose-300 text-xs font-medium inline-flex items-center gap-1.5 whitespace-nowrap"
           >
-            <Eraser className="w-3.5 h-3.5" /> ล้างจำนวน
+            <Eraser className="w-3.5 h-3.5" /> Clear Qty
           </button>
 
           {/* Consolidated Secondary Tools Dropdown */}
@@ -330,7 +330,7 @@ export function MatrixToolbar({
               }`}
             >
               <SlidersHorizontal className="w-3.5 h-3.5" />
-              <span className="hidden sm:inline">เครื่องมือ</span>
+              <span className="hidden sm:inline">Tools</span>
               <ChevronDown className="w-3 h-3 opacity-70" />
             </button>
             {toolsMenuOpen && (
@@ -343,7 +343,7 @@ export function MatrixToolbar({
                   }}
                   className="w-full px-3 py-2 text-left hover:bg-zinc-100 dark:hover:bg-[#1a1a1a] flex items-center gap-2 text-zinc-800 dark:text-zinc-200"
                 >
-                  <Bookmark className="w-3.5 h-3.5 text-emerald-600 dark:text-emerald-400" /> ชุดสั่ง (Presets)
+                  <Bookmark className="w-3.5 h-3.5 text-emerald-600 dark:text-emerald-400" /> Order Presets
                 </button>
                 <button
                   type="button"
@@ -353,7 +353,7 @@ export function MatrixToolbar({
                   }}
                   className="w-full px-3 py-2 text-left hover:bg-zinc-100 dark:hover:bg-[#1a1a1a] flex items-center gap-2 text-zinc-800 dark:text-zinc-200"
                 >
-                  <Calculator className="w-3.5 h-3.5 text-emerald-600 dark:text-emerald-400" /> คำนวณ Par Level
+                  <Calculator className="w-3.5 h-3.5 text-emerald-600 dark:text-emerald-400" /> Par Level Calc
                 </button>
                 <button
                   type="button"
@@ -363,11 +363,11 @@ export function MatrixToolbar({
                   }}
                   className="w-full px-3 py-2 text-left hover:bg-zinc-100 dark:hover:bg-[#1a1a1a] flex items-center gap-2 text-zinc-800 dark:text-zinc-200"
                 >
-                  <History className="w-3.5 h-3.5 text-zinc-500" /> ประวัติเวอร์ชัน (Snapshots)
+                  <History className="w-3.5 h-3.5 text-zinc-500" /> Version Snapshots
                 </button>
                 <div className="my-1 border-t border-zinc-100 dark:border-[#262626]" />
                 <label className="w-full px-3 py-2 hover:bg-zinc-100 dark:hover:bg-[#1a1a1a] flex items-center justify-between gap-2 cursor-pointer text-zinc-800 dark:text-zinc-200">
-                  <span>ค้นหาข้ามทุก Template</span>
+                  <span>Search All Templates</span>
                   <input
                     type="checkbox"
                     checked={globalSearch}
@@ -384,7 +384,7 @@ export function MatrixToolbar({
                   className="w-full px-3 py-2 text-left hover:bg-zinc-100 dark:hover:bg-[#1a1a1a] flex items-center gap-2 text-zinc-800 dark:text-zinc-200"
                 >
                   {viewMode === 'cards' ? <Table2 className="w-3.5 h-3.5" /> : <LayoutGrid className="w-3.5 h-3.5" />}
-                  {viewMode === 'cards' ? 'สลับเป็นมุมมองตาราง' : 'สลับเป็นมุมมองการ์ด'}
+                  {viewMode === 'cards' ? 'Switch to Table View' : 'Switch to Card View'}
                 </button>
                 <button
                   type="button"
@@ -395,7 +395,7 @@ export function MatrixToolbar({
                   className="w-full px-3 py-2 text-left hover:bg-zinc-100 dark:hover:bg-[#1a1a1a] flex items-center gap-2 text-zinc-800 dark:text-zinc-200"
                 >
                   {compactMode ? <Maximize2 className="w-3.5 h-3.5" /> : <Minimize2 className="w-3.5 h-3.5" />}
-                  {compactMode ? 'แสดงแถบเลือก Template' : 'ซ่อนแถบ Template (Compact)'}
+                  {compactMode ? 'Show Template Tabs' : 'Compact Mode (Hide Tabs)'}
                 </button>
               </div>
             )}

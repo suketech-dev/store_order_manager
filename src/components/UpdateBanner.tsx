@@ -108,7 +108,7 @@ export function UpdateBanner() {
           <button
             type="button"
             onClick={() => setDismissed(true)}
-            aria-label="ปิดการแจ้งเตือนUpdate"
+            aria-label="Dismiss update notification"
             className="w-7 h-7 rounded-lg hover:bg-[#1a1a1a] text-[#8a8a8a] hover:text-[#ededed] inline-flex items-center justify-center transition"
           >
             <X className="w-3.5 h-3.5" />

@@ -28,44 +28,44 @@ export function OrderTerminalBar({
   const firstDate = activeTemplate.days[0]?.date ? activeTemplate.days[0].date.slice(0, 5) : '';
   const lastDate = activeTemplate.days[dayCount - 1]?.date ? activeTemplate.days[dayCount - 1].date.slice(0, 5) : '';
   const dateSpan = firstDate && lastDate ? `${firstDate}-${lastDate}` : '--/--';
+  const storeCfg = [activeTemplate.storeCode, activeTemplate.storeName].filter(Boolean).join(' ') || 'STORE_CONFIG';
 
   return (
-    <div className="terminal-mouse-lock shrink-0 flex flex-col bg-[#000000] font-mono">
-      {/* Row 1: Clean Terminal Identity Line (fixed slots, zero box clutter) */}
-      <div className="h-[30px] px-4 border-b border-[#161616] flex items-center justify-between gap-2 text-[11px] whitespace-nowrap overflow-hidden">
+    <div className="terminal-mouse-lock shrink-0 flex flex-col bg-[#000000] font-mono border-b border-[#262626]">
+      {/* Block 1: Full-width square header with store_config & essential metrics only */}
+      <div className="h-[32px] px-3 border-b border-[#222222] bg-[#080808] flex items-center justify-between gap-3 text-[11px] whitespace-nowrap overflow-hidden">
         <div className="flex items-center gap-3 min-w-0">
-          <span className="w-[116px] shrink-0 text-[#ededed] font-bold tracking-tight inline-flex items-center gap-1.5">
-            <span className="text-[#666666]">&gt;_</span>
-            <span>Command Page</span>
+          <span className="shrink-0 text-white font-bold tracking-wide">
+            CMD
           </span>
-          <span className="w-[56px] shrink-0 text-white font-bold tabular-nums">
-            {activeTemplate.id}
+          <span className="text-[#2e2e2e] shrink-0">|</span>
+          <span className="shrink-0 text-[#ededed] truncate max-w-[260px]" title={storeCfg}>
+            {storeCfg}
           </span>
-          <span className="w-[66px] shrink-0 text-[#a1a1a1] tabular-nums">
-            {orderedSkus}/{activeTemplate.items.length}
+          <span className="text-[#2e2e2e] shrink-0">|</span>
+          <span className="shrink-0 text-[#a1a1a1] tabular-nums">
+            {dateSpan} ({dayCount}D)
           </span>
-          <span className="w-[92px] shrink-0 text-[#7a7a7a] tabular-nums">
-            {dateSpan}
-          </span>
-          <span className="hidden sm:inline-block w-[74px] text-right shrink-0 text-white font-semibold tabular-nums">
-            {totalUnits.toLocaleString()}u
+          <span className="hidden sm:inline-block text-[#2e2e2e] shrink-0">|</span>
+          <span className="hidden sm:inline-block shrink-0 text-white font-semibold tabular-nums">
+            {orderedSkus}/{activeTemplate.items.length} · {totalUnits.toLocaleString()}u
           </span>
 
           {(search.trim() || onlyOrdered || onlyInvalid || groupFilter) && (
-            <div className="flex items-center gap-1.5 pl-3 border-l border-[#222222] text-[10px] shrink-0">
+            <div className="flex items-center gap-1.5 pl-3 border-l border-[#262626] text-[10px] shrink-0">
               {search.trim() && (
-                <span className="px-1.5 py-0.5 bg-white text-black font-bold rounded-[2px]">/{search.trim()}</span>
+                <span className="px-1.5 py-0.5 bg-white text-black font-bold rounded-none">/{search.trim()}</span>
               )}
               {onlyOrdered && (
-                <span className="px-1.5 py-0.5 bg-white text-black font-bold rounded-[2px]">F:ORD</span>
+                <span className="px-1.5 py-0.5 bg-white text-black font-bold rounded-none">F:ORD</span>
               )}
               {onlyInvalid && (
-                <span className="px-1.5 py-0.5 border border-dashed border-white text-white font-bold rounded-[2px]">
+                <span className="px-1.5 py-0.5 border border-white text-white font-bold rounded-none">
                   ERR:{invalidCount}
                 </span>
               )}
               {groupFilter && (
-                <span className="text-white font-bold">
+                <span className="px-1.5 py-0.5 border border-[#444444] text-white font-bold rounded-none">
                   G:{groupFilter.trim().slice(0, 2).toUpperCase()}
                 </span>
               )}
@@ -74,32 +74,33 @@ export function OrderTerminalBar({
         </div>
 
         <div className="flex items-center gap-3 shrink-0 text-[10.5px]">
-          <span className="hidden md:inline-block w-[86px] text-right text-[#666666]">
-            D365FO:LOCK
+          <span className="hidden md:inline-block text-[#737373] truncate max-w-[200px]" title={activeTemplate.file}>
+            {activeTemplate.file}
           </span>
-          <span className="w-[62px] text-right text-[#ededed] font-bold tracking-wider">
-            KB-100%
-          </span>
+          <span className="text-[#2e2e2e] hidden md:inline-block">|</span>
+          <span className="text-[#a1a1a1]">D365FO:LOCK</span>
+          <span className="text-[#2e2e2e]">|</span>
+          <span className="text-white font-bold">KB-100%</span>
         </div>
       </div>
 
-      {/* Row 2: Fixed-Width Terminal Tab Strip (F1..F7) */}
-      <div className="h-[32px] px-4 border-b border-[#1c1c1c] bg-[#050505] flex items-center justify-between gap-2 whitespace-nowrap overflow-hidden">
-        <div className="flex items-center gap-1.5 min-w-0">
+      {/* Block 2: Full-block square F1..F12 Template Strip (2 modules: ORDER / EXPORT) */}
+      <div className="h-[30px] bg-[#000000] flex items-stretch justify-between whitespace-nowrap overflow-hidden">
+        <div className="flex items-stretch min-w-0">
           {sortedTemplates.map((t, idx) => {
             const active = t.id === activeTemplate.id;
             const units = t.items.reduce((s, it) => s + itemTotal(it), 0);
             return (
               <span
                 key={t.id}
-                className={`w-[98px] h-[22px] px-2 rounded-[2px] text-[10.5px] inline-flex items-center justify-between gap-1 shrink-0 ${
+                className={`w-[104px] px-2.5 border-r border-[#222222] text-[10.5px] inline-flex items-center justify-between gap-1 shrink-0 rounded-none ${
                   active
                     ? 'bg-white text-black font-bold'
-                    : 'text-[#737373]'
+                    : 'bg-[#050505] text-[#8a8a8a]'
                 }`}
               >
                 <span className="inline-flex items-center gap-1 min-w-0">
-                  <span className={`text-[9.5px] tabular-nums ${active ? 'text-black/60' : 'text-[#4d4d4d]'}`}>
+                  <span className={`text-[9.5px] tabular-nums ${active ? 'text-black/60' : 'text-[#525252]'}`}>
                     F{idx + 1}
                   </span>
                   <span className="truncate">{t.id}</span>
@@ -118,9 +119,14 @@ export function OrderTerminalBar({
           })}
         </div>
 
-        <span className="w-[100px] text-right text-[10.5px] text-[#737373] tabular-nums shrink-0">
-          ORD <strong className="text-white">{orderedSkus}/{activeTemplate.items.length}</strong>
-        </span>
+        <div className="flex items-stretch shrink-0 text-[10.5px] border-l border-[#222222]">
+          <span className="px-3 inline-flex items-center bg-[#141414] text-white font-bold border-r border-[#222222]">
+            1. ORDER
+          </span>
+          <span className="px-3 inline-flex items-center text-[#737373]">
+            2. EXPORT (x)
+          </span>
+        </div>
       </div>
     </div>
   );

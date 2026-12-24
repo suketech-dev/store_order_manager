@@ -38,7 +38,7 @@ export interface ParEntry {
 
 export type InterfaceMode = 'graphic' | 'cryptic';
 
-export type TabKey = 'import' | 'matrix' | 'export';
+export type TabKey = 'matrix' | 'export';
 
 export type ToastType = 'success' | 'warning' | 'error' | 'info';
 

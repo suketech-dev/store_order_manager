@@ -22,8 +22,6 @@ export interface ApplyOperation {
 export type ParsedCommandResult =
   | { kind: 'empty' }
   | { kind: 'export' }
-  | { kind: 'import' }
-  | { kind: 'switchMode'; mode: 'graphic' | 'cryptic' }
   | { kind: 'help' }
   | { kind: 'undo' }
   | { kind: 'redo' }
@@ -385,7 +383,7 @@ export function getCommandSuggestions(
 
   const q = trimmed.toLowerCase();
   // Skip reserved 1-letter system commands
-  if (['x', 'u', 'r', 't', 'f', 'g', 'ป', 'gui', 'exit', 'imp', 'import', 'exp'].includes(q)) return [];
+  if (['x', 'u', 'r', 't', 'f', 'g', 'ป', 'exp'].includes(q)) return [];
 
   const exactLine: OrderItem[] = [];
   const skuMatches: OrderItem[] = [];
@@ -636,8 +634,6 @@ export function parseCommand(
 
   // 1. System commands
   if (lowerTrimmed === 'x' || lowerTrimmed === 'ป' || lowerTrimmed === 'exp') return { kind: 'export' };
-  if (lowerTrimmed === 'imp' || lowerTrimmed === 'import') return { kind: 'import' };
-  if (lowerTrimmed === 'gui' || lowerTrimmed === 'exit') return { kind: 'switchMode', mode: 'graphic' };
   if (lowerTrimmed === '?' || lowerTrimmed === 'help') return { kind: 'help' };
   if (lowerTrimmed === 'u' || lowerTrimmed === 'undo') return { kind: 'undo' };
   if (lowerTrimmed === 'r' || lowerTrimmed === 'redo') return { kind: 'redo' };

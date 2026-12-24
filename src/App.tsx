@@ -61,7 +61,7 @@ export default function App() {
   type AppFlowStep = 'boot' | 'import' | 'selectMode' | 'app';
   const [flowStep, setFlowStep] = useState<AppFlowStep>('boot');
   const [interfaceMode, setInterfaceMode] = useState<InterfaceMode>('graphic');
-  const [activeTab, setActiveTab] = useState<TabKey>(() => (initial?.templates?.length ? 'matrix' : 'import'));
+  const [activeTab, setActiveTab] = useState<TabKey>('matrix');
   const syncChannelRef = useRef<BroadcastChannel | null>(null);
   const syncSourceIdRef = useRef<string>(`tab-${Date.now()}-${Math.random().toString(36).slice(2, 8)}`);
   const skipNextBroadcastRef = useRef(false);
@@ -319,24 +319,6 @@ export default function App() {
     const onKeyDown = (e: KeyboardEvent) => {
       if (e.isComposing) return;
       const mod = e.ctrlKey || e.metaKey;
-
-      if (mod && (e.code === 'KeyK' || e.key.toLowerCase() === 'k') && flowStep === 'app' && commandPaletteEnabled && hasData && activeTab === 'matrix') {
-        e.preventDefault();
-        e.stopPropagation();
-        setShortcutsOpen(false);
-        setHistoryOpen(false);
-        setPresetsOpen(false);
-        setParOpen(false);
-        setExportModal((m) => ({ ...m, open: false }));
-        setConfirmState((c) => ({ ...c, open: false }));
-        setInterfaceMode((m) => {
-          const next: InterfaceMode = m === 'cryptic' ? 'graphic' : 'cryptic';
-          if (next === 'cryptic') setActiveTab('matrix');
-          else setCmdPreview(null);
-          return next;
-        });
-        return;
-      }
       if (mod && e.code === 'KeyE' && hasData) {
         e.preventDefault();
         setCommandOpen(false);
@@ -746,7 +728,7 @@ export default function App() {
   }
 
   return (
-    <div className={`h-[100dvh] flex flex-col overflow-hidden print:h-auto print:overflow-visible ${isOrderMode ? "amadeus-terminal" : ""}`}>
+    <div className={`h-[100dvh] flex flex-col overflow-hidden print:h-auto print:overflow-visible ${isOrderMode ? "amadeus-terminal fixed inset-0 z-40 h-screen w-screen bg-[#000000] border border-[#262626] rounded-none" : ""}`}>
       <input
         ref={fileInputRef}
         type="file"
@@ -770,18 +752,10 @@ export default function App() {
             setActiveTab(tab);
           }}
           storeInfo={storeInfoText}
-          hasData={hasData}
           isOnline={isOnline}
           lastSavedAt={lastSavedAt}
           onOpenShortcuts={() => setShortcutsOpen(true)}
-          onQuickExport={() => {
-            if (!hasData) return;
-            setExportModal({ open: true, mode: 'zip' });
-          }}
-          onSwitchToCryptic={() => {
-            setActiveTab('matrix');
-            setInterfaceMode('cryptic');
-          }}
+
         />
       )}
 
@@ -867,45 +841,19 @@ export default function App() {
             />
           ))}
 
-        {activeTab === 'import' && (
-          <ImportStepScreen
-            templates={templates}
-            storeInfo={storeInfoText}
-            onPickFiles={() => fileInputRef.current?.click()}
-            onDropFiles={(files) => void handleImportFiles(files)}
-            onContinueWithExisting={() => setActiveTab('matrix')}
-          />
-        )}
-
         {activeTab === 'export' && (
           <ExportView
             hasData={hasData}
             storeCode={storeCode}
             storeName={storeName}
             templates={templates}
-            onExportCurrentXlsx={() => {
-              if (!activeTemplate) return;
-              setExportModal({ open: true, mode: 'current' });
-            }}
-            onExportAllXlsx={() => {
-              if (!hasData) return;
-              setExportModal({ open: true, mode: 'all' });
-            }}
             onExportSeparateXlsx={() => {
               if (!hasData) return;
               setExportModal({ open: true, mode: 'separate' });
             }}
-            onExportZipForD365={() => {
+            onExportCombinedZip={() => {
               if (!hasData) return;
               setExportModal({ open: true, mode: 'zip' });
-            }}
-            onExportCsv={() => {
-              const fname = exportOrderedCsv(templates, storeCode);
-              addToast(`Exported ${fname}.`, 'success');
-            }}
-            onExportJson={() => {
-              const fname = exportJsonBackup(templates, storeCode, storeName);
-              addToast(`Saved backup ${fname}.`, 'success');
             }}
             onClearAll={handleClearAllData}
           />
@@ -933,14 +881,9 @@ export default function App() {
           template={activeTemplate}
           templates={templates}
           onClose={() => {
-            setInterfaceMode('graphic');
+            // Mode is locked per session
             setCmdPreview(null);
           }}
-          onSwitchToGraphic={() => {
-            setInterfaceMode('graphic');
-            setCmdPreview(null);
-          }}
-          onImportFiles={() => fileInputRef.current?.click()}
           onPreviewChange={setCmdPreview}
           onApplyOperations={(operations) => {
             if (!activeTemplate || operations.length === 0) return;

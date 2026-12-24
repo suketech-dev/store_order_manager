@@ -420,13 +420,11 @@ describe('parseCommand v5.14.0 cryptic upgrades', () => {
 });
 });
 
-describe('parseCommand v6.0.0 interface mode commands', () => {
-  it('supports gui/exit mode switch, imp/import, and exp alias', () => {
+describe('parseCommand v7.0.0 session-locked mode & export', () => {
+  it('supports exp alias and locks out mid-session gui/imp commands', () => {
     const tpl = { id: 'F1.8', file: 'f18.xlsx', storeCode: '14599', storeName: 'Test', days: [{ so: 'SO1', date: '28/10/2026' }], items: [] };
-    assert.deepEqual(parseCommand('gui', tpl), { kind: 'switchMode', mode: 'graphic' });
-    assert.deepEqual(parseCommand('exit', tpl), { kind: 'switchMode', mode: 'graphic' });
-    assert.deepEqual(parseCommand('imp', tpl), { kind: 'import' });
-    assert.deepEqual(parseCommand('import', tpl), { kind: 'import' });
     assert.deepEqual(parseCommand('exp', tpl), { kind: 'export' });
+    assert.equal(parseCommand('gui', tpl).kind, 'error');
+    assert.equal(parseCommand('imp', tpl).kind, 'error');
   });
 });

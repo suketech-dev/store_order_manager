@@ -1,4 +1,3 @@
-import { Columns2, History, SquareSplitHorizontal } from 'lucide-react';
 import type { OrderItem, OrderTemplate } from '../../types/order';
 import { getThaiWeekdayShort } from '../../domain/dateLabel';
 import { itemHasInvalidMult, itemTotal } from '../../utils/orderMath';
@@ -27,7 +26,7 @@ function HighlightText({ text, query }: { text: string; query: string }) {
   return (
     <>
       {text.slice(0, idx)}
-      <mark className="bg-white text-black font-bold px-0.5 rounded-[2px]">
+      <mark className="bg-white text-black font-bold px-0.5 rounded-none">
         {text.slice(idx, idx + q.length)}
       </mark>
       {text.slice(idx + q.length)}
@@ -86,43 +85,6 @@ export function TerminalOpenMatrix({
 
   return (
     <div className="terminal-mouse-lock flex-1 min-h-0 flex flex-col bg-[#000000] select-none font-mono overflow-hidden">
-      {/* Clean borderless fixed-slot echo & metadata line */}
-      <div className="shrink-0 h-[30px] px-4 flex items-center justify-between gap-2 text-[11px] whitespace-nowrap overflow-hidden">
-        <div className="flex items-center gap-3 min-w-0">
-          <span className="w-[84px] shrink-0 text-white font-bold inline-flex items-center gap-1">
-            <span className="text-[#5a5a5a]">&gt;</span>
-            <span className="truncate">rt/{headerTpl.id.toLowerCase()}</span>
-          </span>
-          <span className="hidden lg:inline-block w-[180px] shrink-0 text-[#737373] truncate">
-            {headerTpl.file}
-          </span>
-          <span className="w-[84px] shrink-0 text-[#9e9e9e] tabular-nums">
-            ORD {orderedCount}/{entries.length}
-          </span>
-          <span className="w-[40px] shrink-0 text-[#737373] tabular-nums">
-            {dayCount}D
-          </span>
-          <span className="w-[94px] shrink-0 text-[#8a8a8a] tabular-nums">
-            {dateSpan}
-          </span>
-          {cmdPreviewQuery.trim() && (
-            <span className="px-1.5 py-0.5 bg-white text-black font-bold rounded-[2px] truncate max-w-[140px]">
-              /{cmdPreviewQuery.trim()}
-            </span>
-          )}
-        </div>
-
-        <div className="flex items-center gap-2 text-[#525252] shrink-0">
-          <span className="hidden sm:inline text-[10px] text-[#5a5a5a] mr-1">↑↓ Scroll</span>
-          <History className="w-3.5 h-3.5" aria-hidden="true" />
-          <SquareSplitHorizontal className="w-3.5 h-3.5" aria-hidden="true" />
-          <Columns2 className="w-3.5 h-3.5" aria-hidden="true" />
-          <span className="w-[40px] text-right text-[10.5px] font-bold text-[#a8a8a8] tabular-nums">
-            {String(entries.length).padStart(2, '0')}LN
-          </span>
-        </div>
-      </div>
-
       {/* Open Terminal Matrix — zero nested outer boxes, single-axis hairlines only */}
       <div className="flex-1 min-h-0 flex flex-col overflow-x-auto overflow-y-hidden px-4 no-scrollbar">
         <div className="w-fit min-w-full flex-1 min-h-0 flex flex-col">
@@ -143,7 +105,7 @@ export function TerminalOpenMatrix({
               return (
                 <div
                   key={idx}
-                  className={`flex flex-col items-center justify-center py-0.5 rounded-[2px] leading-tight ${
+                  className={`flex flex-col items-center justify-center py-0.5 rounded-none leading-tight ${
                     isCmdCol ? 'bg-white text-black font-bold' : 'text-[#8a8a8a]'
                   }`}
                 >
@@ -188,7 +150,7 @@ export function TerminalOpenMatrix({
                   key={`${tpl.id}-${it.c}`}
                   data-sku={it.c}
                   style={{ gridTemplateColumns: gridTemplate }}
-                  className={`h-[34px] grid items-center gap-x-2.5 rounded-[2px] ${
+                  className={`h-[34px] grid items-center gap-x-2.5 rounded-none ${
                     isTargetRow
                       ? 'bg-[#121212] shadow-[inset_2px_0_0_#ffffff]'
                       : isDimmed
@@ -199,7 +161,7 @@ export function TerminalOpenMatrix({
                   {/* 1. Line no. */}
                   <div className="flex items-center justify-center">
                     <span
-                      className={`inline-flex items-center justify-center min-w-[28px] px-1.5 py-0.5 rounded-[2px] text-[12.5px] leading-none tabular-nums ${
+                      className={`inline-flex items-center justify-center min-w-[28px] px-1.5 py-0.5 rounded-none text-[12.5px] leading-none tabular-nums ${
                         isTargetRow
                           ? 'bg-white text-black font-bold'
                           : total > 0
@@ -267,7 +229,7 @@ export function TerminalOpenMatrix({
                     return (
                       <div key={colIdx} className="flex items-center justify-center">
                         <span
-                          className={`min-w-[46px] h-[24px] px-1.5 inline-flex items-center justify-center rounded-[2px] text-[13.5px] tabular-nums ${
+                          className={`min-w-[46px] h-[24px] px-1.5 inline-flex items-center justify-center rounded-none text-[13.5px] tabular-nums ${
                             isFlash
                               ? 'bg-white text-black font-bold'
                               : isTargetCell
@@ -346,7 +308,7 @@ export function TerminalOpenMatrix({
               ))}
               <div className="flex justify-end pr-0.5">
                 <span
-                  className={`px-2 py-0.5 rounded-[2px] tabular-nums font-bold ${
+                  className={`px-2 py-0.5 rounded-none tabular-nums font-bold ${
                     footerGrand > 0 ? 'bg-white text-black' : 'text-[#525252]'
                   }`}
                 >

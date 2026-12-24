@@ -449,21 +449,6 @@ export function CommandDialog({
   const commitIfValid = () => {
     const raw = input.trim();
 
-    if (parsed.kind === 'switchMode' && parsed.mode === 'graphic') {
-      setInput('');
-      if (onSwitchToGraphic) {
-        onSwitchToGraphic();
-      } else {
-        onClose();
-      }
-      return;
-    }
-    if (parsed.kind === 'import') {
-      setInput('');
-      onImportFiles?.();
-      recordHistory(raw, 'IMPORT XLSX');
-      return;
-    }
     if (parsed.kind === 'export') {
       onClose();
       onTriggerExport();
@@ -559,10 +544,10 @@ export function CommandDialog({
     if (e.nativeEvent.isComposing) return;
 
     // Toggle Order Terminal closed via Cmd/Ctrl+K (layout-independent TH/EN)
+    // Mode is locked per session; close and reopen app to switch modes
     if ((e.metaKey || e.ctrlKey) && (e.code === 'KeyK' || e.key.toLowerCase() === 'k')) {
       e.preventDefault();
       e.stopPropagation();
-      onClose();
       return;
     }
 
@@ -1028,9 +1013,9 @@ export function CommandDialog({
       )}
 
       {/* Razor-Thin Monochrome Amadeus Command Prompt (100% Keyboard) */}
-      <div className="px-3.5 py-2 flex items-center gap-2.5">
+      <div className="px-3.5 py-2 border-t border-[#262626] bg-[#000000] flex items-center gap-2.5">
         {template && (
-          <span className="w-[58px] text-center text-[11px] font-bold px-1.5 py-0.5 bg-white text-black shrink-0 tracking-wide rounded-md tabular-nums">
+          <span className="w-[64px] text-center text-[11px] font-bold px-1.5 py-0.5 bg-white text-black shrink-0 tracking-wide rounded-none tabular-nums">
             {template.id}
           </span>
         )}
@@ -1051,12 +1036,12 @@ export function CommandDialog({
           }}
           autoComplete="off"
           spellCheck={false}
-          placeholder="Enter: 5 2m all · 2 +10 1,3 | Instant: Tab switch · /search · f m · ?"
+          placeholder="5 2m all · 2 +10 1,3 · F1–F12 switch · /search · x export · ? ref"
           className="flex-1 bg-transparent text-[13px] font-mono text-white placeholder:text-[#737373] focus:outline-none min-w-0 caret-white"
         />
         {mouseBlockedNotice ? (
           <span className="text-[10px] font-bold px-2 py-0.5 bg-white text-black shrink-0 uppercase tracking-wider">
-            KEYBOARD ONLY · {modKeyLabel()}K Exit
+            KEYBOARD ONLY · SESSION LOCKED
           </span>
         ) : lastExecuted && parsed.kind === 'empty' ? (
           <span className="hidden lg:inline-flex items-center gap-1 text-[11px] text-zinc-300 tabular-nums shrink-0 max-w-[260px] truncate">
@@ -1064,7 +1049,7 @@ export function CommandDialog({
           </span>
         ) : (
           <span className="hidden xl:inline text-[11px] text-zinc-400 shrink-0">
-            Tab switch · ↑↓ scroll · {modKeyLabel()}Z Undo · {modKeyLabel()}K Exit
+            Tab switch · ↑↓ scroll · {modKeyLabel()}Z Undo · x Export
           </span>
         )}
         <span className="hidden sm:inline text-[10px] text-[#737373] shrink-0">
@@ -1072,7 +1057,7 @@ export function CommandDialog({
         </span>
         <span className="hidden sm:inline text-[#2e2e2e] shrink-0">·</span>
         <span className="hidden sm:inline text-[10px] text-[#737373] shrink-0">
-          {modKeyLabel()}K Exit
+          SESSION LOCKED
         </span>
       </div>
 

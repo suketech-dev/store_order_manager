@@ -17,7 +17,7 @@ export function CommandCheatsheetRail({ recentCommands }: CommandCheatsheetRailP
       aria-label="Order Terminal Command Reference"
       className="terminal-mouse-lock fixed inset-0 z-50 flex items-center justify-center bg-black/75 backdrop-blur-[2px] p-4 select-none font-mono print:hidden"
     >
-      <div className="w-full max-w-[680px] rounded-lg border border-[#2f2f2f] bg-[#0a0a0a] shadow-2xl overflow-hidden">
+      <div className="w-full max-w-[680px] rounded-none border border-[#2f2f2f] bg-[#0a0a0a] shadow-2xl overflow-hidden">
         {/* Amadeus Pop-up Header */}
         <div className="px-4 py-2.5 border-b border-[#222222] bg-[#141414] flex items-center justify-between gap-2">
           <span className="font-bold text-white inline-flex items-center gap-2 text-[13px] tracking-wide">
@@ -77,10 +77,6 @@ export function CommandCheatsheetRail({ recentCommands }: CommandCheatsheetRailP
               <div className="flex items-baseline justify-between gap-2">
                 <code className="font-bold text-white">round · x · exp</code>
                 <span className="text-[11.5px] text-[#9e9e9e] font-sans">Round Mult / Export</span>
-              </div>
-              <div className="flex items-baseline justify-between gap-2">
-                <code className="font-bold text-white">imp · gui</code>
-                <span className="text-[11.5px] text-[#9e9e9e] font-sans">Import file / Switch GUI</span>
               </div>
             </div>
           </section>
@@ -154,7 +150,7 @@ export function CommandCheatsheetRail({ recentCommands }: CommandCheatsheetRailP
         {/* Footer */}
         <div className="px-4 py-2 border-t border-[#222222] bg-[#080808] text-[11px] text-[#9a9a9a] flex items-center justify-between">
           <span>Press ? or ESC to close and keep typing</span>
-          <span className="font-bold text-white">⌘K Toggle Command Mode</span>
+          <span className="font-bold text-white">Close & reopen app to switch mode</span>
         </div>
       </div>
     </div>

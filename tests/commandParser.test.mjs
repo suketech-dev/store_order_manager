@@ -35,6 +35,8 @@ function stripTsTypes(src) {
     .replace(/function\s+parseSingleOrderSegment\s*\([\s\S]*?\)\s*:\s*\{[\s\S]*?\}\s*\|\s*\{[\s\S]*?\}\s*\|\s*\{[\s\S]*?\}\s*\{/g, 'function parseSingleOrderSegment(segment, template, forcedSkuCode, simulatedQtyBySku) {')
     .replace(/function\s+getCommandSuggestions\s*\([\s\S]*?\)\s*:\s*OrderItem\[\]\s*\{/g, 'function getCommandSuggestions(rawInput, template, limit = 6) {')
     .replace(/function\s+parseCommand\s*\([\s\S]*?\)\s*:\s*ParsedCommandResult\s*\{/g, 'function parseCommand(rawInput, template, forcedSkuCode, allTemplates) {')
+    .replace(/function\s+resolveMultiLineItems\s*\([\s\S]*?\)\s*:\s*\{[\s\S]*?\}\s*\|\s*\{[\s\S]*?\}\s*\|\s*null\s*\{/g, 'function resolveMultiLineItems(rawToken, template) {')
+    .replace(/function\s+parseAdvancedShortcut\s*\([\s\S]*?\)\s*:\s*ParsedCommandResult\s*\|\s*null\s*\{/g, 'function parseAdvancedShortcut(trimmed, template) {')
     .replace(/function\s+applyQuantityPatches\s*\([\s\S]*?\)\s*:\s*OrderTemplate\[\]\s*\{/g, 'function applyQuantityPatches(templates, patches) {')
     .replace(/function\s+codeToDigit\s*\([^)]*\)\s*:\s*string\s*\|\s*null/g, 'function codeToDigit(code)')
     .replace(/function\s+codeToCrypticChar\s*\([^)]*\)\s*:\s*string\s*\|\s*null/g, 'function codeToCrypticChar(code, shiftKey = false)')
@@ -46,7 +48,7 @@ function stripTsTypes(src) {
     .replace(/\s+as\s+const/g, '')
     .replace(/new Set<[^\n;]+\(\)/g, 'new Set()')
     .replace(/new Map<[^\n;]+\(\)/g, 'new Map()')
-    .replace(/:\s*(OrderItem|ApplyOperation|DayUpdate)\[\]/g, '')
+    .replace(/:\s*(OrderItem|ApplyOperation|DayUpdate)(\[\])?/g, '')
     .replace(/:\s*ParsedQtySpec\b/g, '')
     .replace(/:\s*string\s*\|\s*null\b/g, '')
     .replace(/:\s*number\b/g, '')
@@ -371,4 +373,49 @@ describe('getThaiWeekdayShort (table header weekday labels)', () => {
     assert.equal(getThaiWeekdayShort('2024-10-28'), 'จ.');
     assert.equal(getThaiWeekdayShort(''), '');
   });
+});
+
+describe('parseCommand v5.14.0 cryptic upgrades', () => {
+  it('supports wd/we/odd/even, multi-line range, cp day, fw, and clr all', () => {
+  // Day selectors
+  assert.deepEqual(parseDaySelector('wd', 7), { ok: true, indices: [0, 1, 2, 3, 4] });
+  assert.deepEqual(parseDaySelector('we', 7), { ok: true, indices: [5, 6] });
+  assert.deepEqual(parseDaySelector('odd', 7), { ok: true, indices: [0, 2, 4, 6] });
+  assert.deepEqual(parseDaySelector('even', 7), { ok: true, indices: [1, 3, 5] });
+
+  const tpl = {
+    id: 'F3',
+    file: '14599_F3.xlsx',
+    days: Array.from({ length: 7 }, (_, i) => ({ date: `${28 + i}/10/2024`, so: `SO${i + 1}` })),
+    items: [
+      { l: 1, c: 'T8001', d: 'ITEM 1', g: 'G1', m: 1, q: [10, 0, 0, 0, 0, 0, 0] },
+      { l: 2, c: 'T8002', d: 'ITEM 2', g: 'G1', m: 2, q: [0, 0, 0, 0, 0, 0, 0] },
+      { l: 3, c: 'T8003', d: 'ITEM 3', g: 'G1', m: 1, q: [5, 0, 0, 0, 0, 0, 0] },
+    ],
+  };
+
+  // Multi-line range
+  const rangeRes = parseCommand('1-3 10 wd', tpl);
+  assert.equal(rangeRes.kind, 'apply');
+  assert.equal(rangeRes.operations.length, 3);
+  assert.deepEqual(rangeRes.dayIndices, [0, 1, 2, 3, 4]);
+
+  // Fill week
+  const fwRes = parseCommand('1 fw', tpl);
+  assert.equal(fwRes.kind, 'apply');
+  assert.equal(fwRes.qty, 10);
+  assert.equal(fwRes.previewTotal, 70);
+
+  // Copy day
+  const cpRes = parseCommand('cp 1 2-3', tpl);
+  assert.equal(cpRes.kind, 'apply');
+  assert.equal(cpRes.operations.length, 2);
+  assert.deepEqual(cpRes.dayIndices, [1, 2]);
+
+  // Clear entire template
+  const clrRes = parseCommand('clr all', tpl);
+  assert.equal(clrRes.kind, 'apply');
+  assert.equal(clrRes.operations.length, 2);
+  assert.equal(clrRes.qty, 0);
+});
 });

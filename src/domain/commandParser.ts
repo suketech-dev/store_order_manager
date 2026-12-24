@@ -95,6 +95,25 @@ export function parseDaySelector(
   if (clean === 'all' || clean === '*') {
     return { ok: true, indices: Array.from({ length: dayCount }, (_, i) => i) };
   }
+  if (clean === 'wd' || clean === 'weekday' || clean === 'weekdays') {
+    const indices = Array.from({ length: Math.min(5, dayCount) }, (_, i) => i);
+    return { ok: true, indices };
+  }
+  if (clean === 'we' || clean === 'weekend') {
+    const indices = Array.from({ length: dayCount }, (_, i) => i).filter((i) => i >= 5);
+    if (indices.length === 0) {
+      return { ok: false, message: 'Template นี้ไม่มีวันเสาร์-อาทิตย์ (วัน 6–7)' };
+    }
+    return { ok: true, indices };
+  }
+  if (clean === 'odd') {
+    return { ok: true, indices: Array.from({ length: dayCount }, (_, i) => i).filter((i) => i % 2 === 0) };
+  }
+  if (clean === 'even') {
+    const indices = Array.from({ length: dayCount }, (_, i) => i).filter((i) => i % 2 === 1);
+    if (indices.length === 0) return { ok: false, message: 'Template นี้ไม่มีวันคู่' };
+    return { ok: true, indices };
+  }
 
   const indexSet = new Set<number>();
   const parts = clean.split(',');
@@ -399,6 +418,209 @@ export function getCommandSuggestions(
  * - Smart Qty: "<product> <qty|2m|+10|-5> <days>", "<product> c [days]"
  * - Batch mode: separate multiple commands with ";" (e.g. "1 12 all; 2 2m 1-5; 5 c")
  */
+
+/**
+ * Expands a line-range or comma list token (e.g. "1-5", "1,3,5", "#1-3") into matching OrderItems.
+ * Returns null if the token is not a multi-line range/list selector.
+ */
+function resolveMultiLineItems(
+  rawToken: string,
+  template: OrderTemplate,
+): { ok: true; items: OrderItem[] } | { ok: false; message: string } | null {
+  const clean = rawToken.replace(/^#/, '');
+  if (!/^[\d,\-]+$/.test(clean) || (!clean.includes(',') && !clean.includes('-'))) {
+    return null;
+  }
+  const lineSet = new Set<number>();
+  for (const part of clean.split(',')) {
+    const seg = part.trim();
+    if (!seg) return { ok: false, message: `รูปแบบช่วงแถว "${rawToken}" ไม่ถูกต้อง` };
+    if (seg.includes('-')) {
+      const rp = seg.split('-');
+      if (rp.length !== 2 || !/^\d+$/.test(rp[0]) || !/^\d+$/.test(rp[1])) {
+        return { ok: false, message: `ช่วงแถว "${seg}" ไม่ถูกต้อง (ใช้เช่น 1-5)` };
+      }
+      const start = parseInt(rp[0], 10);
+      const end = parseInt(rp[1], 10);
+      if (start < 1 || end < start) {
+        return { ok: false, message: `ช่วงแถว "${seg}" ต้องเรียงจากน้อยไปมาก` };
+      }
+      for (let ln = start; ln <= end; ln++) lineSet.add(ln);
+    } else if (/^\d+$/.test(seg)) {
+      lineSet.add(parseInt(seg, 10));
+    }
+  }
+  const items = template.items.filter((it) => lineSet.has(Number(it.l)));
+  if (items.length === 0) {
+    return { ok: false, message: `ไม่พบแถว "${rawToken}" ใน Template ${template.id}` };
+  }
+  return { ok: true, items };
+}
+
+/**
+ * Parses advanced Amadeus-style cryptic shortcuts before single/batch segments:
+ * - "cp <srcDay> <targetDays>" : copy all ordered SKUs from srcDay to targetDays (e.g. "cp 1 2", "cp 1 2-5", "cp 1 all")
+ * - "clr all" / "clear"        : clear all ordered rows in current template (reversible via Undo)
+ * - "<line> fw|fill"           : fill row's day-1 qty across the full week
+ * - "<range> <qty|2m|+10|c> [days]" : apply to multiple lines (e.g. "1-4 10 all", "1,3,5 2m wd", "2-5 c")
+ */
+function parseAdvancedShortcut(
+  trimmed: string,
+  template: OrderTemplate,
+): ParsedCommandResult | null {
+  const lower = trimmed.toLowerCase();
+
+  // Clear entire template: "clr all" or "clear"
+  if (lower === 'clr all' || lower === 'clear') {
+    const orderedItems = template.items.filter((it) => itemTotal(it) > 0);
+    if (orderedItems.length === 0) {
+      return { kind: 'error', part: 'qty', message: `Template ${template.id} ยังไม่มียอดสั่งให้ล้าง` };
+    }
+    const allDays = Array.from({ length: template.days.length }, (_, i) => i);
+    const ops: ApplyOperation[] = orderedItems.map((item) => ({
+      item,
+      qty: 0,
+      dayIndices: allDays,
+      dayUpdates: allDays.map((dayIdx) => ({ dayIdx, qty: 0 })),
+      multipleWarning: null,
+      previewTotal: 0,
+      qtyLabel: '0 (ล้าง)',
+    }));
+    return {
+      kind: 'apply',
+      item: ops[0].item,
+      qty: 0,
+      dayIndices: allDays,
+      multipleWarning: null,
+      previewTotal: 0,
+      operations: ops,
+    };
+  }
+
+  // Copy day: "cp <srcDay> <targetDays>"
+  const cpMatch = /^cp\s+(\d+)\s+(.+)$/i.exec(trimmed);
+  if (cpMatch) {
+    const srcDayNum = parseInt(cpMatch[1], 10);
+    if (srcDayNum < 1 || srcDayNum > template.days.length) {
+      return { kind: 'error', part: 'days', message: `วันต้นทาง "${srcDayNum}" เกินช่วงของรอบนี้ (1–${template.days.length})` };
+    }
+    const targetRes = parseDaySelector(cpMatch[2], template.days.length);
+    if (!targetRes.ok) {
+      return { kind: 'error', part: 'days', message: targetRes.message };
+    }
+    const srcIdx = srcDayNum - 1;
+    const targetIndices = targetRes.indices.filter((i) => i !== srcIdx);
+    if (targetIndices.length === 0) {
+      return { kind: 'error', part: 'days', message: 'วันปลายทางซ้ำกับวันต้นทาง' };
+    }
+    const ops: ApplyOperation[] = [];
+    for (const item of template.items) {
+      const srcQty = Number(item.q[srcIdx]) || 0;
+      const baseQ = [...item.q];
+      let changed = false;
+      const dayUpdates: DayUpdate[] = [];
+      for (const dIdx of targetIndices) {
+        if ((Number(baseQ[dIdx]) || 0) !== srcQty) changed = true;
+        baseQ[dIdx] = srcQty;
+        dayUpdates.push({ dayIdx: dIdx, qty: srcQty });
+      }
+      if (!changed) continue;
+      ops.push({
+        item,
+        qty: srcQty,
+        dayIndices: targetIndices,
+        dayUpdates,
+        multipleWarning: getMultipleWarningMessage(srcQty, item.m),
+        previewTotal: itemTotal({ ...item, q: baseQ }),
+        qtyLabel: `cp#${srcDayNum}=${srcQty}`,
+      });
+    }
+    if (ops.length === 0) {
+      return { kind: 'error', part: 'qty', message: `ไม่พบยอดที่แตกต่างจากวัน #${srcDayNum} ให้คัดลอก` };
+    }
+    return {
+      kind: 'apply',
+      item: ops[0].item,
+      qty: ops[0].qty,
+      dayIndices: targetIndices,
+      multipleWarning: ops.find((o) => o.multipleWarning)?.multipleWarning ?? null,
+      previewTotal: ops[0].previewTotal,
+      operations: ops,
+    };
+  }
+
+  // Fill week shorthand: "<product> fw" or "<product> fill"
+  const fwMatch = /^(\S+)\s+(fw|fill)$/i.exec(trimmed);
+  if (fwMatch) {
+    const prodRes = resolveProduct(fwMatch[1], template);
+    if (!prodRes.ok) {
+      if (prodRes.kind === 'ambiguous') {
+        const allDays = Array.from({ length: template.days.length }, (_, i) => i);
+        return { kind: 'ambiguous', query: fwMatch[1], matches: prodRes.matches, qty: 0, dayIndices: allDays };
+      }
+      return { kind: 'error', part: 'product', message: prodRes.message };
+    }
+    const item = prodRes.item;
+    const day1Qty = Number(item.q[0]) || 0;
+    const allDays = Array.from({ length: template.days.length }, (_, i) => i);
+    const baseQ = allDays.map(() => day1Qty);
+    const op: ApplyOperation = {
+      item,
+      qty: day1Qty,
+      dayIndices: allDays,
+      dayUpdates: allDays.map((dayIdx) => ({ dayIdx, qty: day1Qty })),
+      multipleWarning: getMultipleWarningMessage(day1Qty, item.m),
+      previewTotal: itemTotal({ ...item, q: baseQ }),
+      qtyLabel: `${day1Qty} (ทั้งสัปดาห์)`,
+    };
+    return {
+      kind: 'apply',
+      item,
+      qty: day1Qty,
+      dayIndices: allDays,
+      multipleWarning: op.multipleWarning,
+      previewTotal: op.previewTotal,
+      operations: [op],
+    };
+  }
+
+  // Multi-line range / list: "1-5 10 all", "1,3,5 2m wd", "#2-4 c"
+  const tokens = trimmed.split(/\s+/);
+  if (tokens.length >= 2) {
+    const multiRes = resolveMultiLineItems(tokens[0], template);
+    if (multiRes) {
+      if (!multiRes.ok) {
+        return { kind: 'error', part: 'product', message: multiRes.message };
+      }
+      const rest = tokens.slice(1).join(' ');
+      const ops: ApplyOperation[] = [];
+      for (const item of multiRes.items) {
+        const segRes = parseSingleOrderSegment(`#${item.l} ${rest}`, template, item.c);
+        if (!segRes.ok) {
+          if (segRes.kind === 'error') {
+            return { kind: 'error', part: segRes.part, message: segRes.message };
+          }
+          return null;
+        }
+        ops.push(segRes.op);
+      }
+      const daySet = new Set<number>();
+      ops.forEach((o) => o.dayIndices.forEach((d) => daySet.add(d)));
+      return {
+        kind: 'apply',
+        item: ops[0].item,
+        qty: ops[0].qty,
+        dayIndices: Array.from(daySet).sort((a, b) => a - b),
+        multipleWarning: ops.find((o) => o.multipleWarning)?.multipleWarning ?? null,
+        previewTotal: ops[0].previewTotal,
+        operations: ops,
+      };
+    }
+  }
+
+  return null;
+}
+
 export function parseCommand(
   rawInput: string,
   template: OrderTemplate | null,
@@ -483,6 +705,12 @@ export function parseCommand(
 
   if (!template) {
     return { kind: 'error', part: 'syntax', message: 'ยังไม่ได้โหลดไฟล์ Template' };
+  }
+
+  // 1.5 Advanced cryptic shortcuts (cp day, clr all, fw fill-week, multi-line range/list)
+  if (!trimmed.includes(';')) {
+    const adv = parseAdvancedShortcut(trimmed, template);
+    if (adv) return adv;
   }
 
   // 2. Batch or single order commands separated by ";"

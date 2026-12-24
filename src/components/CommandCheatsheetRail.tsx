@@ -52,6 +52,22 @@ export function CommandCheatsheetRail({ recentCommands }: CommandCheatsheetRailP
               <span className="text-[10px] text-[#a1a1a1] truncate">สั่งหลายแถว</span>
             </div>
             <div className="flex items-baseline justify-between gap-1">
+              <code className="font-bold text-white">1-4 10 wd</code>
+              <span className="text-[10px] text-[#a1a1a1] truncate">หลายแถว (we/odd)</span>
+            </div>
+            <div className="flex items-baseline justify-between gap-1">
+              <code className="font-bold text-white">cp 1 2-5</code>
+              <span className="text-[10px] text-[#a1a1a1] truncate">ก๊อปปี้วัน</span>
+            </div>
+            <div className="flex items-baseline justify-between gap-1">
+              <code className="font-bold text-white">5 fw</code>
+              <span className="text-[10px] text-[#a1a1a1] truncate">เติมครบสัปดาห์</span>
+            </div>
+            <div className="flex items-baseline justify-between gap-1">
+              <code className="font-bold text-white">clr all</code>
+              <span className="text-[10px] text-[#a1a1a1] truncate">ล้างทั้งแท็บ</span>
+            </div>
+            <div className="flex items-baseline justify-between gap-1">
               <code className="font-bold text-white">round · x</code>
               <span className="text-[10px] text-[#a1a1a1] truncate">ปัด Mult/ส่งออก</span>
             </div>

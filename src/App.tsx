@@ -3,7 +3,6 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { applyQuantityPatches, type QuantityPatch } from './application/setQuantities';
 import { CommandCheatsheetRail, type RecentCommandItem } from './components/CommandCheatsheetRail';
 import { CommandDialog, type CommandFilterPayload, type CommandPreviewTarget } from './components/CommandDialog';
-import { EmptyState } from './components/EmptyState';
 import { ExportView } from './components/ExportView';
 import { Header } from './components/Header';
 import { MatrixView } from './components/MatrixView';
@@ -807,9 +806,12 @@ export default function App() {
                 </div>
               </div>
             ) : (
-              <EmptyState
+              <ImportStepScreen
+                templates={templates}
+                storeInfo={storeInfoText}
                 onPickFiles={() => fileInputRef.current?.click()}
                 onDropFiles={(files) => void handleImportFiles(files)}
+                onContinueWithExisting={() => setActiveTab('matrix')}
               />
             )
           ) : (
@@ -866,9 +868,12 @@ export default function App() {
           ))}
 
         {activeTab === 'import' && (
-          <EmptyState
+          <ImportStepScreen
+            templates={templates}
+            storeInfo={storeInfoText}
             onPickFiles={() => fileInputRef.current?.click()}
             onDropFiles={(files) => void handleImportFiles(files)}
+            onContinueWithExisting={() => setActiveTab('matrix')}
           />
         )}
 
@@ -902,7 +907,6 @@ export default function App() {
               const fname = exportJsonBackup(templates, storeCode, storeName);
               addToast(`Saved backup ${fname}.`, 'success');
             }}
-            onPickFiles={() => fileInputRef.current?.click()}
             onClearAll={handleClearAllData}
           />
         )}

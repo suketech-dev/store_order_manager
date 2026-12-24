@@ -1,13 +1,11 @@
 import {
+  AlertTriangle,
   Archive,
   CheckCircle2,
   Download,
   FileSpreadsheet,
-  FileUp,
   Lock,
   Trash2,
-  UploadCloud,
-  AlertTriangle,
 } from 'lucide-react';
 import type { OrderTemplate } from '../types/order';
 import { getOriginalWorkbookEntry } from '../parsers/exportPatcher';
@@ -24,7 +22,6 @@ interface ExportViewProps {
   onExportZipForD365: () => void;
   onExportCsv: () => void;
   onExportJson: () => void;
-  onPickFiles: () => void;
   onClearAll: () => void;
 }
 
@@ -39,133 +36,112 @@ export function ExportView({
   onExportZipForD365,
   onExportCsv,
   onExportJson,
-  onPickFiles,
   onClearAll,
 }: ExportViewProps) {
   const sorted = sortTemplates(templates);
 
   return (
-    <div className="space-y-4 pb-6 view-animate">
-      <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
-        <div className="bg-[#0a0a0a] border border-[#262626] rounded-2xl p-5 space-y-4">
+    <div className="space-y-4 pb-6 view-animate max-w-5xl mx-auto w-full">
+      {/* Primary Export Card (1-Click ZIP) */}
+      <div className="bg-[#0a0a0a] border border-[#262626] rounded-2xl p-5 sm:p-6 space-y-5">
+        <div className="flex flex-wrap items-start justify-between gap-4">
           <div className="flex items-start gap-3">
             <div className="w-10 h-10 rounded-xl bg-emerald-500/10 border border-emerald-500/30 text-emerald-400 flex items-center justify-center shrink-0">
               <FileSpreadsheet className="w-5 h-5" />
             </div>
             <div>
-              <h3 className="text-base font-semibold text-[#ededed]">Export Data</h3>
+              <h3 className="text-base font-semibold text-[#ededed]">Export Order Files</h3>
               <p className="text-xs text-[#8a8a8a] mt-0.5">
-                Runs Pre-Flight checks and preserves original D365FO template XML.
+                Runs Pre-Flight checks and preserves original D365FO template XML and filenames.
               </p>
             </div>
           </div>
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
-            <button
-              type="button"
-              disabled={!hasData}
-              onClick={onExportZipForD365}
-              className="px-4 py-3 rounded-xl bg-emerald-500 hover:bg-emerald-400 disabled:opacity-40 disabled:cursor-not-allowed text-black text-sm font-semibold flex items-center justify-center gap-2 transition sm:col-span-2 shadow-sm"
-            >
-              <Archive className="w-4 h-4" /> Download ZIP (Separate Files for D365FO)
-            </button>
+
+          <button
+            type="button"
+            disabled={!hasData}
+            onClick={onExportZipForD365}
+            className="h-11 px-5 rounded-xl bg-emerald-500 hover:bg-emerald-400 disabled:opacity-40 disabled:cursor-not-allowed text-black text-sm font-semibold inline-flex items-center justify-center gap-2 transition shadow-sm whitespace-nowrap"
+          >
+            <Archive className="w-4 h-4" /> Download ZIP (Separate Files for D365FO)
+          </button>
+        </div>
+
+        {/* Secondary Export Formats */}
+        <div className="pt-4 border-t border-[#1f1f1f] flex flex-wrap items-center justify-between gap-3">
+          <div className="flex flex-wrap items-center gap-2">
+            <span className="text-[11px] font-mono text-[#737373] mr-1">OTHER FORMATS:</span>
             <button
               type="button"
               disabled={!hasData}
               onClick={onExportSeparateXlsx}
-              className="px-4 py-2.5 rounded-xl border border-emerald-500/35 bg-emerald-500/10 hover:bg-emerald-500/20 disabled:opacity-40 disabled:cursor-not-allowed text-emerald-300 text-sm font-medium flex items-center justify-center gap-2 transition"
+              className="h-8 px-3 rounded-lg border border-[#262626] bg-[#111111] hover:bg-[#1a1a1a] disabled:opacity-40 disabled:cursor-not-allowed text-[#ededed] text-xs font-medium inline-flex items-center gap-1.5 transition"
             >
-              <Download className="w-4 h-4" /> Export Separate Files
+              <Download className="w-3 h-3 text-emerald-400" /> Separate .xlsx
             </button>
             <button
               type="button"
               disabled={!hasData}
               onClick={onExportCurrentXlsx}
-              className="px-4 py-2.5 rounded-xl border border-sky-500/35 bg-sky-500/10 hover:bg-sky-500/20 disabled:opacity-40 disabled:cursor-not-allowed text-sky-300 text-sm font-medium flex items-center justify-center gap-2 transition"
+              className="h-8 px-3 rounded-lg border border-[#262626] bg-[#111111] hover:bg-[#1a1a1a] disabled:opacity-40 disabled:cursor-not-allowed text-[#ededed] text-xs font-medium inline-flex items-center gap-1.5 transition"
             >
-              <Download className="w-4 h-4" /> Export Current Template
+              <Download className="w-3 h-3 text-sky-400" /> Current Template
             </button>
             <button
               type="button"
               disabled={!hasData}
               onClick={onExportAllXlsx}
-              className="px-4 py-2.5 rounded-xl border border-[#333333] bg-[#111111] hover:bg-[#1a1a1a] disabled:opacity-40 disabled:cursor-not-allowed text-[#ededed] text-sm font-medium flex items-center justify-center gap-2 transition sm:col-span-2"
+              className="h-8 px-3 rounded-lg border border-[#262626] bg-[#111111] hover:bg-[#1a1a1a] disabled:opacity-40 disabled:cursor-not-allowed text-[#a1a1a1] hover:text-white text-xs font-medium transition"
             >
-              <Download className="w-4 h-4 text-[#a1a1a1]" /> Combine All Templates (.xlsx)
+              Combined .xlsx
             </button>
             <button
               type="button"
               disabled={!hasData}
               onClick={onExportCsv}
-              className="px-4 py-2.5 rounded-xl border border-[#262626] bg-[#111111] hover:bg-[#1a1a1a] disabled:opacity-40 disabled:cursor-not-allowed text-[#a1a1a1] hover:text-white text-sm font-medium transition"
+              className="h-8 px-3 rounded-lg border border-[#262626] bg-[#111111] hover:bg-[#1a1a1a] disabled:opacity-40 disabled:cursor-not-allowed text-[#a1a1a1] hover:text-white text-xs font-medium transition"
             >
-              Export Ordered Items (.csv)
+              .csv
             </button>
             <button
               type="button"
               disabled={!hasData}
               onClick={onExportJson}
-              className="px-4 py-2.5 rounded-xl border border-[#262626] bg-[#111111] hover:bg-[#1a1a1a] disabled:opacity-40 disabled:cursor-not-allowed text-[#a1a1a1] hover:text-white text-sm font-medium transition"
+              className="h-8 px-3 rounded-lg border border-[#262626] bg-[#111111] hover:bg-[#1a1a1a] disabled:opacity-40 disabled:cursor-not-allowed text-[#a1a1a1] hover:text-white text-xs font-medium transition"
             >
-              Backup Data (.json)
+              Backup .json
             </button>
           </div>
-        </div>
 
-        <div className="bg-[#0a0a0a] border border-[#262626] rounded-2xl p-5 flex flex-col justify-between gap-4">
-          <div className="space-y-4">
-            <div className="flex items-start gap-3">
-              <div className="w-10 h-10 rounded-xl bg-sky-500/10 border border-sky-500/30 text-sky-400 flex items-center justify-center shrink-0">
-                <FileUp className="w-5 h-5" />
-              </div>
-              <div>
-                <h3 className="text-base font-semibold text-[#ededed]">Import Files (.xlsx / .xls / .json)</h3>
-                <p className="text-xs text-[#8a8a8a] mt-0.5">
-                  Select multiple files at once. Originals are stored locally in IndexedDB.
-                </p>
-              </div>
-            </div>
-            <button
-              type="button"
-              onClick={onPickFiles}
-              className="w-full border-2 border-dashed border-[#262626] hover:border-sky-500/60 rounded-xl p-6 text-center transition bg-[#111111] hover:bg-[#151515] group"
-            >
-              <UploadCloud className="w-8 h-8 text-sky-400/80 group-hover:text-sky-400 mx-auto mb-2 transition" />
-              <p className="text-sm font-medium text-[#ededed]">Click to select .xlsx, .xls, or .json files</p>
-              <p className="text-xs text-[#8a8a8a] mt-1">Supports multi-template selection</p>
-            </button>
-          </div>
-          <div className="pt-3 border-t border-[#1f1f1f] flex items-center justify-between gap-2">
-            <span className="text-xs text-[#8a8a8a]">Clear all imported data and reset workspace</span>
-            <button
-              type="button"
-              onClick={onClearAll}
-              className="px-3 py-1.5 rounded-lg border border-rose-500/35 bg-rose-500/10 hover:bg-rose-500/20 text-rose-300 text-xs font-medium inline-flex items-center gap-1.5 transition shrink-0"
-            >
-              <Trash2 className="w-3.5 h-3.5" /> Clear All Data
-            </button>
-          </div>
+          <button
+            type="button"
+            onClick={onClearAll}
+            className="h-8 px-3 rounded-lg border border-rose-500/35 bg-rose-500/10 hover:bg-rose-500/20 text-rose-300 text-xs font-medium inline-flex items-center gap-1.5 transition shrink-0"
+          >
+            <Trash2 className="w-3.5 h-3.5" /> Clear All Data
+          </button>
         </div>
       </div>
 
       {/* Read-only D365FO template status */}
       <div className="bg-[#0a0a0a] border border-[#262626] rounded-2xl overflow-hidden">
         <div className="px-4 py-3 border-b border-[#262626] flex flex-wrap items-center justify-between gap-2">
-          <div className="flex items-center gap-2 text-sm font-semibold text-[#ededed]">
-            <Lock className="w-4 h-4 text-amber-400" />
+          <div className="text-sm font-semibold text-[#ededed]">
             D365FO Original Template Status
             {(storeCode || storeName) && (
-              <span className="text-xs font-normal text-[#8a8a8a]">
-                · {[storeCode ? `Code Sun: ${storeCode}` : '', storeName].filter(Boolean).join(' ')}
+              <span className="ml-2 text-xs font-normal text-[#8a8a8a]">
+                · {storeCode} {storeName}
               </span>
             )}
           </div>
-          <span className="text-[11px] font-medium px-2.5 py-0.5 rounded-full bg-amber-500/10 text-amber-300 border border-amber-500/30">
+          <span className="inline-flex items-center gap-1 text-[11px] font-medium px-2 py-0.5 rounded-full bg-amber-500/10 text-amber-300 border border-amber-500/30">
+            <Lock className="w-3 h-3" />
             Locked Template · Qty Only
           </span>
         </div>
-        <div className="overflow-x-auto scrollbar-thin">
-          <table className="w-full text-xs sm:text-sm">
-            <thead className="bg-[#111111] border-b border-[#262626] text-xs text-[#a1a1a1]">
+        <div className="overflow-x-auto">
+          <table className="w-full text-xs">
+            <thead className="bg-[#111111] text-[#8a8a8a] uppercase">
               <tr>
                 <th className="px-4 py-2.5 text-left font-medium">Template</th>
                 <th className="px-4 py-2.5 text-left font-medium">Original Filename</th>
@@ -176,35 +152,37 @@ export function ExportView({
                 <th className="px-4 py-2.5 text-center font-medium">Original XML</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-[#1a1a1a]">
+            <tbody className="divide-y divide-[#1f1f1f]">
               {sorted.length === 0 ? (
                 <tr>
-                  <td colSpan={7} className="px-4 py-8 text-center text-xs text-[#8a8a8a]">
+                  <td colSpan={7} className="px-4 py-8 text-center text-[#737373]">
                     No templates loaded yet.
                   </td>
                 </tr>
               ) : (
-                sorted.map((t) => {
-                  const ord = t.items.filter((it) => itemTotal(it) > 0).length;
-                  const units = t.items.reduce((s, it) => s + itemTotal(it), 0);
-                  const hasOrig = Boolean(getOriginalWorkbookEntry(t.id));
+                sorted.map((tpl) => {
+                  const hasOrig = Boolean(getOriginalWorkbookEntry(tpl.id));
+                  const ordered = tpl.items.filter((it) => itemTotal(it) > 0).length;
+                  const units = tpl.items.reduce((s, it) => s + itemTotal(it), 0);
                   return (
-                    <tr key={t.id} className="hover:bg-[#111111] transition-colors">
-                      <td className="px-4 py-2.5 font-semibold text-sky-400">{t.id}</td>
-                      <td className="px-4 py-2.5 text-xs font-mono text-[#a1a1a1]">{t.file}</td>
-                      <td className="px-3 py-2.5 text-center tabular-nums text-[#d4d4d4]">{t.days.length}</td>
-                      <td className="px-3 py-2.5 text-right tabular-nums text-[#d4d4d4]">{t.items.length}</td>
-                      <td className="px-3 py-2.5 text-right tabular-nums text-[#d4d4d4]">{ord}</td>
-                      <td className={`px-3 py-2.5 text-right tabular-nums font-semibold ${units > 0 ? 'text-emerald-400' : 'text-[#525252]'}`}>
+                    <tr key={tpl.id} className="hover:bg-[#111111]/60 transition">
+                      <td className="px-4 py-2.5 font-mono font-semibold text-white">{tpl.id}</td>
+                      <td className="px-4 py-2.5 text-[#a1a1a1] font-mono truncate max-w-[260px]" title={tpl.file}>
+                        {tpl.file}
+                      </td>
+                      <td className="px-3 py-2.5 text-center tabular-nums text-[#a1a1a1]">{tpl.days.length}</td>
+                      <td className="px-3 py-2.5 text-right tabular-nums text-[#a1a1a1]">{tpl.items.length}</td>
+                      <td className="px-3 py-2.5 text-right tabular-nums text-[#ededed]">{ordered}</td>
+                      <td className="px-3 py-2.5 text-right tabular-nums font-semibold text-emerald-400">
                         {units.toLocaleString()}
                       </td>
                       <td className="px-4 py-2.5 text-center">
                         {hasOrig ? (
-                          <span className="inline-flex items-center gap-1 text-[11px] font-medium text-emerald-400">
+                          <span className="inline-flex items-center gap-1 text-emerald-400 font-medium">
                             <CheckCircle2 className="w-3.5 h-3.5" /> Ready
                           </span>
                         ) : (
-                          <span className="inline-flex items-center gap-1 text-[11px] font-medium text-amber-400">
+                          <span className="inline-flex items-center gap-1 text-amber-300 font-medium">
                             <AlertTriangle className="w-3.5 h-3.5" /> Missing
                           </span>
                         )}

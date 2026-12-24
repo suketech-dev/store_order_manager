@@ -258,30 +258,6 @@ export function MatrixToolbar({
         </div>
 
         <div className="flex flex-wrap items-center gap-1.5">
-          {commandPaletteEnabled && (
-            <button
-              type="button"
-              onClick={onOpenCommandPalette}
-              title={`Open Command Mode (${modLabel}+K)`}
-              className={`h-9 px-2.5 rounded-lg border text-xs font-medium inline-flex items-center gap-1.5 whitespace-nowrap transition ${
-                commandOpen
-                  ? 'border-zinc-900 bg-zinc-900 text-white dark:border-white dark:bg-white dark:text-black shadow-sm'
-                  : 'border-sky-300 dark:border-sky-500/40 bg-sky-50 dark:bg-sky-500/10 hover:bg-sky-100 dark:hover:bg-sky-500/20 text-sky-800 dark:text-sky-300'
-              }`}
-            >
-              <Terminal className="w-3.5 h-3.5" />
-              <span className="hidden sm:inline">CMD</span>
-              <kbd
-                className={`text-[10px] font-mono px-1 py-0.5 rounded border ${
-                  commandOpen
-                    ? 'bg-white/20 text-white border-white/30 dark:bg-black/15 dark:text-black dark:border-black/20'
-                    : 'bg-white/80 dark:bg-[#111111] border-zinc-300 dark:border-[#333333]'
-                }`}
-              >
-                {modLabel}K
-              </kbd>
-            </button>
-          )}
           <div className="inline-flex h-9 rounded-lg border border-zinc-200 dark:border-[#262626] bg-zinc-50 dark:bg-[#111111] overflow-hidden">
             <button
               type="button"

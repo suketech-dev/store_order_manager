@@ -156,19 +156,7 @@ export function ShortcutsModal({
             </div>
           </div>
 
-          {commandPaletteEnabled && (
-            <div className="rounded-xl border border-emerald-200 dark:border-emerald-800/80 bg-emerald-50/50 dark:bg-emerald-950/25 p-3 space-y-1.5">
-              <div className="text-xs font-semibold text-emerald-900 dark:text-emerald-200 flex items-center gap-1.5">
-                <Terminal className="w-3.5 h-3.5" /> Quick Cryptic Commands ({mod}+K)
-              </div>
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-1.5 text-xs text-zinc-700 dark:text-zinc-300">
-                <div><code className="font-mono font-semibold text-emerald-800 dark:text-emerald-300">22 20 all</code> · Set 20 all days</div>
-                <div><code className="font-mono font-semibold text-emerald-800 dark:text-emerald-300">24 10 2,4,6</code> · Days 2, 4, 6</div>
-                <div><code className="font-mono font-semibold text-emerald-800 dark:text-emerald-300">24 12 1-5</code> · Days 1 to 5</div>
-                <div><code className="font-mono font-semibold text-emerald-800 dark:text-emerald-300">x</code> · Open Export Pre-Flight</div>
-              </div>
-            </div>
-          )}
+
         </div>
       </div>
     </div>

@@ -64,12 +64,12 @@ export function TerminalOpenMatrix({
   const orderedCount = entries.filter(({ it }) => itemTotal(it) > 0).length;
 
   return (
-    <div className="terminal-mouse-lock flex-1 min-h-0 flex flex-col bg-[#000000] select-none font-mono">
-      <div data-order-table-scroll="true" className="flex-1 min-h-0 overflow-auto px-4 sm:px-5 pb-2 scrollbar-thin">
-        <div className="min-w-[820px]">
-          {/* Amadeus Command Page — Cryptic Echo & Banner Header */}
-          <div className="sticky top-0 z-20 bg-[#000000] pt-2 pb-1">
-            {/* Echo line: "> RT/F3" + right-aligned compact status icons */}
+    <div className="terminal-mouse-lock flex-1 min-h-0 flex flex-col bg-[#000000] select-none font-mono overflow-hidden">
+      {/* Horizontal scroll wrapper keeps header, rows, and footer aligned while isolating vertical scroll to rows only */}
+      <div className="flex-1 min-h-0 flex flex-col overflow-x-auto overflow-y-hidden px-4 sm:px-5 scrollbar-thin">
+        <div className="min-w-[820px] flex-1 min-h-0 flex flex-col">
+          {/* Pinned Amadeus Command Page — Cryptic Echo & Banner Header (zero bleed-through) */}
+          <div className="shrink-0 bg-[#000000] pt-2 pb-1 z-20">
             <div className="flex items-center justify-between px-1 pb-1 text-[11px]">
               <div className="flex items-center gap-2 min-w-0">
                 <span className="text-[#737373] select-none">&gt;</span>
@@ -92,7 +92,6 @@ export function TerminalOpenMatrix({
               </div>
             </div>
 
-            {/* Cryptic Response Banner (like "--- TST RLR MSC ---" + "RP/...") */}
             <div className="px-1 pb-1 text-[10.5px] leading-snug text-[#7a7a7a]">
               <div className="text-[#a1a1a1] tracking-wider">
                 --- D365FO LOCK · EXPORT SO ---
@@ -108,7 +107,6 @@ export function TerminalOpenMatrix({
               </div>
             </div>
 
-            {/* Open Borderless Coordinate Ruler */}
             <div
               className="grid items-center gap-x-2 px-1 py-1 border-b border-[#1c1c1c] text-[10px] uppercase tracking-wider text-[#666666]"
               style={{ gridTemplateColumns: gridTemplate }}
@@ -141,15 +139,14 @@ export function TerminalOpenMatrix({
             </div>
           </div>
 
-          {/* Open Cryptic Stream Rows — zero vertical gridlines */}
-          <div className="space-y-[1px] py-1">
+          {/* Dedicated vertical scroll area for rows only */}
+          <div data-order-table-scroll="true" className="flex-1 min-h-0 overflow-y-auto overflow-x-hidden py-1 space-y-[1px] scrollbar-thin">
             {entries.map(({ tpl, it }) => {
               const total = itemTotal(it);
               const isTargetRow = tpl.id === activeTemplateId && cmdPreviewSkuSet.has(it.c);
               const isDimmed = hasSelection && !isTargetRow;
               const bad = itemHasInvalidMult(it);
 
-              // Live preview row total when preview values target this row
               let previewRowTotal = total;
               if (isTargetRow) {
                 previewRowTotal = it.q.reduce((sum, rawQ, dIdx) => {
@@ -173,7 +170,6 @@ export function TerminalOpenMatrix({
                         : 'opacity-100'
                   }`}
                 >
-                  {/* Amadeus Zero-Padded Line Index */}
                   <div
                     className={`text-center text-[11px] tabular-nums ${
                       isTargetRow
@@ -186,7 +182,6 @@ export function TerminalOpenMatrix({
                     <HighlightText text={padLine(it.l)} query={cmdPreviewQuery} />
                   </div>
 
-                  {/* SKU + Product Name */}
                   <div className="flex items-baseline gap-2.5 min-w-0">
                     <span className="text-[11px] text-[#737373] w-[68px] shrink-0 tabular-nums">
                       <HighlightText text={it.c} query={cmdPreviewQuery} />
@@ -201,7 +196,6 @@ export function TerminalOpenMatrix({
                     </span>
                   </div>
 
-                  {/* Note / Promo */}
                   <div
                     title={[it.p, it.n].filter(Boolean).join(' · ') || ''}
                     className="text-[11px] font-sans text-[#6b6b6b] truncate"
@@ -216,12 +210,10 @@ export function TerminalOpenMatrix({
                     )}
                   </div>
 
-                  {/* Multiple */}
                   <div className="text-right text-[11px] tabular-nums text-[#666666]">
                     {it.m}
                   </div>
 
-                  {/* 7-Day Cryptic Values */}
                   {headerTpl.days.map((_, colIdx) => {
                     const v = Number(it.q[colIdx]) || 0;
                     const cellKey = `${tpl.id}-${it.c}-${colIdx}`;
@@ -253,7 +245,6 @@ export function TerminalOpenMatrix({
                     );
                   })}
 
-                  {/* Row Sum */}
                   <div
                     className={`text-right text-[12px] tabular-nums pr-1 ${
                       showPreviewTotal
@@ -282,10 +273,10 @@ export function TerminalOpenMatrix({
             )}
           </div>
 
-          {/* Amadeus Cryptic Footer Total Strip + Continuation Marker ")>" */}
-          <div className="sticky bottom-0 z-10 bg-[#000000]">
+          {/* Pinned Amadeus Cryptic Footer Total Strip + ")>" — zero bleed-through below */}
+          <div className="shrink-0 bg-[#000000] border-t border-[#1e1e1e] z-20">
             <div
-              className="grid items-center gap-x-2 px-1 py-1.5 mt-1 border-t border-[#1e1e1e] text-[11.5px]"
+              className="grid items-center gap-x-2 px-1 py-1.5 text-[11.5px]"
               style={{ gridTemplateColumns: gridTemplate }}
             >
               <div className="text-center text-[10px] text-[#525252]">TOT</div>
@@ -310,7 +301,7 @@ export function TerminalOpenMatrix({
                 </span>
               </div>
             </div>
-            <div className="px-1 pb-0.5 text-[10.5px] text-[#4a4a4a] tracking-wider select-none">
+            <div className="px-1 pb-1 text-[10.5px] text-[#4a4a4a] tracking-wider select-none">
               )&gt;
             </div>
           </div>

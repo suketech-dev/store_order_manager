@@ -1,3 +1,4 @@
+import { Columns2, History, SquareSplitHorizontal } from 'lucide-react';
 import type { OrderItem, OrderTemplate } from '../../types/order';
 import { getThaiWeekdayShort } from '../../domain/dateLabel';
 import { itemHasInvalidMult, itemTotal } from '../../utils/orderMath';
@@ -55,40 +56,61 @@ export function TerminalOpenMatrix({
 }: TerminalOpenMatrixProps) {
   const dayCount = headerTpl.days.length;
   const hasSelection = cmdPreviewSkuSet.size > 0;
-  const gridTemplate = `36px minmax(220px, 1.85fr) minmax(110px, 1fr) 40px repeat(${dayCount}, 56px) 58px`;
+  const gridTemplate = `34px minmax(220px, 1.85fr) minmax(110px, 1fr) 38px repeat(${dayCount}, 56px) 58px`;
 
   const firstDate = headerTpl.days[0]?.date ? headerTpl.days[0].date.slice(0, 5) : '';
   const lastDate = headerTpl.days[dayCount - 1]?.date ? headerTpl.days[dayCount - 1].date.slice(0, 5) : '';
-  const dateSpan = firstDate && lastDate ? `${firstDate}–${lastDate}` : '';
+  const dateSpan = firstDate && lastDate ? `${firstDate}-${lastDate}` : '';
+  const orderedCount = entries.filter(({ it }) => itemTotal(it) > 0).length;
 
   return (
     <div className="terminal-mouse-lock flex-1 min-h-0 flex flex-col bg-[#000000] select-none font-mono">
-      <div data-order-table-scroll="true" className="flex-1 min-h-0 overflow-auto px-4 sm:px-5 pb-3 scrollbar-thin">
+      <div data-order-table-scroll="true" className="flex-1 min-h-0 overflow-auto px-4 sm:px-5 pb-2 scrollbar-thin">
         <div className="min-w-[820px]">
-          {/* Amadeus Selling Platform Connect — Cryptic Output Header */}
+          {/* Amadeus Command Page — Cryptic Echo & Banner Header */}
           <div className="sticky top-0 z-20 bg-[#000000] pt-2 pb-1">
-            <div className="flex items-center justify-between px-2 py-1 mb-1 rounded bg-[#0c0c0c] border border-[#1a1a1a] text-[10.5px] tracking-wide">
-              <div className="flex items-center gap-2 text-[#a1a1a1]">
-                <span className="text-white font-bold">RT/{headerTpl.id}</span>
-                <span className="text-[#333333]">·</span>
-                <span>{headerTpl.file}</span>
-                {dateSpan && (
-                  <>
-                    <span className="text-[#333333]">·</span>
-                    <span className="text-[#d4d4d4] tabular-nums">{dateSpan}</span>
-                  </>
+            {/* Echo line: "> RT/F3" + right-aligned compact status icons */}
+            <div className="flex items-center justify-between px-1 pb-1 text-[11px]">
+              <div className="flex items-center gap-2 min-w-0">
+                <span className="text-[#737373] select-none">&gt;</span>
+                <span className="text-white font-bold tracking-wide">
+                  rt/{headerTpl.id.toLowerCase()}
+                </span>
+                {cmdPreviewQuery.trim() && (
+                  <span className="text-[#a1a1a1] truncate">
+                    /{cmdPreviewQuery.trim()}
+                  </span>
                 )}
               </div>
-              <div className="flex items-center gap-2.5 text-[10px] text-[#737373] tabular-nums">
-                <span>LN:{entries.length}</span>
-                <span>DAYS:{dayCount}</span>
-                <span className="text-[#a1a1a1]">MODE:CRYPTIC</span>
+              <div className="flex items-center gap-1.5 text-[#5a5a5a] shrink-0">
+                <History className="w-3.5 h-3.5" aria-hidden="true" />
+                <SquareSplitHorizontal className="w-3.5 h-3.5" aria-hidden="true" />
+                <Columns2 className="w-3.5 h-3.5" aria-hidden="true" />
+                <span className="ml-1 px-1.5 py-0.5 rounded-[2px] bg-[#161616] border border-[#2c2c2c] text-[9.5px] font-bold text-[#ededed] tabular-nums">
+                  {String(entries.length).padStart(2, '0')}LN
+                </span>
+              </div>
+            </div>
+
+            {/* Cryptic Response Banner (like "--- TST RLR MSC ---" + "RP/...") */}
+            <div className="px-1 pb-1 text-[10.5px] leading-snug text-[#7a7a7a]">
+              <div className="text-[#a1a1a1] tracking-wider">
+                --- D365FO LOCK · EXPORT SO ---
+              </div>
+              <div className="flex flex-wrap items-center gap-x-4 gap-y-0.5 text-[10.5px] tabular-nums">
+                <span className="text-[#d4d4d4] font-semibold">
+                  RP/{headerTpl.id}
+                </span>
+                <span className="text-[#737373] truncate max-w-[300px]">{headerTpl.file}</span>
+                <span>ORD {orderedCount}/{entries.length}</span>
+                <span>DAYS {dayCount}</span>
+                {dateSpan && <span className="text-[#a1a1a1]">{dateSpan}</span>}
               </div>
             </div>
 
             {/* Open Borderless Coordinate Ruler */}
             <div
-              className="grid items-center gap-x-2 px-1 py-1.5 border-b border-[#1c1c1c] text-[10px] uppercase tracking-wider text-[#666666]"
+              className="grid items-center gap-x-2 px-1 py-1 border-b border-[#1c1c1c] text-[10px] uppercase tracking-wider text-[#666666]"
               style={{ gridTemplateColumns: gridTemplate }}
             >
               <div className="text-center">LN</div>
@@ -101,7 +123,7 @@ export function TerminalOpenMatrix({
                 return (
                   <div
                     key={idx}
-                    className={`flex flex-col items-center justify-center py-0.5 rounded transition-colors leading-tight ${
+                    className={`flex flex-col items-center justify-center py-0.5 rounded-[2px] transition-colors leading-tight ${
                       isCmdCol ? 'bg-white text-black font-bold' : 'text-[#737373]'
                     }`}
                   >
@@ -143,7 +165,7 @@ export function TerminalOpenMatrix({
                   key={`${tpl.id}-${it.c}`}
                   data-sku={it.c}
                   style={{ gridTemplateColumns: gridTemplate }}
-                  className={`grid items-center gap-x-2 min-h-[29px] px-1 rounded transition-all duration-150 ${
+                  className={`grid items-center gap-x-2 min-h-[28px] px-1 rounded-[2px] transition-all duration-150 ${
                     isTargetRow
                       ? 'bg-[#121212] shadow-[inset_2px_0_0_#ffffff]'
                       : isDimmed
@@ -213,7 +235,7 @@ export function TerminalOpenMatrix({
                     return (
                       <div key={colIdx} className="flex items-center justify-center">
                         <span
-                          className={`min-w-[42px] h-[21px] px-1 inline-flex items-center justify-center rounded-[3px] text-[12px] tabular-nums transition-all duration-150 ${
+                          className={`min-w-[42px] h-[20px] px-1 inline-flex items-center justify-center rounded-[2px] text-[12px] tabular-nums transition-all duration-150 ${
                             isFlash
                               ? 'bg-white text-black font-bold'
                               : isTargetCell
@@ -260,31 +282,36 @@ export function TerminalOpenMatrix({
             )}
           </div>
 
-          {/* Amadeus Cryptic Footer Total Strip */}
-          <div
-            className="sticky bottom-0 z-10 grid items-center gap-x-2 px-1 py-2 mt-1.5 border-t border-[#1e1e1e] bg-[#000000] text-[11.5px]"
-            style={{ gridTemplateColumns: gridTemplate }}
-          >
-            <div className="text-center text-[10px] text-[#525252]">TOT</div>
-            <div className="text-[#737373] text-[11px]">{entries.length} LINES</div>
-            <div />
-            <div />
-            {footerByDay.map((v, idx) => (
-              <div
-                key={idx}
-                className={`text-center tabular-nums ${v > 0 ? 'text-[#ededed] font-bold' : 'text-[#333333]'}`}
-              >
-                {v === 0 ? '·' : v.toLocaleString()}
+          {/* Amadeus Cryptic Footer Total Strip + Continuation Marker ")>" */}
+          <div className="sticky bottom-0 z-10 bg-[#000000]">
+            <div
+              className="grid items-center gap-x-2 px-1 py-1.5 mt-1 border-t border-[#1e1e1e] text-[11.5px]"
+              style={{ gridTemplateColumns: gridTemplate }}
+            >
+              <div className="text-center text-[10px] text-[#525252]">TOT</div>
+              <div className="text-[#737373] text-[11px]">{entries.length} LINES</div>
+              <div />
+              <div />
+              {footerByDay.map((v, idx) => (
+                <div
+                  key={idx}
+                  className={`text-center tabular-nums ${v > 0 ? 'text-[#ededed] font-bold' : 'text-[#333333]'}`}
+                >
+                  {v === 0 ? '·' : v.toLocaleString()}
+                </div>
+              ))}
+              <div className="flex justify-end pr-0.5">
+                <span
+                  className={`px-2 py-0.5 rounded-[2px] tabular-nums font-bold ${
+                    footerGrand > 0 ? 'bg-white text-black' : 'text-[#444444]'
+                  }`}
+                >
+                  {footerGrand.toLocaleString()}
+                </span>
               </div>
-            ))}
-            <div className="flex justify-end pr-0.5">
-              <span
-                className={`px-2 py-0.5 rounded-[3px] tabular-nums font-bold ${
-                  footerGrand > 0 ? 'bg-white text-black' : 'text-[#444444]'
-                }`}
-              >
-                {footerGrand.toLocaleString()}
-              </span>
+            </div>
+            <div className="px-1 pb-0.5 text-[10.5px] text-[#4a4a4a] tracking-wider select-none">
+              )&gt;
             </div>
           </div>
         </div>

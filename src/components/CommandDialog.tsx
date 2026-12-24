@@ -955,6 +955,39 @@ export function CommandDialog({
           {modKeyLabel()}K ปิด
         </span>
       </div>
+
+      {/* Amadeus Command Page Bottom Status Bar */}
+      <div className="px-3.5 py-1 border-t border-[#1a1a1a] bg-[#080808] flex items-center justify-between gap-2 text-[10px] font-mono text-[#737373] select-none">
+        <div className="flex items-center gap-2 min-w-0 truncate">
+          <span className="text-[#ededed] font-bold">Main Page</span>
+          <span className="text-[#2a2a2a]">|</span>
+          <span className="truncate">
+            Command Page · {template ? template.id : 'NONE'}
+          </span>
+        </div>
+        <div className="flex items-center shrink-0 tabular-nums">
+          <span className="px-2 py-0.5 border-l border-[#1f1f1f] text-[#a1a1a1]">
+            {input.length} input
+          </span>
+          <span className="px-2 py-0.5 border-l border-[#1f1f1f] text-[#a1a1a1]">
+            Line:{' '}
+            {parsed.kind === 'apply'
+              ? parsed.item.l
+              : parsed.kind === 'jumpLine'
+                ? parsed.lineNo
+                : 1}
+          </span>
+          <span className="hidden sm:inline px-2 py-0.5 border-l border-[#1f1f1f] text-[#a1a1a1]">
+            Column:{' '}
+            {parsed.kind === 'apply' && parsed.dayIndices.length > 0
+              ? parsed.dayIndices[0] + 1
+              : 1}
+          </span>
+          <span className="hidden md:inline px-2 py-0.5 border-l border-[#1f1f1f] text-[#ededed] font-bold">
+            Office ID: D365FO:LOCK
+          </span>
+        </div>
+      </div>
     </section>
   );
 }

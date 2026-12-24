@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import {
   ArrowRight,
   CheckCircle2,
@@ -17,6 +17,7 @@ import { itemTotal, sortTemplates } from '../utils/orderMath';
 interface HomeScreenProps {
   templates: OrderTemplate[];
   storeInfo: string;
+  defaultMode?: InterfaceMode;
   onPickFiles: () => void;
   onDropFiles: (files: FileList) => void;
   onSelectMode: (mode: InterfaceMode) => void;
@@ -31,12 +32,14 @@ interface VersionPayload {
 export function HomeScreen({
   templates,
   storeInfo,
+  defaultMode = 'graphic',
   onPickFiles,
   onDropFiles,
   onSelectMode,
 }: HomeScreenProps) {
   const [dragging, setDragging] = useState(false);
-  const [selectedMode, setSelectedMode] = useState<InterfaceMode>('graphic');
+  const [selectedMode, setSelectedMode] = useState<InterfaceMode>(defaultMode);
+  const mountedAtRef = useRef<number>(Date.now());
   const [status, setStatus] = useState<UpdateStatus>('checking');
   const [nextVersion, setNextVersion] = useState<string | null>(null);
 
@@ -101,6 +104,7 @@ export function HomeScreen({
       if (e.metaKey || e.ctrlKey || e.altKey) return;
       const tag = document.activeElement?.tagName;
       if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT') return;
+      if (e.repeat || Date.now() - mountedAtRef.current < 250) return;
       if (e.key === '1') {
         e.preventDefault();
         setSelectedMode('graphic');

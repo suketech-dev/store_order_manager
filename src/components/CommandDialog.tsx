@@ -745,6 +745,7 @@ export function CommandDialog({
 
     if (e.key === 'Enter') {
       e.preventDefault();
+      e.stopPropagation();
       commitIfValid();
       return;
     }

@@ -743,6 +743,7 @@ export default function App() {
         <HomeScreen
           templates={templates}
           storeInfo={storeInfoText}
+          defaultMode={interfaceMode}
           onPickFiles={() => fileInputRef.current?.click()}
           onDropFiles={(files) => void handleImportFiles(files)}
           onSelectMode={(mode) => {

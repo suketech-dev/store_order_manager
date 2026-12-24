@@ -32,27 +32,34 @@ export function OrderTerminalBar({
 
   return (
     <div className="terminal-mouse-lock shrink-0 flex flex-col bg-[#000000] font-mono border-b border-[#262626]">
-      {/* Block 1: Full-width square header with store_config & essential metrics only */}
-      <div className="h-[32px] px-3 border-b border-[#222222] bg-[#080808] flex items-center justify-between gap-3 text-[11px] whitespace-nowrap overflow-hidden">
-        <div className="flex items-center gap-3 min-w-0">
-          <span className="shrink-0 text-white font-bold tracking-wide">
-            CMD
-          </span>
-          <span className="text-[#2e2e2e] shrink-0">|</span>
-          <span className="shrink-0 text-[#ededed] truncate max-w-[260px]" title={storeCfg}>
-            {storeCfg}
-          </span>
-          <span className="text-[#2e2e2e] shrink-0">|</span>
-          <span className="shrink-0 text-[#a1a1a1] tabular-nums">
-            {dateSpan} ({dayCount}D)
-          </span>
-          <span className="hidden sm:inline-block text-[#2e2e2e] shrink-0">|</span>
-          <span className="hidden sm:inline-block shrink-0 text-white font-semibold tabular-nums">
-            {orderedSkus}/{activeTemplate.items.length} · {totalUnits.toLocaleString()}u
-          </span>
+      {/* Block 1: Unified OrderDesk head panel (matches GUI Header h-11 layout) */}
+      <div className="h-11 px-3 sm:px-4 border-b border-[#222222] bg-[#0a0a0a] flex items-center justify-between gap-4 whitespace-nowrap overflow-hidden">
+        <div className="flex items-center gap-2.5 min-w-0">
+          <img
+            src="/icon.svg"
+            alt="OrderDesk"
+            className="w-6 h-6 rounded-none shrink-0"
+            draggable={false}
+          />
+          <div className="flex items-center gap-2 min-w-0 text-xs">
+            <span className="font-bold text-white tracking-tight font-sans">OrderDesk</span>
+            <span className="text-[10px] font-mono text-emerald-400">v{__APP_VERSION__}</span>
+            <span className="text-[#27272a]">|</span>
+            <span className="shrink-0 text-[11px] text-[#a1a1a1] truncate max-w-[260px]" title={storeCfg}>
+              {storeCfg}
+            </span>
+            <span className="hidden lg:inline text-[#27272a]">|</span>
+            <span className="hidden lg:inline text-[11px] text-[#737373] tabular-nums">
+              {dateSpan} ({dayCount}D)
+            </span>
+            <span className="hidden md:inline text-[#27272a]">|</span>
+            <span className="hidden md:inline text-[11px] text-white font-semibold tabular-nums">
+              {orderedSkus}/{activeTemplate.items.length} · {totalUnits.toLocaleString()}u
+            </span>
+          </div>
 
           {(search.trim() || onlyOrdered || onlyInvalid || groupFilter) && (
-            <div className="flex items-center gap-1.5 pl-3 border-l border-[#262626] text-[10px] shrink-0">
+            <div className="flex items-center gap-1.5 pl-2.5 border-l border-[#262626] text-[10px] shrink-0">
               {search.trim() && (
                 <span className="px-1.5 py-0.5 bg-white text-black font-bold rounded-none">/{search.trim()}</span>
               )}
@@ -66,21 +73,29 @@ export function OrderTerminalBar({
               )}
               {groupFilter && (
                 <span className="px-1.5 py-0.5 border border-[#444444] text-white font-bold rounded-none">
-                  G:{groupFilter.trim().slice(0, 2).toUpperCase()}
+                  GR:{groupFilter.trim().slice(0, 6).toUpperCase()}
                 </span>
               )}
             </div>
           )}
         </div>
 
-        <div className="flex items-center gap-3 shrink-0 text-[10.5px]">
-          <span className="hidden md:inline-block text-[#737373] truncate max-w-[200px]" title={activeTemplate.file}>
+        {/* Unified Right Status Strip */}
+        <div className="flex items-center gap-2.5 shrink-0 text-[10.5px]">
+          <span className="hidden xl:inline-block text-[#737373] truncate max-w-[180px]" title={activeTemplate.file}>
             {activeTemplate.file}
           </span>
-          <span className="text-[#2e2e2e] hidden md:inline-block">|</span>
-          <span className="text-[#a1a1a1]">D365FO:LOCK · MOUSE:OFF</span>
-          <span className="text-[#2e2e2e]">|</span>
-          <span className="text-white font-bold">KB-100%</span>
+          <span className="text-[#27272a] hidden xl:inline-block">|</span>
+          <span className="text-[#8a8a8a]">D365FO:LOCK</span>
+          <span className="text-[#27272a]">|</span>
+          <span className="px-1.5 py-0.5 rounded-none border border-[#444444] text-white font-bold">
+            CMD
+          </span>
+          <span className="text-[#27272a]">|</span>
+          <span className="inline-flex items-center gap-1.5 text-white font-bold">
+            <span className="w-1.5 h-1.5 rounded-none bg-emerald-400" />
+            KB-100%
+          </span>
         </div>
       </div>
 

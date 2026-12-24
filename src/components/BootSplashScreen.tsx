@@ -102,7 +102,7 @@ export function BootSplashScreen({ dbReady, onComplete }: BootSplashScreenProps)
 
         <div className="space-y-1">
           <h1 className="text-lg font-bold tracking-tight text-white">
-            Store Order Management
+            OrderDesk
           </h1>
           <p className="text-xs font-mono text-[#737373]">
             ExportSO · D365FO:LOCK · v{__APP_VERSION__}

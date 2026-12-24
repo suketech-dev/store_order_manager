@@ -469,7 +469,7 @@ export function MatrixView({
                       key={idx}
                       className={`${isFocusMode ? 'px-1 py-1 w-[62px]' : 'px-1.5 py-2'} text-center whitespace-nowrap transition-colors ${
                         isActiveCol
-                          ? 'bg-zinc-200 dark:bg-[#1a1a1a] text-zinc-900 dark:text-white'
+                          ? 'bg-sky-50 dark:bg-sky-500/15 text-sky-900 dark:text-sky-300'
                           : ''
                       }`}
                     >
@@ -498,7 +498,7 @@ export function MatrixView({
                               type="button"
                               onClick={() => onCopyPrevDay(headerTpl.id, idx)}
                               title="คัดลอกยอดจากวันก่อนหน้า"
-                              className="text-[10px] text-zinc-500 dark:text-[#a1a1a1] hover:text-zinc-900 dark:hover:text-white hover:underline inline-flex items-center gap-0.5 font-normal"
+                              className="text-[10px] text-sky-600 dark:text-sky-400 hover:underline inline-flex items-center gap-0.5 font-normal"
                             >
                               <Copy className="w-2.5 h-2.5" /> คัดลอก
                             </button>
@@ -593,7 +593,7 @@ export function MatrixView({
                           </div>
                         ) : (
                           <>
-                            {it.p && <div className="text-[10px] text-zinc-900 dark:text-white font-medium truncate max-w-[160px]" title={it.p}>{it.p}</div>}
+                            {it.p && <div className="text-[10px] text-amber-700 dark:text-amber-400 font-medium truncate max-w-[160px]" title={it.p}>{it.p}</div>}
                             <div className="text-[11px] text-zinc-500 dark:text-[#a1a1a1] truncate max-w-[160px]" title={it.n || ''}>
                               {it.n || (it.p ? '' : '—')}
                             </div>
@@ -655,7 +655,7 @@ export function MatrixView({
                         </button>
                       </td>
                     )}
-                    <td className={`sticky-col-right ${isFocusMode ? "px-2.5 py-1.5 text-xs font-mono" : "px-3 py-2"} text-right tabular-nums font-bold border-l ${isFocusMode ? "border-[#262626]" : "border-zinc-200 dark:border-[#262626]"} ${stickyBg} ${isFocusMode ? (total > 0 ? 'text-white' : 'text-[#525252]') : (total > 0 ? 'text-zinc-900 dark:text-white' : 'text-zinc-400 dark:text-[#a1a1a1]')}`}>
+                    <td className={`sticky-col-right ${isFocusMode ? "px-2.5 py-1.5 text-xs font-mono" : "px-3 py-2"} text-right tabular-nums font-bold border-l ${isFocusMode ? "border-[#262626]" : "border-zinc-200 dark:border-[#262626]"} ${stickyBg} ${isFocusMode ? (total > 0 ? 'text-white' : 'text-[#525252]') : (total > 0 ? 'text-emerald-700 dark:text-emerald-400' : 'text-zinc-400 dark:text-[#525252]')}`}>
                       {total.toLocaleString()}
                     </td>
                   </tr>

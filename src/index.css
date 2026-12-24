@@ -46,15 +46,15 @@
 
 .qty-input:focus {
   outline: none;
-  border-color: #111111;
-  box-shadow: 0 0 0 2px rgba(17, 17, 17, 0.14);
+  border-color: #0ea5e9;
+  box-shadow: 0 0 0 2px rgba(14, 165, 233, 0.22);
 }
 
 .qty-input.has-value {
-  background-color: #f4f4f5;
-  border-color: #52525b;
+  background-color: #ecfdf5;
+  border-color: #10b981;
   font-weight: 700;
-  color: #000000;
+  color: #065f46;
 }
 
 .qty-input.invalid-mult {
@@ -71,8 +71,8 @@ html.dark .qty-input {
 }
 
 html.dark .qty-input:focus {
-  border-color: #ffffff;
-  box-shadow: 0 0 0 2px rgba(255, 255, 255, 0.18);
+  border-color: #38bdf8;
+  box-shadow: 0 0 0 2px rgba(56, 189, 248, 0.25);
 }
 
 .qty-input::placeholder {
@@ -84,16 +84,16 @@ html.dark .qty-input::placeholder {
 }
 
 html.dark .qty-input.has-value {
-  background: #161616;
-  border-color: #737373;
-  color: #ffffff;
+  background: rgba(16, 185, 129, 0.14);
+  border-color: #10b981;
+  color: #6ee7b7;
   font-weight: 700;
 }
 
 html.dark .qty-input.invalid-mult {
-  background: #1a1a1a;
-  border: 1px dashed #ffffff;
-  color: #ffffff;
+  background: rgba(245, 158, 11, 0.14);
+  border: 1px dashed #fbbf24;
+  color: #fde68a;
   font-weight: 700;
 }
 

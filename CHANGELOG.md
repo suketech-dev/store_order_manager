@@ -1,5 +1,14 @@
 # Changelog
 
+## [5.9.1] - 2026-12-24
+### Polished (Vercel Geist Semantic Color Accents in Graphic Mode)
+- **Tasteful Semantic Accents on Dark/Light Geist Canvas**: Preserved the clean `#000000`/`#0a0a0a`/`#111111`/`#262626` layout in Normal (Graphic) Mode while adding purposeful semantic accents:
+  - **Emerald**: Ordered Qty cells, row/footer totals, template unit badges, Online indicator, and primary Export CTA.
+  - **Sky**: Active focus ring, active column header, `คัดลอก` links, and `คำสั่ง ⌘K` terminal trigger button.
+  - **Amber**: `D365FO Lock` badge, `Multiple ผิด` filter/cell warnings, and `Promo` highlights.
+  - **Rose**: Destructive `ล้างจำนวน` and row-clear (`×`) controls.
+- **Order Terminal Mode (`⌘+K`)** remains 100% pure monochrome.
+
 ## [5.9.0] - 2026-12-24
 ### Changed (Unified Vercel Geist Monochrome Theme + Strict Terminal Controls)
 - **Hidden Toasts in Order Terminal Mode**: Suppressed `<ToastContainer />` and cleared queued toasts while in Order Terminal Mode so zero popups distract keyboard ordering.

@@ -46,13 +46,13 @@ export function Header({
     <header className="bg-white/95 dark:bg-[#0a0a0a]/95 backdrop-blur-md border-b border-zinc-200 dark:border-[#262626] sticky top-0 z-30 print:static">
       <div className="w-full px-2.5 sm:px-3.5 py-1.5 flex items-center justify-between gap-2">
         <div className="flex items-center gap-3 min-w-0">
-          <div className="w-8 h-8 rounded-lg bg-zinc-900 dark:bg-white text-white dark:text-black flex items-center justify-center shrink-0">
+          <div className="w-8 h-8 rounded-lg bg-zinc-900 dark:bg-[#111111] border border-emerald-500/40 text-emerald-400 flex items-center justify-center shrink-0 shadow-sm">
             <PackageCheck className="w-5 h-5" />
           </div>
           <div className="min-w-0">
             <h1 className="text-sm sm:text-base font-bold tracking-tight text-zinc-900 dark:text-zinc-100 truncate leading-tight">
               Store Order Management{' '}
-              <span className="ml-1 text-[10px] font-semibold px-1.5 py-0.5 rounded-md bg-zinc-100 dark:bg-[#171717] text-zinc-700 dark:text-[#ededed] border border-zinc-200 dark:border-[#333333] font-mono align-middle">
+              <span className="ml-1 text-[10px] font-semibold px-1.5 py-0.5 rounded-md bg-emerald-50 dark:bg-emerald-500/10 text-emerald-700 dark:text-emerald-300 border border-emerald-200 dark:border-emerald-500/30 font-mono align-middle">
                 v{__APP_VERSION__}
               </span>
             </h1>
@@ -83,8 +83,8 @@ export function Header({
 
         <div className="flex items-center gap-1.5 sm:gap-2 shrink-0">
           {isOnline ? (
-            <span className="hidden lg:inline-flex items-center gap-1.5 text-[11px] font-medium px-2.5 py-1 rounded-full bg-zinc-100 dark:bg-[#111111] text-zinc-700 dark:text-[#ededed] border border-zinc-200 dark:border-[#262626] tabular-nums">
-              <span className="w-1.5 h-1.5 rounded-full bg-zinc-900 dark:bg-white" />
+            <span className="hidden lg:inline-flex items-center gap-1.5 text-[11px] font-medium px-2.5 py-1 rounded-full bg-emerald-50/80 dark:bg-emerald-500/10 text-emerald-800 dark:text-emerald-300 border border-emerald-200 dark:border-emerald-500/25 tabular-nums">
+              <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 shadow-[0_0_6px_rgba(16,185,129,0.75)]" />
               {lastSavedAt ? `ออนไลน์ · บันทึกแล้ว ${lastSavedAt}` : 'ออนไลน์ · บันทึกอัตโนมัติ'}
             </span>
           ) : (
@@ -115,7 +115,7 @@ export function Header({
             type="button"
             disabled={!hasData}
             onClick={onQuickExport}
-            className="h-8 px-2.5 rounded-lg bg-zinc-900 hover:bg-zinc-800 dark:bg-white dark:hover:bg-zinc-200 disabled:opacity-45 disabled:cursor-not-allowed text-white dark:text-black font-semibold text-xs sm:text-sm font-medium transition flex items-center gap-1.5 shadow-sm whitespace-nowrap"
+            className="h-8 px-2.5 rounded-lg bg-emerald-600 hover:bg-emerald-700 dark:bg-emerald-500 dark:hover:bg-emerald-400 disabled:opacity-45 disabled:cursor-not-allowed text-white dark:text-black font-semibold text-xs sm:text-sm font-medium transition flex items-center gap-1.5 shadow-sm whitespace-nowrap"
           >
             <Download className="w-4 h-4" />
             <span className="hidden sm:inline">ส่งออก ExportSO</span>

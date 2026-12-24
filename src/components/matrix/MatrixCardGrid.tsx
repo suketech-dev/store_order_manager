@@ -62,9 +62,9 @@ export function MatrixCardGrid({
               key={`${tpl.id}-${it.c}-card`}
               className={`rounded-xl border p-3 bg-white dark:bg-[#0a0a0a] transition ${
                 cellBad
-                  ? 'border-dashed border-zinc-900 dark:border-white bg-zinc-50 dark:bg-[#141414]'
+                  ? 'border-dashed border-amber-400 bg-amber-50/40 dark:bg-amber-500/10'
                   : qty > 0
-                    ? 'border-zinc-400 dark:border-[#525252] bg-zinc-50 dark:bg-[#111111]'
+                    ? 'border-emerald-300 dark:border-emerald-500/40 bg-emerald-50/30 dark:bg-emerald-500/5'
                     : 'border-zinc-200 dark:border-[#262626]'
               }`}
             >
@@ -85,7 +85,7 @@ export function MatrixCardGrid({
                   <div className="text-[10px] text-zinc-400">รวมสัปดาห์</div>
                   <div
                     className={`text-sm font-bold tabular-nums ${
-                      total > 0 ? 'text-zinc-900 dark:text-white' : 'text-zinc-400'
+                      total > 0 ? 'text-emerald-700 dark:text-emerald-400' : 'text-zinc-400'
                     }`}
                   >
                     {total.toLocaleString()}
@@ -132,7 +132,7 @@ export function MatrixCardGrid({
                         recordHistory: true,
                       })
                     }
-                    className="w-9 h-9 rounded-lg bg-zinc-900 hover:bg-zinc-800 dark:bg-white dark:hover:bg-zinc-200 text-white dark:text-black inline-flex items-center justify-center"
+                    className="w-9 h-9 rounded-lg bg-emerald-600 hover:bg-emerald-700 dark:bg-emerald-500 dark:hover:bg-emerald-400 text-white dark:text-black inline-flex items-center justify-center"
                     aria-label="เพิ่มจำนวน"
                   >
                     <Plus className="w-4 h-4" />

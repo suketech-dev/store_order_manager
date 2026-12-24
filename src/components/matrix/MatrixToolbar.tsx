@@ -134,7 +134,7 @@ export function MatrixToolbar({
           <div className="flex flex-wrap items-center justify-between gap-2 mb-1">
             <div className="text-xs font-semibold uppercase tracking-wider text-zinc-500 dark:text-[#8a8a8a] flex items-center gap-1.5">
               <Layers className="w-3.5 h-3.5" /> เลือก Template (ExportSO)
-              <span className="ml-1 inline-flex items-center gap-1 text-[10px] font-semibold px-2 py-0.5 rounded-full bg-zinc-100 dark:bg-[#111111] text-zinc-700 dark:text-[#ededed] border border-zinc-200 dark:border-[#333333] font-mono normal-case tracking-normal">
+              <span className="ml-1 inline-flex items-center gap-1 text-[10px] font-semibold px-2 py-0.5 rounded-full bg-amber-50 dark:bg-amber-500/10 text-amber-800 dark:text-amber-300 border border-amber-200 dark:border-amber-500/30 font-mono normal-case tracking-normal">
                 <Lock className="w-2.5 h-2.5" /> D365FO Lock · แก้ได้เฉพาะ Qty
               </span>
             </div>
@@ -172,7 +172,7 @@ export function MatrixToolbar({
                     {ord > 0 && (
                       <span
                         className={`text-[11px] px-1.5 py-0.5 rounded-full tabular-nums font-semibold ${
-                          active ? 'bg-white text-black dark:bg-black dark:text-white' : 'bg-zinc-200 text-zinc-900 dark:bg-[#262626] dark:text-white'
+                          active ? 'bg-emerald-400 text-black font-bold' : 'bg-emerald-100 text-emerald-800 dark:bg-emerald-500/15 dark:text-emerald-300'
                         }`}
                       >
                         {units.toLocaleString()}
@@ -252,7 +252,7 @@ export function MatrixToolbar({
             />
             เฉพาะที่สั่ง
           </label>
-          <label className="inline-flex items-center gap-1.5 h-9 px-2.5 text-xs font-medium text-zinc-800 dark:text-[#ededed] cursor-pointer select-none whitespace-nowrap rounded-lg border border-dashed border-zinc-400 dark:border-[#525252] bg-zinc-50 dark:bg-[#111111]">
+          <label className="inline-flex items-center gap-1.5 h-9 px-2.5 text-xs font-medium text-amber-800 dark:text-amber-300 cursor-pointer select-none whitespace-nowrap rounded-lg border border-dashed border-amber-300 dark:border-amber-500/40 bg-amber-50/70 dark:bg-amber-500/10">
             <input
               type="checkbox"
               checked={onlyInvalid}
@@ -272,7 +272,7 @@ export function MatrixToolbar({
               className={`h-9 px-2.5 rounded-lg border text-xs font-medium inline-flex items-center gap-1.5 whitespace-nowrap transition ${
                 commandOpen
                   ? 'border-zinc-900 bg-zinc-900 text-white dark:border-white dark:bg-white dark:text-black shadow-sm'
-                  : 'border-zinc-300 dark:border-[#333333] bg-zinc-100 dark:bg-[#111111] hover:bg-zinc-200 dark:hover:bg-[#1a1a1a] text-zinc-900 dark:text-white'
+                  : 'border-sky-300 dark:border-sky-500/40 bg-sky-50 dark:bg-sky-500/10 hover:bg-sky-100 dark:hover:bg-sky-500/20 text-sky-800 dark:text-sky-300'
               }`}
             >
               <Terminal className="w-3.5 h-3.5" />
@@ -318,7 +318,7 @@ export function MatrixToolbar({
           <button
             type="button"
             onClick={onClearTemplate}
-            className="h-9 px-2.5 rounded-lg border border-zinc-300 dark:border-[#333333] bg-white dark:bg-[#111111] hover:bg-zinc-100 dark:hover:bg-[#1a1a1a] text-zinc-700 dark:text-[#ededed] text-xs font-medium inline-flex items-center gap-1.5 whitespace-nowrap"
+            className="h-9 px-2.5 rounded-lg border border-rose-200 dark:border-rose-500/35 bg-rose-50/70 dark:bg-rose-500/10 hover:bg-rose-100 dark:hover:bg-rose-500/20 text-rose-700 dark:text-rose-300 text-xs font-medium inline-flex items-center gap-1.5 whitespace-nowrap"
           >
             <Eraser className="w-3.5 h-3.5" /> ล้างจำนวน
           </button>
@@ -349,7 +349,7 @@ export function MatrixToolbar({
                   }}
                   className="w-full px-3 py-2 text-left hover:bg-zinc-100 dark:hover:bg-[#1a1a1a] flex items-center gap-2 text-zinc-800 dark:text-zinc-200"
                 >
-                  <Bookmark className="w-3.5 h-3.5 text-zinc-700 dark:text-[#ededed]" /> ชุดสั่ง (Presets)
+                  <Bookmark className="w-3.5 h-3.5 text-emerald-600 dark:text-emerald-400" /> ชุดสั่ง (Presets)
                 </button>
                 <button
                   type="button"
@@ -359,7 +359,7 @@ export function MatrixToolbar({
                   }}
                   className="w-full px-3 py-2 text-left hover:bg-zinc-100 dark:hover:bg-[#1a1a1a] flex items-center gap-2 text-zinc-800 dark:text-zinc-200"
                 >
-                  <Calculator className="w-3.5 h-3.5 text-zinc-700 dark:text-[#ededed]" /> คำนวณ Par Level
+                  <Calculator className="w-3.5 h-3.5 text-emerald-600 dark:text-emerald-400" /> คำนวณ Par Level
                 </button>
                 <button
                   type="button"

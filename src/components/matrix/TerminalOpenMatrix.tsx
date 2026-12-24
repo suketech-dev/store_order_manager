@@ -26,7 +26,7 @@ function HighlightText({ text, query }: { text: string; query: string }) {
   return (
     <>
       {text.slice(0, idx)}
-      <mark className="bg-white text-black font-bold px-0.5 rounded-none">
+      <mark className="bg-amber-400 text-black font-bold px-0.5 rounded-none">
         {text.slice(idx, idx + q.length)}
       </mark>
       {text.slice(idx + q.length)}
@@ -106,7 +106,7 @@ export function TerminalOpenMatrix({
                 <div
                   key={idx}
                   className={`flex flex-col items-center justify-center py-0.5 rounded-none leading-tight ${
-                    isCmdCol ? 'bg-white text-black font-bold' : 'text-[#8a8a8a]'
+                    isCmdCol ? 'bg-emerald-400 text-black font-bold' : 'text-[#8a8a8a]'
                   }`}
                 >
                   <span>
@@ -191,7 +191,7 @@ export function TerminalOpenMatrix({
                   {/* 4. Groups (2-char uppercase, clean borderless text) */}
                   <div className="text-center text-[11.5px] font-bold tracking-wider">
                     {grp ? (
-                      <span title={it.g} className={isTargetRow ? 'text-white' : 'text-[#8a8a8a]'}>
+                      <span title={it.g} className={isTargetRow ? 'text-sky-200' : 'text-sky-300/75'}>
                         <HighlightText text={grp} query={cmdPreviewQuery} />
                       </span>
                     ) : (
@@ -258,11 +258,11 @@ export function TerminalOpenMatrix({
                   <div
                     className={`text-right text-[13.5px] tabular-nums pr-1 ${
                       showPreviewTotal
-                        ? 'text-white font-bold'
+                        ? 'text-emerald-300 font-bold'
                         : bad
-                          ? 'text-white font-bold underline decoration-dashed'
+                          ? 'text-amber-300 font-bold underline decoration-dashed'
                           : total > 0
-                            ? 'text-white font-bold'
+                            ? 'text-emerald-400 font-bold'
                             : 'text-[#3a3a3a]'
                     }`}
                   >
@@ -309,16 +309,14 @@ export function TerminalOpenMatrix({
               <div className="flex justify-end pr-0.5">
                 <span
                   className={`px-2 py-0.5 rounded-none tabular-nums font-bold ${
-                    footerGrand > 0 ? 'bg-white text-black' : 'text-[#525252]'
+                    footerGrand > 0 ? 'bg-emerald-400 text-black' : 'text-[#525252]'
                   }`}
                 >
                   {footerGrand.toLocaleString()}
                 </span>
               </div>
             </div>
-            <div className="pb-1 text-[10.5px] text-[#454545] tracking-wider select-none">
-              )&gt;
-            </div>
+
           </div>
         </div>
       </div>

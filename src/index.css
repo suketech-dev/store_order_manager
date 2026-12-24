@@ -321,7 +321,7 @@ kbd,
 }
 
 
-/* CMD Mode: force ALL UI text to CAPITAL LETTERS (Amadeus Terminal Standard) */
+/* CMD Mode: force ALL UI text to uniform 12px monospace CAPITAL LETTERS (Amadeus Terminal Standard) */
 .amadeus-terminal,
 .amadeus-terminal input,
 .amadeus-terminal button,
@@ -331,4 +331,6 @@ kbd,
 .amadeus-terminal span,
 .amadeus-terminal div {
   text-transform: uppercase;
+  font-size: 12px !important;
+  font-family: 'IBM Plex Mono', 'IBM Plex Sans Thai', ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace !important;
 }

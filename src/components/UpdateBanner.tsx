@@ -82,17 +82,17 @@ export function UpdateBanner() {
       <div
         role="status"
         aria-live="polite"
-        className="fixed bottom-4 left-4 right-4 sm:left-auto sm:right-4 sm:max-w-sm z-50 rounded-2xl border border-[#262626] bg-[#0a0a0a] shadow-2xl p-3.5 flex items-center justify-between gap-3 view-animate"
+        className="fixed bottom-4 left-4 right-4 sm:left-auto sm:right-4 sm:max-w-sm z-50 rounded-2xl border border-[#e5e5e5] bg-[#ffffff] shadow-xl p-3.5 flex items-center justify-between gap-3 view-animate"
       >
         <div className="flex items-center gap-2.5 min-w-0">
-          <div className="w-8 h-8 rounded-xl bg-emerald-500/10 border border-emerald-500/30 text-emerald-400 flex items-center justify-center shrink-0">
+          <div className="w-8 h-8 rounded-xl bg-[#5b9e4d]/10 border border-[#5b9e4d]/30 text-[#5b9e4d] flex items-center justify-center shrink-0">
             <Sparkles className="w-4 h-4" />
           </div>
           <div className="min-w-0">
-            <div className="text-xs font-semibold text-[#ededed]">
+            <div className="text-xs font-semibold text-[#111827]">
               New version v{nextVersion} available
             </div>
-            <div className="text-[11px] text-[#8a8a8a] truncate">
+            <div className="text-[11px] text-[#64748b] truncate">
               Your local workspace data will be preserved.
             </div>
           </div>
@@ -101,7 +101,7 @@ export function UpdateBanner() {
           <button
             type="button"
             onClick={() => void handleApplyUpdate()}
-            className="h-8 px-3 rounded-lg bg-emerald-500 hover:bg-emerald-400 text-black text-xs font-semibold inline-flex items-center gap-1 transition whitespace-nowrap"
+            className="h-8 px-3 rounded-lg bg-[#5b9e4d] hover:bg-[#4e8a41] text-[#ffffff] text-xs font-semibold inline-flex items-center gap-1 transition whitespace-nowrap"
           >
             <RefreshCw className="w-3.5 h-3.5" /> Update
           </button>
@@ -109,7 +109,7 @@ export function UpdateBanner() {
             type="button"
             onClick={() => setDismissed(true)}
             aria-label="Dismiss update notification"
-            className="w-7 h-7 rounded-lg hover:bg-[#1a1a1a] text-[#8a8a8a] hover:text-[#ededed] inline-flex items-center justify-center transition"
+            className="w-7 h-7 rounded-lg hover:bg-[#f4f6f8] text-[#64748b] hover:text-[#111827] inline-flex items-center justify-center transition"
           >
             <X className="w-3.5 h-3.5" />
           </button>
@@ -123,7 +123,7 @@ export function UpdateBanner() {
       <div
         role="status"
         aria-live="polite"
-        className="fixed bottom-4 left-4 right-4 sm:left-auto sm:right-4 z-40 rounded-xl border border-amber-500/40 bg-[#141108] text-amber-200 shadow-lg px-3.5 py-2 flex items-center gap-2 text-xs font-medium view-animate"
+        className="fixed bottom-4 left-4 right-4 sm:left-auto sm:right-4 z-40 rounded-xl border border-[#de5833]/40 bg-[#ffffff] text-[#de5833] shadow-lg px-3.5 py-2 flex items-center gap-2 text-xs font-medium view-animate"
       >
         <WifiOff className="w-3.5 h-3.5 shrink-0" />
         <span>Offline · Changes save locally and Excel/ZIP export still works.</span>

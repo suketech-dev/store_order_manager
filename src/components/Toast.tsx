@@ -5,10 +5,10 @@ interface ToastProps {
 }
 
 const colorMap = {
-  success: 'bg-emerald-900 text-white border-emerald-700',
-  warning: 'bg-amber-900 text-white border-amber-700',
-  error: 'bg-rose-900 text-white border-rose-700',
-  info: 'bg-zinc-900 text-white border-zinc-700',
+  success: 'bg-[#5b9e4d] text-[#ffffff] border-[#4e8a41]',
+  warning: 'bg-[#e37151] text-[#ffffff] border-[#de5833]',
+  error: 'bg-[#de5833] text-[#ffffff] border-[#c44825]',
+  info: 'bg-[#4495d4] text-[#ffffff] border-[#357db5]',
 };
 
 export function ToastContainer({ toasts }: ToastProps) {

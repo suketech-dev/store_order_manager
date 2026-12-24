@@ -188,7 +188,7 @@ export function MatrixToolbar({
                   type="button"
                   onClick={onToggleGroup}
                   className={`h-full px-2 rounded-md text-xs font-medium transition ${
-                    showGroup ? 'bg-zinc-900 dark:bg-white text-white dark:text-black shadow-sm' : 'text-zinc-500'
+                    showGroup ? 'bg-[#1f1f1f] text-[#ededed] border border-[#3f3f46]' : 'text-[#737373] hover:text-[#a1a1a1] border border-transparent'
                   }`}
                 >
                   Group
@@ -197,7 +197,7 @@ export function MatrixToolbar({
                   type="button"
                   onClick={onToggleNote}
                   className={`h-full px-2 rounded-md text-xs font-medium transition ${
-                    showNote ? 'bg-zinc-900 dark:bg-white text-white dark:text-black shadow-sm' : 'text-zinc-500'
+                    showNote ? 'bg-[#1f1f1f] text-[#ededed] border border-[#3f3f46]' : 'text-[#737373] hover:text-[#a1a1a1] border border-transparent'
                   }`}
                 >
                   Promo/Note

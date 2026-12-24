@@ -1,5 +1,14 @@
 # Changelog
 
+## [5.9.4] - 2026-12-24
+### Fixed
+- **Restored `<tbody>` / `<tfoot>` JSX Structure in `MatrixView.tsx`**: Fixed the truncated JSX block introduced during the v5.9.3 footer highlight edit so `tsc -b && vite build` compiles cleanly with conditional Grand Total highlighting (`> 0`).
+
+## [5.9.3] - 2026-12-24
+### Polished (Visual Hierarchy Micro-Polish)
+- **Subtle `Group` / `Promo/Note` Toggles (`MatrixToolbar.tsx`)**: Replaced solid white active fill with a refined dark bordered pill (`#1f1f1f` / `#3f3f46`) so the active Template tab remains the single clear focal point.
+- **Conditional Grand Total Highlight (`MatrixView.tsx`)**: Footer Grand Total cell stays quiet (`#0a0a0a` / `#737373`) when `0` and lights up (`#10b981` in Graphic Mode, inverted white in Order Terminal Mode) only once units are ordered (`> 0`).
+
 ## [5.9.2] - 2026-12-24
 ### Changed (Dark-Only Obsidian PWA)
 - **Removed Light Mode**: Locked the entire application permanently to Dark Mode (`<html class="dark">`, `color-scheme: dark`, zero light flash on boot) and removed the Sun/Moon toggle button from `Header.tsx`.

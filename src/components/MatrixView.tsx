@@ -681,13 +681,17 @@ export function MatrixView({
                 {effShowNote && <td className={isFocusMode ? 'bg-[#0a0a0a]' : 'bg-zinc-100 dark:bg-[#0a0a0a]'} />}
                 <td className={isFocusMode ? 'bg-[#0a0a0a]' : 'bg-zinc-100 dark:bg-[#0a0a0a]'} />
                 {footerTotals.byDay.map((v, idx) => (
-                  <td key={idx} className={`text-right tabular-nums ${isFocusMode ? 'bg-[#0a0a0a] px-2.5 py-2 font-mono text-[#ededed]' : 'bg-zinc-100 dark:bg-[#0a0a0a] px-2 py-2.5 text-teal-900 dark:text-teal-100'}`}>{v.toLocaleString()}</td>
+                  <td key={idx} className={`text-right tabular-nums ${isFocusMode ? 'bg-[#0a0a0a] px-2.5 py-2 font-mono text-[#ededed]' : 'bg-zinc-100 dark:bg-[#0a0a0a] px-2 py-2.5 text-zinc-900 dark:text-[#ededed] font-mono'}`}>{v.toLocaleString()}</td>
                 ))}
                 {!isFocusMode && <td className="bg-zinc-100 dark:bg-[#0a0a0a]" />}
-                <td className={`sticky-col-right text-right tabular-nums border-l font-bold ${
+                <td className={`sticky-col-right text-right tabular-nums border-l font-bold font-mono ${
                   isFocusMode
-                    ? '!bg-white !text-black border-white px-2.5 py-2 text-xs font-mono'
-                    : 'px-3 !bg-zinc-900 !text-white dark:!bg-white dark:!text-black border-zinc-900 dark:border-white py-2.5 text-sm font-mono'
+                    ? footerTotals.grand > 0
+                      ? '!bg-white !text-black border-white px-2.5 py-2 text-xs'
+                      : '!bg-[#0a0a0a] !text-[#737373] border-[#262626] px-2.5 py-2 text-xs'
+                    : footerTotals.grand > 0
+                      ? 'px-3 !bg-emerald-500 !text-black border-emerald-500 py-2.5 text-sm'
+                      : 'px-3 !bg-[#0a0a0a] !text-[#737373] border-[#262626] py-2.5 text-sm'
                 }`}>
                   {footerTotals.grand.toLocaleString()}
                 </td>

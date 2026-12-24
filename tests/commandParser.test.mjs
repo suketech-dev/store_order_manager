@@ -419,3 +419,14 @@ describe('parseCommand v5.14.0 cryptic upgrades', () => {
   assert.equal(clrRes.qty, 0);
 });
 });
+
+describe('parseCommand v6.0.0 interface mode commands', () => {
+  it('supports gui/exit mode switch, imp/import, and exp alias', () => {
+    const tpl = { id: 'F1.8', file: 'f18.xlsx', storeCode: '14599', storeName: 'Test', days: [{ so: 'SO1', date: '28/10/2026' }], items: [] };
+    assert.deepEqual(parseCommand('gui', tpl), { kind: 'switchMode', mode: 'graphic' });
+    assert.deepEqual(parseCommand('exit', tpl), { kind: 'switchMode', mode: 'graphic' });
+    assert.deepEqual(parseCommand('imp', tpl), { kind: 'import' });
+    assert.deepEqual(parseCommand('import', tpl), { kind: 'import' });
+    assert.deepEqual(parseCommand('exp', tpl), { kind: 'export' });
+  });
+});

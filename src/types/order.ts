@@ -36,7 +36,9 @@ export interface ParEntry {
   onHand: number;
 }
 
-export type TabKey = 'matrix' | 'dashboard' | 'export';
+export type InterfaceMode = 'graphic' | 'cryptic';
+
+export type TabKey = 'import' | 'matrix' | 'export';
 
 export type ToastType = 'success' | 'warning' | 'error' | 'info';
 

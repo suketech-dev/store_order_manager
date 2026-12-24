@@ -75,8 +75,12 @@ export function CommandCheatsheetRail({ recentCommands }: CommandCheatsheetRailP
                 <span className="text-[11.5px] text-[#9e9e9e] font-sans">สั่งหลายคำสั่งรวด</span>
               </div>
               <div className="flex items-baseline justify-between gap-2">
-                <code className="font-bold text-white">round · x</code>
+                <code className="font-bold text-white">round · x · exp</code>
                 <span className="text-[11.5px] text-[#9e9e9e] font-sans">ปัด Mult / ส่งออก</span>
+              </div>
+              <div className="flex items-baseline justify-between gap-2">
+                <code className="font-bold text-white">imp · gui</code>
+                <span className="text-[11.5px] text-[#9e9e9e] font-sans">นำเข้าไฟล์ / กลับ GUI</span>
               </div>
             </div>
           </section>

@@ -1,10 +1,11 @@
 import {
-  BarChart3,
+  ChevronRight,
   Download,
-  FileSpreadsheet,
   Keyboard,
   PackageCheck,
   Table2,
+  Terminal,
+  UploadCloud,
   WifiOff,
 } from 'lucide-react';
 import type { TabKey } from '../types/order';
@@ -18,12 +19,13 @@ interface HeaderProps {
   lastSavedAt: string | null;
   onOpenShortcuts: () => void;
   onQuickExport: () => void;
+  onSwitchToCryptic: () => void;
 }
 
 const NAV_ITEMS: { key: TabKey; label: string; icon: typeof Table2 }[] = [
+  { key: 'import', label: 'Import', icon: UploadCloud },
   { key: 'matrix', label: 'Order', icon: Table2 },
-  { key: 'dashboard', label: 'Dashboard', icon: BarChart3 },
-  { key: 'export', label: 'Import / Export', icon: FileSpreadsheet },
+  { key: 'export', label: 'Export', icon: Download },
 ];
 
 export function Header({
@@ -35,6 +37,7 @@ export function Header({
   lastSavedAt,
   onOpenShortcuts,
   onQuickExport,
+  onSwitchToCryptic,
 }: HeaderProps) {
   return (
     <header className="bg-white/95 dark:bg-[#0a0a0a]/95 backdrop-blur-md border-b border-zinc-200 dark:border-[#262626] sticky top-0 z-30 print:static">
@@ -55,22 +58,26 @@ export function Header({
         </div>
 
         <nav className="hidden md:flex items-center gap-1 bg-zinc-100 dark:bg-[#111111] border border-zinc-200 dark:border-[#262626] p-1 rounded-lg">
-          {NAV_ITEMS.map(({ key, label, icon: Icon }) => {
+          {NAV_ITEMS.map(({ key, label, icon: Icon }, idx) => {
             const active = activeTab === key;
             return (
-              <button
-                key={key}
-                type="button"
-                onClick={() => onChangeTab(key)}
-                className={`px-3 py-1 rounded-lg text-xs font-medium transition flex items-center gap-1.5 whitespace-nowrap ${
-                  active
-                    ? 'bg-zinc-900 dark:bg-white text-white dark:text-black font-semibold shadow-sm'
-                    : 'text-zinc-600 dark:text-[#a1a1a1] hover:text-zinc-900 dark:hover:text-white'
-                }`}
-              >
-                <Icon className="w-4 h-4" />
-                {label}
-              </button>
+              <div key={key} className="flex items-center gap-1">
+                {idx > 0 && (
+                  <ChevronRight className="w-3.5 h-3.5 text-zinc-400 dark:text-[#525252] shrink-0" aria-hidden="true" />
+                )}
+                <button
+                  type="button"
+                  onClick={() => onChangeTab(key)}
+                  className={`px-3 py-1 rounded-lg text-xs font-medium transition flex items-center gap-1.5 whitespace-nowrap ${
+                    active
+                      ? 'bg-zinc-900 dark:bg-white text-white dark:text-black font-semibold shadow-sm'
+                      : 'text-zinc-600 dark:text-[#a1a1a1] hover:text-zinc-900 dark:hover:text-white'
+                  }`}
+                >
+                  <Icon className="w-4 h-4" />
+                  {label}
+                </button>
+              </div>
             );
           })}
         </nav>
@@ -89,6 +96,16 @@ export function Header({
           )}
           <button
             type="button"
+            onClick={onSwitchToCryptic}
+            aria-label="สลับไป Cryptic Mode (Command Page)"
+            title="สลับไป Cryptic Mode (⌘/Ctrl+K)"
+            className="h-8 px-2 rounded-lg border border-zinc-200 dark:border-[#262626] bg-zinc-100 dark:bg-[#111111] hover:bg-zinc-200 dark:hover:bg-[#1a1a1a] text-zinc-700 dark:text-[#ededed] inline-flex items-center gap-1.5 text-[11px] font-mono font-semibold transition whitespace-nowrap"
+          >
+            <Terminal className="w-3.5 h-3.5" />
+            <span className="hidden sm:inline">GUI | CMD</span>
+          </button>
+          <button
+            type="button"
             onClick={onOpenShortcuts}
             aria-label="ดูคีย์ลัดทั้งหมด"
             title="คีย์ลัด (?)"
@@ -103,28 +120,32 @@ export function Header({
             className="h-8 px-2.5 rounded-lg bg-emerald-600 hover:bg-emerald-700 dark:bg-emerald-500 dark:hover:bg-emerald-400 disabled:opacity-45 disabled:cursor-not-allowed text-white dark:text-black font-semibold text-xs sm:text-sm font-medium transition flex items-center gap-1.5 shadow-sm whitespace-nowrap"
           >
             <Download className="w-4 h-4" />
-            <span className="hidden sm:inline">ส่งออก ExportSO</span>
+            <span className="hidden sm:inline">ส่งออก ZIP</span>
           </button>
         </div>
       </div>
 
       <div className="md:hidden border-t border-zinc-200 dark:border-[#262626] px-3 py-2 flex items-center gap-1 overflow-x-auto bg-zinc-50 dark:bg-[#0a0a0a]">
-        {NAV_ITEMS.map(({ key, label, icon: Icon }) => {
+        {NAV_ITEMS.map(({ key, label, icon: Icon }, idx) => {
           const active = activeTab === key;
           return (
-            <button
-              key={key}
-              type="button"
-              onClick={() => onChangeTab(key)}
-              className={`px-3 py-1.5 rounded-lg text-xs font-medium whitespace-nowrap flex items-center gap-1 ${
-                active
-                  ? 'bg-zinc-900 dark:bg-white text-white dark:text-black font-semibold shadow-sm'
-                  : 'text-zinc-600 dark:text-[#a1a1a1]'
-              }`}
-            >
-              <Icon className="w-3.5 h-3.5" />
-              {label}
-            </button>
+            <div key={key} className="flex items-center gap-1 shrink-0">
+              {idx > 0 && (
+                <ChevronRight className="w-3 h-3 text-zinc-400 dark:text-[#525252] shrink-0" aria-hidden="true" />
+              )}
+              <button
+                type="button"
+                onClick={() => onChangeTab(key)}
+                className={`px-3 py-1.5 rounded-lg text-xs font-medium whitespace-nowrap flex items-center gap-1 ${
+                  active
+                    ? 'bg-zinc-900 dark:bg-white text-white dark:text-black font-semibold shadow-sm'
+                    : 'text-zinc-600 dark:text-[#a1a1a1]'
+                }`}
+              >
+                <Icon className="w-3.5 h-3.5" />
+                {label}
+              </button>
+            </div>
           );
         })}
       </div>

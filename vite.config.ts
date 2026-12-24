@@ -58,7 +58,6 @@ export default defineConfig({
           'vendor-db': ['dexie'],
           'vendor-xlsx': ['xlsx'],
           'vendor-zip': ['jszip'],
-          'vendor-charts': ['recharts'],
         },
       },
     },

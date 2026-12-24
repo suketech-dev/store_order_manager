@@ -1,6 +1,5 @@
 import { UploadCloud } from 'lucide-react';
-import { Suspense, lazy, useCallback, useEffect, useMemo, useRef, useState } from 'react';
-const DashboardView = lazy(() => import('./components/DashboardView').then((m) => ({ default: m.DashboardView })));
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { applyQuantityPatches, type QuantityPatch } from './application/setQuantities';
 import { CommandCheatsheetRail, type RecentCommandItem } from './components/CommandCheatsheetRail';
 import { CommandDialog, type CommandFilterPayload, type CommandPreviewTarget } from './components/CommandDialog';
@@ -8,10 +7,13 @@ import { EmptyState } from './components/EmptyState';
 import { ExportView } from './components/ExportView';
 import { Header } from './components/Header';
 import { MatrixView } from './components/MatrixView';
+import { BootSplashScreen } from './components/BootSplashScreen';
+import { ImportStepScreen } from './components/ImportStepScreen';
+import { ModeSelectScreen } from './components/ModeSelectScreen';
 import { ConfirmModal, ExportSummaryModal, HistoryModal, ParModal, PresetsModal, ShortcutsModal } from './components/Modals';
 import { ToastContainer } from './components/Toast';
 import { UpdateBanner } from './components/UpdateBanner';
-import type { OrderPreset, OrderSnapshot, OrderTemplate, ParEntry, TabKey, ToastMessage, ToastType } from './types/order';
+import type { InterfaceMode, OrderPreset, OrderSnapshot, OrderTemplate, ParEntry, TabKey, ToastMessage, ToastType } from './types/order';
 import {
   clearDraftDb,
   loadDraftFromDb,
@@ -57,7 +59,13 @@ export default function App() {
   const [storeCode, setStoreCode] = useState<string>(initial?.storeCode ?? '');
   const [storeName, setStoreName] = useState<string>(initial?.storeName ?? '');
   const [activeTemplateId, setActiveTemplateId] = useState<string>(initial?.activeTemplateId ?? '');
-  const [activeTab, setActiveTab] = useState<TabKey>('matrix');
+  type AppFlowStep = 'boot' | 'import' | 'selectMode' | 'app';
+  const [flowStep, setFlowStep] = useState<AppFlowStep>('boot');
+  const [interfaceMode, setInterfaceMode] = useState<InterfaceMode>('graphic');
+  const [activeTab, setActiveTab] = useState<TabKey>(() => (initial?.templates?.length ? 'matrix' : 'import'));
+  const syncChannelRef = useRef<BroadcastChannel | null>(null);
+  const syncSourceIdRef = useRef<string>(`tab-${Date.now()}-${Math.random().toString(36).slice(2, 8)}`);
+  const skipNextBroadcastRef = useRef(false);
 
   const [isOnline, setIsOnline] = useState<boolean>(() =>
     typeof navigator !== 'undefined' ? navigator.onLine : true,
@@ -107,14 +115,13 @@ export default function App() {
   const searchInputRef = useRef<HTMLInputElement>(null);
 
   const hasData = templates.length > 0;
-  const isOrderMode = commandPaletteEnabled && commandOpen && activeTab === 'matrix' && hasData;
+  const isOrderMode = flowStep === 'app' && interfaceMode === 'cryptic' && commandPaletteEnabled;
 
+  // Keep commandOpen aligned with interfaceMode
   useEffect(() => {
-    if (activeTab !== 'matrix' && commandOpen) {
-      setCommandOpen(false);
-      setCmdPreview(null);
-    }
-  }, [activeTab, commandOpen]);
+    setCommandOpen(interfaceMode === 'cryptic');
+    if (interfaceMode !== 'cryptic') setCmdPreview(null);
+  }, [interfaceMode]);
 
   // 100% Keyboard-Only Lock during Order Terminal Mode: intercept & block all mouse interactions
   useEffect(() => {
@@ -210,6 +217,44 @@ export default function App() {
     });
   }, [dbReady, templates, storeCode, storeName, activeTemplateId, hasData, addToast]);
 
+  // Real-time cross-tab sync between Graphic Mode and Cryptic Mode tabs
+  useEffect(() => {
+    if (typeof BroadcastChannel === 'undefined') return;
+    const ch = new BroadcastChannel('store-order-sync-v1');
+    syncChannelRef.current = ch;
+    ch.onmessage = (ev: MessageEvent) => {
+      const msg = ev.data;
+      if (!msg || msg.sourceId === syncSourceIdRef.current) return;
+      if (msg.type === 'SYNC_STATE' && Array.isArray(msg.templates)) {
+        skipNextBroadcastRef.current = true;
+        setTemplates(msg.templates);
+        setStoreCode(msg.storeCode || '');
+        setStoreName(msg.storeName || '');
+        if (msg.activeTemplateId) setActiveTemplateId(msg.activeTemplateId);
+      }
+    };
+    return () => {
+      ch.close();
+      syncChannelRef.current = null;
+    };
+  }, []);
+
+  useEffect(() => {
+    if (!dbReady || !syncChannelRef.current) return;
+    if (skipNextBroadcastRef.current) {
+      skipNextBroadcastRef.current = false;
+      return;
+    }
+    syncChannelRef.current.postMessage({
+      type: 'SYNC_STATE',
+      sourceId: syncSourceIdRef.current,
+      storeCode,
+      storeName,
+      activeTemplateId,
+      templates,
+    });
+  }, [dbReady, templates, storeCode, storeName, activeTemplateId]);
+
   const pushHistory = useCallback(() => {
     setUndoStack((prev) => [...prev.slice(-(MAX_HISTORY - 1)), JSON.parse(JSON.stringify(templates))]);
     setRedoStack([]);
@@ -261,6 +306,7 @@ export default function App() {
       setUndoStack([]);
       setRedoStack([]);
       setActiveTab('matrix');
+      setFlowStep((prev) => (prev === 'import' ? 'selectMode' : prev));
       const baseMsg = res.isJsonReplace
         ? `นำเข้าข้อมูลสำเร็จ ${res.importedCount} Templates`
         : `นำเข้าไฟล์ Excel สำเร็จ ${res.importedCount} Templates`;
@@ -275,7 +321,7 @@ export default function App() {
       if (e.isComposing) return;
       const mod = e.ctrlKey || e.metaKey;
 
-      if (mod && (e.code === 'KeyK' || e.key.toLowerCase() === 'k') && commandPaletteEnabled && hasData && activeTab === 'matrix') {
+      if (mod && (e.code === 'KeyK' || e.key.toLowerCase() === 'k') && flowStep === 'app' && commandPaletteEnabled && hasData && activeTab === 'matrix') {
         e.preventDefault();
         e.stopPropagation();
         setShortcutsOpen(false);
@@ -284,9 +330,11 @@ export default function App() {
         setParOpen(false);
         setExportModal((m) => ({ ...m, open: false }));
         setConfirmState((c) => ({ ...c, open: false }));
-        setCommandOpen((o) => {
-          if (o) setCmdPreview(null);
-          return !o;
+        setInterfaceMode((m) => {
+          const next: InterfaceMode = m === 'cryptic' ? 'graphic' : 'cryptic';
+          if (next === 'cryptic') setActiveTab('matrix');
+          else setCmdPreview(null);
+          return next;
         });
         return;
       }
@@ -353,7 +401,7 @@ export default function App() {
     };
     window.addEventListener('keydown', onKeyDown, true);
     return () => window.removeEventListener('keydown', onKeyDown, true);
-  }, [handleUndo, handleRedo, hasData, activeTab, commandPaletteEnabled, commandOpen, isOrderMode, templates, activeTemplate]);
+  }, [handleUndo, handleRedo, hasData, activeTab, flowStep, commandPaletteEnabled, commandOpen, isOrderMode, templates, activeTemplate]);
 
   // Global drag-and-drop overlay
   useEffect(() => {
@@ -635,6 +683,69 @@ export default function App() {
     });
   };
 
+  const sharedFileInput = (
+    <input
+      ref={fileInputRef}
+      type="file"
+      accept=".xlsx,.xls,.json"
+      multiple
+      className="hidden"
+      onChange={(e) => {
+        if (e.target.files?.length) void handleImportFiles(e.target.files);
+        e.target.value = '';
+      }}
+    />
+  );
+
+  if (flowStep === 'boot') {
+    return (
+      <BootSplashScreen
+        dbReady={dbReady}
+        onComplete={() => setFlowStep('import')}
+      />
+    );
+  }
+
+  if (flowStep === 'import') {
+    return (
+      <>
+        {sharedFileInput}
+        <ImportStepScreen
+          templates={templates}
+          storeInfo={storeInfoText}
+          onPickFiles={() => fileInputRef.current?.click()}
+          onDropFiles={(files) => void handleImportFiles(files)}
+          onContinueWithExisting={() => setFlowStep('selectMode')}
+        />
+        <ToastContainer toasts={toasts} />
+      </>
+    );
+  }
+
+  if (flowStep === 'selectMode') {
+    const orderedSkus = templates.reduce(
+      (sum, tpl) => sum + tpl.items.filter((it) => itemTotal(it) > 0).length,
+      0,
+    );
+    return (
+      <>
+        {sharedFileInput}
+        <ModeSelectScreen
+          templateCount={templates.length}
+          orderedSkus={orderedSkus}
+          storeInfo={storeInfoText}
+          onBackToImport={() => setFlowStep('import')}
+          onSelectMode={(mode) => {
+            setInterfaceMode(mode);
+            setActiveTab('matrix');
+            setFlowStep('app');
+          }}
+        />
+        <ToastContainer toasts={toasts} />
+      </>
+    );
+  }
+
   return (
     <div className={`h-[100dvh] flex flex-col overflow-hidden print:h-auto print:overflow-visible ${isOrderMode ? "amadeus-terminal" : ""}`}>
       <input
@@ -665,8 +776,12 @@ export default function App() {
           lastSavedAt={lastSavedAt}
           onOpenShortcuts={() => setShortcutsOpen(true)}
           onQuickExport={() => {
-            if (!activeTemplate) return;
-            setExportModal({ open: true, mode: 'current' });
+            if (!hasData) return;
+            setExportModal({ open: true, mode: 'zip' });
+          }}
+          onSwitchToCryptic={() => {
+            setActiveTab('matrix');
+            setInterfaceMode('cryptic');
           }}
         />
       )}
@@ -675,10 +790,28 @@ export default function App() {
         <main className="flex-1 min-w-0 min-h-0 px-2 sm:px-3 py-1.5 flex flex-col overflow-y-auto print:h-auto print:overflow-visible">
         {activeTab === 'matrix' &&
           (!hasData || !activeTemplate ? (
-            <EmptyState
-              onPickFiles={() => fileInputRef.current?.click()}
-              onDropFiles={(files) => void handleImportFiles(files)}
-            />
+            isOrderMode ? (
+              <div className="flex-1 flex items-center justify-center bg-[#000000] text-[#a1a1a1] font-mono p-6 select-none">
+                <div className="max-w-xl w-full space-y-3 text-[13px] border-l-2 border-[#333333] pl-5">
+                  <div className="text-white font-bold tracking-wide">
+                    RP/NO-FILE · D365FO:LOCK · READY
+                  </div>
+                  <p className="text-[#8a8a8a] leading-relaxed">
+                    ยังไม่มีไฟล์ ExportSO (.xlsx) ในเครื่อง พิมพ์คำสั่งด้านล่างเพื่อเริ่มต้น:
+                  </p>
+                  <div className="space-y-1 text-[12px] pt-1">
+                    <div><span className="text-white font-bold">imp</span> <span className="text-[#737373]">— เปิดหน้าต่างเลือกไฟล์ ExportSO (.xlsx)</span></div>
+                    <div><span className="text-white font-bold">gui</span> <span className="text-[#737373]">— สลับไป Graphic Mode (หรือกด ⌘/Ctrl+K)</span></div>
+                    <div><span className="text-white font-bold">?</span> <span className="text-[#737373]">— เปิดโพยคำสั่งทั้งหมด</span></div>
+                  </div>
+                </div>
+              </div>
+            ) : (
+              <EmptyState
+                onPickFiles={() => fileInputRef.current?.click()}
+                onDropFiles={(files) => void handleImportFiles(files)}
+              />
+            )
           ) : (
             <MatrixView
               templates={templates}
@@ -732,22 +865,11 @@ export default function App() {
             />
           ))}
 
-        {activeTab === 'dashboard' && (
-          <Suspense
-            fallback={
-              <div className="flex-1 flex items-center justify-center py-20 text-sm text-zinc-500 dark:text-[#a1a1a1]">
-                กำลังโหลดแดชบอร์ด...
-              </div>
-            }
-          >
-            <DashboardView
-              templates={templates}
-              onJumpToTemplate={(tplId) => {
-                setActiveTemplateId(tplId);
-                setActiveTab('matrix');
-              }}
-            />
-          </Suspense>
+        {activeTab === 'import' && (
+          <EmptyState
+            onPickFiles={() => fileInputRef.current?.click()}
+            onDropFiles={(files) => void handleImportFiles(files)}
+          />
         )}
 
         {activeTab === 'export' && (
@@ -792,7 +914,7 @@ export default function App() {
         )}
       </div>
 
-      {commandPaletteEnabled && activeTab === 'matrix' && (
+      {commandPaletteEnabled && interfaceMode === 'cryptic' && (
         <CommandDialog
           open={isOrderMode}
           mouseBlockedNotice={mouseBlockedNotice}
@@ -807,9 +929,14 @@ export default function App() {
           template={activeTemplate}
           templates={templates}
           onClose={() => {
-            setCommandOpen(false);
+            setInterfaceMode('graphic');
             setCmdPreview(null);
           }}
+          onSwitchToGraphic={() => {
+            setInterfaceMode('graphic');
+            setCmdPreview(null);
+          }}
+          onImportFiles={() => fileInputRef.current?.click()}
           onPreviewChange={setCmdPreview}
           onApplyOperations={(operations) => {
             if (!activeTemplate || operations.length === 0) return;

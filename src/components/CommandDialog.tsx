@@ -45,6 +45,8 @@ interface CommandDialogProps {
   onClose: () => void;
   onApplyOperations: (operations: ApplyOperation[]) => void;
   onTriggerExport: () => void;
+  onImportFiles?: () => void;
+  onSwitchToGraphic?: () => void;
   onSwitchTemplate: (target: 'next' | 'prev' | 'id', templateId?: string) => void;
   onApplyFilter: (filter: CommandFilterPayload) => void;
   onJumpLine?: (item: OrderItem) => void;
@@ -76,6 +78,8 @@ export function CommandDialog({
   onClose,
   onApplyOperations,
   onTriggerExport,
+  onImportFiles,
+  onSwitchToGraphic,
   onSwitchTemplate,
   onApplyFilter,
   onJumpLine,
@@ -388,7 +392,7 @@ export function CommandDialog({
     }
 
     // Even before a full match, emit raw first token for instant per-character highlight
-    if (firstToken && !['tn', 'tp', 'f', 't', 'u', 'r', 'x', '?'].includes(firstToken.toLowerCase())) {
+    if (firstToken && !['tn', 'tp', 'f', 't', 'u', 'r', 'x', '?', 'gui', 'exit', 'imp', 'import', 'exp'].includes(firstToken.toLowerCase())) {
       onPreviewChange({ skuCodes: [], primarySku: null, dayIndices: [], query: firstToken });
       return;
     }
@@ -445,6 +449,21 @@ export function CommandDialog({
   const commitIfValid = () => {
     const raw = input.trim();
 
+    if (parsed.kind === 'switchMode' && parsed.mode === 'graphic') {
+      setInput('');
+      if (onSwitchToGraphic) {
+        onSwitchToGraphic();
+      } else {
+        onClose();
+      }
+      return;
+    }
+    if (parsed.kind === 'import') {
+      setInput('');
+      onImportFiles?.();
+      recordHistory(raw, 'IMPORT XLSX');
+      return;
+    }
     if (parsed.kind === 'export') {
       onClose();
       onTriggerExport();

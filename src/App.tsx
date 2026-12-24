@@ -5,6 +5,7 @@ import { CommandCheatsheetRail, type RecentCommandItem } from './components/Comm
 import { CommandDialog, type CommandFilterPayload, type CommandPreviewTarget } from './components/CommandDialog';
 import { ExportView } from './components/ExportView';
 import { Header } from './components/Header';
+import { LeftNavRail } from './components/LeftNavRail';
 import { MatrixView } from './components/MatrixView';
 import { BootSplashScreen } from './components/BootSplashScreen';
 import { ImportStepScreen } from './components/ImportStepScreen';
@@ -788,22 +789,25 @@ export default function App() {
 
       {!isOrderMode && (
         <Header
-          activeTab={activeTab}
-          onChangeTab={(tab) => {
-            if (tab !== 'matrix') {
-              setCommandOpen(false);
-              setCmdPreview(null);
-            }
-            setActiveTab(tab);
-          }}
           storeInfo={storeInfoText}
           isOnline={isOnline}
           lastSavedAt={lastSavedAt}
-
         />
       )}
 
       <div className="flex-1 min-h-0 flex overflow-hidden print:block print:overflow-visible">
+        {!isOrderMode && (
+          <LeftNavRail
+            activeTab={activeTab}
+            onChangeTab={(tab) => {
+              if (tab !== 'matrix') {
+                setCommandOpen(false);
+                setCmdPreview(null);
+              }
+              setActiveTab(tab);
+            }}
+          />
+        )}
         <main className="flex-1 min-w-0 min-h-0 px-2 sm:px-3 py-1.5 flex flex-col overflow-y-auto print:h-auto print:overflow-visible">
         {activeTab === 'matrix' &&
           (!hasData || !activeTemplate ? (

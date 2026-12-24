@@ -482,7 +482,7 @@ export function MatrixView({
                   return (
                     <th
                       key={idx}
-                      className={`${isFocusMode ? 'px-1 py-1 w-[62px]' : 'px-1.5 py-2'} text-center whitespace-nowrap transition-colors ${
+                      className={`${isFocusMode ? 'px-1 py-1 w-[62px]' : 'px-1.5 py-1'} text-center whitespace-nowrap transition-colors ${
                         isCmdCol
                           ? 'bg-white text-black'
                           : isActiveCol
@@ -591,7 +591,7 @@ export function MatrixView({
                         </>
                       )}
                     </td>
-                    {effShowGroup && <td className="px-2 py-2 text-xs text-zinc-500 dark:text-[#a1a1a1] whitespace-nowrap">{it.g}</td>}
+                    {effShowGroup && <td className="px-2 py-1 text-xs text-zinc-500 dark:text-[#a1a1a1] whitespace-nowrap">{it.g}</td>}
                     {effShowNote && (
                       <td className={`px-2 ${isFocusMode ? 'py-1 px-2.5 min-w-[140px] max-w-[220px]' : 'py-1 min-w-[130px]'}`}>
                         {isFocusMode ? (
@@ -618,7 +618,7 @@ export function MatrixView({
                         )}
                       </td>
                     )}
-                    <td className={`${isFocusMode ? "px-2 py-1 text-[11px] font-mono text-[#a1a1a1]" : "px-2 py-2 text-xs text-zinc-500"} text-right tabular-nums`}>{it.m}</td>
+                    <td className={`${isFocusMode ? "px-2 py-1 text-[11px] font-mono text-[#a1a1a1]" : "px-2 py-1 text-xs text-zinc-500"} text-right tabular-nums`}>{it.m}</td>
                     {headerTpl.days.map((_, colIdx) => {
                       if (colIdx >= tpl.days.length) {
                         return <td key={colIdx} className="px-1.5 py-2 text-center text-zinc-300">—</td>;
@@ -683,7 +683,7 @@ export function MatrixView({
                       );
                     })}
                     {!isFocusMode && (
-                      <td className="px-2 py-2 text-center whitespace-nowrap">
+                      <td className="px-2 py-1 text-center whitespace-nowrap">
                         <button type="button" onClick={() => onFillRowWeek(tpl.id, it.c)} title="เติมยอดวันแรกให้ครบสัปดาห์" className="text-[11px] px-1.5 py-0.5 rounded bg-zinc-100 dark:bg-[#050505] hover:bg-teal-100 dark:hover:bg-teal-900/50 text-zinc-700 dark:text-zinc-300 mr-1">
                           ทุกวัน
                         </button>
@@ -692,7 +692,7 @@ export function MatrixView({
                         </button>
                       </td>
                     )}
-                    <td className={`sticky-col-right ${isFocusMode ? "px-2.5 py-1 text-xs font-mono" : "px-3 py-2"} text-right tabular-nums font-bold border-l ${isFocusMode ? "border-[#262626]" : "border-zinc-200 dark:border-[#262626]"} ${stickyBg} ${isFocusMode ? (total > 0 ? 'text-white' : 'text-[#333333]') : (total > 0 ? 'text-emerald-700 dark:text-emerald-400' : 'text-zinc-400 dark:text-[#525252]')}`}>
+                    <td className={`sticky-col-right ${isFocusMode ? "px-2.5 py-1 text-xs font-mono" : "px-3 py-1"} text-right tabular-nums font-bold border-l ${isFocusMode ? "border-[#262626]" : "border-zinc-200 dark:border-[#262626]"} ${stickyBg} ${isFocusMode ? (total > 0 ? 'text-white' : 'text-[#333333]') : (total > 0 ? 'text-emerald-700 dark:text-emerald-400' : 'text-zinc-400 dark:text-[#525252]')}`}>
                       {isFocusMode && total === 0 ? '·' : total.toLocaleString()}
                     </td>
                   </tr>
@@ -718,7 +718,7 @@ export function MatrixView({
                 {effShowNote && <td className={isFocusMode ? 'bg-[#0a0a0a]' : 'bg-zinc-100 dark:bg-[#0a0a0a]'} />}
                 <td className={isFocusMode ? 'bg-[#0a0a0a]' : 'bg-zinc-100 dark:bg-[#0a0a0a]'} />
                 {footerTotals.byDay.map((v, idx) => (
-                  <td key={idx} className={`text-right tabular-nums ${isFocusMode ? 'bg-[#0a0a0a] px-2.5 py-2 font-mono text-[#ededed]' : 'bg-zinc-100 dark:bg-[#0a0a0a] px-2 py-2.5 text-zinc-900 dark:text-[#ededed] font-mono'}`}>{v.toLocaleString()}</td>
+                  <td key={idx} className={`text-right tabular-nums ${isFocusMode ? 'bg-[#0a0a0a] px-2.5 py-2 font-mono text-[#ededed]' : 'bg-zinc-100 dark:bg-[#0a0a0a] px-2 py-1.5 text-zinc-900 dark:text-[#ededed] font-mono'}`}>{v.toLocaleString()}</td>
                 ))}
                 {!isFocusMode && <td className="bg-zinc-100 dark:bg-[#0a0a0a]" />}
                 <td className={`sticky-col-right text-right tabular-nums border-l font-bold font-mono ${

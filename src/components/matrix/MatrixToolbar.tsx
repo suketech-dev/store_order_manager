@@ -5,7 +5,6 @@ import {
   Eraser,
   History,
   LayoutGrid,
-  Layers,
   Lock,
   Maximize2,
   Minimize2,
@@ -131,17 +130,6 @@ export function MatrixToolbar({
     <>
       {!compactMode && (
         <div className="bg-white dark:bg-[#0a0a0a] border border-zinc-200 dark:border-[#262626] rounded-xl px-2.5 py-1.5 shadow-soft shrink-0">
-          <div className="flex flex-wrap items-center justify-between gap-2 mb-1">
-            <div className="text-xs font-semibold uppercase tracking-wider text-zinc-500 dark:text-[#8a8a8a] flex items-center gap-1.5">
-              <Layers className="w-3.5 h-3.5" /> เลือก Template (ExportSO)
-              <span className="ml-1 inline-flex items-center gap-1 text-[10px] font-semibold px-2 py-0.5 rounded-full bg-amber-50 dark:bg-amber-500/10 text-amber-800 dark:text-amber-300 border border-amber-200 dark:border-amber-500/30 font-mono normal-case tracking-normal">
-                <Lock className="w-2.5 h-2.5" /> D365FO Lock · แก้ได้เฉพาะ Qty
-              </span>
-            </div>
-            <div className="text-xs text-zinc-500 dark:text-[#8a8a8a] tabular-nums">
-              ไฟล์: {activeTemplate.file} · {activeTemplate.days.length} วัน · สั่งแล้ว {orderedSkus}/{activeTemplate.items.length} รายการ ({totalUnits.toLocaleString()} หน่วย)
-            </div>
-          </div>
           <div className="flex flex-wrap items-center justify-between gap-2">
             <div className="flex flex-wrap gap-1.5">
               {sortedTemplates.map((t) => {
@@ -182,7 +170,13 @@ export function MatrixToolbar({
                 );
               })}
             </div>
-            <div className="flex items-center gap-1.5 shrink-0">
+            <div className="flex flex-wrap items-center gap-2">
+              <span title={`ไฟล์: ${activeTemplate.file}`} className="hidden md:inline text-xs text-zinc-500 dark:text-[#8a8a8a] tabular-nums">
+                {activeTemplate.days.length} วัน · สั่งแล้ว {orderedSkus}/{activeTemplate.items.length} รายการ ({totalUnits.toLocaleString()} หน่วย)
+              </span>
+              <span className="inline-flex items-center gap-1 text-[10px] font-semibold px-2 py-0.5 rounded-full bg-amber-500/10 text-amber-300 border border-amber-500/30 font-mono">
+                <Lock className="w-2.5 h-2.5" /> แก้ได้เฉพาะ Qty
+              </span>
               <div className="inline-flex h-7 rounded-lg border border-zinc-200 dark:border-[#262626] bg-zinc-50 dark:bg-[#111111] p-0.5 gap-0.5">
                 <button
                   type="button"
@@ -263,7 +257,7 @@ export function MatrixToolbar({
           </label>
         </div>
 
-        <div className="flex items-center gap-1.5 shrink-0">
+        <div className="flex flex-wrap items-center gap-1.5">
           {commandPaletteEnabled && (
             <button
               type="button"

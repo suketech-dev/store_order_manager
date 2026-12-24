@@ -109,8 +109,8 @@ export function runPreFlightValidation(templates: OrderTemplate[]): PreFlightRep
     } else {
       pushIssue({
         templateId: tpl.id,
-        message: 'ไม่พบไฟล์ .xlsx ต้นฉบับใน IndexedDB — ล็อกการส่งออก อัปโหลดไฟล์ .xlsx ต้นฉบับก่อน',
-        severity: 'fail',
+        message: 'ไม่พบไฟล์ .xlsx ต้นฉบับใน IndexedDB — อัปโหลดไฟล์ใหม่เพื่อให้โครงสร้างตรง D365FO 100%',
+        severity: 'warn',
       });
     }
 
@@ -153,7 +153,7 @@ export function runPreFlightValidation(templates: OrderTemplate[]): PreFlightRep
         missingOrig === 0
           ? `ครบ ${originalPresentCount}/${templates.length} Templates`
           : `พบ ${originalPresentCount}/${templates.length} Templates (ขาด ${missingOrig} ไฟล์)`,
-      status: missingOrig === 0 ? 'pass' : 'fail',
+      status: missingOrig === 0 ? 'pass' : 'warn',
     },
     {
       id: 'structure-lock',
@@ -186,7 +186,7 @@ export function runPreFlightValidation(templates: OrderTemplate[]): PreFlightRep
     },
   ];
 
-  const failCount = missingOrig + structureMismatchCount + invalidQtyCount;
+  const failCount = structureMismatchCount + invalidQtyCount;
   const hasFail = failCount > 0;
   const hasWarn = checks.some((c) => c.status === 'warn');
 

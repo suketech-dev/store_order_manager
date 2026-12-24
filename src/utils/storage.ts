@@ -83,7 +83,7 @@ export function loadSnapshots(): OrderSnapshot[] {
 }
 
 export function saveSnapshots(list: OrderSnapshot[]): boolean {
-  let trimmed = list.slice(0, 10);
+  let trimmed = list.slice(0, 5);
   while (trimmed.length > 0) {
     try {
       localStorage.setItem(`${STORAGE_KEY}_snapshots`, JSON.stringify(trimmed));

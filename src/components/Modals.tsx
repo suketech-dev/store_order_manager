@@ -398,7 +398,7 @@ export function HistoryModal({
       <div className="bg-white dark:bg-[#131b26] border border-zinc-200 dark:border-slate-700 rounded-2xl shadow-2xl w-full max-w-lg overflow-hidden view-animate" onClick={(e) => e.stopPropagation()}>
         <div className="px-5 py-4 border-b border-zinc-200 dark:border-slate-800 flex items-center justify-between">
           <h3 className="text-base font-semibold text-zinc-900 dark:text-zinc-100 flex items-center gap-2">
-            <History className="w-4 h-4 text-teal-700 dark:text-teal-400" /> ประวัติเวอร์ชันร่าง (บันทึกเอง 5 + อัตโนมัติ 5)
+            <History className="w-4 h-4 text-teal-700 dark:text-teal-400" /> ประวัติเวอร์ชันร่าง (สูงสุด 5 รายการ)
           </h3>
           <button type="button" onClick={onClose} aria-label="ปิด" className="p-1 rounded-lg hover:bg-zinc-100 dark:hover:bg-slate-800">
             <X className="w-4 h-4" />

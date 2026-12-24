@@ -31,7 +31,7 @@ export default defineConfig({
       filename: 'sw.js',
       manifest: false,
       workbox: {
-        globPatterns: ['**/*.{js,css,html,svg,webmanifest}'],
+        globPatterns: ['**/*.{js,css,html,svg,png,ico,webmanifest}'],
         navigateFallbackDenylist: [/^\/version\.json$/],
         runtimeCaching: [
           {

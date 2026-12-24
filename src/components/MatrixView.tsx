@@ -463,23 +463,26 @@ export function MatrixView({
                 <th className={`bg-[#0a0a0a] ${isFocusMode ? 'px-2 py-1.5 w-[42px] text-[#a1a1a1]' : 'px-2 py-2'} text-right`}>Mult</th>
                 {headerTpl.days.map((d, idx) => {
                   const isActiveCol = !isFocusMode && activeCell.col === idx;
+                  const isCmdCol = isFocusMode && cmdPreviewDaySet.has(idx);
                   const weekday = getThaiWeekdayShort(d.date);
                   return (
                     <th
                       key={idx}
                       className={`${isFocusMode ? 'px-1 py-1 w-[62px]' : 'px-1.5 py-2'} text-center whitespace-nowrap transition-colors ${
-                        isActiveCol
-                          ? 'bg-[#0c2233] text-sky-300'
-                          : 'bg-[#0a0a0a]'
+                        isCmdCol
+                          ? 'bg-white text-black'
+                          : isActiveCol
+                            ? 'bg-[#0c2233] text-sky-300'
+                            : 'bg-[#0a0a0a]'
                       }`}
                     >
                       {isFocusMode ? (
                         <div className="flex flex-col items-center leading-tight">
                           <span className="inline-flex items-center gap-1 font-mono text-[10px]">
-                            <span className="text-white font-bold">#{idx + 1}</span>
-                            {weekday && <span className="text-[#a1a1a1] font-normal">{weekday}</span>}
+                            <span className={`font-bold ${isCmdCol ? 'text-black' : 'text-white'}`}>#{idx + 1}</span>
+                            {weekday && <span className={`font-normal ${isCmdCol ? 'text-black/75' : 'text-[#a1a1a1]'}`}>{weekday}</span>}
                           </span>
-                          <span className="font-mono text-[11px] font-medium text-[#d4d4d4] tabular-nums">
+                          <span className={`font-mono text-[11px] font-medium tabular-nums ${isCmdCol ? 'text-black' : 'text-[#d4d4d4]'}`}>
                             {d.date ? d.date.slice(0, 5) : `D${idx + 1}`}
                           </span>
                         </div>
@@ -551,10 +554,10 @@ export function MatrixView({
                               : 'bg-white dark:bg-[#000000] hover:bg-zinc-50 dark:hover:bg-[#0a0a0a]'
                     }`}
                   >
-                    <td className={`sticky-col-1 px-1.5 ${isFocusMode ? 'py-1.5 font-mono text-[11px]' : 'py-1 text-[11px]'} text-center tabular-nums ${stickyBg} ${isFocusMode ? (total > 0 ? 'text-white font-semibold shadow-[inset_2px_0_0_#ffffff]' : 'text-[#8a8a8a]') : isActiveRow ? 'text-zinc-900 dark:text-white font-semibold' : 'text-zinc-500 dark:text-slate-300'}`}>
+                    <td className={`sticky-col-1 px-1.5 ${isFocusMode ? 'py-1 font-mono text-[11px]' : 'py-1 text-[11px]'} text-center tabular-nums ${stickyBg} ${isFocusMode ? (total > 0 ? 'text-white font-semibold shadow-[inset_2px_0_0_#ffffff]' : 'text-[#8a8a8a]') : isActiveRow ? 'text-zinc-900 dark:text-white font-semibold' : 'text-zinc-500 dark:text-slate-300'}`}>
                       {it.l}
                     </td>
-                    <td className={`sticky-col-2 px-2.5 ${isFocusMode ? 'py-1.5 px-2.5 min-w-[220px] max-w-[300px]' : 'py-1 min-w-[200px]'} ${stickyBg}`}>
+                    <td className={`sticky-col-2 px-2.5 ${isFocusMode ? 'py-1 px-2.5 min-w-[220px] max-w-[300px]' : 'py-1 min-w-[200px]'} ${stickyBg}`}>
                       {isFocusMode ? (
                         <div className="flex items-center gap-2.5 min-w-0">
                           <span className="font-mono text-[11px] text-[#8a8a8a] w-[66px] shrink-0 tabular-nums">{it.c}</span>
@@ -576,7 +579,7 @@ export function MatrixView({
                     </td>
                     {effShowGroup && <td className="px-2 py-2 text-xs text-zinc-500 dark:text-[#a1a1a1] whitespace-nowrap">{it.g}</td>}
                     {effShowNote && (
-                      <td className={`px-2 ${isFocusMode ? 'py-1.5 px-2.5 min-w-[140px] max-w-[220px]' : 'py-1 min-w-[130px]'}`}>
+                      <td className={`px-2 ${isFocusMode ? 'py-1 px-2.5 min-w-[140px] max-w-[220px]' : 'py-1 min-w-[130px]'}`}>
                         {isFocusMode ? (
                           <div
                             className="text-[11px] text-[#a1a1a1] truncate"
@@ -601,7 +604,7 @@ export function MatrixView({
                         )}
                       </td>
                     )}
-                    <td className={`${isFocusMode ? "px-2 py-1.5 text-[11px] font-mono text-[#a1a1a1]" : "px-2 py-2 text-xs text-zinc-500"} text-right tabular-nums`}>{it.m}</td>
+                    <td className={`${isFocusMode ? "px-2 py-1 text-[11px] font-mono text-[#a1a1a1]" : "px-2 py-2 text-xs text-zinc-500"} text-right tabular-nums`}>{it.m}</td>
                     {headerTpl.days.map((_, colIdx) => {
                       if (colIdx >= tpl.days.length) {
                         return <td key={colIdx} className="px-1.5 py-2 text-center text-zinc-300">—</td>;
@@ -610,10 +613,34 @@ export function MatrixView({
                       const cellBad = v > 0 && it.m > 1 && v % it.m !== 0;
                       const isRovingTarget = activeCell.row === rowIdx && activeCell.col === colIdx;
                       const cellKey = `${tpl.id}-${it.c}-${colIdx}`;
+                      const isCmdCol = isFocusMode && cmdPreviewDaySet.has(colIdx);
                       const isCmdTargetCell = isCmdTargetRow && cmdPreviewDaySet.has(colIdx);
                       const isCmdFlashCell = cmdFlashSet.has(cellKey);
+                      if (isFocusMode) {
+                        return (
+                          <td key={colIdx} className="p-0 text-center">
+                            <div
+                              className={`matrix-cell ${
+                                isCmdFlashCell
+                                  ? 'terminal-flash-cell font-bold'
+                                  : isCmdTargetCell
+                                    ? 'terminal-target-cell font-bold'
+                                    : cellBad
+                                      ? 'matrix-cell-invalid'
+                                      : v > 0
+                                        ? 'matrix-cell-val'
+                                        : isCmdCol
+                                          ? 'matrix-cell-zero matrix-cell-col-active'
+                                          : 'matrix-cell-zero'
+                              }`}
+                            >
+                              {v === 0 ? '·' : v.toLocaleString()}
+                            </div>
+                          </td>
+                        );
+                      }
                       return (
-                        <td key={colIdx} className={`${isFocusMode ? "p-0" : "px-1 py-1"} text-center`}>
+                        <td key={colIdx} className="px-1 py-1 text-center">
                           <input
                             data-cell={`${rowIdx}-${colIdx}`}
                             tabIndex={isRovingTarget ? 0 : -1}
@@ -630,15 +657,11 @@ export function MatrixView({
                             }}
                             onKeyDown={(e) => handleCellKeyDown(e, rowIdx, colIdx, tpl, it, v)}
                             onChange={(e) => commitSingleCellEdit(tpl.id, it.c, colIdx, sanitizeDigits(e.target.value), cellKey)}
-                            className={`qty-input transition-all duration-300 ${isFocusMode ? "!py-0 !h-6 text-[11px]" : ""} ${cellBad ? 'invalid-mult' : v > 0 ? 'has-value' : ''} ${
+                            className={`qty-input transition-all duration-300 ${cellBad ? 'invalid-mult' : v > 0 ? 'has-value' : ''} ${
                               isCmdFlashCell
-                                ? isFocusMode
-                                  ? 'terminal-flash-cell'
-                                  : '!bg-zinc-900 !text-white dark:!bg-white dark:!text-black'
+                                ? '!bg-zinc-900 !text-white dark:!bg-white dark:!text-black'
                                 : isCmdTargetCell
-                                  ? isFocusMode
-                                    ? 'terminal-target-cell'
-                                    : 'ring-2 ring-zinc-900 dark:ring-white'
+                                  ? 'ring-2 ring-zinc-900 dark:ring-white'
                                   : ''
                             }`}
                           />
@@ -655,8 +678,8 @@ export function MatrixView({
                         </button>
                       </td>
                     )}
-                    <td className={`sticky-col-right ${isFocusMode ? "px-2.5 py-1.5 text-xs font-mono" : "px-3 py-2"} text-right tabular-nums font-bold border-l ${isFocusMode ? "border-[#262626]" : "border-zinc-200 dark:border-[#262626]"} ${stickyBg} ${isFocusMode ? (total > 0 ? 'text-white' : 'text-[#525252]') : (total > 0 ? 'text-emerald-700 dark:text-emerald-400' : 'text-zinc-400 dark:text-[#525252]')}`}>
-                      {total.toLocaleString()}
+                    <td className={`sticky-col-right ${isFocusMode ? "px-2.5 py-1 text-xs font-mono" : "px-3 py-2"} text-right tabular-nums font-bold border-l ${isFocusMode ? "border-[#262626]" : "border-zinc-200 dark:border-[#262626]"} ${stickyBg} ${isFocusMode ? (total > 0 ? 'text-white' : 'text-[#333333]') : (total > 0 ? 'text-emerald-700 dark:text-emerald-400' : 'text-zinc-400 dark:text-[#525252]')}`}>
+                      {isFocusMode && total === 0 ? '·' : total.toLocaleString()}
                     </td>
                   </tr>
                 );

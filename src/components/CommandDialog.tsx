@@ -1056,20 +1056,21 @@ export function CommandDialog({
         </span>
       </div>
 
-      {/* Amadeus Command Page Bottom Status Bar */}
-      <div className="px-3.5 py-1 border-t border-[#1a1a1a] bg-[#080808] flex items-center justify-between gap-2 text-[10px] font-mono text-[#737373] select-none">
-        <div className="flex items-center gap-2 min-w-0 truncate">
-          <span className="text-[#ededed] font-bold">Main Page</span>
-          <span className="text-[#2a2a2a]">|</span>
-          <span className="truncate">
-            Command Page · {template ? template.id : 'NONE'}
+      {/* Block 6: Fixed Bottom Status Bar — each metric owns its own fixed box */}
+      <div className="px-3 py-1.5 border-t border-[#1f1f1f] bg-[#080808] flex items-center justify-between gap-2 text-[10px] font-mono text-[#737373] select-none">
+        <div className="flex items-center gap-1.5 min-w-0">
+          <span className="h-[22px] px-2 rounded-[3px] border border-[#222222] bg-[#0e0e0e] text-[#ededed] font-bold inline-flex items-center shrink-0">
+            Main Page
+          </span>
+          <span className="w-[144px] h-[22px] px-2 rounded-[3px] border border-[#1e1e1e] bg-[#0e0e0e] text-[#9e9e9e] inline-flex items-center truncate shrink-0">
+            CMD · {template ? template.id : 'NONE'}
           </span>
         </div>
-        <div className="flex items-center shrink-0 tabular-nums">
-          <span className="w-[72px] text-right px-2 py-0.5 border-l border-[#1f1f1f] text-[#a1a1a1]">
+        <div className="flex items-center gap-1.5 shrink-0 tabular-nums">
+          <span className="w-[78px] h-[22px] px-2 rounded-[3px] border border-[#1e1e1e] bg-[#0e0e0e] inline-flex items-center justify-end text-[#a1a1a1]">
             {input.length} input
           </span>
-          <span className="w-[82px] text-right px-2 py-0.5 border-l border-[#1f1f1f] text-[#a1a1a1] truncate">
+          <span className="w-[86px] h-[22px] px-2 rounded-[3px] border border-[#1e1e1e] bg-[#0e0e0e] inline-flex items-center justify-end text-[#a1a1a1] truncate">
             Line:{' '}
             {parsed.kind === 'apply'
               ? parsed.item.l
@@ -1079,15 +1080,15 @@ export function CommandDialog({
                   ? gridSelection.lineNos.join(',')
                   : 1}
           </span>
-          <span className="hidden sm:inline-block w-[96px] text-right px-2 py-0.5 border-l border-[#1f1f1f] text-[#a1a1a1] truncate">
-            Column:{' '}
+          <span className="hidden sm:inline-flex w-[100px] h-[22px] px-2 rounded-[3px] border border-[#1e1e1e] bg-[#0e0e0e] items-center justify-end text-[#a1a1a1] truncate">
+            Col:{' '}
             {parsed.kind === 'apply' && parsed.dayIndices.length > 0
               ? parsed.dayIndices.map((d) => d + 1).join(',')
               : gridSelection.dayIndices.length > 0
                 ? gridSelection.dayIndices.map((d) => d + 1).join(',')
                 : 'ALL'}
           </span>
-          <span className="hidden md:inline px-2 py-0.5 border-l border-[#1f1f1f] text-[#ededed] font-bold">
+          <span className="hidden md:inline-flex w-[168px] h-[22px] px-2 rounded-[3px] border border-[#2a2a2a] bg-[#141414] items-center justify-center text-[#ededed] font-bold">
             Office ID: D365FO:LOCK
           </span>
         </div>

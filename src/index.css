@@ -6,9 +6,9 @@
   html,
   body {
     font-family: 'Inter', 'Noto Sans Thai', system-ui, -apple-system, sans-serif;
-    background-color: #fafafa;
-    color: #111111;
-    transition: background-color 0.2s ease, color 0.2s ease;
+    background-color: #000000;
+    color: #ededed;
+    color-scheme: dark;
   }
 
   html.dark body {

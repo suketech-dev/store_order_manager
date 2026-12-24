@@ -1,5 +1,10 @@
 # Changelog
 
+## [5.9.2] - 2026-12-24
+### Changed (Dark-Only Obsidian PWA)
+- **Removed Light Mode**: Locked the entire application permanently to Dark Mode (`<html class="dark">`, `color-scheme: dark`, zero light flash on boot) and removed the Sun/Moon toggle button from `Header.tsx`.
+- **Matched PWA Titlebar to Obsidian (`#0a0a0a`)**: Updated `theme-color` in `index.html` and `public/manifest.webmanifest` from legacy teal (`#0f766e`) to `#0a0a0a` so installed desktop/macOS PWA windows blend seamlessly with the dark Geist UI.
+
 ## [5.9.1] - 2026-12-24
 ### Polished (Vercel Geist Semantic Color Accents in Graphic Mode)
 - **Tasteful Semantic Accents on Dark/Light Geist Canvas**: Preserved the clean `#000000`/`#0a0a0a`/`#111111`/`#262626` layout in Normal (Graphic) Mode while adding purposeful semantic accents:

@@ -44,9 +44,7 @@ import {
   loadParMap,
   loadPresets,
   loadSnapshots,
-  loadTheme,
   saveJsonPref,
-  saveTheme,
 } from './utils/storage';
 import { runPreFlightValidation } from './validators/preFlight';
 
@@ -61,7 +59,6 @@ export default function App() {
   const [activeTemplateId, setActiveTemplateId] = useState<string>(initial?.activeTemplateId ?? '');
   const [activeTab, setActiveTab] = useState<TabKey>('matrix');
 
-  const [dark, setDark] = useState<boolean>(() => loadTheme() === 'dark');
   const [isOnline, setIsOnline] = useState<boolean>(() =>
     typeof navigator !== 'undefined' ? navigator.onLine : true,
   );
@@ -198,9 +195,8 @@ export default function App() {
   }, []);
 
   useEffect(() => {
-    document.documentElement.classList.toggle('dark', dark);
-    saveTheme(dark ? 'dark' : 'light');
-  }, [dark]);
+    document.documentElement.classList.add('dark');
+  }, []);
 
   // Auto-save Draft into Dexie.js IndexedDB whenever order state changes
   useEffect(() => {
@@ -665,10 +661,8 @@ export default function App() {
           }}
           storeInfo={storeInfoText}
           hasData={hasData}
-          dark={dark}
           isOnline={isOnline}
           lastSavedAt={lastSavedAt}
-          onToggleTheme={() => setDark((d) => !d)}
           onOpenShortcuts={() => setShortcutsOpen(true)}
           onQuickExport={() => {
             if (!activeTemplate) return;
@@ -876,7 +870,7 @@ export default function App() {
 
       {dragOverlay && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-teal-950/60 backdrop-blur-sm pointer-events-none p-6">
-          <div className="w-full max-w-lg rounded-3xl border-2 border-dashed border-teal-300 bg-white dark:bg-[#131b26] p-10 text-center shadow-2xl">
+          <div className="w-full max-w-lg rounded-3xl border-2 border-dashed border-emerald-500/50 bg-[#0a0a0a] p-10 text-center shadow-2xl">
             <div className="w-16 h-16 mx-auto rounded-2xl bg-teal-100 text-teal-700 flex items-center justify-center mb-4">
               <UploadCloud className="w-8 h-8" />
             </div>

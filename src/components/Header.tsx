@@ -3,9 +3,7 @@ import {
   Download,
   FileSpreadsheet,
   Keyboard,
-  Moon,
   PackageCheck,
-  Sun,
   Table2,
   WifiOff,
 } from 'lucide-react';
@@ -16,10 +14,8 @@ interface HeaderProps {
   onChangeTab: (tab: TabKey) => void;
   storeInfo: string;
   hasData: boolean;
-  dark: boolean;
   isOnline: boolean;
   lastSavedAt: string | null;
-  onToggleTheme: () => void;
   onOpenShortcuts: () => void;
   onQuickExport: () => void;
 }
@@ -35,10 +31,8 @@ export function Header({
   onChangeTab,
   storeInfo,
   hasData,
-  dark,
   isOnline,
   lastSavedAt,
-  onToggleTheme,
   onOpenShortcuts,
   onQuickExport,
 }: HeaderProps) {
@@ -101,15 +95,6 @@ export function Header({
             className="w-8 h-8 rounded-lg border border-zinc-200 dark:border-[#262626] bg-white dark:bg-[#111111] hover:bg-zinc-100 dark:hover:bg-[#1a1a1a] text-zinc-700 dark:text-[#ededed] inline-flex items-center justify-center transition"
           >
             <Keyboard className="w-4 h-4" />
-          </button>
-          <button
-            type="button"
-            onClick={onToggleTheme}
-            aria-label="สลับโหมดสว่างหรือมืด"
-            title="สลับ Dark / Light Mode"
-            className="w-8 h-8 rounded-lg border border-zinc-200 dark:border-[#262626] bg-white dark:bg-[#111111] hover:bg-zinc-100 dark:hover:bg-[#1a1a1a] text-zinc-700 dark:text-[#ededed] inline-flex items-center justify-center transition"
-          >
-            {dark ? <Sun className="w-4 h-4" /> : <Moon className="w-4 h-4" />}
           </button>
           <button
             type="button"

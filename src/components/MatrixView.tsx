@@ -5,6 +5,7 @@ import type { CommandFilterPayload, CommandPreviewTarget } from './CommandDialog
 import { MatrixCardGrid } from './matrix/MatrixCardGrid';
 import { MatrixToolbar } from './matrix/MatrixToolbar';
 import { OrderTerminalBar } from './matrix/OrderTerminalBar';
+import { TerminalOpenMatrix } from './matrix/TerminalOpenMatrix';
 import { getThaiWeekdayShort } from '../domain/dateLabel';
 import { codeToDigit, isStepDownEvent, isStepUpEvent, modKeyLabel } from '../domain/keyboard';
 import type { OrderItem, OrderTemplate } from '../types/order';
@@ -160,7 +161,7 @@ export function MatrixView({
     const targetSku = cmdPreview?.primarySku || externalJumpSku?.sku;
     if (!targetSku) return;
     requestAnimationFrame(() => {
-      const rowEl = document.querySelector<HTMLElement>(`tr[data-sku="${CSS.escape(targetSku)}"]`);
+      const rowEl = document.querySelector<HTMLElement>(`[data-sku="${CSS.escape(targetSku)}"]`);
       rowEl?.scrollIntoView({ behavior: 'smooth', block: 'center' });
     });
   }, [cmdPreview?.primarySku, externalJumpSku, filteredEntries, activeTemplate.id]);
@@ -400,9 +401,22 @@ export function MatrixView({
         />
       )}
 
-      {/* Table */}
-      <div className={`flex-1 min-h-[260px] flex flex-col overflow-hidden ${isFocusMode ? "terminal-mouse-lock bg-[#000000] border border-[#262626] rounded-lg" : "bg-white dark:bg-[#000000] border border-zinc-200 dark:border-[#262626] rounded-lg shadow-soft"}`}>
-        {!isFocusMode && viewMode === 'cards' ? (
+      {/* Open Borderless View (Terminal Mode) / Grid Table (Graphic Mode) */}
+      <div className={`flex-1 min-h-[260px] flex flex-col overflow-hidden ${isFocusMode ? "terminal-mouse-lock bg-[#000000]" : "bg-white dark:bg-[#000000] border border-zinc-200 dark:border-[#262626] rounded-lg shadow-soft"}`}>
+        {isFocusMode ? (
+          <TerminalOpenMatrix
+            headerTpl={headerTpl}
+            entries={slice}
+            activeTemplateId={activeTemplate.id}
+            cmdPreviewSkuSet={cmdPreviewSkuSet}
+            cmdPreviewDaySet={cmdPreviewDaySet}
+            cmdPreviewQuery={cmdPreview?.query || ''}
+            cmdPreviewValues={cmdPreview?.previewValues || {}}
+            cmdFlashSet={cmdFlashSet}
+            footerByDay={footerTotals.byDay}
+            footerGrand={footerTotals.grand}
+          />
+        ) : viewMode === 'cards' ? (
           <MatrixCardGrid
             headerTpl={headerTpl}
             slice={slice}

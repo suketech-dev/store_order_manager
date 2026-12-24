@@ -24,6 +24,8 @@ export interface CommandPreviewTarget {
   skuCodes: string[];
   primarySku: string | null;
   dayIndices: number[];
+  query?: string;
+  previewValues?: Record<string, number>;
 }
 
 export interface CommandFilterPayload {
@@ -244,18 +246,27 @@ export function CommandDialog({
   useEffect(() => {
     if (!open || !onPreviewChange) return;
 
+    const rawTrim = input.trim();
+    const firstToken = rawTrim.split(/\s+/)[0]?.replace(/^#/, '') || '';
+
     if (parsed.kind === 'apply') {
       const skuSet = new Set<string>();
       const daySet = new Set<number>();
+      const previewValues: Record<string, number> = {};
       for (const op of parsed.operations) {
         skuSet.add(op.item.c);
         op.dayIndices.forEach((d) => daySet.add(d));
+        op.dayUpdates.forEach((u) => {
+          previewValues[`${op.item.c}-${u.dayIdx}`] = u.qty;
+        });
       }
       const lastOp = parsed.operations[parsed.operations.length - 1];
       onPreviewChange({
         skuCodes: Array.from(skuSet),
         primarySku: lastOp?.item.c ?? null,
         dayIndices: Array.from(daySet),
+        query: firstToken,
+        previewValues,
       });
       return;
     }
@@ -265,25 +276,40 @@ export function CommandDialog({
         skuCodes: [parsed.item.c],
         primarySku: parsed.item.c,
         dayIndices: [],
+        query: String(parsed.lineNo),
       });
       return;
     }
 
     if (parsed.kind === 'ambiguous' && parsed.matches[ambiguousIdx]) {
       onPreviewChange({
-        skuCodes: [parsed.matches[ambiguousIdx].c],
+        skuCodes: parsed.matches.map((m) => m.c),
         primarySku: parsed.matches[ambiguousIdx].c,
         dayIndices: parsed.dayIndices,
+        query: parsed.query.replace(/^#/, ''),
       });
       return;
     }
 
     if (suggestions.length > 0 && suggestions[suggestionIdx]) {
       onPreviewChange({
-        skuCodes: [suggestions[suggestionIdx].c],
+        skuCodes: suggestions.map((s) => s.c),
         primarySku: suggestions[suggestionIdx].c,
         dayIndices: [],
+        query: firstToken,
       });
+      return;
+    }
+
+    if (rawTrim.startsWith('/')) {
+      const q = rawTrim.slice(1).trim();
+      onPreviewChange(q ? { skuCodes: [], primarySku: null, dayIndices: [], query: q } : null);
+      return;
+    }
+
+    // Even before a full match, emit raw first token for instant per-character highlight
+    if (firstToken && !['tn', 'tp', 'f', 't', 'u', 'r', 'x', '?'].includes(firstToken.toLowerCase())) {
+      onPreviewChange({ skuCodes: [], primarySku: null, dayIndices: [], query: firstToken });
       return;
     }
 

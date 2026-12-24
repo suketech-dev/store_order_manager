@@ -452,8 +452,9 @@ export function CommandDialog({
     const raw = input.trim();
 
     if (parsed.kind === 'export') {
-      onClose();
+      setInput('');
       onTriggerExport();
+      recordHistory(raw, 'TOGGLE ORDER/EXPORT TAB');
       return;
     }
     if (parsed.kind === 'exitApp') {
@@ -805,7 +806,7 @@ export function CommandDialog({
             <div className="flex items-center justify-between gap-2 text-white">
               <span className="inline-flex items-center gap-2 font-bold">
                 <Download className="w-3.5 h-3.5 shrink-0" />
-                [EXPORT] Open Pre-Flight check & download D365FO ZIP
+                [EXPORT] Switch tab Order ↔ Export File
               </span>
               <span className="text-[11px] px-1.5 py-0.5 bg-white text-black font-semibold rounded-md">ENTER</span>
             </div>

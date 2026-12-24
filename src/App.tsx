@@ -978,7 +978,8 @@ export default function App() {
           onAutoRound={handleAutoRound}
           onTriggerExport={() => {
             if (!hasData) return;
-            setExportModal({ open: true, mode: 'zip' });
+            setCmdPreview(null);
+            setActiveTab((prev) => (prev === 'export' ? 'matrix' : 'export'));
           }}
           onExitApp={() => {
             setShowCheatsheetRail(false);

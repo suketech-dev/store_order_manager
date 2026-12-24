@@ -79,7 +79,7 @@ export function CommandCheatsheetRail(_props: CommandCheatsheetRailProps) {
               </div>
               <div className="flex items-baseline justify-between gap-3">
                 <code className="uppercase font-bold text-emerald-300 shrink-0">x</code>
-                <span className="text-[12px] text-[#a1a1aa] font-sans text-right">เปิดหน้าตรวจสอบและส่งออกไฟล์</span>
+                <span className="text-[12px] text-[#a1a1aa] font-sans text-right">สลับแท็บ Order ↔ Export File</span>
               </div>
             </div>
           </section>

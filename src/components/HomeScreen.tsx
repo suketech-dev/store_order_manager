@@ -51,16 +51,13 @@ export function HomeScreen({
     0,
   );
 
-  // Non-blocking update check inside Home Screen
   useEffect(() => {
     let active = true;
-
     const checkForUpdates = async () => {
       if (typeof navigator !== 'undefined' && !navigator.onLine) {
         if (active) setStatus('offline');
         return;
       }
-
       try {
         if ('serviceWorker' in navigator) {
           const reg = await navigator.serviceWorker.getRegistration();
@@ -71,7 +68,6 @@ export function HomeScreen({
             return;
           }
         }
-
         const res = await fetch(`/version.json?t=${Date.now()}`, { cache: 'no-store' });
         if (!active) return;
         if (!res.ok) {
@@ -94,14 +90,12 @@ export function HomeScreen({
         if (active) setStatus('latest');
       }
     };
-
     void checkForUpdates();
     return () => {
       active = false;
     };
   }, []);
 
-  // Keyboard shortcuts: 1 = Graphic, 2 = Cryptic, Enter = Launch selected mode
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
       if (e.metaKey || e.ctrlKey || e.altKey) return;
@@ -128,9 +122,7 @@ export function HomeScreen({
     try {
       if ('serviceWorker' in navigator) {
         const reg = await navigator.serviceWorker.getRegistration();
-        if (reg?.waiting) {
-          reg.waiting.postMessage({ type: 'SKIP_WAITING' });
-        }
+        if (reg?.waiting) reg.waiting.postMessage({ type: 'SKIP_WAITING' });
         await reg?.update();
       }
     } catch {
@@ -141,7 +133,7 @@ export function HomeScreen({
 
   return (
     <div
-      className="h-[100dvh] w-screen overflow-hidden bg-[#000000] text-[#ededed] flex flex-col select-none"
+      className="h-[100dvh] w-screen overflow-hidden bg-[#ffffff] text-[#000000] flex flex-col select-none"
       onDragEnter={(e) => {
         e.preventDefault();
         setDragging(true);
@@ -156,34 +148,34 @@ export function HomeScreen({
         if (e.dataTransfer.files?.length) onDropFiles(e.dataTransfer.files);
       }}
     >
-      {/* Unified Minimal Top Bar (h-11) */}
-      <header className="h-11 border-b border-[#1f1f1f] bg-[#0a0a0a] px-4 sm:px-6 flex items-center justify-between gap-4 shrink-0">
+      {/* Top Bar */}
+      <header className="h-11 border-b border-[#000000] bg-[#ffffff] px-4 sm:px-6 flex items-center justify-between gap-4 shrink-0">
         <div className="flex items-center gap-2.5">
           <img
             src="/icon.svg"
             alt="OrderDesk"
-            className="w-6 h-6 rounded-md shrink-0 select-none"
+            className="w-6 h-6 rounded shrink-0 select-none"
             draggable={false}
           />
-          <span className="text-sm font-bold tracking-tight text-white">OrderDesk</span>
-          <span className="text-[11px] font-mono text-[#737373]">v{__APP_VERSION__}</span>
+          <span className="text-sm font-bold tracking-tight text-[#000000]">OrderDesk</span>
+          <span className="text-[11px] font-mono text-[#000000]/50">v{__APP_VERSION__}</span>
         </div>
 
         <div className="flex items-center gap-2 text-[11px] shrink-0">
           {status === 'checking' && (
-            <span className="inline-flex items-center gap-1.5 text-[#a1a1a1]">
-              <Loader2 className="w-3 h-3 animate-spin text-emerald-400" />
+            <span className="inline-flex items-center gap-1.5 text-[#000000]/70">
+              <Loader2 className="w-3 h-3 animate-spin text-[#f50537]" />
               Checking
             </span>
           )}
           {status === 'latest' && (
-            <span className="inline-flex items-center gap-1.5 text-emerald-400">
-              <CheckCircle2 className="w-3 h-3" />
+            <span className="inline-flex items-center gap-1.5 text-[#000000] font-medium">
+              <CheckCircle2 className="w-3 h-3 text-[#f50537]" />
               Up to date
             </span>
           )}
           {status === 'offline' && (
-            <span className="inline-flex items-center gap-1.5 text-amber-300">
+            <span className="inline-flex items-center gap-1.5 text-[#f50537] font-semibold">
               <WifiOff className="w-3 h-3" />
               Offline
             </span>
@@ -192,7 +184,7 @@ export function HomeScreen({
             <button
               type="button"
               onClick={() => void handleApplyUpdate()}
-              className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-emerald-500 hover:bg-emerald-400 text-black font-semibold transition"
+              className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-[#f50537] hover:bg-[#000000] text-[#ffffff] font-semibold transition"
             >
               <Sparkles className="w-3 h-3" />
               <span>
@@ -206,18 +198,17 @@ export function HomeScreen({
 
       {/* Full-Screen Split Gateway */}
       <main className="flex-1 min-h-0 grid grid-cols-1 md:grid-cols-12 overflow-y-auto md:overflow-hidden">
-        {/* LEFT — Launch Controls */}
-        <section className="md:col-span-5 lg:col-span-4 border-b md:border-b-0 md:border-r border-[#1f1f1f] bg-[#0a0a0a] p-6 sm:p-10 flex flex-col justify-center">
+        {/* LEFT — Sign-in Style Launch Form */}
+        <section className="md:col-span-5 lg:col-span-4 border-b md:border-b-0 md:border-r border-[#000000] bg-[#ffffff] p-6 sm:p-10 flex flex-col justify-center">
           <div className="w-full max-w-sm mx-auto space-y-6">
             <div>
-              <h1 className="text-xl font-bold tracking-tight text-white">Launch</h1>
+              <h1 className="text-xl font-bold tracking-tight text-[#000000]">Launch</h1>
             </div>
 
-            {/* Template Files */}
             <div className="space-y-1.5">
-              <div className="text-[11px] font-medium text-[#8a8a8a] flex items-center justify-between">
+              <div className="text-[11px] font-semibold text-[#000000]/75 flex items-center justify-between">
                 <span>Templates</span>
-                <span className="inline-flex items-center gap-1 font-mono text-amber-300/90">
+                <span className="inline-flex items-center gap-1 font-mono text-[#f50537]">
                   <Lock className="w-3 h-3" /> QTY ONLY
                 </span>
               </div>
@@ -226,128 +217,130 @@ export function HomeScreen({
                 onClick={onPickFiles}
                 className={`w-full h-11 px-3.5 rounded-lg border border-dashed text-xs font-medium inline-flex items-center justify-between gap-2 transition ${
                   dragging
-                    ? 'border-emerald-400 bg-emerald-500/10 text-emerald-300'
-                    : 'border-[#2e2e33] bg-[#111111] hover:border-emerald-500/50 text-[#ededed]'
+                    ? 'border-[#f50537] bg-[#f50537]/10 text-[#f50537]'
+                    : 'border-[#000000] bg-[#ffffff] hover:border-[#f50537] text-[#000000]'
                 }`}
               >
                 <span className="inline-flex items-center gap-2 truncate">
-                  <UploadCloud className="w-4 h-4 text-emerald-400 shrink-0" />
+                  <UploadCloud className="w-4 h-4 text-[#f50537] shrink-0" />
                   <span className="truncate">
                     {hasExisting ? `${templates.length} files loaded` : 'Select .xlsx files'}
                   </span>
                 </span>
-                <span className="text-[11px] font-mono text-[#737373] shrink-0">
+                <span className="text-[11px] font-mono text-[#000000]/60 shrink-0">
                   {hasExisting ? 'Replace' : 'Browse'}
                 </span>
               </button>
             </div>
 
-            {/* Mode Selector */}
             <div className="space-y-1.5">
-              <div className="text-[11px] font-medium text-[#8a8a8a]">Mode</div>
+              <div className="text-[11px] font-semibold text-[#000000]/75">Mode</div>
               <div className="grid grid-cols-1 gap-2">
                 <button
                   type="button"
                   onClick={() => setSelectedMode('graphic')}
-                  className={`w-full px-3.5 py-3 rounded-lg border text-left flex items-center justify-between gap-2 transition ${
+                  className={`w-full px-3.5 py-3 rounded-lg border-2 text-left flex items-center justify-between gap-2 transition ${
                     selectedMode === 'graphic'
-                      ? 'border-emerald-500/70 bg-emerald-500/10 text-white'
-                      : 'border-[#222226] bg-[#0f0f10] hover:border-[#3a3a40] text-[#a1a1a1]'
+                      ? 'border-[#f50537] bg-[#f50537]/5 text-[#000000]'
+                      : 'border-[#000000]/25 bg-[#ffffff] hover:border-[#000000] text-[#000000]/75'
                   }`}
                 >
                   <span className="inline-flex items-center gap-2.5">
                     <MousePointerClick
                       className={`w-4 h-4 ${
-                        selectedMode === 'graphic' ? 'text-emerald-400' : 'text-[#737373]'
+                        selectedMode === 'graphic' ? 'text-[#f50537]' : 'text-[#000000]/50'
                       }`}
                     />
                     <span className="flex flex-col">
-                      <span className="text-xs font-semibold">Graphic Mode</span>
-                      <span className="text-[11px] text-[#737373] font-normal">Menus, buttons &amp; inputs</span>
+                      <span className="text-xs font-bold">Graphic Mode</span>
+                      <span className="text-[11px] text-[#000000]/60 font-normal">Menus, buttons &amp; inputs</span>
                     </span>
                   </span>
-                  <span className="text-[11px] font-mono text-[#a1a1a1]">1 · GUI</span>
+                  <span className="text-[11px] font-mono font-bold text-[#000000]">1 · GUI</span>
                 </button>
 
                 <button
                   type="button"
                   onClick={() => setSelectedMode('cryptic')}
-                  className={`w-full px-3.5 py-3 rounded-none border text-left flex items-center justify-between gap-2 transition ${
+                  className={`w-full px-3.5 py-3 rounded-none border-2 text-left flex items-center justify-between gap-2 transition ${
                     selectedMode === 'cryptic'
-                      ? 'border-white/80 bg-[#141414] text-white'
-                      : 'border-[#222226] bg-[#050505] hover:border-[#3a3a40] text-[#a1a1a1]'
+                      ? 'border-[#000000] bg-[#000000] text-[#ffffff]'
+                      : 'border-[#000000]/25 bg-[#ffffff] hover:border-[#000000] text-[#000000]/75'
                   }`}
                 >
                   <span className="inline-flex items-center gap-2.5">
                     <Terminal
                       className={`w-4 h-4 ${
-                        selectedMode === 'cryptic' ? 'text-white' : 'text-[#737373]'
+                        selectedMode === 'cryptic' ? 'text-[#f50537]' : 'text-[#000000]/50'
                       }`}
                     />
                     <span className="flex flex-col">
-                      <span className="text-xs font-semibold font-mono">Cryptic Mode</span>
-                      <span className="text-[11px] text-[#737373] font-normal">Fast CLI · Multi-step (;)</span>
+                      <span className="text-xs font-bold font-mono">Cryptic Mode</span>
+                      <span
+                        className={`text-[11px] font-normal ${
+                          selectedMode === 'cryptic' ? 'text-[#ffffff]/70' : 'text-[#000000]/60'
+                        }`}
+                      >
+                        Fast CLI · Multi-step (;)
+                      </span>
                     </span>
                   </span>
-                  <span className="text-[11px] font-mono text-[#a1a1a1]">2 · CMD</span>
+                  <span className="text-[11px] font-mono font-bold">2 · CMD</span>
                 </button>
               </div>
             </div>
 
-            {/* Primary CTA */}
             <div className="space-y-2 pt-1">
               <button
                 type="button"
                 onClick={() => onSelectMode(selectedMode)}
-                className={`w-full h-11 px-4 text-xs font-semibold inline-flex items-center justify-center gap-2 transition ${
+                className={`w-full h-11 px-4 text-xs font-bold inline-flex items-center justify-center gap-2 transition ${
                   selectedMode === 'graphic'
-                    ? 'rounded-lg bg-emerald-500 hover:bg-emerald-400 text-black'
-                    : 'rounded-none bg-white hover:bg-[#e5e5e5] text-black font-mono'
+                    ? 'rounded-lg bg-[#f50537] hover:bg-[#000000] text-[#ffffff]'
+                    : 'rounded-none bg-[#000000] hover:bg-[#f50537] text-[#ffffff] font-mono'
                 }`}
               >
-                <span>
-                  {selectedMode === 'graphic' ? 'Open Order' : 'OPEN TERMINAL'}
-                </span>
+                <span>{selectedMode === 'graphic' ? 'Open Order' : 'OPEN TERMINAL'}</span>
                 <ArrowRight className="w-4 h-4" />
               </button>
-              <p className="text-[11px] text-[#525252] text-center">
+              <p className="text-[11px] text-[#000000]/50 text-center">
                 Press 1 / 2 to launch · Session-locked
               </p>
             </div>
           </div>
         </section>
 
-        {/* RIGHT — Clean Workspace Overview */}
-        <section className="md:col-span-7 lg:col-span-8 bg-[#000000] p-6 sm:p-10 flex flex-col items-center justify-center">
+        {/* RIGHT — Clean High-Contrast Workspace Overview */}
+        <section className="md:col-span-7 lg:col-span-8 bg-[#000000] text-[#ffffff] p-6 sm:p-10 flex flex-col items-center justify-center">
           <div className="w-full max-w-xl space-y-6">
             {hasExisting ? (
               <>
                 <div className="space-y-1">
-                  <div className="inline-flex items-center gap-2 text-xs text-emerald-400 font-medium">
+                  <div className="inline-flex items-center gap-2 text-xs text-[#f50537] font-bold">
                     <CheckCircle2 className="w-4 h-4 shrink-0" />
                     <span>Ready</span>
                   </div>
-                  <h2 className="text-lg sm:text-xl font-bold text-white break-words">
+                  <h2 className="text-lg sm:text-xl font-bold text-[#ffffff] break-words">
                     {storeInfo}
                   </h2>
                 </div>
 
-                <div className="grid grid-cols-3 gap-6 py-5 border-y border-[#1a1a1d]">
+                <div className="grid grid-cols-3 gap-6 py-5 border-y border-[#ffffff]/20">
                   <div>
-                    <div className="text-[11px] text-[#737373]">Templates</div>
-                    <div className="text-2xl font-bold font-mono text-white tabular-nums mt-0.5">
+                    <div className="text-[11px] text-[#ffffff]/60">Templates</div>
+                    <div className="text-2xl font-bold font-mono text-[#ffffff] tabular-nums mt-0.5">
                       {templates.length}
                     </div>
                   </div>
                   <div>
-                    <div className="text-[11px] text-[#737373]">Ordered</div>
-                    <div className="text-2xl font-bold font-mono text-emerald-400 tabular-nums mt-0.5">
+                    <div className="text-[11px] text-[#ffffff]/60">Ordered</div>
+                    <div className="text-2xl font-bold font-mono text-[#f50537] tabular-nums mt-0.5">
                       {orderedSkus}
                     </div>
                   </div>
                   <div>
-                    <div className="text-[11px] text-[#737373]">Units</div>
-                    <div className="text-2xl font-bold font-mono text-white tabular-nums mt-0.5">
+                    <div className="text-[11px] text-[#ffffff]/60">Units</div>
+                    <div className="text-2xl font-bold font-mono text-[#ffffff] tabular-nums mt-0.5">
                       {totalUnits.toLocaleString()}
                     </div>
                   </div>
@@ -359,10 +352,10 @@ export function HomeScreen({
                     return (
                       <span
                         key={tpl.id}
-                        className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded border border-[#1f1f1f] bg-[#0a0a0a] text-[11px] font-mono text-[#d4d4d4]"
+                        className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded border border-[#ffffff]/25 bg-[#ffffff]/5 text-[11px] font-mono text-[#ffffff]"
                       >
                         <span>{tpl.id}</span>
-                        {tplUnits > 0 && <span className="text-emerald-400">{tplUnits}</span>}
+                        {tplUnits > 0 && <span className="text-[#f50537] font-bold">{tplUnits}</span>}
                       </span>
                     );
                   })}
@@ -381,13 +374,13 @@ export function HomeScreen({
                 }}
                 className={`rounded-xl border border-dashed p-12 text-center cursor-pointer transition space-y-3 ${
                   dragging
-                    ? 'border-emerald-400 bg-emerald-500/10'
-                    : 'border-[#242424] bg-[#050505] hover:border-emerald-500/40'
+                    ? 'border-[#f50537] bg-[#f50537]/15'
+                    : 'border-[#ffffff]/30 bg-[#000000] hover:border-[#f50537]'
                 }`}
               >
-                <UploadCloud className="w-9 h-9 mx-auto text-emerald-400/90" />
-                <div className="text-base font-semibold text-white">Drop .xlsx files here</div>
-                <p className="text-xs text-[#737373]">D365FO ExportSO templates</p>
+                <UploadCloud className="w-9 h-9 mx-auto text-[#f50537]" />
+                <div className="text-base font-bold text-[#ffffff]">Drop .xlsx files here</div>
+                <p className="text-xs text-[#ffffff]/60">D365FO ExportSO templates</p>
               </div>
             )}
           </div>

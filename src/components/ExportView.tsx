@@ -33,48 +33,46 @@ export function ExportView({
   const sorted = sortTemplates(templates);
 
   return (
-    <div className="space-y-8 pb-8 view-animate max-w-4xl mx-auto w-full pt-4">
-      {/* Vercel-style Page Heading */}
-      <div className="flex flex-wrap items-end justify-between gap-2 pb-4 border-b border-[#1f1f1f]">
+    <div className="space-y-8 pb-8 view-animate max-w-4xl mx-auto w-full pt-4 text-[#000000]">
+      <div className="flex flex-wrap items-end justify-between gap-2 pb-4 border-b border-[#000000]">
         <div>
-          <h1 className="text-lg font-semibold text-white tracking-tight">Export File</h1>
-          <p className="text-xs text-[#888888] mt-0.5 font-mono">
+          <h1 className="text-lg font-bold text-[#000000] tracking-tight">Export File</h1>
+          <p className="text-xs text-[#000000]/65 mt-0.5 font-mono">
             {storeCode || storeName ? `${storeCode} ${storeName}`.trim() : 'Workspace'} · {sorted.length} templates
           </p>
         </div>
         <div className="flex items-center gap-3">
-          <span className="inline-flex items-center gap-1.5 text-[11px] font-mono text-[#888888]">
-            <Lock className="w-3 h-3 text-amber-400" /> QTY ONLY
+          <span className="inline-flex items-center gap-1.5 text-[11px] font-mono text-[#000000]/75">
+            <Lock className="w-3 h-3 text-[#f50537]" /> QTY ONLY
           </span>
           <button
             type="button"
             onClick={onClearAll}
-            className="h-8 px-3 rounded-md border border-[#242424] bg-[#0a0a0a] hover:bg-[#1a0f0f] hover:border-rose-500/40 text-[#a1a1a1] hover:text-rose-300 text-xs font-medium inline-flex items-center gap-1.5 transition-colors"
+            className="h-8 px-3 rounded-md border border-[#000000] bg-[#ffffff] hover:bg-[#f50537] hover:border-[#f50537] hover:text-[#ffffff] text-[#000000] text-xs font-semibold inline-flex items-center gap-1.5 transition-colors"
           >
             <Trash2 className="w-3.5 h-3.5" /> Clear
           </button>
         </div>
       </div>
 
-      {/* 2 Export Choices — Vercel Card Architecture */}
       <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
         <button
           type="button"
           disabled={!hasData}
           onClick={onExportSeparateXlsx}
-          className="group text-left rounded-lg border border-[#2a2a2a] hover:border-white/70 bg-[#0a0a0a] hover:bg-[#0f0f0f] disabled:opacity-40 disabled:cursor-not-allowed p-5 transition-colors flex flex-col justify-between gap-5"
+          className="group text-left rounded-lg border-2 border-[#000000] hover:border-[#f50537] bg-[#ffffff] disabled:opacity-40 disabled:cursor-not-allowed p-5 transition-colors flex flex-col justify-between gap-5"
         >
           <div className="flex items-center justify-between gap-3">
-            <div className="w-9 h-9 rounded-md bg-white text-black flex items-center justify-center shrink-0">
+            <div className="w-9 h-9 rounded-md bg-[#f50537] text-[#ffffff] flex items-center justify-center shrink-0">
               <FileSpreadsheet className="w-4 h-4" />
             </div>
-            <span className="inline-flex items-center gap-1 text-[11px] font-mono text-[#888888] group-hover:text-white transition-colors">
+            <span className="inline-flex items-center gap-1 text-[11px] font-mono text-[#000000] group-hover:text-[#f50537] font-semibold transition-colors">
               .XLSX <ArrowUpRight className="w-3.5 h-3.5" />
             </span>
           </div>
           <div>
-            <h3 className="text-sm font-semibold text-white tracking-tight">Separate Templates</h3>
-            <p className="text-xs text-[#888888] mt-1 leading-relaxed">
+            <h3 className="text-sm font-bold text-[#000000] tracking-tight">Separate Templates</h3>
+            <p className="text-xs text-[#000000]/65 mt-1 leading-relaxed">
               Download each .xlsx separately with original D365FO filenames.
             </p>
           </div>
@@ -84,43 +82,42 @@ export function ExportView({
           type="button"
           disabled={!hasData}
           onClick={onExportCombinedZip}
-          className="group text-left rounded-lg border border-[#242424] hover:border-[#555555] bg-[#0a0a0a] hover:bg-[#0f0f0f] disabled:opacity-40 disabled:cursor-not-allowed p-5 transition-colors flex flex-col justify-between gap-5"
+          className="group text-left rounded-lg border-2 border-[#000000] hover:border-[#f50537] bg-[#000000] text-[#ffffff] disabled:opacity-40 disabled:cursor-not-allowed p-5 transition-colors flex flex-col justify-between gap-5"
         >
           <div className="flex items-center justify-between gap-3">
-            <div className="w-9 h-9 rounded-md bg-[#171717] border border-[#2a2a2a] text-white flex items-center justify-center shrink-0">
+            <div className="w-9 h-9 rounded-md bg-[#ffffff] text-[#000000] flex items-center justify-center shrink-0">
               <Archive className="w-4 h-4" />
             </div>
-            <span className="inline-flex items-center gap-1 text-[11px] font-mono text-[#888888] group-hover:text-white transition-colors">
+            <span className="inline-flex items-center gap-1 text-[11px] font-mono text-[#ffffff]/80 group-hover:text-[#f50537] font-semibold transition-colors">
               .ZIP <ArrowUpRight className="w-3.5 h-3.5" />
             </span>
           </div>
           <div>
-            <h3 className="text-sm font-semibold text-white tracking-tight">Combined Template</h3>
-            <p className="text-xs text-[#888888] mt-1 leading-relaxed">
+            <h3 className="text-sm font-bold text-[#ffffff] tracking-tight">Combined Template</h3>
+            <p className="text-xs text-[#ffffff]/70 mt-1 leading-relaxed">
               1 ZIP containing separate .xlsx files with original D365FO filenames.
             </p>
           </div>
         </button>
       </div>
 
-      {/* Vercel-style XML Status List */}
-      <div className="border border-[#1f1f1f] rounded-lg overflow-hidden bg-[#0a0a0a]">
+      <div className="border border-[#000000] rounded-lg overflow-hidden bg-[#ffffff]">
         <div className="overflow-x-auto">
           <table className="w-full text-xs">
-            <thead className="text-[#666666] uppercase border-b border-[#1f1f1f] bg-[#050505]">
+            <thead className="text-[#ffffff] uppercase bg-[#000000]">
               <tr>
-                <th className="px-4 py-2.5 text-left font-medium tracking-wider text-[11px]">ID</th>
-                <th className="px-4 py-2.5 text-left font-medium tracking-wider text-[11px]">Filename</th>
-                <th className="px-3 py-2.5 text-center font-medium tracking-wider text-[11px]">Days</th>
-                <th className="px-3 py-2.5 text-right font-medium tracking-wider text-[11px]">Ordered</th>
-                <th className="px-3 py-2.5 text-right font-medium tracking-wider text-[11px]">Units</th>
-                <th className="px-4 py-2.5 text-center font-medium tracking-wider text-[11px]">XML</th>
+                <th className="px-4 py-2.5 text-left font-semibold tracking-wider text-[11px]">ID</th>
+                <th className="px-4 py-2.5 text-left font-semibold tracking-wider text-[11px]">Filename</th>
+                <th className="px-3 py-2.5 text-center font-semibold tracking-wider text-[11px]">Days</th>
+                <th className="px-3 py-2.5 text-right font-semibold tracking-wider text-[11px]">Ordered</th>
+                <th className="px-3 py-2.5 text-right font-semibold tracking-wider text-[11px]">Units</th>
+                <th className="px-4 py-2.5 text-center font-semibold tracking-wider text-[11px]">XML</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-[#1a1a1a]">
+            <tbody className="divide-y divide-[#e5e5e5]">
               {sorted.length === 0 ? (
                 <tr>
-                  <td colSpan={6} className="px-4 py-8 text-center text-[#666666]">
+                  <td colSpan={6} className="px-4 py-8 text-center text-[#000000]/50">
                     No templates loaded.
                   </td>
                 </tr>
@@ -130,23 +127,23 @@ export function ExportView({
                   const ordered = tpl.items.filter((it) => itemTotal(it) > 0).length;
                   const units = tpl.items.reduce((s, it) => s + itemTotal(it), 0);
                   return (
-                    <tr key={tpl.id} className="hover:bg-[#111111] transition-colors">
-                      <td className="px-4 py-2.5 font-mono font-medium text-white">{tpl.id}</td>
-                      <td className="px-4 py-2.5 text-[#888888] font-mono truncate max-w-[260px]" title={tpl.file}>
+                    <tr key={tpl.id} className="hover:bg-[#f5f5f5] transition-colors">
+                      <td className="px-4 py-2.5 font-mono font-bold text-[#000000]">{tpl.id}</td>
+                      <td className="px-4 py-2.5 text-[#000000]/70 font-mono truncate max-w-[260px]" title={tpl.file}>
                         {tpl.file}
                       </td>
-                      <td className="px-3 py-2.5 text-center font-mono tabular-nums text-[#888888]">{tpl.days.length}</td>
-                      <td className="px-3 py-2.5 text-right font-mono tabular-nums text-[#ededed]">{ordered}/{tpl.items.length}</td>
-                      <td className="px-3 py-2.5 text-right font-mono tabular-nums font-medium text-emerald-400">
+                      <td className="px-3 py-2.5 text-center font-mono tabular-nums text-[#000000]/70">{tpl.days.length}</td>
+                      <td className="px-3 py-2.5 text-right font-mono tabular-nums text-[#000000]">{ordered}/{tpl.items.length}</td>
+                      <td className="px-3 py-2.5 text-right font-mono tabular-nums font-bold text-[#f50537]">
                         {units.toLocaleString()}
                       </td>
                       <td className="px-4 py-2.5 text-center">
                         {hasOrig ? (
-                          <span className="inline-flex items-center gap-1 text-emerald-400 font-medium">
-                            <CheckCircle2 className="w-3.5 h-3.5" /> OK
+                          <span className="inline-flex items-center gap-1 text-[#000000] font-semibold">
+                            <CheckCircle2 className="w-3.5 h-3.5 text-[#f50537]" /> OK
                           </span>
                         ) : (
-                          <span className="inline-flex items-center gap-1 text-amber-300 font-medium">
+                          <span className="inline-flex items-center gap-1 text-[#f50537] font-semibold">
                             <AlertTriangle className="w-3.5 h-3.5" /> Missing
                           </span>
                         )}

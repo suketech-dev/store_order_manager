@@ -128,7 +128,7 @@ export async function clearDraftDb(): Promise<void> {
 // Snapshots helpers (keep up to 5 latest)
 export async function saveSnapshotsToDb(list: OrderSnapshot[]): Promise<boolean> {
   try {
-    const trimmed = list.slice(0, 5);
+    const trimmed = list.slice(0, 10);
     await appDb.transaction('rw', appDb.snapshots, async () => {
       await appDb.snapshots.clear();
       if (trimmed.length > 0) await appDb.snapshots.bulkPut(trimmed);
@@ -141,7 +141,8 @@ export async function saveSnapshotsToDb(list: OrderSnapshot[]): Promise<boolean>
 
 export async function loadSnapshotsFromDb(): Promise<OrderSnapshot[]> {
   try {
-    return await appDb.snapshots.toArray();
+    // id คือ timestamp: เรียงใหม่สุดก่อน เพื่อไม่ให้การตัดรายการทิ้งของใหม่
+    return await appDb.snapshots.orderBy(':id').reverse().toArray();
   } catch {
     return [];
   }

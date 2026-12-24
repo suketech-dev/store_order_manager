@@ -59,5 +59,6 @@ export interface OrderSnapshot {
   createdAt: string;
   totalUnits: number;
   orderedSkus: number;
+  auto?: boolean;
   templates: OrderTemplate[];
 }

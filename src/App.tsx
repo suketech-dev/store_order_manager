@@ -570,7 +570,7 @@ export default function App() {
     setParOpen(false);
   };
 
-  const handleSaveSnapshot = (label: string) => {
+  const handleSaveSnapshot = (label: string, auto = false) => {
     const orderedSkus = templates.reduce((s, t) => s + t.items.filter((it) => itemTotal(it) > 0).length, 0);
     const totalUnits = templates.reduce((s, t) => s + t.items.reduce((a, it) => a + itemTotal(it), 0), 0);
     const snap: OrderSnapshot = {
@@ -580,8 +580,11 @@ export default function App() {
       totalUnits,
       orderedSkus,
       templates: JSON.parse(JSON.stringify(templates)),
+      auto,
     };
-    const next = [snap, ...snapshots].slice(0, 5);
+    // เก็บแยกโควตา: บันทึกเอง 5 และอัตโนมัติ 5 เพื่อไม่ให้เบียดกัน
+    const all = [snap, ...snapshots];
+    const next = all.filter((s) => all.filter((o) => !!o.auto === !!s.auto).indexOf(s) < 5);
     setSnapshots(next);
     void saveSnapshotsToDb(next).then((ok) => {
       addToast(ok ? `บันทึก Snapshot "${label}" แล้ว` : 'พื้นที่จัดเก็บ IndexedDB เต็ม กรุณาลบ Snapshot เก่า', ok ? 'success' : 'warning');
@@ -921,6 +924,7 @@ export default function App() {
         onClose={() => setExportModal((m) => ({ ...m, open: false }))}
         onConfirmExport={() => {
           setExportModal((m) => ({ ...m, open: false }));
+          handleSaveSnapshot(`ก่อนส่งออก (${exportModal.mode})`, true);
           if (exportModal.mode === 'zip') {
             void exportAllAsZipForD365FO(templates, storeCode, storeName).then((res) => {
               addToast(

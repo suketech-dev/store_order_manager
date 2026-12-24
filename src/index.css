@@ -5,7 +5,7 @@
 @layer base {
   html,
   body {
-    font-family: 'Google Sans', 'IBM Plex Sans Thai', system-ui, -apple-system, sans-serif;
+    font-family: 'Google Sans', sans-serif;
     background-color: #000000;
     color: #ededed;
     color-scheme: dark;
@@ -37,7 +37,7 @@
   border: 1px solid #e5e5e5;
   padding: 2px 6px;
   font-size: 12px;
-  font-family: 'IBM Plex Mono', 'IBM Plex Sans Thai', ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+  font-family: 'Google Sans', sans-serif;
   font-variant-numeric: tabular-nums;
   background: #ffffff;
   color: #111111;
@@ -283,29 +283,25 @@ html.dark .scrollbar-thin::-webkit-scrollbar-thumb { background: #262626; }
 }
 
 
-/* Global IBM Plex Typography System (v5.17.0 — All Modes) */
+/* Final Strict Font Isolation (v7.9.3):
+   - Launch / GUI Mode: Google Sans ONLY
+   - CMD Mode (.amadeus-terminal): IBM Plex Mono / IBM Plex Sans Thai ONLY */
+.font-sans,
 .font-mono,
 code,
 pre,
-kbd,
-.amadeus-terminal .font-mono,
-.amadeus-terminal code,
-.amadeus-terminal input {
-  font-family: 'IBM Plex Mono', 'IBM Plex Sans Thai', ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+kbd {
+  font-family: 'Google Sans', sans-serif;
 }
 
-.font-sans {
-  font-family: 'Google Sans', 'IBM Plex Sans Thai', system-ui, -apple-system, BlinkMacSystemFont, sans-serif;
+.amadeus-terminal .font-sans {
+  font-family: 'IBM Plex Sans Thai', sans-serif !important;
 }
 
 .amadeus-terminal .font-mono,
 .amadeus-terminal code,
 .amadeus-terminal input {
   font-family: 'IBM Plex Mono', 'IBM Plex Sans Thai', ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace !important;
-}
-
-.amadeus-terminal .font-sans {
-  font-family: 'IBM Plex Sans Thai', system-ui, -apple-system, BlinkMacSystemFont, sans-serif !important;
 }
 
 /* Hidden scrollbars for Command Mode (navigate via Arrow keys ↑/↓/←/→) */
@@ -319,8 +315,7 @@ kbd,
   height: 0;
 }
 
-
-/* CMD Mode: force ALL UI text to uniform 12px monospace CAPITAL LETTERS (Amadeus Terminal Standard) */
+/* CMD Mode: force ALL UI text to uniform 12px IBM monospace CAPITAL LETTERS */
 .amadeus-terminal,
 .amadeus-terminal input,
 .amadeus-terminal button,

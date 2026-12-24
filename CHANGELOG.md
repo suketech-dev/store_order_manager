@@ -1,5 +1,10 @@
 # Changelog
 
+## [5.8.3] - 2026-12-24
+### Changed (All Rows Visible + Removed PageUp/PageDown)
+- **Show All Rows (No Pagination)**: Removed 100-row pagination slicing in `MatrixView.tsx` so every SKU in the active template renders in a single continuous scrollable table (works seamlessly with `↑`/`↓` arrow scrolling and `g <line>` jump).
+- **Removed `PageUp` / `PageDown` Shortcuts**: Replaced `PgUp`/`PgDn` with direct `↑`/`↓` arrow scrolling and `Shift+↑`/`↓` for fast scrolling, and updated `CMD REF` accordingly.
+
 ## [5.8.2] - 2026-12-24
 ### Added & Improved (Order Terminal Keyboard Controls)
 - **Arrow Keys Table Scrolling (`↑`/`↓`/`←`/`→`)**: Press `ArrowUp`/`ArrowDown` directly inside Order Terminal Mode to scroll the order table smoothly (with `Shift+↑/↓` or `PageUp`/`PageDown` for fast page scrolling, `ArrowLeft`/`ArrowRight` for horizontal scroll when the prompt is empty, and `Alt+↑/↓` for command history recall). Ambiguous SKU selection and Tab autocomplete lists continue to take priority when active.

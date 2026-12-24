@@ -65,8 +65,8 @@ export function CommandCheatsheetRail({ recentCommands }: CommandCheatsheetRailP
               <span className="text-[10px] text-[#a1a1a1] truncate">เลื่อนตาราง</span>
             </div>
             <div className="flex items-baseline justify-between gap-1">
-              <code className="font-bold text-white">PgUp/PgDn</code>
-              <span className="text-[10px] text-[#a1a1a1] truncate">เลื่อนทีละหน้า</span>
+              <code className="font-bold text-white">Shift+↑ / ↓</code>
+              <span className="text-[10px] text-[#a1a1a1] truncate">เลื่อนเร็ว</span>
             </div>
             <div className="flex items-baseline justify-between gap-1">
               <code className="font-bold text-white">Alt+↑ / ↓</code>
@@ -75,10 +75,6 @@ export function CommandCheatsheetRail({ recentCommands }: CommandCheatsheetRailP
             <div className="flex items-baseline justify-between gap-1">
               <code className="font-bold text-white">g 45</code>
               <span className="text-[10px] text-[#a1a1a1] truncate">กระโดดไปแถว</span>
-            </div>
-            <div className="flex items-baseline justify-between gap-1">
-              <code className="font-bold text-white">pn / pp</code>
-              <span className="text-[10px] text-[#a1a1a1] truncate">หน้าถัดไป/ก่อน</span>
             </div>
             <div className="flex items-baseline justify-between gap-1">
               <code className="font-bold text-white">t f1.8</code>

@@ -75,15 +75,12 @@ export function MatrixView({
   cmdFlashCells = [],
   externalFilter = null,
   externalJumpSku = null,
-  externalPageNav = null,
 }: MatrixViewProps) {
   const [search, setSearch] = useState('');
   const [groupFilter, setGroupFilter] = useState('');
   const [onlyOrdered, setOnlyOrdered] = useState(false);
   const [onlyInvalid, setOnlyInvalid] = useState(false);
   const [globalSearch, setGlobalSearch] = useState(false);
-  const [page, setPage] = useState(1);
-  const [pageSize, setPageSize] = useState(100);
   const [viewMode, setViewMode] = useState<'table' | 'cards'>(() =>
     typeof window !== 'undefined' && window.innerWidth < 768 ? 'cards' : 'table',
   );
@@ -136,14 +133,12 @@ export function MatrixView({
     return list;
   }, [templates, activeTemplate, isGlobal, search, groupFilter, onlyOrdered, onlyInvalid]);
 
-  const totalPages = Math.max(1, Math.ceil(filteredEntries.length / pageSize));
-  const safePage = Math.min(page, totalPages);
-  const slice = filteredEntries.slice((safePage - 1) * pageSize, safePage * pageSize);
+  const slice = filteredEntries;
 
   useEffect(() => {
     setActiveCell({ row: 0, col: 0 });
     cellUndoRecordedRef.current = null;
-  }, [activeTemplate.id, safePage]);
+  }, [activeTemplate.id]);
 
   // Apply filter commands triggered from Amadeus Pro Command Bar (/, f m, f o, f all)
   useEffect(() => {
@@ -158,35 +153,17 @@ export function MatrixView({
       if (externalFilter.onlyOrdered !== undefined) setOnlyOrdered(externalFilter.onlyOrdered);
       if (externalFilter.onlyInvalid !== undefined) setOnlyInvalid(externalFilter.onlyInvalid);
     }
-    setPage(1);
   }, [externalFilter]);
 
-  // Keyboard page navigation from Order Terminal (pn / pp)
-  useEffect(() => {
-    if (!externalPageNav) return;
-    setPage((p) => {
-      if (externalPageNav.direction === 'next') return Math.min(totalPages, p + 1);
-      return Math.max(1, p - 1);
-    });
-  }, [externalPageNav, totalPages]);
-
-  // Table Live Sync & g <line> jump: auto-jump pagination & smooth-scroll to targeted SKU
+  // Table Live Sync & g <line> jump: smooth-scroll directly to targeted SKU (all rows visible)
   useEffect(() => {
     const targetSku = cmdPreview?.primarySku || externalJumpSku?.sku;
     if (!targetSku) return;
-    const matchIdx = filteredEntries.findIndex(
-      (entry) => entry.tpl.id === activeTemplate.id && entry.it.c === targetSku,
-    );
-    if (matchIdx === -1) return;
-    const targetPage = Math.floor(matchIdx / pageSize) + 1;
-    if (targetPage !== safePage) {
-      setPage(targetPage);
-    }
     requestAnimationFrame(() => {
       const rowEl = document.querySelector<HTMLElement>(`tr[data-sku="${CSS.escape(targetSku)}"]`);
       rowEl?.scrollIntoView({ behavior: 'smooth', block: 'center' });
     });
-  }, [cmdPreview?.primarySku, externalJumpSku, filteredEntries, activeTemplate.id, pageSize, safePage]);
+  }, [cmdPreview?.primarySku, externalJumpSku, filteredEntries, activeTemplate.id]);
 
   const cmdPreviewSkuSet = useMemo(() => new Set(cmdPreview?.skuCodes ?? []), [cmdPreview]);
   const cmdPreviewDaySet = useMemo(() => new Set(cmdPreview?.dayIndices ?? []), [cmdPreview]);
@@ -364,8 +341,6 @@ export function MatrixView({
           groupFilter={groupFilter}
           orderedSkus={orderedSkus}
           totalUnits={totalUnits}
-          safePage={safePage}
-          totalPages={totalPages}
         />
       ) : (
         <MatrixToolbar
@@ -374,8 +349,7 @@ export function MatrixView({
           onSelectTemplate={(id) => {
             onSelectTemplate(id);
             setGroupFilter('');
-            setPage(1);
-          }}
+                  }}
           compactMode={compactMode}
           onToggleCompact={onToggleCompact}
           showGroup={showGroup}
@@ -387,30 +361,25 @@ export function MatrixView({
           search={search}
           onSearchChange={(val) => {
             setSearch(val);
-            setPage(1);
-          }}
+                  }}
           groupFilter={groupFilter}
           groups={groups}
           onGroupFilterChange={(val) => {
             setGroupFilter(val);
-            setPage(1);
-          }}
+                  }}
           onlyOrdered={onlyOrdered}
           onOnlyOrderedChange={(checked) => {
             setOnlyOrdered(checked);
-            setPage(1);
-          }}
+                  }}
           onlyInvalid={onlyInvalid}
           onOnlyInvalidChange={(checked) => {
             setOnlyInvalid(checked);
-            setPage(1);
-          }}
+                  }}
           invalidCount={invalidCount}
           globalSearch={globalSearch}
           onGlobalSearchChange={(checked) => {
             setGlobalSearch(checked);
-            setPage(1);
-          }}
+                  }}
           viewMode={viewMode}
           onToggleViewMode={() => setViewMode((m) => (m === 'table' ? 'cards' : 'table'))}
           canUndo={canUndo}
@@ -728,39 +697,6 @@ export function MatrixView({
         </div>
         )}
 
-        {/* Pagination (auto-hidden when all items fit on a single page) */}
-        {totalPages > 1 && isFocusMode && (
-          <div className="border-t border-[#262626] px-3 py-1 bg-[#0a0a0a] shrink-0 flex items-center justify-between text-[10px] font-mono text-zinc-300 tabular-nums">
-            <span>ROWS {(safePage - 1) * pageSize + 1}–{Math.min(safePage * pageSize, filteredEntries.length)} / {filteredEntries.length}</span>
-            <span>PAGE {safePage} / {totalPages} · พิมพ์ <strong className="text-white">pn</strong> (ถัดไป) / <strong className="text-white">pp</strong> (ก่อนหน้า)</span>
-          </div>
-        )}
-        {totalPages > 1 && !isFocusMode && (
-        <div className="border-t border-zinc-200 dark:border-slate-800 px-3 py-1.5 bg-zinc-50 dark:bg-slate-900/60 shrink-0 flex flex-col sm:flex-row sm:items-center justify-between gap-1.5 text-[11px] text-zinc-600 dark:text-slate-400">
-          <div className="tabular-nums">
-            แสดง {filteredEntries.length === 0 ? 0 : (safePage - 1) * pageSize + 1}–{Math.min(safePage * pageSize, filteredEntries.length)} จาก {filteredEntries.length} รายการ
-          </div>
-          <div className="flex items-center gap-2">
-            <span>แสดงต่อหน้า:</span>
-            <select
-              value={pageSize}
-              onChange={(e) => {
-                setPageSize(Number(e.target.value));
-                setPage(1);
-              }}
-              className="px-2 py-1 border border-zinc-300 dark:border-slate-700 rounded-lg bg-white dark:bg-slate-900"
-            >
-              <option value={50}>50</option>
-              <option value={100}>100</option>
-              <option value={250}>250</option>
-              <option value={1000}>ทั้งหมด</option>
-            </select>
-            <button type="button" disabled={safePage <= 1} onClick={() => setPage((p) => p - 1)} className="px-2.5 py-1 rounded-lg border border-zinc-300 dark:border-slate-700 bg-white dark:bg-slate-900 disabled:opacity-40">ก่อนหน้า</button>
-            <span className="px-1 tabular-nums font-medium">{safePage} / {totalPages}</span>
-            <button type="button" disabled={safePage >= totalPages} onClick={() => setPage((p) => p + 1)} className="px-2.5 py-1 rounded-lg border border-zinc-300 dark:border-slate-700 bg-white dark:bg-slate-900 disabled:opacity-40">ถัดไป</button>
-          </div>
-        </div>
-        )}
       </div>
     </div>
   );

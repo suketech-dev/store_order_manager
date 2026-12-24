@@ -384,13 +384,13 @@ export function CommandDialog({
       return;
     }
 
-    // Fast page-by-page table scroll (PageDown / PageUp / Shift+Arrow)
-    if (e.key === 'PageDown' || (e.shiftKey && e.key === 'ArrowDown')) {
+    // Fast table scroll (Shift + ArrowDown / ArrowUp)
+    if (e.shiftKey && e.key === 'ArrowDown') {
       e.preventDefault();
       scrollOrderTable(0.75, true);
       return;
     }
-    if (e.key === 'PageUp' || (e.shiftKey && e.key === 'ArrowUp')) {
+    if (e.shiftKey && e.key === 'ArrowUp') {
       e.preventDefault();
       scrollOrderTable(-0.75, true);
       return;
@@ -483,7 +483,7 @@ export function CommandDialog({
             <span className="text-white font-bold">สั่งยอด:</span> 5 10 all · #2 2m 1-5 · 5 +10 1,3 · 5 c · a; b
           </div>
           <div>
-            <span className="text-white font-bold">นำทาง:</span> ↑↓ เลื่อน · PgUp/Dn · g 45 · pn/pp · t f1.8
+            <span className="text-white font-bold">นำทาง:</span> ↑↓ เลื่อน · Shift+↑↓ เร็ว · g 45 · t f1.8 · tn/tp
           </div>
           <div>
             <span className="text-white font-bold">ระบบ:</span> /milk · f m/o/all · u/r · round · x ส่งออก · Esc ออก

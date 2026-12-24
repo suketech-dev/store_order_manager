@@ -11,8 +11,6 @@ interface OrderTerminalBarProps {
   groupFilter: string;
   orderedSkus: number;
   totalUnits: number;
-  safePage: number;
-  totalPages: number;
 }
 
 export function OrderTerminalBar({
@@ -25,8 +23,6 @@ export function OrderTerminalBar({
   groupFilter,
   orderedSkus,
   totalUnits,
-  safePage,
-  totalPages,
 }: OrderTerminalBarProps) {
   return (
     <div className="terminal-mouse-lock bg-[#0a0a0a] border border-[#222222] rounded-md px-3 py-1.5 shrink-0 flex flex-wrap items-center justify-between gap-2 font-mono">
@@ -90,11 +86,6 @@ export function OrderTerminalBar({
           ORD <strong className="text-white">{orderedSkus}/{activeTemplate.items.length}</strong>{' '}
           <span className="text-[#737373]">({totalUnits.toLocaleString()})</span>
         </span>
-        {totalPages > 1 && (
-          <span className="text-[#ededed] text-[10px] tabular-nums">
-            P{safePage}/{totalPages}
-          </span>
-        )}
         <span className="text-[#2e2e2e]">|</span>
         <span className="hidden sm:inline text-[10px] text-[#888888] tracking-wide">D365FO:LOCK</span>
         <span className="text-[10px] text-[#ededed] font-semibold tracking-wider">KB-100%</span>

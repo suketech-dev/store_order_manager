@@ -394,7 +394,7 @@ export function CommandDialog({
     }
 
     // Even before a full match, emit raw first token for instant per-character highlight
-    if (firstToken && !['tn', 'tp', 'f', 't', 'u', 'r', 'x', '?', 'gui', 'exit', 'imp', 'import', 'exp'].includes(firstToken.toLowerCase())) {
+    if (firstToken && !['tn', 'tp', 'f', 't', 'u', 'r', 'x', '?', 'gui', 'exit', 'imp', 'import'].includes(firstToken.toLowerCase())) {
       onPreviewChange({ skuCodes: [], primarySku: null, dayIndices: [], query: firstToken });
       return;
     }
@@ -795,7 +795,7 @@ export function CommandDialog({
             <div className="flex items-center justify-between gap-2 text-rose-300">
               <span className="inline-flex items-center gap-2 font-bold">
                 <LogOut className="w-3.5 h-3.5 shrink-0" />
-                [EXIT] Close session / return to Home (SO · EXIT · QUIT)
+                [EXIT] Return to Home screen
               </span>
               <span className="text-[11px] px-1.5 py-0.5 bg-rose-400 text-black font-semibold rounded-none">ENTER</span>
             </div>
@@ -1054,7 +1054,7 @@ export function CommandDialog({
           }}
           autoComplete="off"
           spellCheck={false}
-          placeholder="5 2m all; 2 +10 1,3 · F1–F12 · /search · x export · so exit · ? ref"
+          placeholder="5 2m all; 2 +10 1,3 · F1–F12 · /search · x export · exit home · ? ref"
           className="flex-1 bg-transparent text-[13px] font-mono text-white uppercase placeholder:uppercase placeholder:text-[#737373] focus:outline-none min-w-0 caret-white"
         />
         {lastExecuted && parsed.kind === 'empty' ? (

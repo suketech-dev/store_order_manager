@@ -78,7 +78,7 @@ export function CommandCheatsheetRail(_props: CommandCheatsheetRailProps) {
                 <span className="text-[12px] text-[#a1a1aa] font-sans text-right">ปัดจำนวนที่ผิด Multiple อัตโนมัติ</span>
               </div>
               <div className="flex items-baseline justify-between gap-3">
-                <code className="uppercase font-bold text-emerald-300 shrink-0">x · exp</code>
+                <code className="uppercase font-bold text-emerald-300 shrink-0">x</code>
                 <span className="text-[12px] text-[#a1a1aa] font-sans text-right">เปิดหน้าตรวจสอบและส่งออกไฟล์</span>
               </div>
             </div>
@@ -130,8 +130,8 @@ export function CommandCheatsheetRail(_props: CommandCheatsheetRailProps) {
                 <span className="text-[12px] text-[#a1a1aa] font-sans text-right">เปิด/ปิดคู่มือ หรือยกเลิกคำค้น</span>
               </div>
               <div className="flex items-baseline justify-between gap-3">
-                <code className="uppercase font-bold text-rose-300 shrink-0">exit · quit · so</code>
-                <span className="text-[12px] text-[#a1a1aa] font-sans text-right">ปิดเซสชัน / กลับหน้า Home</span>
+                <code className="uppercase font-bold text-rose-300 shrink-0">exit</code>
+                <span className="text-[12px] text-[#a1a1aa] font-sans text-right">กลับไปหน้า Home</span>
               </div>
             </div>
           </section>
@@ -157,7 +157,7 @@ export function CommandCheatsheetRail(_props: CommandCheatsheetRailProps) {
         {/* Footer */}
         <div className="px-4 py-2 border-t border-[#222228] bg-[#060608] text-[12px] text-[#9a9aa2] flex items-center justify-between gap-2">
           <span>กด ? หรือ ESC เพื่อปิด · สั่งหลายขั้นตอนในคำสั่งเดียวด้วย ;</span>
-          <span className="font-semibold text-rose-300">พิมพ์ EXIT / QUIT / SO เพื่อปิดเซสชัน</span>
+          <span className="font-semibold text-rose-300">พิมพ์ EXIT เพื่อกลับไปหน้า Home</span>
         </div>
       </div>
     </div>

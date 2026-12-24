@@ -552,7 +552,7 @@ function parseAdvancedShortcut(
   }
 
   // Fill week shorthand: "<product> fw" or "<product> fill"
-  const fwMatch = /^(\S+)\s+(fw|fill)$/i.exec(trimmed);
+  const fwMatch = /^(\S+)\s+fw$/i.exec(trimmed);
   if (fwMatch) {
     const prodRes = resolveProduct(fwMatch[1], template);
     if (!prodRes.ok) {
@@ -635,11 +635,11 @@ export function parseCommand(
   const lowerTrimmed = trimmed.toLowerCase();
 
   // 1. System commands
-  if (lowerTrimmed === 'x' || lowerTrimmed === 'ป' || lowerTrimmed === 'exp') return { kind: 'export' };
-  if (lowerTrimmed === 'exit' || lowerTrimmed === 'quit' || lowerTrimmed === 'so') return { kind: 'exitApp' };
-  if (lowerTrimmed === '?' || lowerTrimmed === 'help') return { kind: 'help' };
-  if (lowerTrimmed === 'u' || lowerTrimmed === 'undo') return { kind: 'undo' };
-  if (lowerTrimmed === 'r' || lowerTrimmed === 'redo') return { kind: 'redo' };
+  if (lowerTrimmed === 'x' || lowerTrimmed === 'ป') return { kind: 'export' };
+  if (lowerTrimmed === 'exit') return { kind: 'exitApp' };
+  if (lowerTrimmed === '?') return { kind: 'help' };
+  if (lowerTrimmed === 'u') return { kind: 'undo' };
+  if (lowerTrimmed === 'r') return { kind: 'redo' };
   if (lowerTrimmed === 'round') return { kind: 'autoRound' };
   if (lowerTrimmed === 'tn') return { kind: 'switchTemplate', target: 'next' };
   if (lowerTrimmed === 'tp') return { kind: 'switchTemplate', target: 'prev' };
@@ -688,8 +688,8 @@ export function parseCommand(
   }
 
   // Group filter command: "gr <name>", "gr all" / "gr clear" / "gr *"
-  if (/^(?:gr|grp)(?:\s+(.*))?$/i.test(trimmed)) {
-    const rawArg = (trimmed.replace(/^(?:gr|grp)/i, '') || '').trim();
+  if (/^gr(?:\s+(.*))?$/i.test(trimmed)) {
+    const rawArg = (trimmed.replace(/^gr/i, '') || '').trim();
     const argLower = rawArg.toLowerCase();
     const availableGroups = template
       ? [...new Set(template.items.map((it) => it.g).filter(Boolean))].sort()

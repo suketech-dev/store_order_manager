@@ -736,7 +736,7 @@ export default function App() {
     );
   }
 
-  if (flowStep === 'home') {
+  if (flowStep === 'home' || (!isOrderMode && activeTab === 'matrix' && (!hasData || !activeTemplate))) {
     return (
       <>
         {sharedFileInput}
@@ -781,6 +781,12 @@ export default function App() {
           storeInfo={storeInfoText}
           isOnline={isOnline}
           lastSavedAt={lastSavedAt}
+          onGoHome={() => {
+            setCommandOpen(false);
+            setCmdPreview(null);
+            setActiveTab('matrix');
+            setFlowStep('home');
+          }}
         />
       )}
 
@@ -794,6 +800,12 @@ export default function App() {
                 setCmdPreview(null);
               }
               setActiveTab(tab);
+            }}
+            onGoHome={() => {
+              setCommandOpen(false);
+              setCmdPreview(null);
+              setActiveTab('matrix');
+              setFlowStep('home');
             }}
           />
         )}
@@ -810,25 +822,12 @@ export default function App() {
                     No ExportSO (.xlsx) files loaded. Enter a command below to start:
                   </p>
                   <div className="space-y-1 text-[12px] pt-1">
-                    <div><span className="text-white font-bold">imp</span> <span className="text-[#737373]">— Open ExportSO (.xlsx) file picker</span></div>
-                    <div><span className="text-white font-bold">gui</span> <span className="text-[#737373]">— Switch to Graphic Mode (or press ⌘/Ctrl+K)</span></div>
+                    <div><span className="text-white font-bold">EXIT</span> <span className="text-[#737373]">— Return to Home screen to import / switch mode</span></div>
                     <div><span className="text-white font-bold">?</span> <span className="text-[#737373]">— Toggle command reference</span></div>
                   </div>
                 </div>
               </div>
-            ) : (
-              <HomeScreen
-                templates={templates}
-                storeInfo={storeInfoText}
-                onPickFiles={() => fileInputRef.current?.click()}
-                onDropFiles={(files) => void handleImportFiles(files)}
-                onSelectMode={(mode) => {
-                  setInterfaceMode(mode);
-                  setActiveTab('matrix');
-                  setFlowStep('app');
-                }}
-              />
-            )
+            ) : null
           ) : (
             <MatrixView
               templates={templates}
@@ -984,12 +983,8 @@ export default function App() {
           onExitApp={() => {
             setShowCheatsheetRail(false);
             setCmdPreview(null);
+            setActiveTab('matrix');
             setFlowStep('home');
-            try {
-              window.close();
-            } catch {
-              // Browsers block window.close() on non-script-opened tabs; fallback stays on HomeScreen
-            }
           }}
         />
       )}

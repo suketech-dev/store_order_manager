@@ -4,25 +4,34 @@ interface HeaderProps {
   storeInfo: string;
   isOnline: boolean;
   lastSavedAt: string | null;
+  onGoHome: () => void;
 }
 
 export function Header({
   storeInfo,
   isOnline,
   lastSavedAt,
+  onGoHome,
 }: HeaderProps) {
   return (
     <header className="h-11 bg-[#4495d4] border-b border-[#357db5] sticky top-0 z-30 shrink-0 select-none">
       <div className="w-full h-full px-3 sm:px-4 flex items-center justify-between gap-4">
         <div className="flex items-center gap-2.5 min-w-0">
-          <img
-            src="/icon.svg"
-            alt="OrderDesk"
-            className="w-5 h-5 rounded shrink-0"
-            draggable={false}
-          />
+          <button
+            type="button"
+            onClick={onGoHome}
+            title="Back to Home"
+            className="flex items-center gap-2 rounded px-1.5 py-0.5 -ml-1.5 hover:bg-[#ffffff]/15 transition-colors shrink-0"
+          >
+            <img
+              src="/icon.svg"
+              alt="OrderDesk"
+              className="w-5 h-5 rounded shrink-0"
+              draggable={false}
+            />
+            <span className="font-bold text-xs text-[#ffffff] tracking-tight">OrderDesk</span>
+          </button>
           <div className="flex items-center gap-2 min-w-0 text-xs whitespace-nowrap">
-            <span className="font-bold text-[#ffffff] tracking-tight">OrderDesk</span>
             <span className="text-[#ffffff]/45">/</span>
             <span className="hidden sm:inline text-[11px] font-mono text-[#ffffff]/90 truncate">
               {storeInfo}

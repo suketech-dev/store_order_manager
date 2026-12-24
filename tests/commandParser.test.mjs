@@ -420,10 +420,12 @@ describe('parseCommand v5.14.0 cryptic upgrades', () => {
 });
 });
 
-describe('parseCommand v7.0.0 session-locked mode & export', () => {
-  it('supports exp alias and locks out mid-session gui/imp commands', () => {
+describe('parseCommand v7.13.4 canonical export & session lock', () => {
+  it('uses x (and TH key ป) for export, rejects duplicate exp, and locks gui/imp', () => {
     const tpl = { id: 'F1.8', file: 'f18.xlsx', storeCode: '14599', storeName: 'Test', days: [{ so: 'SO1', date: '28/10/2026' }], items: [] };
-    assert.deepEqual(parseCommand('exp', tpl), { kind: 'export' });
+    assert.deepEqual(parseCommand('x', tpl), { kind: 'export' });
+    assert.deepEqual(parseCommand('ป', tpl), { kind: 'export' });
+    assert.equal(parseCommand('exp', tpl).kind, 'error');
     assert.equal(parseCommand('gui', tpl).kind, 'error');
     assert.equal(parseCommand('imp', tpl).kind, 'error');
   });
@@ -453,11 +455,14 @@ describe('parseCommand v7.3.0 group filter (gr)', () => {
   });
 });
 
-describe('parseCommand v7.10.0 exit command', () => {
-  it('recognizes exit, quit, and so as exitApp', () => {
-    for (const cmd of ['exit', 'EXIT', 'quit', 'so', 'SO']) {
-      const res = parseCommand(cmd, null);
-      assert.equal(res.kind, 'exitApp', `Expected exitApp for ${cmd}`);
+describe('parseCommand v7.13.4 unique exit command (return to Home)', () => {
+  it('recognizes only exit/EXIT and rejects duplicate quit/so aliases', () => {
+    for (const cmd of ['exit', 'EXIT']) {
+      assert.equal(parseCommand(cmd, null).kind, 'exitApp', `Expected exitApp for ${cmd}`);
+    }
+    for (const dup of ['quit', 'so', 'SO', 'help', 'undo', 'redo', 'grp']) {
+      assert.notEqual(parseCommand(dup, null).kind, 'exitApp', `Duplicate alias ${dup} must not map to exitApp`);
+      assert.equal(parseCommand(dup, null).kind, 'error', `Duplicate alias ${dup} should be rejected`);
     }
   });
 });

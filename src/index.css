@@ -6,14 +6,14 @@
   html,
   body {
     font-family: 'Google Sans', sans-serif;
-    background-color: #ffffff;
-    color: #000000;
+    background-color: #f7f8fa;
+    color: #111827;
     color-scheme: dark;
   }
 
   html.dark body {
-    background-color: #ffffff;
-    color: #000000;
+    background-color: #f7f8fa;
+    color: #111827;
   }
 }
 
@@ -67,18 +67,18 @@
 html.dark .qty-input {
   background: #ffffff;
   border-color: #e5e5e5;
-  color: #000000;
+  color: #111827;
 }
 
 html.dark .qty-input:hover {
-  background: #fafafa;
-  border-color: #000000;
+  background: #f5f9fd;
+  border-color: #4495d4;
 }
 
 html.dark .qty-input:focus {
   background: #ffffff;
-  border-color: #f50537;
-  box-shadow: 0 0 0 2px rgba(245, 5, 55, 0.2);
+  border-color: #4495d4;
+  box-shadow: 0 0 0 2px rgba(68, 149, 212, 0.24);
 }
 
 html.dark .qty-input.has-value {
@@ -109,16 +109,16 @@ html.dark .qty-input::placeholder {
 }
 
 html.dark .qty-input.has-value {
-  background: rgba(245, 5, 55, 0.08);
-  border-color: #f50537;
-  color: #f50537;
+  background: rgba(91, 158, 77, 0.12);
+  border-color: #5b9e4d;
+  color: #227837;
   font-weight: 700;
 }
 
 html.dark .qty-input.invalid-mult {
-  background: #fff1f2;
-  border: 1px dashed #f50537;
-  color: #f50537;
+  background: rgba(227, 113, 81, 0.12);
+  border: 1px dashed #de5833;
+  color: #de5833;
   font-weight: 700;
 }
 
@@ -137,16 +137,16 @@ html.dark tbody tr:has(.note-input:focus) {
   border-spacing: 0;
 }
 .order-matrix-table thead tr:first-child th {
-  border-bottom: 1px solid #000000;
+  border-bottom: 1px solid #e5e5e5;
 }
 .order-matrix-table thead tr:last-child th {
-  border-bottom: 1px solid #000000;
+  border-bottom: 1px solid #e5e5e5;
 }
 .order-matrix-table tbody td {
   border-bottom: 1px solid #e5e5e5;
 }
 .order-matrix-table tfoot td {
-  border-top: 1px solid #000000;
+  border-top: 1px solid #e5e5e5;
 }
 .sticky-col-1 { position: sticky; left: 0; z-index: 10; background: inherit; }
 .sticky-col-2 { position: sticky; left: 44px; z-index: 10; background: inherit; }
@@ -158,7 +158,7 @@ tfoot .sticky-col-right { z-index: 30; }
 .scrollbar-thin::-webkit-scrollbar-track { background: #f4f4f5; }
 .scrollbar-thin::-webkit-scrollbar-thumb { background: #d4d4d8; border-radius: 999px; }
 html.dark .scrollbar-thin::-webkit-scrollbar-track { background: #f5f5f5; }
-html.dark .scrollbar-thin::-webkit-scrollbar-thumb { background: #000000; }
+html.dark .scrollbar-thin::-webkit-scrollbar-thumb { background: #4495d4; }
 
 /* ============================================================================
    VERCEL GEIST ULTRA-CLEAN TABULAR ORDER TERMINAL (v5.8.0 — 100% Keyboard-Only)

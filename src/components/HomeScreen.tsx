@@ -133,7 +133,7 @@ export function HomeScreen({
 
   return (
     <div
-      className="h-[100dvh] w-screen overflow-hidden bg-[#ffffff] text-[#000000] flex flex-col select-none"
+      className="h-[100dvh] w-screen overflow-hidden bg-[#ffffff] text-[#111827] flex flex-col select-none"
       onDragEnter={(e) => {
         e.preventDefault();
         setDragging(true);
@@ -148,8 +148,8 @@ export function HomeScreen({
         if (e.dataTransfer.files?.length) onDropFiles(e.dataTransfer.files);
       }}
     >
-      {/* Top Bar */}
-      <header className="h-11 border-b border-[#000000] bg-[#ffffff] px-4 sm:px-6 flex items-center justify-between gap-4 shrink-0">
+      {/* Top Blue Brand Bar (#4495d4) */}
+      <header className="h-11 bg-[#4495d4] border-b border-[#357db5] px-4 sm:px-6 flex items-center justify-between gap-4 shrink-0">
         <div className="flex items-center gap-2.5">
           <img
             src="/icon.svg"
@@ -157,25 +157,25 @@ export function HomeScreen({
             className="w-6 h-6 rounded shrink-0 select-none"
             draggable={false}
           />
-          <span className="text-sm font-bold tracking-tight text-[#000000]">OrderDesk</span>
-          <span className="text-[11px] font-mono text-[#000000]/50">v{__APP_VERSION__}</span>
+          <span className="text-sm font-bold tracking-tight text-[#ffffff]">OrderDesk</span>
+          <span className="text-[11px] font-mono text-[#ffffff]/75">v{__APP_VERSION__}</span>
         </div>
 
         <div className="flex items-center gap-2 text-[11px] shrink-0">
           {status === 'checking' && (
-            <span className="inline-flex items-center gap-1.5 text-[#000000]/70">
-              <Loader2 className="w-3 h-3 animate-spin text-[#f50537]" />
+            <span className="inline-flex items-center gap-1.5 text-[#ffffff]/90">
+              <Loader2 className="w-3 h-3 animate-spin" />
               Checking
             </span>
           )}
           {status === 'latest' && (
-            <span className="inline-flex items-center gap-1.5 text-[#000000] font-medium">
-              <CheckCircle2 className="w-3 h-3 text-[#f50537]" />
+            <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-[#5b9e4d] text-[#ffffff] font-semibold">
+              <CheckCircle2 className="w-3 h-3" />
               Up to date
             </span>
           )}
           {status === 'offline' && (
-            <span className="inline-flex items-center gap-1.5 text-[#f50537] font-semibold">
+            <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-[#de5833] text-[#ffffff] font-semibold">
               <WifiOff className="w-3 h-3" />
               Offline
             </span>
@@ -184,7 +184,7 @@ export function HomeScreen({
             <button
               type="button"
               onClick={() => void handleApplyUpdate()}
-              className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-[#f50537] hover:bg-[#000000] text-[#ffffff] font-semibold transition"
+              className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-[#e37151] hover:bg-[#de5833] text-[#ffffff] font-semibold transition"
             >
               <Sparkles className="w-3 h-3" />
               <span>
@@ -198,17 +198,17 @@ export function HomeScreen({
 
       {/* Full-Screen Split Gateway */}
       <main className="flex-1 min-h-0 grid grid-cols-1 md:grid-cols-12 overflow-y-auto md:overflow-hidden">
-        {/* LEFT — Sign-in Style Launch Form */}
-        <section className="md:col-span-5 lg:col-span-4 border-b md:border-b-0 md:border-r border-[#000000] bg-[#ffffff] p-6 sm:p-10 flex flex-col justify-center">
+        {/* LEFT — Clean White Launch Form */}
+        <section className="md:col-span-5 lg:col-span-4 border-b md:border-b-0 md:border-r border-[#e5e5e5] bg-[#ffffff] p-6 sm:p-10 flex flex-col justify-center">
           <div className="w-full max-w-sm mx-auto space-y-6">
             <div>
-              <h1 className="text-xl font-bold tracking-tight text-[#000000]">Launch</h1>
+              <h1 className="text-xl font-bold tracking-tight text-[#111827]">Launch</h1>
             </div>
 
             <div className="space-y-1.5">
-              <div className="text-[11px] font-semibold text-[#000000]/75 flex items-center justify-between">
+              <div className="text-[11px] font-semibold text-[#64748b] flex items-center justify-between">
                 <span>Templates</span>
-                <span className="inline-flex items-center gap-1 font-mono text-[#f50537]">
+                <span className="inline-flex items-center gap-1 font-mono text-[#e37151]">
                   <Lock className="w-3 h-3" /> QTY ONLY
                 </span>
               </div>
@@ -217,46 +217,46 @@ export function HomeScreen({
                 onClick={onPickFiles}
                 className={`w-full h-11 px-3.5 rounded-lg border border-dashed text-xs font-medium inline-flex items-center justify-between gap-2 transition ${
                   dragging
-                    ? 'border-[#f50537] bg-[#f50537]/10 text-[#f50537]'
-                    : 'border-[#000000] bg-[#ffffff] hover:border-[#f50537] text-[#000000]'
+                    ? 'border-[#5b9e4d] bg-[#5b9e4d]/10 text-[#5b9e4d]'
+                    : 'border-[#cbd5e1] bg-[#ffffff] hover:border-[#4495d4] text-[#111827]'
                 }`}
               >
                 <span className="inline-flex items-center gap-2 truncate">
-                  <UploadCloud className="w-4 h-4 text-[#f50537] shrink-0" />
+                  <UploadCloud className="w-4 h-4 text-[#4495d4] shrink-0" />
                   <span className="truncate">
                     {hasExisting ? `${templates.length} files loaded` : 'Select .xlsx files'}
                   </span>
                 </span>
-                <span className="text-[11px] font-mono text-[#000000]/60 shrink-0">
+                <span className="text-[11px] font-mono text-[#64748b] shrink-0">
                   {hasExisting ? 'Replace' : 'Browse'}
                 </span>
               </button>
             </div>
 
             <div className="space-y-1.5">
-              <div className="text-[11px] font-semibold text-[#000000]/75">Mode</div>
+              <div className="text-[11px] font-semibold text-[#64748b]">Mode</div>
               <div className="grid grid-cols-1 gap-2">
                 <button
                   type="button"
                   onClick={() => setSelectedMode('graphic')}
                   className={`w-full px-3.5 py-3 rounded-lg border-2 text-left flex items-center justify-between gap-2 transition ${
                     selectedMode === 'graphic'
-                      ? 'border-[#f50537] bg-[#f50537]/5 text-[#000000]'
-                      : 'border-[#000000]/25 bg-[#ffffff] hover:border-[#000000] text-[#000000]/75'
+                      ? 'border-[#4495d4] bg-[#4495d4]/8 text-[#111827]'
+                      : 'border-[#e5e5e5] bg-[#ffffff] hover:border-[#4495d4]/60 text-[#475569]'
                   }`}
                 >
                   <span className="inline-flex items-center gap-2.5">
                     <MousePointerClick
                       className={`w-4 h-4 ${
-                        selectedMode === 'graphic' ? 'text-[#f50537]' : 'text-[#000000]/50'
+                        selectedMode === 'graphic' ? 'text-[#4495d4]' : 'text-[#94a3b8]'
                       }`}
                     />
                     <span className="flex flex-col">
                       <span className="text-xs font-bold">Graphic Mode</span>
-                      <span className="text-[11px] text-[#000000]/60 font-normal">Menus, buttons &amp; inputs</span>
+                      <span className="text-[11px] text-[#64748b] font-normal">Menus, buttons &amp; inputs</span>
                     </span>
                   </span>
-                  <span className="text-[11px] font-mono font-bold text-[#000000]">1 · GUI</span>
+                  <span className="text-[11px] font-mono font-bold text-[#4495d4]">1 · GUI</span>
                 </button>
 
                 <button
@@ -264,21 +264,21 @@ export function HomeScreen({
                   onClick={() => setSelectedMode('cryptic')}
                   className={`w-full px-3.5 py-3 rounded-none border-2 text-left flex items-center justify-between gap-2 transition ${
                     selectedMode === 'cryptic'
-                      ? 'border-[#000000] bg-[#000000] text-[#ffffff]'
-                      : 'border-[#000000]/25 bg-[#ffffff] hover:border-[#000000] text-[#000000]/75'
+                      ? 'border-[#111827] bg-[#111827] text-[#ffffff]'
+                      : 'border-[#e5e5e5] bg-[#ffffff] hover:border-[#111827]/60 text-[#475569]'
                   }`}
                 >
                   <span className="inline-flex items-center gap-2.5">
                     <Terminal
                       className={`w-4 h-4 ${
-                        selectedMode === 'cryptic' ? 'text-[#f50537]' : 'text-[#000000]/50'
+                        selectedMode === 'cryptic' ? 'text-[#5b9e4d]' : 'text-[#94a3b8]'
                       }`}
                     />
                     <span className="flex flex-col">
                       <span className="text-xs font-bold font-mono">Cryptic Mode</span>
                       <span
                         className={`text-[11px] font-normal ${
-                          selectedMode === 'cryptic' ? 'text-[#ffffff]/70' : 'text-[#000000]/60'
+                          selectedMode === 'cryptic' ? 'text-[#e5e5e5]' : 'text-[#64748b]'
                         }`}
                       >
                         Fast CLI · Multi-step (;)
@@ -296,51 +296,51 @@ export function HomeScreen({
                 onClick={() => onSelectMode(selectedMode)}
                 className={`w-full h-11 px-4 text-xs font-bold inline-flex items-center justify-center gap-2 transition ${
                   selectedMode === 'graphic'
-                    ? 'rounded-lg bg-[#f50537] hover:bg-[#000000] text-[#ffffff]'
-                    : 'rounded-none bg-[#000000] hover:bg-[#f50537] text-[#ffffff] font-mono'
+                    ? 'rounded-lg bg-[#e37151] hover:bg-[#de5833] text-[#ffffff]'
+                    : 'rounded-none bg-[#4495d4] hover:bg-[#1e7ab8] text-[#ffffff] font-mono'
                 }`}
               >
                 <span>{selectedMode === 'graphic' ? 'Open Order' : 'OPEN TERMINAL'}</span>
                 <ArrowRight className="w-4 h-4" />
               </button>
-              <p className="text-[11px] text-[#000000]/50 text-center">
+              <p className="text-[11px] text-[#64748b] text-center">
                 Press 1 / 2 to launch · Session-locked
               </p>
             </div>
           </div>
         </section>
 
-        {/* RIGHT — Clean High-Contrast Workspace Overview */}
-        <section className="md:col-span-7 lg:col-span-8 bg-[#000000] text-[#ffffff] p-6 sm:p-10 flex flex-col items-center justify-center">
+        {/* RIGHT — Soft #e5e5e5/45 Workspace Summary Panel */}
+        <section className="md:col-span-7 lg:col-span-8 bg-[#f4f6f8] p-6 sm:p-10 flex flex-col items-center justify-center">
           <div className="w-full max-w-xl space-y-6">
             {hasExisting ? (
               <>
                 <div className="space-y-1">
-                  <div className="inline-flex items-center gap-2 text-xs text-[#f50537] font-bold">
+                  <div className="inline-flex items-center gap-2 text-xs text-[#5b9e4d] font-bold">
                     <CheckCircle2 className="w-4 h-4 shrink-0" />
                     <span>Ready</span>
                   </div>
-                  <h2 className="text-lg sm:text-xl font-bold text-[#ffffff] break-words">
+                  <h2 className="text-lg sm:text-xl font-bold text-[#111827] break-words">
                     {storeInfo}
                   </h2>
                 </div>
 
-                <div className="grid grid-cols-3 gap-6 py-5 border-y border-[#ffffff]/20">
+                <div className="grid grid-cols-3 gap-6 py-5 border-y border-[#e5e5e5] bg-[#ffffff] rounded-xl px-6 shadow-sm">
                   <div>
-                    <div className="text-[11px] text-[#ffffff]/60">Templates</div>
-                    <div className="text-2xl font-bold font-mono text-[#ffffff] tabular-nums mt-0.5">
+                    <div className="text-[11px] text-[#64748b]">Templates</div>
+                    <div className="text-2xl font-bold font-mono text-[#4495d4] tabular-nums mt-0.5">
                       {templates.length}
                     </div>
                   </div>
                   <div>
-                    <div className="text-[11px] text-[#ffffff]/60">Ordered</div>
-                    <div className="text-2xl font-bold font-mono text-[#f50537] tabular-nums mt-0.5">
+                    <div className="text-[11px] text-[#64748b]">Ordered</div>
+                    <div className="text-2xl font-bold font-mono text-[#5b9e4d] tabular-nums mt-0.5">
                       {orderedSkus}
                     </div>
                   </div>
                   <div>
-                    <div className="text-[11px] text-[#ffffff]/60">Units</div>
-                    <div className="text-2xl font-bold font-mono text-[#ffffff] tabular-nums mt-0.5">
+                    <div className="text-[11px] text-[#64748b]">Units</div>
+                    <div className="text-2xl font-bold font-mono text-[#e37151] tabular-nums mt-0.5">
                       {totalUnits.toLocaleString()}
                     </div>
                   </div>
@@ -352,10 +352,10 @@ export function HomeScreen({
                     return (
                       <span
                         key={tpl.id}
-                        className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded border border-[#ffffff]/25 bg-[#ffffff]/5 text-[11px] font-mono text-[#ffffff]"
+                        className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded border border-[#e5e5e5] bg-[#ffffff] text-[11px] font-mono text-[#111827] shadow-sm"
                       >
-                        <span>{tpl.id}</span>
-                        {tplUnits > 0 && <span className="text-[#f50537] font-bold">{tplUnits}</span>}
+                        <span className="font-bold text-[#4495d4]">{tpl.id}</span>
+                        {tplUnits > 0 && <span className="text-[#5b9e4d] font-bold">{tplUnits}</span>}
                       </span>
                     );
                   })}
@@ -372,15 +372,15 @@ export function HomeScreen({
                     onPickFiles();
                   }
                 }}
-                className={`rounded-xl border border-dashed p-12 text-center cursor-pointer transition space-y-3 ${
+                className={`rounded-xl border-2 border-dashed p-12 text-center cursor-pointer transition space-y-3 bg-[#ffffff] shadow-sm ${
                   dragging
-                    ? 'border-[#f50537] bg-[#f50537]/15'
-                    : 'border-[#ffffff]/30 bg-[#000000] hover:border-[#f50537]'
+                    ? 'border-[#5b9e4d] bg-[#5b9e4d]/5'
+                    : 'border-[#cbd5e1] hover:border-[#4495d4]'
                 }`}
               >
-                <UploadCloud className="w-9 h-9 mx-auto text-[#f50537]" />
-                <div className="text-base font-bold text-[#ffffff]">Drop .xlsx files here</div>
-                <p className="text-xs text-[#ffffff]/60">D365FO ExportSO templates</p>
+                <UploadCloud className="w-9 h-9 mx-auto text-[#4495d4]" />
+                <div className="text-base font-bold text-[#111827]">Drop .xlsx files here</div>
+                <p className="text-xs text-[#64748b]">D365FO ExportSO templates</p>
               </div>
             )}
           </div>

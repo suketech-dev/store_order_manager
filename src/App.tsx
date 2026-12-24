@@ -125,6 +125,7 @@ export default function App() {
       setMouseBlockedNotice(false);
       return;
     }
+    setToasts([]);
     const blockMouse = (e: Event) => {
       e.preventDefault();
       e.stopPropagation();
@@ -315,7 +316,7 @@ export default function App() {
         return;
       }
       if (e.code === 'Escape' || e.key === 'Escape') {
-        setCommandOpen(false);
+        if (isOrderMode) return;
         setShortcutsOpen(false);
         setHistoryOpen(false);
         setExportModal((m) => ({ ...m, open: false }));
@@ -356,7 +357,7 @@ export default function App() {
     };
     window.addEventListener('keydown', onKeyDown, true);
     return () => window.removeEventListener('keydown', onKeyDown, true);
-  }, [handleUndo, handleRedo, hasData, activeTab, commandPaletteEnabled, commandOpen, templates, activeTemplate]);
+  }, [handleUndo, handleRedo, hasData, activeTab, commandPaletteEnabled, commandOpen, isOrderMode, templates, activeTemplate]);
 
   // Global drag-and-drop overlay
   useEffect(() => {
@@ -974,7 +975,7 @@ export default function App() {
         onConfirm={confirmState.onConfirm}
       />
       <UpdateBanner />
-      <ToastContainer toasts={toasts} />
+      {!isOrderMode && <ToastContainer toasts={toasts} />}
     </div>
   );
 }

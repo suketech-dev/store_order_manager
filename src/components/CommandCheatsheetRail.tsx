@@ -147,7 +147,7 @@ export function CommandCheatsheetRail({ recentCommands }: CommandCheatsheetRailP
 
       <div className="px-2.5 py-1.5 border-t border-[#262626] text-[10px] text-zinc-300 flex items-center justify-between shrink-0">
         <span>? ซ่อน/แสดง</span>
-        <span className="font-bold text-white">⌘K / ESC ปิด</span>
+        <span className="font-bold text-white">⌘K เปิด/ปิด</span>
       </div>
     </aside>
   );

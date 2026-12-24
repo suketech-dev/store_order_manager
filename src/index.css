@@ -6,20 +6,14 @@
   html,
   body {
     font-family: 'Inter', 'Noto Sans Thai', system-ui, -apple-system, sans-serif;
-    background-color: #f3f5f8;
-    background-image:
-      radial-gradient(at 0% 0%, rgba(13, 148, 136, 0.08) 0px, transparent 48%),
-      radial-gradient(at 100% 0%, rgba(14, 165, 233, 0.06) 0px, transparent 44%);
-    color: #18181b;
+    background-color: #fafafa;
+    color: #111111;
     transition: background-color 0.2s ease, color 0.2s ease;
   }
 
   html.dark body {
-    background-color: #0b1117;
-    background-image:
-      radial-gradient(at 0% 0%, rgba(20, 184, 166, 0.1) 0px, transparent 48%),
-      radial-gradient(at 100% 0%, rgba(56, 189, 248, 0.07) 0px, transparent 44%);
-    color: #e4e4e7;
+    background-color: #000000;
+    color: #ededed;
   }
 }
 
@@ -39,83 +33,91 @@
 .qty-input {
   width: 58px;
   text-align: right;
-  border-radius: 5px;
-  border: 1px solid #e4e4e7;
-  padding: 2px 5px;
+  border-radius: 6px;
+  border: 1px solid #e5e5e5;
+  padding: 2px 6px;
   font-size: 12px;
+  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
   font-variant-numeric: tabular-nums;
   background: #ffffff;
-  color: #18181b;
+  color: #111111;
   transition: all 0.15s ease;
 }
 
 .qty-input:focus {
   outline: none;
-  border-color: #0f766e;
-  box-shadow: 0 0 0 2px rgba(15, 118, 110, 0.18);
+  border-color: #111111;
+  box-shadow: 0 0 0 2px rgba(17, 17, 17, 0.14);
 }
 
 .qty-input.has-value {
-  background-color: #f0fdfa;
-  border-color: #5eead4;
-  font-weight: 600;
-  color: #115e59;
+  background-color: #f4f4f5;
+  border-color: #52525b;
+  font-weight: 700;
+  color: #000000;
 }
 
 .qty-input.invalid-mult {
   background-color: #fffbeb;
-  border-color: #f59e0b;
+  border: 1px dashed #d97706;
   color: #b45309;
-  font-weight: 600;
+  font-weight: 700;
 }
 
 html.dark .qty-input {
-  background: #0f1620;
-  border-color: #334155;
-  color: #f1f5f9;
+  background: #0a0a0a;
+  border-color: #262626;
+  color: #ededed;
+}
+
+html.dark .qty-input:focus {
+  border-color: #ffffff;
+  box-shadow: 0 0 0 2px rgba(255, 255, 255, 0.18);
 }
 
 .qty-input::placeholder {
-  color: #71717a;
+  color: #a1a1aa;
 }
 
 html.dark .qty-input::placeholder {
-  color: #94a3b8;
+  color: #525252;
 }
 
 html.dark .qty-input.has-value {
-  background: rgba(15, 118, 110, 0.28);
-  border-color: #2dd4bf;
-  color: #99f6e4;
+  background: #161616;
+  border-color: #737373;
+  color: #ffffff;
+  font-weight: 700;
 }
 
 html.dark .qty-input.invalid-mult {
-  background: rgba(217, 119, 6, 0.22);
-  border-color: #fbbf24;
-  color: #fde68a;
+  background: #1a1a1a;
+  border: 1px dashed #ffffff;
+  color: #ffffff;
+  font-weight: 700;
 }
 
 tbody tr:has(.qty-input:focus),
 tbody tr:has(.note-input:focus) {
-  background-color: #f0fdfa !important;
+  background-color: #f4f4f5 !important;
 }
 
 html.dark tbody tr:has(.qty-input:focus),
 html.dark tbody tr:has(.note-input:focus) {
-  background-color: #13262e !important;
+  background-color: #111111 !important;
 }
 
 .sticky-col-1 { position: sticky; left: 0; z-index: 10; background: inherit; }
 .sticky-col-2 { position: sticky; left: 44px; z-index: 10; background: inherit; }
-.sticky-col-right { position: sticky; right: 0; z-index: 10; background: inherit; box-shadow: -3px 0 6px -4px rgba(0,0,0,0.12); }
+.sticky-col-right { position: sticky; right: 0; z-index: 10; background: inherit; box-shadow: -3px 0 6px -4px rgba(0,0,0,0.18); }
 thead .sticky-col-1, thead .sticky-col-2, thead .sticky-col-right { z-index: 20; }
 tfoot .sticky-col-right { z-index: 20; }
 
 .scrollbar-thin::-webkit-scrollbar { width: 7px; height: 7px; }
 .scrollbar-thin::-webkit-scrollbar-track { background: #f4f4f5; }
 .scrollbar-thin::-webkit-scrollbar-thumb { background: #d4d4d8; border-radius: 999px; }
-html.dark .scrollbar-thin::-webkit-scrollbar-track { background: #0f1620; }
-html.dark .scrollbar-thin::-webkit-scrollbar-thumb { background: #334155; }
+html.dark .scrollbar-thin::-webkit-scrollbar-track { background: #0a0a0a; }
+html.dark .scrollbar-thin::-webkit-scrollbar-thumb { background: #262626; }
 
 /* ============================================================================
    VERCEL GEIST ULTRA-CLEAN TABULAR ORDER TERMINAL (v5.8.0 — 100% Keyboard-Only)

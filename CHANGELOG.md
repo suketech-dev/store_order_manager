@@ -1,5 +1,11 @@
 # Changelog
 
+## [5.9.0] - 2026-12-24
+### Changed (Unified Vercel Geist Monochrome Theme + Strict Terminal Controls)
+- **Hidden Toasts in Order Terminal Mode**: Suppressed `<ToastContainer />` and cleared queued toasts while in Order Terminal Mode so zero popups distract keyboard ordering.
+- **Disabled `Esc` for Mode Toggle**: `Escape` no longer closes Order Terminal Mode (it only clears the current prompt line or closes inline help); `⌘/Ctrl+K` is now the sole dedicated open/close toggle for Order Terminal Mode.
+- **Unified Terminal Monochrome Palette in Normal Mode**: Harmonized `index.css`, `Header.tsx`, `MatrixToolbar.tsx`, `MatrixView.tsx`, and `MatrixCardGrid.tsx` to pure Vercel Geist Monochrome (`#000000`/`#0a0a0a`/`#111111`/`#262626`/`#ededed` in Dark Mode, crisp `#ffffff`/`#fafafa`/`#111111` in Light Mode) so Normal Mode and Order Terminal Mode share one seamless design language.
+
 ## [5.8.3] - 2026-12-24
 ### Changed (All Rows Visible + Removed PageUp/PageDown)
 - **Show All Rows (No Pagination)**: Removed 100-row pagination slicing in `MatrixView.tsx` so every SKU in the active template renders in a single continuous scrollable table (works seamlessly with `↑`/`↓` arrow scrolling and `g <line>` jump).

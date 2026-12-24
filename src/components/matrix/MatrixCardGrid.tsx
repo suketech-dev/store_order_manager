@@ -32,7 +32,7 @@ export function MatrixCardGrid({
 }: MatrixCardGridProps) {
   return (
     <div className="flex-1 min-h-0 overflow-auto p-2.5 space-y-2.5 scrollbar-thin">
-      <div className="sticky top-0 z-10 flex items-center gap-1.5 overflow-x-auto pb-2 bg-white/95 dark:bg-[#131b26]/95 backdrop-blur-sm">
+      <div className="sticky top-0 z-10 flex items-center gap-1.5 overflow-x-auto pb-2 bg-white/95 dark:bg-[#0a0a0a]/95 backdrop-blur-sm">
         <span className="text-[11px] text-zinc-500 whitespace-nowrap mr-1">วันส่ง:</span>
         {headerTpl.days.map((d, idx) => (
           <button
@@ -41,8 +41,8 @@ export function MatrixCardGrid({
             onClick={() => onSelectCardDay(idx)}
             className={`px-2.5 py-1 rounded-lg text-xs font-medium whitespace-nowrap border transition ${
               cardDayIdx === idx
-                ? 'bg-teal-700 text-white border-teal-700'
-                : 'bg-zinc-50 dark:bg-slate-900 border-zinc-200 dark:border-slate-700 text-zinc-700 dark:text-zinc-300'
+                ? 'bg-zinc-900 text-white border-zinc-900 dark:bg-white dark:text-black dark:border-white'
+                : 'bg-zinc-50 dark:bg-[#111111] border-zinc-200 dark:border-[#262626] text-zinc-700 dark:text-zinc-300'
             }`}
           >
             {d.date ? d.date.slice(0, 5) : `D${idx + 1}`}
@@ -60,19 +60,19 @@ export function MatrixCardGrid({
           return (
             <div
               key={`${tpl.id}-${it.c}-card`}
-              className={`rounded-xl border p-3 bg-white dark:bg-slate-900/60 transition ${
+              className={`rounded-xl border p-3 bg-white dark:bg-[#0a0a0a] transition ${
                 cellBad
-                  ? 'border-amber-400 bg-amber-50/40 dark:bg-amber-950/20'
+                  ? 'border-dashed border-zinc-900 dark:border-white bg-zinc-50 dark:bg-[#141414]'
                   : qty > 0
-                    ? 'border-teal-300 dark:border-teal-700 bg-teal-50/30 dark:bg-teal-950/15'
-                    : 'border-zinc-200 dark:border-slate-800'
+                    ? 'border-zinc-400 dark:border-[#525252] bg-zinc-50 dark:bg-[#111111]'
+                    : 'border-zinc-200 dark:border-[#262626]'
               }`}
             >
               <div className="flex items-start justify-between gap-2">
                 <div className="min-w-0">
                   <div className="flex items-center gap-1.5 text-[11px] font-mono text-zinc-500">
                     {isGlobal && (
-                      <span className="px-1.5 py-0.5 rounded bg-sky-100 text-sky-800 font-semibold">{tpl.id}</span>
+                      <span className="px-1.5 py-0.5 rounded bg-zinc-200 text-zinc-900 dark:bg-[#262626] dark:text-white font-semibold">{tpl.id}</span>
                     )}
                     <span>{it.c}</span>
                     <span>· Mult {step}</span>
@@ -85,7 +85,7 @@ export function MatrixCardGrid({
                   <div className="text-[10px] text-zinc-400">รวมสัปดาห์</div>
                   <div
                     className={`text-sm font-bold tabular-nums ${
-                      total > 0 ? 'text-teal-700 dark:text-teal-400' : 'text-zinc-400'
+                      total > 0 ? 'text-zinc-900 dark:text-white' : 'text-zinc-400'
                     }`}
                   >
                     {total.toLocaleString()}
@@ -101,7 +101,7 @@ export function MatrixCardGrid({
                         recordHistory: true,
                       })
                     }
-                    className="w-9 h-9 rounded-lg border border-zinc-300 dark:border-slate-700 bg-white dark:bg-slate-900 hover:bg-zinc-100 inline-flex items-center justify-center"
+                    className="w-9 h-9 rounded-lg border border-zinc-300 dark:border-[#262626] bg-white dark:bg-[#111111] hover:bg-zinc-100 inline-flex items-center justify-center"
                     aria-label="ลดจำนวน"
                   >
                     <Minus className="w-4 h-4" />
@@ -132,7 +132,7 @@ export function MatrixCardGrid({
                         recordHistory: true,
                       })
                     }
-                    className="w-9 h-9 rounded-lg bg-teal-700 hover:bg-teal-800 text-white inline-flex items-center justify-center"
+                    className="w-9 h-9 rounded-lg bg-zinc-900 hover:bg-zinc-800 dark:bg-white dark:hover:bg-zinc-200 text-white dark:text-black inline-flex items-center justify-center"
                     aria-label="เพิ่มจำนวน"
                   >
                     <Plus className="w-4 h-4" />
@@ -141,7 +141,7 @@ export function MatrixCardGrid({
                 <button
                   type="button"
                   onClick={() => onFillRowWeek(tpl.id, it.c)}
-                  className="px-2.5 py-1.5 rounded-lg bg-zinc-100 dark:bg-slate-800 hover:bg-teal-100 text-[11px] font-medium"
+                  className="px-2.5 py-1.5 rounded-lg bg-zinc-100 dark:bg-[#171717] hover:bg-zinc-200 dark:hover:bg-[#262626] text-[11px] font-medium"
                 >
                   เติมทั้งสัปดาห์
                 </button>

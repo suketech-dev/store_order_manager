@@ -349,6 +349,7 @@ export function CommandDialog({
       return;
     }
 
+    // Escape clears current input or closes inline help only — NEVER exits Order Terminal Mode (use Cmd/Ctrl+K)
     if (e.key === 'Escape') {
       e.preventDefault();
       e.stopPropagation();
@@ -356,7 +357,13 @@ export function CommandDialog({
         setShowHelp(false);
         return;
       }
-      onClose();
+      if (input.length > 0) {
+        setInput('');
+        setSelectedSku(undefined);
+        setAmbiguousIdx(0);
+        setSuggestionIdx(0);
+        setHistoryIdx(-1);
+      }
       return;
     }
 
@@ -486,7 +493,7 @@ export function CommandDialog({
             <span className="text-white font-bold">นำทาง:</span> ↑↓ เลื่อน · Shift+↑↓ เร็ว · g 45 · t f1.8 · tn/tp
           </div>
           <div>
-            <span className="text-white font-bold">ระบบ:</span> /milk · f m/o/all · u/r · round · x ส่งออก · Esc ออก
+            <span className="text-white font-bold">ระบบ:</span> /milk · f m/o/all · u/r · round · x ส่งออก · ⌘K เปิด/ปิด
           </div>
         </div>
       )}
@@ -748,7 +755,7 @@ export function CommandDialog({
         />
         {mouseBlockedNotice ? (
           <span className="text-[10px] font-bold px-2 py-0.5 bg-white text-black shrink-0 uppercase tracking-wider">
-            KEYBOARD ONLY · {modKeyLabel()}K / ESC
+            KEYBOARD ONLY · {modKeyLabel()}K ปิด
           </span>
         ) : lastExecuted && parsed.kind === 'empty' ? (
           <span className="hidden lg:inline-flex items-center gap-1 text-[11px] text-zinc-300 tabular-nums shrink-0 max-w-[260px] truncate">
@@ -763,7 +770,7 @@ export function CommandDialog({
           ? REF
         </span>
         <span className="hidden sm:inline text-[10px] px-1.5 py-0.5 border border-[#333333] bg-[#111111] text-[#a1a1a1] rounded-md shrink-0">
-          {modKeyLabel()}K / ESC
+          {modKeyLabel()}K ปิด
         </span>
       </div>
     </section>

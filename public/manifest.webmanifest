@@ -1,5 +1,5 @@
 {
-  "name": "OrderDesk (ExportSO · D365FO)",
+  "name": "OrderDesk",
   "short_name": "OrderDesk",
   "description": "Offline-first store order management PWA for D365FO ExportSO templates.",
   "start_url": "/",

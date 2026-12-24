@@ -57,46 +57,53 @@ export default function App() {
   const [templates, setTemplates] = useState<OrderTemplate[]>(initial?.templates ?? []);
   const [storeCode, setStoreCode] = useState<string>(initial?.storeCode ?? '');
   const [storeName, setStoreName] = useState<string>(initial?.storeName ?? '');
-  const [activeTemplateId, setActiveTemplateId] = useState<string>(initial?.activeTemplateId ?? '');
   type AppFlowStep = 'boot' | 'import' | 'selectMode' | 'app';
   const SESSION_FLOW_KEY = 'exportso_session_flow_v1';
   const SESSION_MODE_KEY = 'exportso_session_mode_v1';
   const SESSION_TAB_KEY = 'exportso_session_tab_v1';
+  const SESSION_TPL_KEY = 'exportso_session_tpl_v1';
 
-  const [flowStep, setFlowStep] = useState<AppFlowStep>(() => {
+  const readReloadRoute = (): { flow?: AppFlowStep; mode?: InterfaceMode; tab?: TabKey; tpl?: string } => {
+    const out: { flow?: AppFlowStep; mode?: InterfaceMode; tab?: TabKey; tpl?: string } = {};
     try {
-      const saved = sessionStorage.getItem(SESSION_FLOW_KEY) as AppFlowStep | null;
-      if (saved === 'import' || saved === 'selectMode' || saved === 'app') {
-        if ((saved === 'selectMode' || saved === 'app') && !(initial?.templates?.length)) {
-          return 'import';
-        }
-        return saved;
+      const sf = sessionStorage.getItem(SESSION_FLOW_KEY);
+      if (sf === 'import' || sf === 'selectMode' || sf === 'app') out.flow = sf;
+      const sm = sessionStorage.getItem(SESSION_MODE_KEY);
+      if (sm === 'graphic' || sm === 'cryptic') out.mode = sm;
+      const st = sessionStorage.getItem(SESSION_TAB_KEY);
+      if (st === 'matrix' || st === 'export') out.tab = st;
+      const stpl = sessionStorage.getItem(SESSION_TPL_KEY);
+      if (stpl) out.tpl = stpl;
+    } catch {
+      // ignore storage errors
+    }
+    // Also honor URL hash fallback for PWA "Reload this page"
+    try {
+      const h = (window.location.hash || '').replace(/^#\/?/, '');
+      const parts = h.split('/').filter(Boolean);
+      if (parts[0] === 'import') out.flow = 'import';
+      else if (parts[0] === 'mode') out.flow = 'selectMode';
+      else if (parts[0] === 'app') {
+        out.flow = 'app';
+        if (parts[1] === 'graphic' || parts[1] === 'cryptic') out.mode = parts[1];
+        if (parts[2] === 'matrix' || parts[2] === 'export') out.tab = parts[2];
       }
     } catch {
-      // ignore storage errors
+      // ignore hash errors
     }
-    return 'boot';
-  });
-  const [interfaceMode, setInterfaceMode] = useState<InterfaceMode>(() => {
-    try {
-      const saved = sessionStorage.getItem(SESSION_MODE_KEY) as InterfaceMode | null;
-      if (saved === 'graphic' || saved === 'cryptic') return saved;
-    } catch {
-      // ignore storage errors
-    }
-    return 'graphic';
-  });
-  const [activeTab, setActiveTab] = useState<TabKey>(() => {
-    try {
-      const saved = sessionStorage.getItem(SESSION_TAB_KEY) as TabKey | null;
-      if (saved === 'matrix' || saved === 'export') return saved;
-    } catch {
-      // ignore storage errors
-    }
-    return 'matrix';
-  });
+    return out;
+  };
 
-  // Persist session state across browser reloads (cleared automatically on close & reopen)
+  const reloadRoute = useMemo(() => readReloadRoute(), []);
+
+  const [activeTemplateId, setActiveTemplateId] = useState<string>(
+    reloadRoute.tpl || initial?.activeTemplateId || '',
+  );
+  const [flowStep, setFlowStep] = useState<AppFlowStep>(() => reloadRoute.flow ?? 'boot');
+  const [interfaceMode, setInterfaceMode] = useState<InterfaceMode>(() => reloadRoute.mode ?? 'graphic');
+  const [activeTab, setActiveTab] = useState<TabKey>(() => reloadRoute.tab ?? 'matrix');
+
+  // Lock current route in BOTH sessionStorage and URL hash so browser/PWA Reload stays on the EXACT same page
   useEffect(() => {
     try {
       if (flowStep !== 'boot') {
@@ -104,10 +111,23 @@ export default function App() {
       }
       sessionStorage.setItem(SESSION_MODE_KEY, interfaceMode);
       sessionStorage.setItem(SESSION_TAB_KEY, activeTab);
+      if (activeTemplateId) sessionStorage.setItem(SESSION_TPL_KEY, activeTemplateId);
+
+      const nextHash =
+        flowStep === 'boot'
+          ? ''
+          : flowStep === 'import'
+            ? '#/import'
+            : flowStep === 'selectMode'
+              ? '#/mode'
+              : `#/app/${interfaceMode}/${activeTab}`;
+      if (window.location.hash !== nextHash) {
+        window.history.replaceState(null, '', nextHash || window.location.pathname + window.location.search);
+      }
     } catch {
-      // ignore storage errors
+      // ignore storage/history errors
     }
-  }, [flowStep, interfaceMode, activeTab]);
+  }, [flowStep, interfaceMode, activeTab, activeTemplateId]);
   const syncChannelRef = useRef<BroadcastChannel | null>(null);
   const syncSourceIdRef = useRef<string>(`tab-${Date.now()}-${Math.random().toString(36).slice(2, 8)}`);
   const skipNextBroadcastRef = useRef(false);

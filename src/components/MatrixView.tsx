@@ -572,7 +572,7 @@ export function MatrixView({
                               : 'bg-white dark:bg-[#000000] hover:bg-zinc-50 dark:hover:bg-[#0a0a0a]'
                     }`}
                   >
-                    <td className={`sticky-col-1 px-1.5 ${isFocusMode ? 'py-1 font-mono text-[11px]' : 'py-1 text-[11px]'} text-center tabular-nums ${stickyBg} ${isFocusMode ? (isCmdTargetRow ? 'text-white font-bold shadow-[inset_3px_0_0_#ffffff]' : total > 0 ? 'text-white font-semibold shadow-[inset_2px_0_0_#ffffff]' : 'text-[#8a8a8a]') : isActiveRow ? 'text-zinc-900 dark:text-white font-semibold' : 'text-zinc-500 dark:text-slate-300'}`}>
+                    <td className={`sticky-col-1 px-1.5 ${isFocusMode ? 'py-1 font-mono text-[11px]' : 'py-1 text-[11px]'} text-center tabular-nums ${stickyBg} ${isFocusMode ? (isCmdTargetRow ? 'text-white font-bold shadow-[inset_3px_0_0_#ffffff]' : total > 0 ? 'text-white font-semibold shadow-[inset_2px_0_0_#ffffff]' : 'text-[#8a8a8a]') : isActiveRow ? 'text-zinc-900 dark:text-white font-semibold' : 'text-zinc-500 dark:text-zinc-300'}`}>
                       {it.l}
                     </td>
                     <td className={`sticky-col-2 px-2.5 ${isFocusMode ? 'py-1 px-2.5 min-w-[220px] max-w-[300px]' : 'py-1 min-w-[200px]'} ${stickyBg}`}>
@@ -688,7 +688,7 @@ export function MatrixView({
                     })}
                     {!isFocusMode && (
                       <td className="px-2 py-1 text-center whitespace-nowrap">
-                        <button type="button" onClick={() => onFillRowWeek(tpl.id, it.c)} title="เติมยอดวันแรกให้ครบสัปดาห์" className="text-[11px] px-1.5 py-0.5 rounded bg-zinc-100 dark:bg-[#050505] hover:bg-teal-100 dark:hover:bg-teal-900/50 text-zinc-700 dark:text-zinc-300 mr-1">
+                        <button type="button" onClick={() => onFillRowWeek(tpl.id, it.c)} title="เติมยอดวันแรกให้ครบสัปดาห์" className="text-[11px] px-1.5 py-0.5 rounded bg-zinc-100 dark:bg-[#050505] hover:bg-emerald-100 dark:hover:bg-emerald-900/40 text-zinc-700 dark:text-zinc-300 mr-1">
                           ทุกวัน
                         </button>
                         <button type="button" onClick={() => onClearRow(tpl.id, it.c)} title="ล้างแถวนี้" className="text-[11px] px-1.5 py-0.5 rounded bg-zinc-100 dark:bg-[#050505] hover:bg-rose-100 dark:hover:bg-rose-950/50 text-rose-600">

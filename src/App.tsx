@@ -735,7 +735,7 @@ export default function App() {
         {activeTab === 'dashboard' && (
           <Suspense
             fallback={
-              <div className="flex-1 flex items-center justify-center py-20 text-sm text-zinc-500 dark:text-slate-400">
+              <div className="flex-1 flex items-center justify-center py-20 text-sm text-zinc-500 dark:text-[#a1a1a1]">
                 กำลังโหลดแดชบอร์ด...
               </div>
             }
@@ -871,9 +871,9 @@ export default function App() {
       )}
 
       {dragOverlay && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-teal-950/60 backdrop-blur-sm pointer-events-none p-6">
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/80 backdrop-blur-sm pointer-events-none p-6">
           <div className="w-full max-w-lg rounded-3xl border-2 border-dashed border-emerald-500/50 bg-[#0a0a0a] p-10 text-center shadow-2xl">
-            <div className="w-16 h-16 mx-auto rounded-2xl bg-teal-100 text-teal-700 flex items-center justify-center mb-4">
+            <div className="w-16 h-16 mx-auto rounded-2xl bg-emerald-500/15 text-emerald-400 flex items-center justify-center mb-4">
               <UploadCloud className="w-8 h-8" />
             </div>
             <div className="text-xl font-bold text-zinc-900 dark:text-zinc-100">วางไฟล์เพื่อนำเข้าทันที</div>

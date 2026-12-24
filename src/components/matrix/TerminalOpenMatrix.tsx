@@ -55,7 +55,7 @@ function compactPromoNote(p?: string, n?: string): { primary: string; full: stri
   const full = [promo, note].filter(Boolean).join(' · ');
   if (!full) return { primary: '', full: '' };
   const base = promo || note;
-  const maxLen = 16;
+  const maxLen = 18;
   const primary = base.length > maxLen ? `${base.slice(0, maxLen).trim()}…` : base;
   return { primary, full };
 }
@@ -74,8 +74,9 @@ export function TerminalOpenMatrix({
 }: TerminalOpenMatrixProps) {
   const dayCount = headerTpl.days.length;
   const hasSelection = cmdPreviewSkuSet.size > 0;
-  // LN | GR(2ch) | SKU / Description (generous) | Promo/Note (capped 124px) | M | Days | SUM
-  const gridTemplate = `32px 34px minmax(230px, 2.2fr) 124px 36px repeat(${dayCount}, 52px) 56px`;
+  // Exact real ExportSO Excel column order:
+  // LN | Code | Description | Groups (2ch) | Promo/Note | Multiple Qty | Day 1..N | Total
+  const gridTemplate = `40px 84px minmax(240px, 1.9fr) 44px 136px 46px repeat(${dayCount}, 60px) 68px`;
 
   const firstDate = headerTpl.days[0]?.date ? headerTpl.days[0].date.slice(0, 5) : '';
   const lastDate = headerTpl.days[dayCount - 1]?.date ? headerTpl.days[dayCount - 1].date.slice(0, 5) : '';
@@ -84,12 +85,12 @@ export function TerminalOpenMatrix({
 
   return (
     <div className="terminal-mouse-lock flex-1 min-h-0 flex flex-col bg-[#000000] select-none font-mono overflow-hidden">
-      {/* Scrollbars removed — navigate cleanly via ↑ / ↓ / ← / → keys */}
+      {/* Scrollbars hidden — navigate cleanly via ↑ / ↓ / ← / → keys */}
       <div className="flex-1 min-h-0 flex flex-col overflow-x-auto overflow-y-hidden px-4 sm:px-5 no-scrollbar">
-        <div className="min-w-[820px] flex-1 min-h-0 flex flex-col">
+        <div className="min-w-[920px] flex-1 min-h-0 flex flex-col">
           {/* Pinned Amadeus Command Page — Cryptic Echo & Banner Header */}
           <div className="shrink-0 bg-[#000000] pt-2 pb-1 z-20">
-            <div className="flex items-center justify-between px-1 pb-1 text-[11px]">
+            <div className="flex items-center justify-between px-1 pb-1 text-[12px]">
               <div className="flex items-center gap-2 min-w-0">
                 <span className="text-[#737373] select-none">&gt;</span>
                 <span className="text-white font-bold tracking-wide">
@@ -101,39 +102,41 @@ export function TerminalOpenMatrix({
                   </span>
                 )}
               </div>
-              <div className="flex items-center gap-1.5 text-[#5a5a5a] shrink-0">
-                <span className="hidden sm:inline text-[9.5px] text-[#525252] mr-1">↑↓ เลื่อน</span>
+              <div className="flex items-center gap-1.5 text-[#666666] shrink-0">
+                <span className="hidden sm:inline text-[10.5px] text-[#737373] mr-1">↑↓ เลื่อน</span>
                 <History className="w-3.5 h-3.5" aria-hidden="true" />
                 <SquareSplitHorizontal className="w-3.5 h-3.5" aria-hidden="true" />
                 <Columns2 className="w-3.5 h-3.5" aria-hidden="true" />
-                <span className="ml-1 px-1.5 py-0.5 rounded-[2px] bg-[#161616] border border-[#2c2c2c] text-[9.5px] font-bold text-[#ededed] tabular-nums">
+                <span className="ml-1 px-1.5 py-0.5 rounded-[2px] bg-[#161616] border border-[#2c2c2c] text-[10.5px] font-bold text-[#ededed] tabular-nums">
                   {String(entries.length).padStart(2, '0')}LN
                 </span>
               </div>
             </div>
 
-            <div className="px-1 pb-1 text-[10.5px] leading-snug text-[#7a7a7a]">
+            <div className="px-1 pb-1.5 text-[11px] leading-snug text-[#8a8a8a]">
               <div className="text-[#a1a1a1] tracking-wider">
                 --- D365FO LOCK · EXPORT SO ---
               </div>
-              <div className="flex flex-wrap items-center gap-x-4 gap-y-0.5 text-[10.5px] tabular-nums">
-                <span className="text-[#d4d4d4] font-semibold">
+              <div className="flex flex-wrap items-center gap-x-4 gap-y-0.5 tabular-nums">
+                <span className="text-[#ededed] font-semibold">
                   RP/{headerTpl.id}
                 </span>
-                <span className="text-[#737373] truncate max-w-[300px]">{headerTpl.file}</span>
+                <span className="text-[#8a8a8a] truncate max-w-[320px]">{headerTpl.file}</span>
                 <span>ORD {orderedCount}/{entries.length}</span>
                 <span>DAYS {dayCount}</span>
-                {dateSpan && <span className="text-[#a1a1a1]">{dateSpan}</span>}
+                {dateSpan && <span className="text-[#b5b5b5]">{dateSpan}</span>}
               </div>
             </div>
 
+            {/* Real ExportSO Column Order Ruler */}
             <div
-              className="grid items-center gap-x-2 px-1 py-1 border-b border-[#1c1c1c] text-[10px] uppercase tracking-wider text-[#666666]"
+              className="grid items-center gap-x-2.5 px-1 py-1.5 border-b border-[#242424] text-[11px] uppercase tracking-wider text-[#808080]"
               style={{ gridTemplateColumns: gridTemplate }}
             >
               <div className="text-center">LN</div>
+              <div>Code</div>
+              <div>Description</div>
               <div className="text-center">GR</div>
-              <div>SKU / Description</div>
               <div>Promo/Note</div>
               <div className="text-right">M</div>
               {headerTpl.days.map((d, idx) => {
@@ -143,25 +146,25 @@ export function TerminalOpenMatrix({
                   <div
                     key={idx}
                     className={`flex flex-col items-center justify-center py-0.5 rounded-[2px] transition-colors leading-tight ${
-                      isCmdCol ? 'bg-white text-black font-bold' : 'text-[#737373]'
+                      isCmdCol ? 'bg-white text-black font-bold' : 'text-[#8f8f8f]'
                     }`}
                   >
                     <span>
                       {idx + 1}
                       {weekday ? ` ${weekday}` : ''}
                     </span>
-                    <span className={`tabular-nums text-[9.5px] ${isCmdCol ? 'text-black/75' : 'text-[#525252]'}`}>
+                    <span className={`tabular-nums text-[10.5px] ${isCmdCol ? 'text-black/75' : 'text-[#666666]'}`}>
                       {d.date ? d.date.slice(0, 5) : `D${idx + 1}`}
                     </span>
                   </div>
                 );
               })}
-              <div className="text-right pr-1">Sum</div>
+              <div className="text-right pr-1">Total</div>
             </div>
           </div>
 
           {/* Dedicated vertical scroll area — hidden scrollbar, Arrow Key navigation only */}
-          <div data-order-table-scroll="true" className="flex-1 min-h-0 overflow-y-auto overflow-x-hidden py-1 space-y-[1px] no-scrollbar">
+          <div data-order-table-scroll="true" className="flex-1 min-h-0 overflow-y-auto overflow-x-hidden py-1 space-y-[2px] no-scrollbar">
             {entries.map(({ tpl, it }) => {
               const total = itemTotal(it);
               const isTargetRow = tpl.id === activeTemplateId && cmdPreviewSkuSet.has(it.c);
@@ -185,7 +188,7 @@ export function TerminalOpenMatrix({
                   key={`${tpl.id}-${it.c}`}
                   data-sku={it.c}
                   style={{ gridTemplateColumns: gridTemplate }}
-                  className={`grid items-center gap-x-2 min-h-[28px] px-1 rounded-[2px] transition-all duration-150 ${
+                  className={`grid items-center gap-x-2.5 min-h-[34px] px-1 rounded-[3px] transition-all duration-150 ${
                     isTargetRow
                       ? 'bg-[#141414] shadow-[inset_3px_0_0_#ffffff]'
                       : isDimmed
@@ -193,70 +196,70 @@ export function TerminalOpenMatrix({
                         : 'opacity-100'
                   }`}
                 >
-                  {/* LN */}
+                  {/* 1. Line no. */}
                   <div className="flex items-center justify-center">
                     <span
-                      className={`inline-flex items-center justify-center min-w-[24px] px-1 py-0.5 rounded-[2px] text-[11px] leading-none tabular-nums transition-colors ${
+                      className={`inline-flex items-center justify-center min-w-[28px] px-1.5 py-1 rounded-[2px] text-[12.5px] leading-none tabular-nums transition-colors ${
                         isTargetRow
                           ? 'bg-white text-black font-bold'
                           : total > 0
                             ? 'text-white font-semibold'
-                            : 'text-[#5a5a5a]'
+                            : 'text-[#737373]'
                       }`}
                     >
                       {isTargetRow ? padLine(it.l) : <HighlightText text={padLine(it.l)} query={cmdPreviewQuery} />}
                     </span>
                   </div>
 
-                  {/* GR — 2-char compact Group code */}
+                  {/* 2. Code (SKU) */}
+                  <div className="text-[12px] text-[#949494] tabular-nums truncate">
+                    <HighlightText text={it.c} query={cmdPreviewQuery} />
+                  </div>
+
+                  {/* 3. Description */}
+                  <div
+                    title={it.d}
+                    className={`text-[13.5px] font-sans truncate ${
+                      isTargetRow || total > 0 ? 'text-white font-semibold' : 'text-[#e5e5e5]'
+                    }`}
+                  >
+                    <HighlightText text={it.d} query={cmdPreviewQuery} />
+                  </div>
+
+                  {/* 4. Groups (2-char uppercase) */}
                   <div className="flex items-center justify-center">
                     {grp ? (
                       <span
                         title={it.g}
-                        className={`inline-flex items-center justify-center w-[26px] py-0.5 rounded-[2px] text-[10px] font-bold tracking-wider leading-none ${
+                        className={`inline-flex items-center justify-center w-[32px] py-1 rounded-[2px] text-[11.5px] font-bold tracking-wider leading-none ${
                           isTargetRow
-                            ? 'bg-[#262626] text-white'
-                            : 'bg-[#0f0f0f] text-[#8f8f8f]'
+                            ? 'bg-[#2a2a2a] text-white'
+                            : 'bg-[#111111] text-[#a8a8a8]'
                         }`}
                       >
                         <HighlightText text={grp} query={cmdPreviewQuery} />
                       </span>
                     ) : (
-                      <span className="text-[10px] text-[#262626]">··</span>
+                      <span className="text-[11px] text-[#333333]">··</span>
                     )}
                   </div>
 
-                  {/* SKU + Description */}
-                  <div className="flex items-baseline gap-2.5 min-w-0">
-                    <span className="text-[11px] text-[#737373] w-[68px] shrink-0 tabular-nums">
-                      <HighlightText text={it.c} query={cmdPreviewQuery} />
-                    </span>
-                    <span
-                      title={it.d}
-                      className={`text-[12.5px] font-sans truncate ${
-                        isTargetRow || total > 0 ? 'text-white font-semibold' : 'text-[#d8d8d8]'
-                      }`}
-                    >
-                      <HighlightText text={it.d} query={cmdPreviewQuery} />
-                    </span>
-                  </div>
-
-                  {/* Compact Promo / Note (capped 124px, essential text only) */}
+                  {/* 5. Promo / Note (capped 136px, essential text only) */}
                   <div
                     title={noteInfo.full}
-                    className={`text-[10.5px] font-sans truncate ${
-                      it.p ? 'text-[#bdbdbd] font-medium' : 'text-[#666666]'
+                    className={`text-[11.5px] font-sans truncate ${
+                      it.p ? 'text-[#cfcfcf] font-medium' : 'text-[#7a7a7a]'
                     }`}
                   >
                     {noteInfo.primary}
                   </div>
 
-                  {/* Multiple */}
-                  <div className="text-right text-[11px] tabular-nums text-[#666666]">
+                  {/* 6. Multiple Qty */}
+                  <div className="text-right text-[12.5px] tabular-nums text-[#8a8a8a]">
                     {it.m}
                   </div>
 
-                  {/* 7-Day Grid Cells */}
+                  {/* 7. Day Qty Columns */}
                   {headerTpl.days.map((_, colIdx) => {
                     const v = Number(it.q[colIdx]) || 0;
                     const cellKey = `${tpl.id}-${it.c}-${colIdx}`;
@@ -271,7 +274,7 @@ export function TerminalOpenMatrix({
                     return (
                       <div key={colIdx} className="flex items-center justify-center">
                         <span
-                          className={`min-w-[40px] h-[20px] px-1 inline-flex items-center justify-center rounded-[2px] text-[12px] tabular-nums transition-all duration-150 ${
+                          className={`min-w-[46px] h-[24px] px-1.5 inline-flex items-center justify-center rounded-[3px] text-[13.5px] tabular-nums transition-all duration-150 ${
                             isFlash
                               ? 'bg-white text-black font-bold'
                               : isTargetCell
@@ -280,11 +283,11 @@ export function TerminalOpenMatrix({
                                   ? 'border border-dashed border-white text-white font-bold'
                                   : v > 0
                                     ? isTargetCol
-                                      ? 'bg-[#222222] text-white font-bold'
-                                      : 'bg-[#171717] text-white font-bold'
+                                      ? 'bg-[#262626] text-white font-bold'
+                                      : 'bg-[#1a1a1a] text-white font-bold'
                                     : isTargetCol
-                                      ? 'bg-[#0f0f0f] text-[#525252]'
-                                      : 'text-[#3a3a3a]'
+                                      ? 'bg-[#101010] text-[#666666]'
+                                      : 'text-[#404040]'
                           }`}
                         >
                           {displayVal === 0 && !isTargetCell ? '·' : displayVal.toLocaleString()}
@@ -293,16 +296,16 @@ export function TerminalOpenMatrix({
                     );
                   })}
 
-                  {/* Row Sum */}
+                  {/* 8. Total */}
                   <div
-                    className={`text-right text-[12px] tabular-nums pr-1 ${
+                    className={`text-right text-[13.5px] tabular-nums pr-1 ${
                       showPreviewTotal
                         ? 'text-white font-bold'
                         : bad
                           ? 'text-white font-bold underline decoration-dashed'
                           : total > 0
                             ? 'text-white font-bold'
-                            : 'text-[#2e2e2e]'
+                            : 'text-[#3a3a3a]'
                     }`}
                   >
                     {showPreviewTotal
@@ -316,42 +319,43 @@ export function TerminalOpenMatrix({
             })}
 
             {entries.length === 0 && (
-              <div className="py-16 text-center text-xs text-[#525252]">
+              <div className="py-16 text-center text-sm text-[#666666]">
                 NO MATCH FOUND · ตรวจสอบคำค้นหาหรือกด ESC เพื่อล้างตัวกรอง
               </div>
             )}
           </div>
 
           {/* Pinned Amadeus Cryptic Footer Total Strip + ")>" */}
-          <div className="shrink-0 bg-[#000000] border-t border-[#1e1e1e] z-20">
+          <div className="shrink-0 bg-[#000000] border-t border-[#242424] z-20">
             <div
-              className="grid items-center gap-x-2 px-1 py-1.5 text-[11.5px]"
+              className="grid items-center gap-x-2.5 px-1 py-2 text-[13px]"
               style={{ gridTemplateColumns: gridTemplate }}
             >
-              <div className="text-center text-[10px] text-[#525252]">TOT</div>
+              <div className="text-center text-[11px] text-[#666666]">TOT</div>
+              <div className="text-[#8a8a8a] text-[12px]">{entries.length} LINES</div>
               <div />
-              <div className="text-[#737373] text-[11px]">{entries.length} LINES</div>
+              <div />
               <div />
               <div />
               {footerByDay.map((v, idx) => (
                 <div
                   key={idx}
-                  className={`text-center tabular-nums ${v > 0 ? 'text-[#ededed] font-bold' : 'text-[#333333]'}`}
+                  className={`text-center tabular-nums ${v > 0 ? 'text-[#ededed] font-bold' : 'text-[#404040]'}`}
                 >
                   {v === 0 ? '·' : v.toLocaleString()}
                 </div>
               ))}
               <div className="flex justify-end pr-0.5">
                 <span
-                  className={`px-2 py-0.5 rounded-[2px] tabular-nums font-bold ${
-                    footerGrand > 0 ? 'bg-white text-black' : 'text-[#444444]'
+                  className={`px-2.5 py-0.5 rounded-[3px] tabular-nums font-bold ${
+                    footerGrand > 0 ? 'bg-white text-black' : 'text-[#525252]'
                   }`}
                 >
                   {footerGrand.toLocaleString()}
                 </span>
               </div>
             </div>
-            <div className="px-1 pb-1 text-[10.5px] text-[#4a4a4a] tracking-wider select-none">
+            <div className="px-1 pb-1 text-[11px] text-[#525252] tracking-wider select-none">
               )&gt;
             </div>
           </div>

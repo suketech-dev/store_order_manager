@@ -491,7 +491,7 @@ export function MatrixView({
                         isCmdCol
                           ? 'bg-white text-black'
                           : isActiveCol
-                            ? 'bg-[#0c2233] text-sky-300'
+                            ? 'bg-[#0b1812] text-emerald-300 border-b-2 border-emerald-500/70'
                             : 'bg-[#0a0a0a]'
                       }`}
                     >
@@ -506,24 +506,30 @@ export function MatrixView({
                           </span>
                         </div>
                       ) : (
-                        <div className="inline-flex flex-col items-center gap-0.5">
-                          <span className="inline-flex items-center gap-1 tabular-nums">
+                        <div className="inline-flex flex-col items-center justify-center gap-0.5">
+                          <span className="inline-flex items-center gap-1 tabular-nums font-mono text-[11px]">
                             {weekday && (
-                              <span className="text-[10px] font-semibold px-1 py-0 rounded bg-zinc-200/80 dark:bg-[#171717] text-zinc-700 dark:text-[#ededed]">
+                              <span className={`text-[10px] font-semibold ${isActiveCol ? 'text-emerald-400' : 'text-[#8a8a8a]'}`}>
                                 {weekday}
                               </span>
                             )}
-                            <span>{d.date ? d.date.slice(0, 5) : `D${idx + 1}`}</span>
+                            <span className={isActiveCol ? 'text-white font-semibold' : 'text-[#ededed]'}>
+                              {d.date ? d.date.slice(0, 5) : `D${idx + 1}`}
+                            </span>
                           </span>
-                          {idx > 0 && !isGlobal && (
+                          {idx > 0 && !isGlobal ? (
                             <button
                               type="button"
                               onClick={() => onCopyPrevDay(headerTpl.id, idx)}
                               title="Copy from previous day"
-                              className="text-[10px] text-sky-600 dark:text-sky-400 hover:underline inline-flex items-center gap-0.5 font-normal"
+                              className="text-[10px] text-[#6b6b73] hover:text-emerald-400 inline-flex items-center gap-0.5 font-normal transition"
                             >
                               <Copy className="w-2.5 h-2.5" /> Copy
                             </button>
+                          ) : (
+                            <span className="text-[10px] font-mono text-[#4a4a52] select-none">
+                              {!isGlobal ? 'Day 1' : ' '}
+                            </span>
                           )}
                         </div>
                       )}
@@ -668,7 +674,7 @@ export function MatrixView({
                             pattern="[0-9]*"
                             autoComplete="off"
                             value={v === 0 ? '' : String(v)}
-                            placeholder="0"
+                            placeholder="·"
                             onFocus={(e) => {
                               setActiveCell({ row: rowIdx, col: colIdx });
                               cellUndoRecordedRef.current = null;

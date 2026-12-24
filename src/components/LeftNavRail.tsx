@@ -15,7 +15,7 @@ export function LeftNavRail({ activeTab, onChangeTab }: LeftNavRailProps) {
   return (
     <aside
       aria-label="Modules"
-      className="w-14 shrink-0 bg-[#08080a] border-r border-[#1f1f23] flex flex-col items-center py-2.5 gap-1.5 select-none"
+      className="w-[60px] shrink-0 bg-[#000000] border-r border-[#1f1f1f] flex flex-col items-center py-3 gap-1 select-none"
     >
       {NAV_ITEMS.map(({ key, label, icon: Icon }) => {
         const active = activeTab === key;
@@ -25,16 +25,16 @@ export function LeftNavRail({ activeTab, onChangeTab }: LeftNavRailProps) {
             type="button"
             title={key === 'export' ? 'Export File' : 'Order'}
             onClick={() => onChangeTab(key)}
-            className={`relative w-11 py-2 rounded-lg flex flex-col items-center justify-center gap-1 transition ${
+            className={`relative w-12 py-2 rounded-md flex flex-col items-center justify-center gap-1 transition-colors ${
               active
-                ? 'bg-[#141418] text-white'
-                : 'text-[#737373] hover:text-[#e4e4e7] hover:bg-[#111115]'
+                ? 'bg-[#141414] text-white'
+                : 'text-[#666666] hover:text-[#ededed] hover:bg-[#0d0d0d]'
             }`}
           >
             {active && (
-              <span className="absolute -left-1.5 top-2 bottom-2 w-0.5 rounded-r bg-emerald-400" />
+              <span className="absolute -left-1.5 top-1.5 bottom-1.5 w-[2px] bg-white" />
             )}
-            <Icon className={`w-4 h-4 ${active ? 'text-emerald-400' : ''}`} />
+            <Icon className="w-4 h-4" strokeWidth={active ? 2 : 1.6} />
             <span className="text-[10px] font-medium leading-none tracking-tight">
               {label}
             </span>

@@ -12,37 +12,36 @@ export function Header({
   lastSavedAt,
 }: HeaderProps) {
   return (
-    <header className="h-11 bg-[#0a0a0a] border-b border-[#1f1f23] sticky top-0 z-30 shrink-0 select-none">
+    <header className="h-11 bg-[#000000] border-b border-[#1f1f1f] sticky top-0 z-30 shrink-0 select-none">
       <div className="w-full h-full px-3 sm:px-4 flex items-center justify-between gap-4">
-        {/* Unified Brand + Store Context (matches CMD head panel) */}
+        {/* Vercel-style Breadcrumb Brand */}
         <div className="flex items-center gap-2.5 min-w-0">
           <img
             src="/icon.svg"
             alt="OrderDesk"
-            className="w-6 h-6 rounded-md shrink-0"
+            className="w-5 h-5 rounded shrink-0"
             draggable={false}
           />
           <div className="flex items-center gap-2 min-w-0 text-xs whitespace-nowrap">
-            <span className="font-bold text-white tracking-tight">OrderDesk</span>
-            <span className="text-[10px] font-mono text-emerald-400">v{__APP_VERSION__}</span>
-            <span className="text-[#27272a]">|</span>
-            <span className="hidden sm:inline text-[11px] font-mono text-[#a1a1a1] truncate">
+            <span className="font-semibold text-[#ededed] tracking-tight">OrderDesk</span>
+            <span className="text-[#333333]">/</span>
+            <span className="hidden sm:inline text-[11px] font-mono text-[#888888] truncate">
               {storeInfo}
             </span>
           </div>
         </div>
 
-        {/* Unified Right Status Strip */}
-        <div className="flex items-center gap-2.5 shrink-0 text-[10.5px] font-mono whitespace-nowrap">
-          <span className="hidden md:inline text-[#8a8a8a]">D365FO:LOCK</span>
-          <span className="text-[#27272a] hidden md:inline">|</span>
-          <span className="px-1.5 py-0.5 rounded bg-[#141418] text-emerald-300 font-semibold">
+        {/* Minimal Geist Status Strip */}
+        <div className="flex items-center gap-3 shrink-0 text-[11px] font-mono whitespace-nowrap">
+          <span className="text-[#525252]">v{__APP_VERSION__}</span>
+          <span className="text-[#262626]">|</span>
+          <span className="px-1.5 py-0.5 rounded bg-[#141414] border border-[#262626] text-[#ededed] text-[10px] font-medium tracking-wide">
             GUI
           </span>
-          <span className="text-[#27272a]">|</span>
+          <span className="text-[#262626]">|</span>
           {isOnline ? (
-            <span className="inline-flex items-center gap-1.5 text-[#a1a1a1] tabular-nums">
-              <span className="w-1.5 h-1.5 rounded-full bg-emerald-500" />
+            <span className="inline-flex items-center gap-1.5 text-[#888888] tabular-nums">
+              <span className="w-1.5 h-1.5 rounded-full bg-emerald-400" />
               {lastSavedAt ? lastSavedAt : 'Saved'}
             </span>
           ) : (

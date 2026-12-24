@@ -15,6 +15,7 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import {
   getCommandSuggestions,
   parseCommand,
+  parseDaySelector,
   type ApplyOperation,
 } from '../domain/commandParser';
 import { codeToCrypticChar, modKeyLabel } from '../domain/keyboard';
@@ -242,6 +243,69 @@ export function CommandDialog({
     }
   }, [open, input, parsed, onSwitchTemplate, onApplyFilter, onRecordCommand]);
 
+  // Progressive Grid Selector: resolve exact Row (#5, 1-4, 1,3,5) and optional Day Columns as user types
+  const gridSelection = useMemo(() => {
+    const rawTrim = input.trim();
+    if (!template || !rawTrim || rawTrim.startsWith('/')) {
+      return { skuCodes: [] as string[], lineNos: [] as number[], primarySku: null as string | null, dayIndices: [] as number[], explicitHash: false };
+    }
+    const tokens = rawTrim.split(/\s+/);
+    const first = tokens[0];
+    const explicitHash = first.startsWith('#');
+    const cleanFirst = first.replace(/^#/, '');
+
+    // Ignore system commands
+    if (!explicitHash && ['tn', 'tp', 'f', 't', 'u', 'r', 'x', '?', 'round', 'cp', 'clr', 'clear'].includes(cleanFirst.toLowerCase())) {
+      return { skuCodes: [] as string[], lineNos: [] as number[], primarySku: null as string | null, dayIndices: [] as number[], explicitHash: false };
+    }
+
+    // Match single line (#5 or 5), comma list (#1,3,5), or range (#1-4)
+    if (!/^[\d,\-]+$/.test(cleanFirst)) {
+      return { skuCodes: [] as string[], lineNos: [] as number[], primarySku: null as string | null, dayIndices: [] as number[], explicitHash: false };
+    }
+
+    const lineSet = new Set<number>();
+    for (const part of cleanFirst.split(',')) {
+      const seg = part.trim();
+      if (!seg) continue;
+      if (seg.includes('-')) {
+        const rp = seg.split('-');
+        if (rp.length === 2 && /^\d+$/.test(rp[0]) && /^\d+$/.test(rp[1])) {
+          const start = parseInt(rp[0], 10);
+          const end = parseInt(rp[1], 10);
+          if (start >= 1 && end >= start) {
+            for (let ln = start; ln <= end; ln++) lineSet.add(ln);
+          }
+        }
+      } else if (/^\d+$/.test(seg)) {
+        lineSet.add(parseInt(seg, 10));
+      }
+    }
+
+    const matchedItems = template.items.filter((it) => lineSet.has(Number(it.l)));
+    if (matchedItems.length === 0) {
+      return { skuCodes: [] as string[], lineNos: [] as number[], primarySku: null as string | null, dayIndices: [] as number[], explicitHash };
+    }
+
+    // Optional day selector from token 2+ (e.g. "#5 10 1,3" or "#5 10 wd")
+    let dayIndices: number[] = [];
+    if (tokens.length >= 3) {
+      const dayRaw = tokens.slice(2).join(' ').replace(/\s+/g, '');
+      const parsedDays = parseDaySelector(dayRaw, template.days.length);
+      if (parsedDays.ok) {
+        dayIndices = parsedDays.indices;
+      }
+    }
+
+    return {
+      skuCodes: matchedItems.map((it) => it.c),
+      lineNos: matchedItems.map((it) => Number(it.l)),
+      primarySku: matchedItems[0]?.c ?? null,
+      dayIndices,
+      explicitHash,
+    };
+  }, [input, template]);
+
   // Sync live highlight & auto-scroll target to MatrixView above
   useEffect(() => {
     if (!open || !onPreviewChange) return;
@@ -281,6 +345,17 @@ export function CommandDialog({
       return;
     }
 
+    // Strict Grid row selection (e.g. "#5", "#5 10", "#1-4", "#1,3,5", or bare "5")
+    if (gridSelection.skuCodes.length > 0 && (gridSelection.explicitHash || parsed.kind !== 'ambiguous')) {
+      onPreviewChange({
+        skuCodes: gridSelection.skuCodes,
+        primarySku: gridSelection.primarySku,
+        dayIndices: gridSelection.dayIndices,
+        query: gridSelection.explicitHash ? String(gridSelection.lineNos[0] ?? '') : '',
+      });
+      return;
+    }
+
     if (parsed.kind === 'ambiguous' && parsed.matches[ambiguousIdx]) {
       onPreviewChange({
         skuCodes: parsed.matches.map((m) => m.c),
@@ -314,7 +389,7 @@ export function CommandDialog({
     }
 
     onPreviewChange(null);
-  }, [open, parsed, ambiguousIdx, suggestions, suggestionIdx, onPreviewChange]);
+  }, [open, input, parsed, gridSelection, ambiguousIdx, suggestions, suggestionIdx, onPreviewChange]);
 
   if (!open) return null;
 
@@ -975,13 +1050,17 @@ export function CommandDialog({
               ? parsed.item.l
               : parsed.kind === 'jumpLine'
                 ? parsed.lineNo
-                : 1}
+                : gridSelection.lineNos.length > 0
+                  ? gridSelection.lineNos.join(',')
+                  : 1}
           </span>
           <span className="hidden sm:inline px-2 py-0.5 border-l border-[#1f1f1f] text-[#a1a1a1]">
             Column:{' '}
             {parsed.kind === 'apply' && parsed.dayIndices.length > 0
-              ? parsed.dayIndices[0] + 1
-              : 1}
+              ? parsed.dayIndices.map((d) => d + 1).join(',')
+              : gridSelection.dayIndices.length > 0
+                ? gridSelection.dayIndices.map((d) => d + 1).join(',')
+                : 'ALL'}
           </span>
           <span className="hidden md:inline px-2 py-0.5 border-l border-[#1f1f1f] text-[#ededed] font-bold">
             Office ID: D365FO:LOCK

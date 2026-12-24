@@ -164,22 +164,24 @@ export function TerminalOpenMatrix({
                   style={{ gridTemplateColumns: gridTemplate }}
                   className={`grid items-center gap-x-2 min-h-[28px] px-1 rounded-[2px] transition-all duration-150 ${
                     isTargetRow
-                      ? 'bg-[#121212] shadow-[inset_2px_0_0_#ffffff]'
+                      ? 'bg-[#141414] shadow-[inset_3px_0_0_#ffffff]'
                       : isDimmed
-                        ? 'opacity-35'
+                        ? 'opacity-30'
                         : 'opacity-100'
                   }`}
                 >
-                  <div
-                    className={`text-center text-[11px] tabular-nums ${
-                      isTargetRow
-                        ? 'text-white font-bold'
-                        : total > 0
-                          ? 'text-white font-semibold'
-                          : 'text-[#5a5a5a]'
-                    }`}
-                  >
-                    <HighlightText text={padLine(it.l)} query={cmdPreviewQuery} />
+                  <div className="flex items-center justify-center">
+                    <span
+                      className={`inline-flex items-center justify-center min-w-[24px] px-1 py-0.5 rounded-[2px] text-[11px] leading-none tabular-nums transition-colors ${
+                        isTargetRow
+                          ? 'bg-white text-black font-bold'
+                          : total > 0
+                            ? 'text-white font-semibold'
+                            : 'text-[#5a5a5a]'
+                      }`}
+                    >
+                      {isTargetRow ? padLine(it.l) : <HighlightText text={padLine(it.l)} query={cmdPreviewQuery} />}
+                    </span>
                   </div>
 
                   <div className="flex items-baseline gap-2.5 min-w-0">
@@ -221,7 +223,8 @@ export function TerminalOpenMatrix({
                     const hasPreviewVal = isTargetRow && pKey in cmdPreviewValues;
                     const displayVal = hasPreviewVal ? cmdPreviewValues[pKey] : v;
                     const isFlash = cmdFlashSet.has(cellKey);
-                    const isTargetCell = isTargetRow && cmdPreviewDaySet.has(colIdx);
+                    const isTargetCol = cmdPreviewDaySet.has(colIdx);
+                    const isTargetCell = isTargetRow && isTargetCol;
                     const cellBad = displayVal > 0 && it.m > 1 && displayVal % it.m !== 0;
 
                     return (
@@ -235,8 +238,12 @@ export function TerminalOpenMatrix({
                                 : cellBad
                                   ? 'border border-dashed border-white text-white font-bold'
                                   : v > 0
-                                    ? 'bg-[#171717] text-white font-bold'
-                                    : 'text-[#2a2a2a]'
+                                    ? isTargetCol
+                                      ? 'bg-[#222222] text-white font-bold'
+                                      : 'bg-[#171717] text-white font-bold'
+                                    : isTargetCol
+                                      ? 'bg-[#0f0f0f] text-[#525252]'
+                                      : 'text-[#3a3a3a]'
                           }`}
                         >
                           {displayVal === 0 && !isTargetCell ? '·' : displayVal.toLocaleString()}

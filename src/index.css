@@ -37,7 +37,7 @@
   border: 1px solid #e5e5e5;
   padding: 2px 6px;
   font-size: 12px;
-  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+  font-family: 'IBM Plex Mono', 'IBM Plex Sans Thai', ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
   font-variant-numeric: tabular-nums;
   background: #ffffff;
   color: #111111;
@@ -142,7 +142,7 @@ html.dark .scrollbar-thin::-webkit-scrollbar-thumb { background: #262626; }
   background-color: #000000 !important;
   background-image: none !important;
   color: #ededed !important;
-  font-family: 'Inter', 'Noto Sans Thai', -apple-system, BlinkMacSystemFont, sans-serif;
+  font-family: 'IBM Plex Sans Thai', 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
   cursor: none !important;
   user-select: none !important;
 }
@@ -166,7 +166,7 @@ html.dark .scrollbar-thin::-webkit-scrollbar-thumb { background: #262626; }
   border-radius: 0 !important;
   color: #ededed !important;
   font-size: 12px !important;
-  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace !important;
+  font-family: 'IBM Plex Mono', 'IBM Plex Sans Thai', ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace !important;
 }
 
 .amadeus-terminal .qty-input::placeholder {
@@ -257,3 +257,14 @@ html.dark .scrollbar-thin::-webkit-scrollbar-thumb { background: #262626; }
   background-color: #0d0d0d;
 }
 
+
+/* IBM Plex Pairing for Amadeus Command Mode (v5.16.0) */
+.amadeus-terminal .font-mono,
+.amadeus-terminal code,
+.amadeus-terminal input {
+  font-family: 'IBM Plex Mono', 'IBM Plex Sans Thai', ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace !important;
+}
+
+.amadeus-terminal .font-sans {
+  font-family: 'IBM Plex Sans Thai', 'Inter', system-ui, -apple-system, sans-serif !important;
+}

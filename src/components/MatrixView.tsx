@@ -4,7 +4,6 @@ import type { QuantityPatch } from '../application/setQuantities';
 import type { CommandFilterPayload, CommandPreviewTarget } from './CommandDialog';
 import { MatrixCardGrid } from './matrix/MatrixCardGrid';
 import { MatrixToolbar } from './matrix/MatrixToolbar';
-import { OrderTerminalBar } from './matrix/OrderTerminalBar';
 import { TerminalOpenMatrix } from './matrix/TerminalOpenMatrix';
 import { getThaiWeekdayShort } from '../domain/dateLabel';
 import { codeToDigit, isStepDownEvent, isStepUpEvent, modKeyLabel } from '../domain/keyboard';
@@ -336,19 +335,7 @@ export function MatrixView({
 
   return (
     <div className="flex-1 min-h-0 flex flex-col gap-1.5 view-animate">
-      {isFocusMode ? (
-        <OrderTerminalBar
-          sortedTemplates={sortedTemplates}
-          activeTemplate={activeTemplate}
-          search={search}
-          onlyOrdered={onlyOrdered}
-          onlyInvalid={onlyInvalid}
-          invalidCount={invalidCount}
-          groupFilter={groupFilter}
-          orderedSkus={orderedSkus}
-          totalUnits={totalUnits}
-        />
-      ) : (
+      {!isFocusMode && (
         <MatrixToolbar
           sortedTemplates={sortedTemplates}
           activeTemplate={activeTemplate}

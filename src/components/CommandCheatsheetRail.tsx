@@ -1,5 +1,3 @@
-import { Keyboard, Terminal } from 'lucide-react';
-
 export interface RecentCommandItem {
   raw: string;
   summary: string;
@@ -9,156 +7,181 @@ interface CommandCheatsheetRailProps {
   recentCommands?: RecentCommandItem[];
 }
 
-export function CommandCheatsheetRail(_props: CommandCheatsheetRailProps) {
+export function CommandCheatsheetRail({ recentCommands = [] }: CommandCheatsheetRailProps) {
   return (
     <div
-      role="dialog"
-      aria-modal="true"
       aria-label="OrderDesk Command Reference"
-      className="terminal-mouse-lock fixed inset-0 z-50 flex items-center justify-center bg-black/80 backdrop-blur-[2px] p-4 select-none font-mono print:hidden"
+      className="terminal-mouse-lock flex-1 min-h-0 flex flex-col bg-[#000000] text-[#ededed] text-xs font-mono select-none overflow-hidden print:hidden"
     >
-      <div className="w-full max-w-[820px] rounded-none border border-[#2f2f35] bg-[#09090b] shadow-2xl overflow-hidden">
-        {/* Header */}
-        <div className="px-4 py-2.5 border-b border-[#222228] bg-[#111114] flex items-center justify-between gap-2">
-          <span className="font-bold text-white inline-flex items-center gap-2 text-[12px]">
-            <Terminal className="w-4 h-4 text-emerald-400" aria-hidden="true" />
-            OrderDesk · คู่มือคำสั่ง (Command Reference)
-          </span>
-          <div className="flex items-center gap-2">
-            <span className="inline-flex items-center gap-1 text-[12px] px-2 py-0.5 border border-[#33333b] bg-[#0d0d10] text-[#d4d4d8] rounded-none uppercase">
-              <Keyboard className="w-3 h-3 text-emerald-400" /> KB-ONLY
-            </span>
-            <span className="text-[12px] px-2 py-0.5 bg-emerald-400 text-black font-bold rounded-none">
-              ? / ESC ปิด
-            </span>
-          </div>
-        </div>
+      {/* Sub-header matching TerminalExportView (NO ICON) */}
+      <div className="shrink-0 px-3 py-1.5 border-b border-[#262626] bg-[#050505] flex flex-wrap items-center justify-between gap-2 uppercase">
+        <span className="font-bold text-white truncate">
+          COMMAND REFERENCE · คู่มือคำสั่ง (2-CHAR)
+        </span>
+        <span className="text-[#a1a1a1] font-bold">
+          กด ? / RF / ESC เพื่อกลับตาราง
+        </span>
+      </div>
 
-        {/* 2-Column Command Matrix with Thai Descriptions */}
-        <div className="p-4 grid grid-cols-1 md:grid-cols-2 gap-6 text-[12px]">
-          <section className="space-y-2">
-            <div className="text-[12px] font-bold uppercase text-emerald-400 border-b border-[#222228] pb-1">
-              สั่งซื้อและแก้ไข (กด Enter)
+      {/* Pure Monochrome 3-Column Reference */}
+      <div className="flex-1 min-h-0 overflow-y-auto no-scrollbar p-3 space-y-3">
+        <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
+          {/* Column 1: Order & Edit */}
+          <section className="border border-[#262626] bg-[#000000] p-3 space-y-2 rounded-none">
+            <div className="font-bold text-white border-b border-[#262626] pb-1 uppercase">
+              สั่งซื้อ / แก้ไข
             </div>
-            <div className="space-y-1.5 text-zinc-300">
+            <div className="space-y-1.5">
               <div className="flex items-baseline justify-between gap-3">
-                <code className="uppercase font-bold text-emerald-300 shrink-0">#5 10 all</code>
-                <span className="text-[12px] text-[#a1a1aa] font-sans text-right">ใส่จำนวนแถว 5 ทุกวัน</span>
+                <code className="font-bold text-white shrink-0">#5 10 ALL</code>
+                <span className="text-[#a1a1a1] text-right">สั่งแถว 5 ทุกวัน</span>
               </div>
               <div className="flex items-baseline justify-between gap-3">
-                <code className="uppercase font-bold text-emerald-300 shrink-0">#2 2m 1-5</code>
-                <span className="text-[12px] text-[#a1a1aa] font-sans text-right">สั่ง 2 เท่าของ Multiple วันที่ 1–5</span>
+                <code className="font-bold text-white shrink-0">5 2M 1-5</code>
+                <span className="text-[#a1a1a1] text-right">2× Mult วัน 1–5</span>
               </div>
               <div className="flex items-baseline justify-between gap-3">
-                <code className="uppercase font-bold text-emerald-300 shrink-0">5 +10 1,3</code>
-                <span className="text-[12px] text-[#a1a1aa] font-sans text-right">บวก/ลบจำนวนเดิม (ใช้ -5 ได้)</span>
+                <code className="font-bold text-white shrink-0">5 +10 1,3</code>
+                <span className="text-[#a1a1a1] text-right">บวก/ลบจำนวนเดิม</span>
               </div>
               <div className="flex items-baseline justify-between gap-3">
-                <code className="uppercase font-bold text-emerald-300 shrink-0">1-4 10 wd</code>
-                <span className="text-[12px] text-[#a1a1aa] font-sans text-right">สั่งหลายแถวพร้อมกัน</span>
+                <code className="font-bold text-white shrink-0">1-4 10 WD</code>
+                <span className="text-[#a1a1a1] text-right">สั่งหลายแถว</span>
               </div>
               <div className="flex items-baseline justify-between gap-3">
-                <code className="uppercase font-bold text-sky-300 shrink-0">cp 1 2-5</code>
-                <span className="text-[12px] text-[#a1a1aa] font-sans text-right">คัดลอกยอดวันที่ 1 ไปวันที่ 2–5</span>
+                <code className="font-bold text-white shrink-0">5 C</code>
+                <span className="text-[#a1a1a1] text-right">ล้างแถว 5</span>
               </div>
               <div className="flex items-baseline justify-between gap-3">
-                <code className="uppercase font-bold text-sky-300 shrink-0">5 fw</code>
-                <span className="text-[12px] text-[#a1a1aa] font-sans text-right">เติมยอดวันแรกให้ครบทั้งสัปดาห์</span>
+                <code className="font-bold text-white shrink-0">CP 1 2-5</code>
+                <span className="text-[#a1a1a1] text-right">คัดลอกวัน 1→2-5</span>
               </div>
               <div className="flex items-baseline justify-between gap-3">
-                <code className="uppercase font-bold text-rose-300 shrink-0">5 c · clr all</code>
-                <span className="text-[12px] text-[#a1a1aa] font-sans text-right">ล้างแถวเดียว / ล้างทั้งเทมเพลต</span>
+                <code className="font-bold text-white shrink-0">FW 5</code>
+                <span className="text-[#a1a1a1] text-right">เติมทั้งสัปดาห์</span>
               </div>
               <div className="flex items-baseline justify-between gap-3">
-                <code className="uppercase font-bold text-white shrink-0">a; b</code>
-                <span className="text-[12px] text-[#a1a1aa] font-sans text-right">รันหลายคำสั่งพร้อมกันด้วย ;</span>
+                <code className="font-bold text-white shrink-0">RM</code>
+                <span className="text-[#a1a1a1] text-right">ปัด Mult อัตโนมัติ</span>
               </div>
               <div className="flex items-baseline justify-between gap-3">
-                <code className="uppercase font-bold text-amber-300 shrink-0">round</code>
-                <span className="text-[12px] text-[#a1a1aa] font-sans text-right">ปัดจำนวนที่ผิด Multiple อัตโนมัติ</span>
+                <code className="font-bold text-white shrink-0">A; B</code>
+                <span className="text-[#a1a1a1] text-right">หลายคำสั่งด้วย ;</span>
               </div>
               <div className="flex items-baseline justify-between gap-3">
-                <code className="uppercase font-bold text-emerald-300 shrink-0">x</code>
-                <span className="text-[12px] text-[#a1a1aa] font-sans text-right">สลับแท็บ Order ↔ Export File</span>
+                <code className="font-bold text-white shrink-0">UD / RD</code>
+                <span className="text-[#a1a1a1] text-right">UNDO / REDO</span>
+              </div>
+              <div className="flex items-baseline justify-between gap-3">
+                <code className="font-bold text-white shrink-0">CL</code>
+                <span className="text-[#a1a1a1] text-right">ล้างยอดเทมเพลต</span>
+              </div>
+            </div>
+          </section>
+
+          {/* Column 2: Navigation & Filter */}
+          <section className="border border-[#262626] bg-[#000000] p-3 space-y-2 rounded-none">
+            <div className="font-bold text-white border-b border-[#262626] pb-1 uppercase">
+              นำทาง &amp; กรองข้อมูล
+            </div>
+            <div className="space-y-1.5">
+              <div className="flex items-baseline justify-between gap-3">
+                <code className="font-bold text-white shrink-0">OR / EP</code>
+                <span className="text-[#a1a1a1] text-right">สลับ ORDER / EXPORT</span>
+              </div>
+              <div className="flex items-baseline justify-between gap-3">
+                <code className="font-bold text-white shrink-0">TN / TP</code>
+                <span className="text-[#a1a1a1] text-right">เทมเพลตถัดไป/ก่อน</span>
+              </div>
+              <div className="flex items-baseline justify-between gap-3">
+                <code className="font-bold text-white shrink-0">GT A1.6</code>
+                <span className="text-[#a1a1a1] text-right">ไปเทมเพลต ID</span>
+              </div>
+              <div className="flex items-baseline justify-between gap-3">
+                <code className="font-bold text-white shrink-0">F1 – F12</code>
+                <span className="text-[#a1a1a1] text-right">กระโดดเทมเพลต 1–12</span>
+              </div>
+              <div className="flex items-baseline justify-between gap-3">
+                <code className="font-bold text-white shrink-0">GL 45</code>
+                <span className="text-[#a1a1a1] text-right">กระโดดไปแถว 45</span>
+              </div>
+              <div className="flex items-baseline justify-between gap-3">
+                <code className="font-bold text-white shrink-0">PN / PP</code>
+                <span className="text-[#a1a1a1] text-right">เลื่อนหน้าลง/ขึ้น</span>
+              </div>
+              <div className="flex items-baseline justify-between gap-3">
+                <code className="font-bold text-white shrink-0">SR คำค้น</code>
+                <span className="text-[#a1a1a1] text-right">ค้นหา SKU/ชื่อ</span>
+              </div>
+              <div className="flex items-baseline justify-between gap-3">
+                <code className="font-bold text-white shrink-0">GR ชื่อ</code>
+                <span className="text-[#a1a1a1] text-right">กรอง GROUP / ALL</span>
+              </div>
+              <div className="flex items-baseline justify-between gap-3">
+                <code className="font-bold text-white shrink-0">FM / FO / FA</code>
+                <span className="text-[#a1a1a1] text-right">ผิด / สั่ง / ล้าง</span>
               </div>
             </div>
           </section>
 
-          <section className="space-y-2">
-            <div className="text-[12px] font-bold uppercase text-sky-400 border-b border-[#222228] pb-1">
-              นำทาง, กรองข้อมูล และระบบ
+          {/* Column 3: Export, System & Day Selectors */}
+          <section className="border border-[#262626] bg-[#000000] p-3 space-y-2 flex flex-col justify-between rounded-none">
+            <div className="space-y-2">
+              <div className="font-bold text-white border-b border-[#262626] pb-1 uppercase">
+                ส่งออก &amp; ระบบ
+              </div>
+              <div className="space-y-1.5">
+                <div className="flex items-baseline justify-between gap-3">
+                  <code className="font-bold text-white shrink-0">ES</code>
+                  <span className="text-[#a1a1a1] text-right">ส่งออก .XLSX แยกไฟล์</span>
+                </div>
+                <div className="flex items-baseline justify-between gap-3">
+                  <code className="font-bold text-white shrink-0">EZ</code>
+                  <span className="text-[#a1a1a1] text-right">ส่งออก .ZIP รวมไฟล์</span>
+                </div>
+                <div className="flex items-baseline justify-between gap-3">
+                  <code className="font-bold text-white shrink-0">? / RF</code>
+                  <span className="text-[#a1a1a1] text-right">สลับคู่มือคำสั่ง</span>
+                </div>
+                <div className="flex items-baseline justify-between gap-3">
+                  <code className="font-bold text-white shrink-0">EX</code>
+                  <span className="text-[#a1a1a1] text-right">กลับหน้า HOME</span>
+                </div>
+              </div>
             </div>
-            <div className="space-y-1.5 text-zinc-300">
-              <div className="flex items-baseline justify-between gap-3">
-                <code className="uppercase font-bold text-white shrink-0">F1–F12 · t &lt;id&gt;</code>
-                <span className="text-[12px] text-[#a1a1aa] font-sans text-right">สลับไปยังเทมเพลตที่ต้องการ</span>
-              </div>
-              <div className="flex items-baseline justify-between gap-3">
-                <code className="uppercase font-bold text-white shrink-0">Tab / ⇧Tab · tn / tp</code>
-                <span className="text-[12px] text-[#a1a1aa] font-sans text-right">ไปเทมเพลตถัดไป / ก่อนหน้า</span>
-              </div>
-              <div className="flex items-baseline justify-between gap-3">
-                <code className="uppercase font-bold text-white shrink-0">↑ ↓ ← →</code>
-                <span className="text-[12px] text-[#a1a1aa] font-sans text-right">เลื่อนตาราง (กด ⇧ เลื่อนเร็วขึ้น)</span>
-              </div>
-              <div className="flex items-baseline justify-between gap-3">
-                <code className="uppercase font-bold text-white shrink-0">#5 · g 45</code>
-                <span className="text-[12px] text-[#a1a1aa] font-sans text-right">ไฮไลต์ / กระโดดไปแถวที่ระบุ</span>
-              </div>
-              <div className="flex items-baseline justify-between gap-3">
-                <code className="uppercase font-bold text-amber-300 shrink-0">/คำค้น</code>
-                <span className="text-[12px] text-[#a1a1aa] font-sans text-right">ค้นหาสดในตาราง (Esc เพื่อล้าง)</span>
-              </div>
-              <div className="flex items-baseline justify-between gap-3">
-                <code className="uppercase font-bold text-sky-300 shrink-0">gr &lt;ชื่อ&gt; · gr all</code>
-                <span className="text-[12px] text-[#a1a1aa] font-sans text-right">กรองตาม Group / แสดงทุกกลุ่ม</span>
-              </div>
-              <div className="flex items-baseline justify-between gap-3">
-                <code className="uppercase font-bold text-amber-300 shrink-0">f m · f o · f all</code>
-                <span className="text-[12px] text-[#a1a1aa] font-sans text-right">ผิด Mult / เฉพาะที่สั่ง / ล้างกรอง</span>
-              </div>
-              <div className="flex items-baseline justify-between gap-3">
-                <code className="uppercase font-bold text-white shrink-0">u / r · ⌘Z / ⇧⌘Z</code>
-                <span className="text-[12px] text-[#a1a1aa] font-sans text-right">ย้อนกลับ (Undo) / ทำซ้ำ (Redo)</span>
-              </div>
-              <div className="flex items-baseline justify-between gap-3">
-                <code className="uppercase font-bold text-white shrink-0">Alt+↑ / Alt+↓</code>
-                <span className="text-[12px] text-[#a1a1aa] font-sans text-right">เรียกดูคำสั่งที่เคยพิมพ์</span>
-              </div>
-              <div className="flex items-baseline justify-between gap-3">
-                <code className="uppercase font-bold text-white shrink-0">? · Esc</code>
-                <span className="text-[12px] text-[#a1a1aa] font-sans text-right">เปิด/ปิดคู่มือ หรือยกเลิกคำค้น</span>
-              </div>
-              <div className="flex items-baseline justify-between gap-3">
-                <code className="uppercase font-bold text-rose-300 shrink-0">exit</code>
-                <span className="text-[12px] text-[#a1a1aa] font-sans text-right">กลับไปหน้า Home</span>
+
+            <div className="space-y-1.5 pt-3 border-t border-[#262626]">
+              <div className="font-bold text-white uppercase">รหัสวัน (DAY)</div>
+              <div className="grid grid-cols-2 gap-1.5 text-[#a1a1a1]">
+                <div><code className="text-white font-bold">ALL</code> ทุกวัน</div>
+                <div><code className="text-white font-bold">WD</code> จันทร์–ศุกร์</div>
+                <div><code className="text-white font-bold">WE</code> เสาร์–อาทิตย์</div>
+                <div><code className="text-white font-bold">ODD/EVEN</code> คี่/คู่</div>
               </div>
             </div>
           </section>
         </div>
 
-        {/* Day Selector Reference Strip */}
-        <div className="px-4 py-2.5 border-t border-[#222228] bg-[#0b0b0e]">
-          <div className="text-[12px] font-bold uppercase text-amber-300 mb-1.5">
-            รูปแบบการระบุวัน (Day Selector)
-          </div>
-          <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-[12px]">
-            <span><code className="uppercase font-bold text-white">all</code> <span className="text-[#9e9ea6] font-sans">ทุกวัน</span></span>
-            <span><code className="uppercase font-bold text-white">1</code> <span className="text-[#9e9ea6] font-sans">วันเดียว</span></span>
-            <span><code className="uppercase font-bold text-white">1,3,5</code> <span className="text-[#9e9ea6] font-sans">เลือกหลายวัน</span></span>
-            <span><code className="uppercase font-bold text-white">1-5</code> <span className="text-[#9e9ea6] font-sans">ช่วงวัน</span></span>
-            <span><code className="uppercase font-bold text-emerald-300">wd</code> <span className="text-[#9e9ea6] font-sans">จ.–ศ.</span></span>
-            <span><code className="uppercase font-bold text-emerald-300">we</code> <span className="text-[#9e9ea6] font-sans">ส.–อา.</span></span>
-            <span><code className="uppercase font-bold text-sky-300">odd</code> <span className="text-[#9e9ea6] font-sans">วันคี่</span></span>
-            <span><code className="uppercase font-bold text-sky-300">even</code> <span className="text-[#9e9ea6] font-sans">วันคู่</span></span>
-          </div>
-        </div>
+        {/* Recent Commands Bar */}
+        {recentCommands.length > 0 && (
+          <section className="border border-[#262626] bg-[#050505] px-3 py-2 space-y-1.5 rounded-none">
+            <div className="font-bold text-[#a1a1a1] uppercase">คำสั่งล่าสุด</div>
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2">
+              {recentCommands.slice(0, 6).map((item, idx) => (
+                <div key={`${item.raw}-${idx}`} className="flex items-baseline justify-between gap-2 border border-[#222222] bg-[#000000] px-2.5 py-1 truncate rounded-none">
+                  <code className="text-white font-bold truncate">{item.raw}</code>
+                  <span className="text-[#8a8a8a] truncate text-right">{item.summary}</span>
+                </div>
+              ))}
+            </div>
+          </section>
+        )}
+      </div>
 
-        {/* Footer */}
-        <div className="px-4 py-2 border-t border-[#222228] bg-[#060608] text-[12px] text-[#9a9aa2] flex items-center justify-between gap-2">
-          <span>กด ? หรือ ESC เพื่อปิด · สั่งหลายขั้นตอนในคำสั่งเดียวด้วย ;</span>
-          <span className="font-semibold text-rose-300">พิมพ์ EXIT เพื่อกลับไปหน้า Home</span>
-        </div>
+      {/* Footer Strip */}
+      <div className="shrink-0 px-3 py-1.5 border-t border-[#262626] bg-[#050505] text-[#8a8a8a] flex flex-wrap items-center justify-between gap-2 uppercase">
+        <span>KB-ONLY 100% · TAB สลับเทมเพลต · ↑↓ เลื่อนตาราง</span>
+        <span className="text-white font-bold">EX = HOME · ? / RF / ESC = กลับหน้างาน</span>
       </div>
     </div>
   );

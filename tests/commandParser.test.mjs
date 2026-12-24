@@ -176,8 +176,8 @@ describe('parseCommand (Amadeus Pro v5.3.0)', () => {
     assert.ok(res2.multipleWarning && res2.multipleWarning.includes('Multiple'));
   });
 
-  it('supports Thai Kedmanee fallback tokens (ป, ฟสส, ม, ข, ท, แ)', () => {
-    assert.equal(parseCommand('ป', sampleTemplate).kind, 'export');
+  it('supports Thai Kedmanee fallback tokens (ฟสส, ม, ข, ท, แ)', () => {
+    assert.equal(parseCommand('ป', sampleTemplate).kind, 'error');
 
     const resAll = parseCommand('22 20 ฟสส', sampleTemplate);
     assert.equal(resAll.kind, 'apply');
@@ -258,36 +258,42 @@ describe('parseCommand (Amadeus Pro v5.3.0)', () => {
     assert.equal(res.operations[2].previewTotal, 0);
   });
 
-  it('supports System Commands (t/tn/tp, /search, f m/o/all, u, r, round, ?, x)', () => {
+  it('supports 2-Char System Commands (OR, EP, ES, EZ, CL, EX, RF, UD, RD, RM, TN, TP, GT, GL, PN, PP, SR, FM, FO, FA)', () => {
     const allTpls = [f3Template, sampleTemplate];
-    assert.deepEqual(parseCommand('t f3', sampleTemplate, undefined, allTpls), {
+    assert.deepEqual(parseCommand('GT F3', sampleTemplate, undefined, allTpls), {
       kind: 'switchTemplate',
       target: 'id',
       templateId: 'F3',
     });
-    assert.deepEqual(parseCommand('tn', f3Template, undefined, allTpls), {
+    assert.deepEqual(parseCommand('TN', f3Template, undefined, allTpls), {
       kind: 'switchTemplate',
       target: 'next',
     });
-    assert.deepEqual(parseCommand('tp', f3Template, undefined, allTpls), {
+    assert.deepEqual(parseCommand('TP', f3Template, undefined, allTpls), {
       kind: 'switchTemplate',
       target: 'prev',
     });
-    assert.equal(parseCommand('/milk', f3Template).kind, 'filter');
-    assert.equal(parseCommand('/milk', f3Template).search, 'milk');
-    assert.equal(parseCommand('f m', f3Template).onlyInvalid, true);
-    assert.equal(parseCommand('f o', f3Template).onlyOrdered, true);
-    assert.equal(parseCommand('f all', f3Template).reset, true);
-    assert.equal(parseCommand('u', f3Template).kind, 'undo');
-    assert.equal(parseCommand('r', f3Template).kind, 'redo');
-    assert.equal(parseCommand('round', f3Template).kind, 'autoRound');
-    assert.equal(parseCommand('?', f3Template).kind, 'help');
-    assert.equal(parseCommand('x', f3Template).kind, 'export');
-    const resJump = parseCommand('g 5', f3Template);
+    assert.equal(parseCommand('SR milk', f3Template).kind, 'filter');
+    assert.equal(parseCommand('SR milk', f3Template).search, 'milk');
+    assert.equal(parseCommand('SR', f3Template).search, '');
+    assert.equal(parseCommand('FM', f3Template).onlyInvalid, true);
+    assert.equal(parseCommand('FO', f3Template).onlyOrdered, true);
+    assert.equal(parseCommand('FA', f3Template).reset, true);
+    assert.equal(parseCommand('UD', f3Template).kind, 'undo');
+    assert.equal(parseCommand('RD', f3Template).kind, 'redo');
+    assert.equal(parseCommand('RM', f3Template).kind, 'autoRound');
+    assert.equal(parseCommand('RF', f3Template).kind, 'help');
+    assert.equal(parseCommand('OR', f3Template).kind, 'navOrder');
+    assert.equal(parseCommand('EP', f3Template).kind, 'navExport');
+    assert.equal(parseCommand('ES', f3Template).kind, 'exportSeparate');
+    assert.equal(parseCommand('EZ', f3Template).kind, 'exportZip');
+    assert.equal(parseCommand('CL', f3Template).kind, 'clearAll');
+    assert.equal(parseCommand('EX', f3Template).kind, 'exitApp');
+    const resJump = parseCommand('GL 5', f3Template);
     assert.equal(resJump.kind, 'jumpLine');
     assert.equal(resJump.item.c, 'TL000022');
-    assert.deepEqual(parseCommand('pn', f3Template), { kind: 'pageNav', direction: 'next' });
-    assert.deepEqual(parseCommand('pp', f3Template), { kind: 'pageNav', direction: 'prev' });
+    assert.deepEqual(parseCommand('PN', f3Template), { kind: 'pageNav', direction: 'next' });
+    assert.deepEqual(parseCommand('PP', f3Template), { kind: 'pageNav', direction: 'prev' });
   });
 
   it('suggests items by Line, SKU, or Name for Tab autocomplete', () => {
@@ -400,39 +406,44 @@ describe('parseCommand v5.14.0 cryptic upgrades', () => {
   assert.equal(rangeRes.operations.length, 3);
   assert.deepEqual(rangeRes.dayIndices, [0, 1, 2, 3, 4]);
 
-  // Fill week
-  const fwRes = parseCommand('1 fw', tpl);
+  // Fill week (2-char prefix FW <line>)
+  const fwRes = parseCommand('FW 1', tpl);
   assert.equal(fwRes.kind, 'apply');
   assert.equal(fwRes.qty, 10);
   assert.equal(fwRes.previewTotal, 70);
 
   // Copy day
-  const cpRes = parseCommand('cp 1 2-3', tpl);
+  const cpRes = parseCommand('CP 1 2-3', tpl);
   assert.equal(cpRes.kind, 'apply');
   assert.equal(cpRes.operations.length, 2);
   assert.deepEqual(cpRes.dayIndices, [1, 2]);
 
-  // Clear entire template
-  const clrRes = parseCommand('clr all', tpl);
-  assert.equal(clrRes.kind, 'apply');
-  assert.equal(clrRes.operations.length, 2);
-  assert.equal(clrRes.qty, 0);
+  // Clear entire template (2-char CL)
+  const clrRes = parseCommand('CL', tpl);
+  assert.equal(clrRes.kind, 'clearAll');
 });
 });
 
-describe('parseCommand v7.13.4 canonical export & session lock', () => {
-  it('uses x (and TH key ป) for export, rejects duplicate exp, and locks gui/imp', () => {
+describe('parseCommand v7.14.0 pure 2-char command system', () => {
+  it('accepts 2-char EX/OR/EP/ES/EZ/CL/RF and rejects legacy 1-char & long aliases', () => {
     const tpl = { id: 'F1.8', file: 'f18.xlsx', storeCode: '14599', storeName: 'Test', days: [{ so: 'SO1', date: '28/10/2026' }], items: [] };
-    assert.deepEqual(parseCommand('x', tpl), { kind: 'export' });
-    assert.deepEqual(parseCommand('ป', tpl), { kind: 'export' });
-    assert.equal(parseCommand('exp', tpl).kind, 'error');
-    assert.equal(parseCommand('gui', tpl).kind, 'error');
-    assert.equal(parseCommand('imp', tpl).kind, 'error');
+    assert.deepEqual(parseCommand('EX', null), { kind: 'exitApp' });
+    assert.deepEqual(parseCommand('ex', null), { kind: 'exitApp' });
+    assert.deepEqual(parseCommand('OR', tpl), { kind: 'navOrder' });
+    assert.deepEqual(parseCommand('EP', tpl), { kind: 'navExport' });
+    assert.deepEqual(parseCommand('ES', tpl), { kind: 'exportSeparate' });
+    assert.deepEqual(parseCommand('EZ', tpl), { kind: 'exportZip' });
+    assert.deepEqual(parseCommand('CL', tpl), { kind: 'clearAll' });
+    assert.deepEqual(parseCommand('RF', tpl), { kind: 'help' });
+
+    for (const old of ['exit', 'x', 'ป', 'u', 'r', '?', 'round', 'exp', 'gui', 'imp', 'quit', 'so', 'help', 'undo', 'redo', 'grp', 'clr all', 'clear']) {
+      assert.equal(parseCommand(old, tpl).kind, 'error', `Legacy alias "${old}" must be rejected in v7.14.0`);
+    }
   });
 });
 
-describe('parseCommand v7.3.0 group filter (gr)', () => {
-  it('filters by exact/partial group name and resets with gr all', () => {
+describe('parseCommand v7.3.0 group filter (GR)', () => {
+  it('filters by exact/partial group name and resets with GR ALL', () => {
     const tpl = {
       id: 'A1.6',
       file: 'a16.xlsx',
@@ -444,25 +455,13 @@ describe('parseCommand v7.3.0 group filter (gr)', () => {
         { l: 2, c: 'B1', d: 'Press', g: 'BE-Brewing Equipment', m: 1, q: [0], p: '', n: '' },
       ],
     };
-    const r1 = parseCommand('gr paper', tpl);
+    const r1 = parseCommand('GR paper', tpl);
     assert.equal(r1.kind, 'filter');
     assert.equal(r1.group, 'PP-Paper & Package');
-    const r2 = parseCommand('gr all', tpl);
+    const r2 = parseCommand('GR ALL', tpl);
     assert.equal(r2.kind, 'filter');
     assert.equal(r2.group, '');
-    const r3 = parseCommand('gr unknown', tpl);
+    const r3 = parseCommand('GR unknown', tpl);
     assert.equal(r3.kind, 'error');
-  });
-});
-
-describe('parseCommand v7.13.4 unique exit command (return to Home)', () => {
-  it('recognizes only exit/EXIT and rejects duplicate quit/so aliases', () => {
-    for (const cmd of ['exit', 'EXIT']) {
-      assert.equal(parseCommand(cmd, null).kind, 'exitApp', `Expected exitApp for ${cmd}`);
-    }
-    for (const dup of ['quit', 'so', 'SO', 'help', 'undo', 'redo', 'grp']) {
-      assert.notEqual(parseCommand(dup, null).kind, 'exitApp', `Duplicate alias ${dup} must not map to exitApp`);
-      assert.equal(parseCommand(dup, null).kind, 'error', `Duplicate alias ${dup} should be rejected`);
-    }
   });
 });

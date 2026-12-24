@@ -46,6 +46,10 @@ interface CommandDialogProps {
   onClose: () => void;
   onApplyOperations: (operations: ApplyOperation[]) => void;
   onTriggerExport: () => void;
+  onNavigateTab?: (tab: 'matrix' | 'export') => void;
+  onExportSeparate?: () => void;
+  onExportZip?: () => void;
+  onClearAll?: () => void;
   onExitApp?: () => void;
   onImportFiles?: () => void;
   onSwitchToGraphic?: () => void;
@@ -79,6 +83,10 @@ export function CommandDialog({
   onClose,
   onApplyOperations,
   onTriggerExport,
+  onNavigateTab,
+  onExportSeparate,
+  onExportZip,
+  onClearAll,
   onExitApp,
   onImportFiles,
   onSwitchToGraphic,
@@ -154,7 +162,12 @@ export function CommandDialog({
     if (
       parsed.kind === 'apply' ||
       parsed.kind === 'ambiguous' ||
-      parsed.kind === 'export' ||
+      parsed.kind === 'navOrder' ||
+      parsed.kind === 'navExport' ||
+      parsed.kind === 'exportSeparate' ||
+      parsed.kind === 'exportZip' ||
+      parsed.kind === 'clearAll' ||
+      parsed.kind === 'exitApp' ||
       parsed.kind === 'help' ||
       parsed.kind === 'undo' ||
       parsed.kind === 'redo' ||
@@ -185,13 +198,14 @@ export function CommandDialog({
     }
   }, [suggestions.length, suggestionIdx]);
 
-  // Zero-Enter Live Search: apply "/<query>" immediately as you type
+  // Zero-Enter Live Search: apply "SR <query>" immediately as you type
   useEffect(() => {
     if (!open) return;
-    if (input.startsWith('/')) {
+    const trimmed = input.trim();
+    if (/^sr\s+/i.test(trimmed)) {
       liveSearchActiveRef.current = true;
       keepLiveSearchOnClearRef.current = false;
-      const q = input.slice(1).trim();
+      const q = trimmed.replace(/^sr\s+/i, '').trim();
       const timer = window.setTimeout(() => {
         onApplyFilter({
           search: q,
@@ -201,7 +215,7 @@ export function CommandDialog({
       return () => window.clearTimeout(timer);
     }
 
-    if (liveSearchActiveRef.current) {
+    if (liveSearchActiveRef.current && !trimmed) {
       liveSearchActiveRef.current = false;
       if (keepLiveSearchOnClearRef.current) {
         keepLiveSearchOnClearRef.current = false;
@@ -233,7 +247,7 @@ export function CommandDialog({
       return;
     }
 
-    if (parsed.kind === 'filter' && !raw.startsWith('/')) {
+    if (parsed.kind === 'filter' && !/^sr(?:\s|$)/i.test(raw)) {
       onApplyFilter({
         search: parsed.search,
         group: parsed.group,
@@ -265,8 +279,8 @@ export function CommandDialog({
     const explicitHash = first.startsWith('#');
     const cleanFirst = first.replace(/^#/, '');
 
-    // Ignore system commands
-    if (!explicitHash && ['tn', 'tp', 'f', 't', 'u', 'r', 'x', '?', 'round', 'cp', 'clr', 'clear'].includes(cleanFirst.toLowerCase())) {
+    // Ignore 2-char system commands
+    if (!explicitHash && ['ex', 'or', 'ep', 'ez', 'es', 'cl', 'rf', 'ud', 'rd', 'rm', 'tn', 'tp', 'gt', 'gl', 'pn', 'pp', 'gr', 'fm', 'fo', 'fa', 'sr', 'cp', 'fw'].includes(cleanFirst.toLowerCase())) {
       return { skuCodes: [] as string[], lineNos: [] as number[], primarySku: null as string | null, dayIndices: [] as number[], explicitHash: false };
     }
 
@@ -387,14 +401,14 @@ export function CommandDialog({
       return;
     }
 
-    if (rawTrim.startsWith('/')) {
-      const q = rawTrim.slice(1).trim();
+    if (/^sr\s+/i.test(rawTrim)) {
+      const q = rawTrim.replace(/^sr\s+/i, '').trim();
       onPreviewChange(q ? { skuCodes: [], primarySku: null, dayIndices: [], query: q } : null);
       return;
     }
 
     // Even before a full match, emit raw first token for instant per-character highlight
-    if (firstToken && !['tn', 'tp', 'f', 't', 'u', 'r', 'x', '?', 'gui', 'exit', 'imp', 'import'].includes(firstToken.toLowerCase())) {
+    if (firstToken && !['ex', 'or', 'ep', 'ez', 'es', 'cl', 'rf', 'ud', 'rd', 'rm', 'tn', 'tp', 'gt', 'gl', 'pn', 'pp', 'gr', 'fm', 'fo', 'fa', 'sr', 'cp', 'fw'].includes(firstToken.toLowerCase())) {
       onPreviewChange({ skuCodes: [], primarySku: null, dayIndices: [], query: firstToken });
       return;
     }
@@ -451,10 +465,36 @@ export function CommandDialog({
   const commitIfValid = () => {
     const raw = input.trim();
 
-    if (parsed.kind === 'export') {
+    if (parsed.kind === 'navOrder') {
       setInput('');
-      onTriggerExport();
-      recordHistory(raw, 'TOGGLE ORDER/EXPORT TAB');
+      if (onNavigateTab) onNavigateTab('matrix');
+      else onTriggerExport();
+      recordHistory(raw, 'MODULE: ORDER');
+      return;
+    }
+    if (parsed.kind === 'navExport') {
+      setInput('');
+      if (onNavigateTab) onNavigateTab('export');
+      else onTriggerExport();
+      recordHistory(raw, 'MODULE: EXPORT');
+      return;
+    }
+    if (parsed.kind === 'exportSeparate') {
+      setInput('');
+      onExportSeparate?.();
+      recordHistory(raw, 'EXPORT .XLSX (SEPARATE)');
+      return;
+    }
+    if (parsed.kind === 'exportZip') {
+      setInput('');
+      onExportZip?.();
+      recordHistory(raw, 'EXPORT .ZIP (COMBINED)');
+      return;
+    }
+    if (parsed.kind === 'clearAll') {
+      setInput('');
+      onClearAll?.();
+      recordHistory(raw, 'CLEAR ALL QTY');
       return;
     }
     if (parsed.kind === 'exitApp') {
@@ -504,7 +544,7 @@ export function CommandDialog({
       return;
     }
     if (parsed.kind === 'filter') {
-      if (raw.startsWith('/')) {
+      if (/^sr(?:\s|$)/i.test(raw)) {
         // Lock the live search filter and clear the prompt so user can order right away
         keepLiveSearchOnClearRef.current = true;
       }
@@ -751,7 +791,7 @@ export function CommandDialog({
     }
 
     // Allow free Thai typing inside "/<search>" queries after the leading "/"
-    const isSlashSearchBody = input.startsWith('/') && (e.currentTarget.selectionStart ?? input.length) > 0;
+    const isSlashSearchBody = /^sr\s+/i.test(input) && (e.currentTarget.selectionStart ?? input.length) > 2;
     if (!isSlashSearchBody && !e.ctrlKey && !e.metaKey && !e.altKey) {
       const mappedChar = codeToCrypticChar(e.code, e.shiftKey);
       if (mappedChar !== null && e.key !== mappedChar) {
@@ -779,13 +819,13 @@ export function CommandDialog({
       {showHelp && (
         <div className="terminal-mouse-lock px-3 py-2 border-b border-[#262626] bg-[#0a0a0a] text-[11px] text-zinc-300 grid grid-cols-1 sm:grid-cols-3 gap-2">
           <div>
-            <span className="text-white font-bold">ORDER (ENTER):</span> 5 10 all · #2 2m 1-5 · 5 +10 1,3 · 5 c · a; b
+            <span className="text-white font-bold">ORDER:</span> 5 10 ALL · #2 2M 1-5 · 5 +10 1,3 · 5 C · CP 1 2-5 · FW 5
           </div>
           <div>
-            <span className="text-white font-bold">INSTANT (NO ENTER):</span> Tab / [ ] switch · /milk search · f m/o/all · g 45 · ? ref
+            <span className="text-white font-bold">NAV/FILTER:</span> OR / EP · TN / TP · GT ID · GL 45 · SR · GR · FM/FO/FA
           </div>
           <div>
-            <span className="text-white font-bold">SYS:</span> ↑↓ scroll · {modKeyLabel()}Z Undo · round · x export · {modKeyLabel()}K toggle
+            <span className="text-white font-bold">EXPORT/SYS:</span> ES XLSX · EZ ZIP · CL CLEAR · RM ROUND · UD/RD · RF REF · EX HOME
           </div>
         </div>
       )}
@@ -797,19 +837,59 @@ export function CommandDialog({
             <div className="flex items-center justify-between gap-2 text-rose-300">
               <span className="inline-flex items-center gap-2 font-bold">
                 <LogOut className="w-3.5 h-3.5 shrink-0" />
-                [EXIT] Return to Home screen
+                [EX] Return to Home screen
               </span>
               <span className="text-[11px] px-1.5 py-0.5 bg-rose-400 text-black font-semibold rounded-none">ENTER</span>
             </div>
           )}
 
-          {parsed.kind === 'export' && (
+          {parsed.kind === 'navOrder' && (
+            <div className="flex items-center justify-between gap-2 text-white">
+              <span className="inline-flex items-center gap-2 font-bold">
+                <Layers className="w-3.5 h-3.5 shrink-0" />
+                [OR] Open Order module
+              </span>
+              <span className="text-[11px] px-1.5 py-0.5 bg-white text-black font-semibold rounded-none">ENTER</span>
+            </div>
+          )}
+
+          {parsed.kind === 'navExport' && (
             <div className="flex items-center justify-between gap-2 text-white">
               <span className="inline-flex items-center gap-2 font-bold">
                 <Download className="w-3.5 h-3.5 shrink-0" />
-                [EXPORT] Switch tab Order ↔ Export File
+                [EP] Open Export module
               </span>
-              <span className="text-[11px] px-1.5 py-0.5 bg-white text-black font-semibold rounded-md">ENTER</span>
+              <span className="text-[11px] px-1.5 py-0.5 bg-white text-black font-semibold rounded-none">ENTER</span>
+            </div>
+          )}
+
+          {parsed.kind === 'exportSeparate' && (
+            <div className="flex items-center justify-between gap-2 text-emerald-300">
+              <span className="inline-flex items-center gap-2 font-bold">
+                <Download className="w-3.5 h-3.5 shrink-0" />
+                [ES] Export separate .XLSX files (D365FO XML lock)
+              </span>
+              <span className="text-[11px] px-1.5 py-0.5 bg-emerald-400 text-black font-semibold rounded-none">ENTER</span>
+            </div>
+          )}
+
+          {parsed.kind === 'exportZip' && (
+            <div className="flex items-center justify-between gap-2 text-sky-300">
+              <span className="inline-flex items-center gap-2 font-bold">
+                <Download className="w-3.5 h-3.5 shrink-0" />
+                [EZ] Export combined .ZIP archive (D365FO XML lock)
+              </span>
+              <span className="text-[11px] px-1.5 py-0.5 bg-sky-400 text-black font-semibold rounded-none">ENTER</span>
+            </div>
+          )}
+
+          {parsed.kind === 'clearAll' && (
+            <div className="flex items-center justify-between gap-2 text-rose-300">
+              <span className="inline-flex items-center gap-2 font-bold">
+                <XCircle className="w-3.5 h-3.5 shrink-0" />
+                [CL] Clear all quantities in active template (Undo: UD)
+              </span>
+              <span className="text-[11px] px-1.5 py-0.5 bg-rose-400 text-black font-semibold rounded-none">ENTER</span>
             </div>
           )}
 
@@ -817,16 +897,16 @@ export function CommandDialog({
             <div className="flex items-center justify-between gap-2 text-white">
               <span className="inline-flex items-center gap-2 font-bold">
                 <HelpCircle className="w-3.5 h-3.5 shrink-0" />
-                [REF] Toggle command reference popup
+                [RF] Toggle inline command reference rail
               </span>
-              <span className="text-[11px] px-1.5 py-0.5 bg-white text-black font-semibold rounded-md">ENTER</span>
+              <span className="text-[11px] px-1.5 py-0.5 bg-white text-black font-semibold rounded-none">ENTER</span>
             </div>
           )}
 
           {parsed.kind === 'undo' && (
             <div className="flex items-center justify-between gap-2 text-white">
               <span className="inline-flex items-center gap-2 font-bold">
-                <Undo2 className="w-3.5 h-3.5 shrink-0" /> [UNDO] Undo last change (or press {modKeyLabel()}Z)
+                <Undo2 className="w-3.5 h-3.5 shrink-0" /> [UD] Undo last change (or press {modKeyLabel()}Z)
               </span>
               <span className="text-[11px] px-1.5 py-0.5 bg-white text-black font-semibold rounded-md">ENTER</span>
             </div>
@@ -835,7 +915,7 @@ export function CommandDialog({
           {parsed.kind === 'redo' && (
             <div className="flex items-center justify-between gap-2 text-white">
               <span className="inline-flex items-center gap-2 font-bold">
-                <Redo2 className="w-3.5 h-3.5 shrink-0" /> [REDO] Redo last change (or press ⇧{modKeyLabel()}Z)
+                <Redo2 className="w-3.5 h-3.5 shrink-0" /> [RD] Redo last change (or press ⇧{modKeyLabel()}Z)
               </span>
               <span className="text-[11px] px-1.5 py-0.5 bg-white text-black font-semibold rounded-md">ENTER</span>
             </div>
@@ -844,7 +924,7 @@ export function CommandDialog({
           {parsed.kind === 'autoRound' && (
             <div className="flex items-center justify-between gap-2 text-white">
               <span className="inline-flex items-center gap-2 font-bold">
-                <Wand2 className="w-3.5 h-3.5 shrink-0" /> [ROUND] Round up all invalid multiples in {template?.id}
+                <Wand2 className="w-3.5 h-3.5 shrink-0" /> [RM] Round up all invalid multiples in {template?.id}
               </span>
               <span className="text-[11px] px-1.5 py-0.5 bg-white text-black font-semibold rounded-md">ENTER</span>
             </div>
@@ -1056,7 +1136,7 @@ export function CommandDialog({
           }}
           autoComplete="off"
           spellCheck={false}
-          placeholder="5 2m all; 2 +10 1,3 · F1–F12 · /search · x export · exit home · ? ref"
+          placeholder="5 10 ALL · EP EXPORT · EZ ZIP · ES XLSX · OR ORDER · RF REF · EX HOME"
           className="flex-1 bg-transparent text-[13px] font-mono text-white uppercase placeholder:uppercase placeholder:text-[#737373] focus:outline-none min-w-0 caret-white"
         />
         {lastExecuted && parsed.kind === 'empty' ? (
@@ -1065,11 +1145,11 @@ export function CommandDialog({
           </span>
         ) : (
           <span className="hidden xl:inline text-[11px] text-zinc-400 shrink-0">
-            Tab switch · ↑↓ scroll · {modKeyLabel()}Z Undo · x Export
+            OR ORDER · EP EXPORT · ES XLSX · EZ ZIP · UD UNDO · EX HOME
           </span>
         )}
         <span className="hidden sm:inline text-[11px] text-[#737373] shrink-0">
-          ? REF
+          RF REF
         </span>
         <span className="hidden sm:inline text-[#2e2e2e] shrink-0">·</span>
         <span className="hidden sm:inline text-[11px] text-[#737373] shrink-0">

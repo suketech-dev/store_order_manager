@@ -4,6 +4,8 @@ import { applyQuantityPatches, type QuantityPatch } from './application/setQuant
 import { CommandCheatsheetRail, type RecentCommandItem } from './components/CommandCheatsheetRail';
 import { CommandDialog, type CommandFilterPayload, type CommandPreviewTarget } from './components/CommandDialog';
 import { ExportView } from './components/ExportView';
+import { OrderTerminalBar } from './components/matrix/OrderTerminalBar';
+import { TerminalExportView } from './components/matrix/TerminalExportView';
 import { Header } from './components/Header';
 import { LeftNavRail } from './components/LeftNavRail';
 import { MatrixView } from './components/MatrixView';
@@ -36,7 +38,7 @@ import {
   hydrateWorkbookCacheFromDb,
 } from './parsers/exportPatcher';
 import { isCommandPaletteEnabled } from './utils/featureFlags';
-import { calcSuggestedQty, itemTotal, roundUpToMultiple, sortTemplates } from './utils/orderMath';
+import { calcSuggestedQty, itemHasInvalidMult, itemTotal, roundUpToMultiple, sortTemplates } from './utils/orderMath';
 import {
   clearOrderState,
   loadJsonPref,
@@ -200,6 +202,19 @@ export default function App() {
   const activeTemplate = useMemo(
     () => templates.find((t) => t.id === activeTemplateId) || templates[0] || null,
     [templates, activeTemplateId],
+  );
+  const sortedTemplates = useMemo(() => sortTemplates(templates), [templates]);
+  const cmdOrderedSkus = useMemo(
+    () => (activeTemplate ? activeTemplate.items.filter((it) => itemTotal(it) > 0).length : 0),
+    [activeTemplate],
+  );
+  const cmdTotalUnits = useMemo(
+    () => (activeTemplate ? activeTemplate.items.reduce((s, it) => s + itemTotal(it), 0) : 0),
+    [activeTemplate],
+  );
+  const cmdInvalidCount = useMemo(
+    () => (activeTemplate ? activeTemplate.items.filter((it) => itemHasInvalidMult(it)).length : 0),
+    [activeTemplate],
   );
 
   const addToast = useCallback((message: string, type: ToastType = 'info') => {
@@ -373,7 +388,7 @@ export default function App() {
     const onKeyDown = (e: KeyboardEvent) => {
       if (e.isComposing) return;
       const mod = e.ctrlKey || e.metaKey;
-      if (mod && e.code === 'KeyE' && hasData) {
+      if (mod && e.code === 'KeyE' && hasData && !isOrderMode) {
         e.preventDefault();
         setCommandOpen(false);
         setHistoryOpen(false);
@@ -749,6 +764,7 @@ export default function App() {
           onSelectMode={(mode) => {
             setInterfaceMode(mode);
             setActiveTab('matrix');
+            if (mode === 'cryptic') setShowCheatsheetRail(false);
             setFlowStep('app');
           }}
         />
@@ -777,7 +793,22 @@ export default function App() {
         }}
       />
 
-      {!isOrderMode && (
+      {isOrderMode ? (
+        <OrderTerminalBar
+          sortedTemplates={sortedTemplates}
+          activeTemplate={activeTemplate}
+          activeModule={showCheatsheetRail ? 'ref' : activeTab === 'export' ? 'export' : 'order'}
+          storeCode={storeCode}
+          storeName={storeName}
+          search={externalFilter?.search ?? ''}
+          onlyOrdered={Boolean(externalFilter?.onlyOrdered)}
+          onlyInvalid={Boolean(externalFilter?.onlyInvalid)}
+          invalidCount={cmdInvalidCount}
+          groupFilter={externalFilter?.group ?? ''}
+          orderedSkus={cmdOrderedSkus}
+          totalUnits={cmdTotalUnits}
+        />
+      ) : (
         <Header
           storeInfo={storeInfoText}
           isOnline={isOnline}
@@ -811,6 +842,10 @@ export default function App() {
           />
         )}
         <main className="flex-1 min-w-0 min-h-0 px-2 sm:px-3 py-1.5 flex flex-col overflow-y-auto print:h-auto print:overflow-visible">
+        {isOrderMode && showCheatsheetRail ? (
+          <CommandCheatsheetRail recentCommands={recentCommands} />
+        ) : (
+        <>
         {activeTab === 'matrix' &&
           (!hasData || !activeTemplate ? (
             isOrderMode ? (
@@ -823,8 +858,8 @@ export default function App() {
                     No ExportSO (.xlsx) files loaded. Enter a command below to start:
                   </p>
                   <div className="space-y-1 text-[12px] pt-1">
-                    <div><span className="text-white font-bold">EXIT</span> <span className="text-[#737373]">— Return to Home screen to import / switch mode</span></div>
-                    <div><span className="text-white font-bold">?</span> <span className="text-[#737373]">— Toggle command reference</span></div>
+                    <div><span className="text-white font-bold">EX</span> <span className="text-[#737373]">— Return to Home screen to import / switch mode</span></div>
+                    <div><span className="text-white font-bold">RF</span> <span className="text-[#737373]">— Toggle inline command reference rail</span></div>
                   </div>
                 </div>
               </div>
@@ -883,28 +918,35 @@ export default function App() {
           ))}
 
         {activeTab === 'export' && (
-          <ExportView
-            hasData={hasData}
-            storeCode={storeCode}
-            storeName={storeName}
-            templates={templates}
-            onExportSeparateXlsx={() => {
-              if (!hasData) return;
-              setExportModal({ open: true, mode: 'separate' });
-            }}
-            onExportCombinedZip={() => {
-              if (!hasData) return;
-              setExportModal({ open: true, mode: 'zip' });
-            }}
-            onClearAll={handleClearAllData}
-          />
+          isOrderMode ? (
+            <TerminalExportView
+              hasData={hasData}
+              storeCode={storeCode}
+              storeName={storeName}
+              templates={templates}
+            />
+          ) : (
+            <ExportView
+              hasData={hasData}
+              storeCode={storeCode}
+              storeName={storeName}
+              templates={templates}
+              onExportSeparateXlsx={() => {
+                if (!hasData) return;
+                setExportModal({ open: true, mode: 'separate' });
+              }}
+              onExportCombinedZip={() => {
+                if (!hasData) return;
+                setExportModal({ open: true, mode: 'zip' });
+              }}
+              onClearAll={handleClearAllData}
+            />
+          )
         )}
 
+        </>
+        )}
         </main>
-
-        {isOrderMode && showCheatsheetRail && (
-          <CommandCheatsheetRail recentCommands={recentCommands} />
-        )}
       </div>
 
       {commandPaletteEnabled && interfaceMode === 'cryptic' && (
@@ -953,6 +995,7 @@ export default function App() {
             if (templates.length === 0) return;
             const ordered = sortTemplates(templates);
             if (target === 'id' && templateId) {
+              setShowCheatsheetRail(false);
               setActiveTemplateId(templateId);
               setActiveTab('matrix');
               addToast(`Switched to template ${templateId}.`, 'info');
@@ -964,12 +1007,14 @@ export default function App() {
                 target === 'next'
                   ? (curIdx + 1) % ordered.length
                   : (curIdx - 1 + ordered.length) % ordered.length;
+              setShowCheatsheetRail(false);
               setActiveTemplateId(ordered[nextIdx].id);
               setActiveTab('matrix');
               addToast(`Switched to template ${ordered[nextIdx].id}.`, 'info');
             }
           }}
           onApplyFilter={(filter) => {
+            setShowCheatsheetRail(false);
             setActiveTab('matrix');
             setExternalFilter({ ...filter, seq: Date.now() });
             addToast(filter.label, 'info');
@@ -981,6 +1026,33 @@ export default function App() {
             if (!hasData) return;
             setCmdPreview(null);
             setActiveTab((prev) => (prev === 'export' ? 'matrix' : 'export'));
+          }}
+          onNavigateTab={(tab) => {
+            setShowCheatsheetRail(false);
+            setCmdPreview(null);
+            setActiveTab(tab);
+          }}
+          onExportSeparate={() => {
+            if (!hasData) return;
+            void exportSeparateTemplatesXlsx(templates, storeCode, storeName);
+          }}
+          onExportZip={() => {
+            if (!hasData) return;
+            void exportAllAsZipForD365FO(templates, storeCode, storeName);
+          }}
+          onClearAll={() => {
+            if (!activeTemplate) return;
+            const patches: QuantityPatch[] = [];
+            activeTemplate.items.forEach((it) => {
+              activeTemplate.days.forEach((_, dayIdx) => {
+                if (it.q[dayIdx] !== 0) {
+                  patches.push({ tplId: activeTemplate.id, skuCode: it.c, dayIdx, qty: 0 });
+                }
+              });
+            });
+            if (patches.length > 0) {
+              setQuantities(patches, { recordHistory: true });
+            }
           }}
           onExitApp={() => {
             setShowCheatsheetRail(false);

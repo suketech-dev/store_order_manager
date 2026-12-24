@@ -21,7 +21,11 @@ export interface ApplyOperation {
 
 export type ParsedCommandResult =
   | { kind: 'empty' }
-  | { kind: 'export' }
+  | { kind: 'navOrder' }
+  | { kind: 'navExport' }
+  | { kind: 'exportSeparate' }
+  | { kind: 'exportZip' }
+  | { kind: 'clearAll' }
   | { kind: 'exitApp' }
   | { kind: 'help' }
   | { kind: 'undo' }
@@ -381,11 +385,16 @@ export function getCommandSuggestions(
   if (!template) return [];
   const trimmed = rawInput.trim();
   if (!trimmed || trimmed.includes(' ') || trimmed.includes(';')) return [];
-  if (/^[/?#]/.test(trimmed)) return [];
+  if (/^[#]/.test(trimmed)) return [];
 
   const q = trimmed.toLowerCase();
-  // Skip reserved 1-letter system commands
-  if (['x', 'u', 'r', 't', 'f', 'g', 'ป', 'exp'].includes(q)) return [];
+  // Skip reserved 2-char system commands
+  const RESERVED_2CHAR = [
+    'ex', 'or', 'ep', 'ez', 'es', 'cl', 'rf', 'ud', 'rd', 'rm',
+    'tn', 'tp', 'gt', 'gl', 'pn', 'pp', 'gr', 'fm', 'fo', 'fa',
+    'sr', 'cp', 'fw',
+  ];
+  if (RESERVED_2CHAR.includes(q)) return [];
 
   const exactLine: OrderItem[] = [];
   const skuMatches: OrderItem[] = [];
@@ -470,34 +479,6 @@ function parseAdvancedShortcut(
   trimmed: string,
   template: OrderTemplate,
 ): ParsedCommandResult | null {
-  const lower = trimmed.toLowerCase();
-
-  // Clear entire template: "clr all" or "clear"
-  if (lower === 'clr all' || lower === 'clear') {
-    const orderedItems = template.items.filter((it) => itemTotal(it) > 0);
-    if (orderedItems.length === 0) {
-      return { kind: 'error', part: 'qty', message: `Template ${template.id} ยังไม่มียอดสั่งให้ล้าง` };
-    }
-    const allDays = Array.from({ length: template.days.length }, (_, i) => i);
-    const ops: ApplyOperation[] = orderedItems.map((item) => ({
-      item,
-      qty: 0,
-      dayIndices: allDays,
-      dayUpdates: allDays.map((dayIdx) => ({ dayIdx, qty: 0 })),
-      multipleWarning: null,
-      previewTotal: 0,
-      qtyLabel: '0 (ล้าง)',
-    }));
-    return {
-      kind: 'apply',
-      item: ops[0].item,
-      qty: 0,
-      dayIndices: allDays,
-      multipleWarning: null,
-      previewTotal: 0,
-      operations: ops,
-    };
-  }
 
   // Copy day: "cp <srcDay> <targetDays>"
   const cpMatch = /^cp\s+(\d+)\s+(.+)$/i.exec(trimmed);
@@ -551,8 +532,8 @@ function parseAdvancedShortcut(
     };
   }
 
-  // Fill week shorthand: "<product> fw" or "<product> fill"
-  const fwMatch = /^(\S+)\s+fw$/i.exec(trimmed);
+  // Fill week 2-char command: "FW <product>"
+  const fwMatch = /^fw\s+(\S+)$/i.exec(trimmed);
   if (fwMatch) {
     const prodRes = resolveProduct(fwMatch[1], template);
     if (!prodRes.ok) {
@@ -634,20 +615,46 @@ export function parseCommand(
 
   const lowerTrimmed = trimmed.toLowerCase();
 
-  // 1. System commands
-  if (lowerTrimmed === 'x' || lowerTrimmed === 'ป') return { kind: 'export' };
-  if (lowerTrimmed === 'exit') return { kind: 'exitApp' };
-  if (lowerTrimmed === '?') return { kind: 'help' };
-  if (lowerTrimmed === 'u') return { kind: 'undo' };
-  if (lowerTrimmed === 'r') return { kind: 'redo' };
-  if (lowerTrimmed === 'round') return { kind: 'autoRound' };
+  // 1. Pure 2-Character Command System (v7.14.0)
+  // Navigation & System
+  if (lowerTrimmed === 'ex') return { kind: 'exitApp' };
+  if (lowerTrimmed === 'or') return { kind: 'navOrder' };
+  if (lowerTrimmed === 'ep') return { kind: 'navExport' };
+  if (lowerTrimmed === 'es') return { kind: 'exportSeparate' };
+  if (lowerTrimmed === 'ez') return { kind: 'exportZip' };
+  if (lowerTrimmed === 'cl') return { kind: 'clearAll' };
+  if (lowerTrimmed === 'rf') return { kind: 'help' };
+  if (lowerTrimmed === 'ud') return { kind: 'undo' };
+  if (lowerTrimmed === 'rd') return { kind: 'redo' };
+  if (lowerTrimmed === 'rm') return { kind: 'autoRound' };
   if (lowerTrimmed === 'tn') return { kind: 'switchTemplate', target: 'next' };
   if (lowerTrimmed === 'tp') return { kind: 'switchTemplate', target: 'prev' };
   if (lowerTrimmed === 'pn') return { kind: 'pageNav', direction: 'next' };
   if (lowerTrimmed === 'pp') return { kind: 'pageNav', direction: 'prev' };
 
-  // Jump/scroll to Line number: "g 45" or "g #45"
-  if (/^g\s+#?\d+$/i.test(trimmed)) {
+  // Quick filter toggles: FM (Invalid Mult), FO (Ordered Only), FA (Reset All)
+  if (lowerTrimmed === 'fm') {
+    return { kind: 'filter', onlyInvalid: true, onlyOrdered: false, label: 'กรองเฉพาะรายการที่ Multiple ผิด' };
+  }
+  if (lowerTrimmed === 'fo') {
+    return { kind: 'filter', onlyOrdered: true, onlyInvalid: false, label: 'กรองเฉพาะรายการที่สั่งแล้ว (> 0)' };
+  }
+  if (lowerTrimmed === 'fa') {
+    return { kind: 'filter', reset: true, label: 'ล้างตัวกรองทั้งหมด (แสดงทุกรายการ)' };
+  }
+
+  // Search filter: "SR <query>" or "SR" to clear search
+  if (/^sr(?:\s+(.*))?$/i.test(trimmed)) {
+    const q = (trimmed.replace(/^sr/i, '') || '').trim();
+    return {
+      kind: 'filter',
+      search: q,
+      label: q ? `ค้นหา "${q}" ในตาราง` : 'ล้างคำค้นหาในตาราง',
+    };
+  }
+
+  // Jump/scroll to Line number: "GL 45" or "GL #45"
+  if (/^gl\s+#?\d+$/i.test(trimmed)) {
     if (!template) {
       return { kind: 'error', part: 'syntax', message: 'ยังไม่ได้โหลดไฟล์ Template' };
     }
@@ -659,8 +666,8 @@ export function parseCommand(
     return { kind: 'jumpLine', lineNo, item: lineItem };
   }
 
-  // Switch template by ID: "t f3", "t a1.6"
-  if (/^t\s+\S+$/i.test(trimmed)) {
+  // Go to template by ID: "GT F3", "GT A1.6"
+  if (/^gt\s+\S+$/i.test(trimmed)) {
     const targetRaw = trimmed.split(/\s+/)[1].toLowerCase();
     if (allTemplates && allTemplates.length > 0) {
       const exact = allTemplates.find((t) => t.id.toLowerCase() === targetRaw);
@@ -677,17 +684,7 @@ export function parseCommand(
     return { kind: 'switchTemplate', target: 'id', templateId: targetRaw.toUpperCase() };
   }
 
-  // Quick search filter: "/milk" or "/" to clear search
-  if (trimmed.startsWith('/')) {
-    const q = trimmed.slice(1).trim();
-    return {
-      kind: 'filter',
-      search: q,
-      label: q ? `ค้นหา "${q}" ในตาราง` : 'ล้างคำค้นหาในตาราง',
-    };
-  }
-
-  // Group filter command: "gr <name>", "gr all" / "gr clear" / "gr *"
+  // Group filter command: "GR <name>", "GR ALL" / "GR CLEAR" / "GR *"
   if (/^gr(?:\s+(.*))?$/i.test(trimmed)) {
     const rawArg = (trimmed.replace(/^gr/i, '') || '').trim();
     const argLower = rawArg.toLowerCase();
@@ -701,7 +698,7 @@ export function parseCommand(
         kind: 'error',
         part: 'syntax',
         message: availableGroups.length
-          ? `Use "gr <name>" or "gr all" — Groups (${availableGroups.length}): ${sample}${availableGroups.length > 6 ? ', ...' : ''}`
+          ? `Use "GR <name>" or "GR ALL" — Groups (${availableGroups.length}): ${sample}${availableGroups.length > 6 ? ', ...' : ''}`
           : 'No groups found in active template.',
       };
     }
@@ -727,26 +724,7 @@ export function parseCommand(
     return {
       kind: 'error',
       part: 'product',
-      message: `Group "${rawArg}" not found — try: ${availableGroups.slice(0, 5).join(', ') || 'gr all'}`,
-    };
-  }
-
-  // Quick filter flags: "f all", "f m", "f o"
-  if (/^f(\s+\S+)?$/i.test(trimmed)) {
-    const arg = (trimmed.split(/\s+/)[1] || '').toLowerCase();
-    if (arg === 'all' || arg === 'clear' || arg === '0' || arg === '') {
-      return { kind: 'filter', reset: true, label: 'ล้างตัวกรองทั้งหมด (แสดงทุกรายการ)' };
-    }
-    if (arg === 'm' || arg === 'mult' || arg === 'invalid') {
-      return { kind: 'filter', onlyInvalid: true, onlyOrdered: false, label: 'กรองเฉพาะรายการที่ Multiple ผิด' };
-    }
-    if (arg === 'o' || arg === 'ord' || arg === 'ordered') {
-      return { kind: 'filter', onlyOrdered: true, onlyInvalid: false, label: 'กรองเฉพาะรายการที่สั่งแล้ว (> 0)' };
-    }
-    return {
-      kind: 'error',
-      part: 'syntax',
-      message: `ไม่รู้จักตัวกรอง "f ${arg}" — ใช้ f m (Multiple ผิด), f o (เฉพาะที่สั่ง) หรือ f all (ล้างตัวกรอง)`,
+      message: `Group "${rawArg}" not found — try: ${availableGroups.slice(0, 5).join(', ') || 'GR ALL'}`,
     };
   }
 

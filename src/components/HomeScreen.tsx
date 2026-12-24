@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import {
+  AlertTriangle,
   ArrowRight,
   CheckCircle2,
   Loader2,
@@ -12,7 +13,7 @@ import {
   WifiOff,
 } from 'lucide-react';
 import type { InterfaceMode, OrderTemplate } from '../types/order';
-import { itemTotal, sortTemplates } from '../utils/orderMath';
+import { itemHasInvalidMult, itemTotal, sortTemplates } from '../utils/orderMath';
 
 interface HomeScreenProps {
   templates: OrderTemplate[];
@@ -39,14 +40,19 @@ export function HomeScreen({
 }: HomeScreenProps) {
   const [dragging, setDragging] = useState(false);
   const [selectedMode, setSelectedMode] = useState<InterfaceMode>(defaultMode);
-  const mountedAtRef = useRef<number>(Date.now());
   const [status, setStatus] = useState<UpdateStatus>('checking');
   const [nextVersion, setNextVersion] = useState<string | null>(null);
+  const mountedAtRef = useRef<number>(Date.now());
+  const dragDepthRef = useRef<number>(0);
 
   const hasExisting = templates.length > 0;
   const sorted = sortTemplates(templates);
   const orderedSkus = templates.reduce(
     (sum, tpl) => sum + tpl.items.filter((it) => itemTotal(it) > 0).length,
+    0,
+  );
+  const invalidMultCount = templates.reduce(
+    (sum, tpl) => sum + tpl.items.filter((it) => itemHasInvalidMult(it)).length,
     0,
   );
   const totalUnits = templates.reduce(
@@ -105,7 +111,11 @@ export function HomeScreen({
       const tag = document.activeElement?.tagName;
       if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT') return;
       if (e.repeat || Date.now() - mountedAtRef.current < 250) return;
-      if (e.key === '1') {
+
+      if (e.key === 'ArrowUp' || e.key === 'ArrowDown') {
+        e.preventDefault();
+        setSelectedMode((prev) => (prev === 'graphic' ? 'cryptic' : 'graphic'));
+      } else if (e.key === '1') {
         e.preventDefault();
         setSelectedMode('graphic');
         onSelectMode('graphic');
@@ -140,14 +150,18 @@ export function HomeScreen({
       className="h-[100dvh] w-screen overflow-hidden bg-[#ffffff] text-[#111827] flex flex-col select-none"
       onDragEnter={(e) => {
         e.preventDefault();
+        dragDepthRef.current += 1;
         setDragging(true);
       }}
       onDragOver={(e) => e.preventDefault()}
       onDragLeave={(e) => {
-        if (e.currentTarget === e.target) setDragging(false);
+        e.preventDefault();
+        dragDepthRef.current = Math.max(0, dragDepthRef.current - 1);
+        if (dragDepthRef.current === 0) setDragging(false);
       }}
       onDrop={(e) => {
         e.preventDefault();
+        dragDepthRef.current = 0;
         setDragging(false);
         if (e.dataTransfer.files?.length) onDropFiles(e.dataTransfer.files);
       }}
@@ -205,24 +219,22 @@ export function HomeScreen({
         {/* LEFT — Clean White Launch Form */}
         <section className="md:col-span-5 lg:col-span-4 border-b md:border-b-0 md:border-r border-[#e5e5e5] bg-[#ffffff] p-6 sm:p-10 flex flex-col justify-center">
           <div className="w-full max-w-sm mx-auto space-y-6">
-            <div>
+            <div className="flex items-baseline justify-between gap-2">
               <h1 className="text-xl font-bold tracking-tight text-[#111827]">Launch</h1>
+              <span className="inline-flex items-center gap-1 text-[11px] font-mono text-[#e37151]">
+                <Lock className="w-3 h-3" /> QTY ONLY
+              </span>
             </div>
 
             <div className="space-y-1.5">
-              <div className="text-[11px] font-semibold text-[#64748b] flex items-center justify-between">
-                <span>Templates</span>
-                <span className="inline-flex items-center gap-1 font-mono text-[#e37151]">
-                  <Lock className="w-3 h-3" /> QTY ONLY
-                </span>
-              </div>
+              <div className="text-[11px] font-semibold text-[#64748b]">Templates</div>
               <button
                 type="button"
                 onClick={onPickFiles}
                 className={`w-full h-11 px-3.5 rounded-lg border border-dashed text-xs font-medium inline-flex items-center justify-between gap-2 transition ${
                   dragging
                     ? 'border-[#5b9e4d] bg-[#5b9e4d]/10 text-[#5b9e4d]'
-                    : 'border-[#cbd5e1] bg-[#ffffff] hover:border-[#4495d4] text-[#111827]'
+                    : 'border-[#e5e5e5] bg-[#f7f8fa] hover:border-[#4495d4] hover:bg-[#eef5fb] text-[#111827]'
                 }`}
               >
                 <span className="inline-flex items-center gap-2 truncate">
@@ -231,7 +243,7 @@ export function HomeScreen({
                     {hasExisting ? `${templates.length} files loaded` : 'Select .xlsx files'}
                   </span>
                 </span>
-                <span className="text-[11px] font-mono text-[#64748b] shrink-0">
+                <span className="text-[11px] font-mono text-[#4495d4] font-semibold shrink-0">
                   {hasExisting ? 'Replace' : 'Browse'}
                 </span>
               </button>
@@ -239,9 +251,11 @@ export function HomeScreen({
 
             <div className="space-y-1.5">
               <div className="text-[11px] font-semibold text-[#64748b]">Mode</div>
-              <div className="grid grid-cols-1 gap-2">
+              <div className="grid grid-cols-1 gap-2" role="radiogroup" aria-label="Workspace mode">
                 <button
                   type="button"
+                  role="radio"
+                  aria-checked={selectedMode === 'graphic'}
                   onClick={() => setSelectedMode('graphic')}
                   className={`w-full px-3.5 py-3 rounded-lg border-2 text-left flex items-center justify-between gap-2 transition ${
                     selectedMode === 'graphic'
@@ -265,6 +279,8 @@ export function HomeScreen({
 
                 <button
                   type="button"
+                  role="radio"
+                  aria-checked={selectedMode === 'cryptic'}
                   onClick={() => setSelectedMode('cryptic')}
                   className={`w-full px-3.5 py-3 rounded-none border-2 text-left flex items-center justify-between gap-2 transition ${
                     selectedMode === 'cryptic'
@@ -301,35 +317,44 @@ export function HomeScreen({
                 className={`w-full h-11 px-4 text-xs font-bold inline-flex items-center justify-center gap-2 transition ${
                   selectedMode === 'graphic'
                     ? 'rounded-lg bg-[#e37151] hover:bg-[#de5833] text-[#ffffff]'
-                    : 'rounded-none bg-[#4495d4] hover:bg-[#1e7ab8] text-[#ffffff] font-mono'
+                    : 'rounded-none bg-[#4495d4] hover:bg-[#357db5] text-[#ffffff] font-mono'
                 }`}
               >
                 <span>{selectedMode === 'graphic' ? 'Open Order' : 'OPEN TERMINAL'}</span>
                 <ArrowRight className="w-4 h-4" />
               </button>
               <p className="text-[11px] text-[#64748b] text-center">
-                Press 1 / 2 to launch · Session-locked
+                ↑↓ select · 1 / 2 instant launch · Enter open
               </p>
             </div>
           </div>
         </section>
 
-        {/* RIGHT — Soft #e5e5e5/45 Workspace Summary Panel */}
+        {/* RIGHT — Clean Workspace Summary / Drop Panel */}
         <section className="md:col-span-7 lg:col-span-8 bg-[#f4f6f8] p-6 sm:p-10 flex flex-col items-center justify-center">
           <div className="w-full max-w-xl space-y-6">
             {hasExisting ? (
               <>
-                <div className="space-y-1">
-                  <div className="inline-flex items-center gap-2 text-xs text-[#5b9e4d] font-bold">
-                    <CheckCircle2 className="w-4 h-4 shrink-0" />
-                    <span>Ready</span>
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                  <div className="space-y-1 min-w-0">
+                    <div className="inline-flex items-center gap-2 text-xs text-[#5b9e4d] font-bold">
+                      <CheckCircle2 className="w-4 h-4 shrink-0" />
+                      <span>Ready</span>
+                    </div>
+                    <h2 className="text-lg sm:text-xl font-bold text-[#111827] break-words">
+                      {storeInfo}
+                    </h2>
                   </div>
-                  <h2 className="text-lg sm:text-xl font-bold text-[#111827] break-words">
-                    {storeInfo}
-                  </h2>
+
+                  {invalidMultCount > 0 && (
+                    <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full border border-[#de5833]/35 bg-[#de5833]/10 text-[#de5833] text-[11px] font-semibold tabular-nums">
+                      <AlertTriangle className="w-3.5 h-3.5 shrink-0" />
+                      {invalidMultCount} Invalid Mult
+                    </span>
+                  )}
                 </div>
 
-                <div className="grid grid-cols-3 gap-6 py-5 border-y border-[#e5e5e5] bg-[#ffffff] rounded-xl px-6 shadow-sm">
+                <div className="grid grid-cols-3 gap-6 py-5 border border-[#e5e5e5] bg-[#ffffff] rounded-xl px-6 shadow-sm">
                   <div>
                     <div className="text-[11px] text-[#64748b]">Templates</div>
                     <div className="text-2xl font-bold font-mono text-[#4495d4] tabular-nums mt-0.5">
@@ -356,10 +381,15 @@ export function HomeScreen({
                     return (
                       <span
                         key={tpl.id}
-                        className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded border border-[#e5e5e5] bg-[#ffffff] text-[11px] font-mono text-[#111827] shadow-sm"
+                        className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md border border-[#e5e5e5] bg-[#ffffff] text-[11px] font-mono text-[#111827] shadow-sm tabular-nums"
                       >
                         <span className="font-bold text-[#4495d4]">{tpl.id}</span>
-                        {tplUnits > 0 && <span className="text-[#5b9e4d] font-bold">{tplUnits}</span>}
+                        <span className="text-[#94a3b8]">{tpl.items.length}</span>
+                        {tplUnits > 0 && (
+                          <span className="text-[#5b9e4d] font-bold">
+                            · {tplUnits.toLocaleString()}
+                          </span>
+                        )}
                       </span>
                     );
                   })}
@@ -379,7 +409,7 @@ export function HomeScreen({
                 className={`rounded-xl border-2 border-dashed p-12 text-center cursor-pointer transition space-y-3 bg-[#ffffff] shadow-sm ${
                   dragging
                     ? 'border-[#5b9e4d] bg-[#5b9e4d]/5'
-                    : 'border-[#cbd5e1] hover:border-[#4495d4]'
+                    : 'border-[#e5e5e5] hover:border-[#4495d4]'
                 }`}
               >
                 <UploadCloud className="w-9 h-9 mx-auto text-[#4495d4]" />

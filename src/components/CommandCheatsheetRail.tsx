@@ -75,7 +75,7 @@ const GROUPS: { title: string; rows: Row[] }[] = [
 function Section({ title, rows }: { title: string; rows: Row[] }) {
   return (
     <section>
-      <div className="h-6 text-[#666666]">{title}</div>
+      <div className="h-6 text-[#8a8a8a]">{title}</div>
       {rows.map(([cmd, desc]) => (
         <div key={cmd} className="h-6 grid grid-cols-[112px_1fr] items-center gap-3">
           <code className="font-bold text-white whitespace-nowrap">{cmd}</code>

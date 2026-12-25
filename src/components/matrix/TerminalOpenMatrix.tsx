@@ -107,7 +107,7 @@ export function TerminalOpenMatrix({
                 <div
                   key={idx}
                   className={`flex flex-col items-center justify-center py-0.5 rounded-none leading-tight ${
-                    isCmdCol ? 'bg-emerald-400 text-black font-bold' : isWeekend ? 'text-[#666666]' : 'text-[#a3a3a3]'
+                    isCmdCol ? 'bg-emerald-400 text-black font-bold' : isWeekend ? 'text-[#8a8a8a]' : 'text-[#a3a3a3]'
                   }`}
                 >
                   <span>
@@ -243,7 +243,7 @@ export function TerminalOpenMatrix({
                                       : 'bg-[#171717] text-white font-bold'
                                     : isTargetCol
                                       ? 'bg-[#0e0e0e] text-[#a3a3a3]'
-                                      : 'text-[#5c5c5c]'
+                                      : 'text-[#8a8a8a]'
                           }`}
                         >
                           {displayVal === 0 && !isTargetCell ? '·' : `${displayVal.toLocaleString()}${cellBad ? '!' : ''}`}
@@ -264,7 +264,7 @@ export function TerminalOpenMatrix({
                           ? 'text-amber-300 font-bold underline decoration-dashed'
                           : total > 0
                             ? 'text-emerald-400 font-bold'
-                            : 'text-[#5c5c5c]'
+                            : 'text-[#8a8a8a]'
                     }`}
                   >
                     {showPreviewTotal
@@ -299,7 +299,7 @@ export function TerminalOpenMatrix({
               {footerByDay.map((v, idx) => (
                 <div
                   key={idx}
-                  className={`text-center tabular-nums ${v > 0 ? 'text-[#ededed] font-bold' : 'text-[#5c5c5c]'}`}
+                  className={`text-center tabular-nums ${v > 0 ? 'text-[#ededed] font-bold' : 'text-[#8a8a8a]'}`}
                 >
                   {v === 0 ? '·' : v.toLocaleString()}
                 </div>
@@ -310,7 +310,7 @@ export function TerminalOpenMatrix({
               <div className="flex justify-end pr-0.5">
                 <span
                   className={`px-2 py-0.5 rounded-none tabular-nums font-bold ${
-                    footerGrand > 0 ? 'bg-emerald-400 text-black' : 'text-[#525252]'
+                    footerGrand > 0 ? 'bg-emerald-400 text-black' : 'text-[#8a8a8a]'
                   }`}
                 >
                   {footerGrand.toLocaleString()}

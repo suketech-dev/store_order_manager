@@ -92,6 +92,20 @@ export function useOrderStore(initial?: OrderStoreInit) {
     [templates, setQuantities],
   );
 
+  const deleteTemplate = useCallback(
+    (tplId: string) => {
+      pushHistory();
+      setTemplates((prev) => {
+        const next = prev.filter((t) => t.id !== tplId);
+        if (activeTemplateId === tplId) {
+          setActiveTemplateId(next[0]?.id ?? '');
+        }
+        return next;
+      });
+    },
+    [pushHistory, activeTemplateId],
+  );
+
   const totals = useMemo(() => {
     const allItems = sortedTemplates.flatMap((t) => t.items);
     const orderedSkus = allItems.filter((it) => itemTotal(it) > 0).length;
@@ -128,6 +142,7 @@ export function useOrderStore(initial?: OrderStoreInit) {
     handleUndo,
     handleRedo,
     clearTemplateQty,
+    deleteTemplate,
     totals,
   };
 }

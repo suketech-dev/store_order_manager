@@ -1,4 +1,5 @@
-import { WifiOff } from 'lucide-react';
+import { AlertTriangle, WifiOff } from 'lucide-react';
+import { isPeriodEnded } from '../utils/period';
 
 interface HeaderProps {
   storeInfo: string;
@@ -36,6 +37,11 @@ export function Header({
             <span className="hidden sm:inline text-[11px] font-mono text-[#ffffff]/90 truncate">
               {storeInfo}
             </span>
+            {isPeriodEnded(storeInfo) && (
+              <span role="alert" className="inline-flex items-center gap-1 px-2 py-0.5 rounded bg-[#ffffff] border border-[#e37151] text-[#111827] text-[11px] font-semibold">
+                <AlertTriangle className="w-3 h-3 text-[#e37151]" /> Period ended
+              </span>
+            )}
           </div>
         </div>
 

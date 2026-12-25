@@ -1,4 +1,5 @@
 import type { OrderTemplate } from '../../types/order';
+import { isPeriodEnded } from '../../utils/period';
 import { itemTotal } from '../../utils/orderMath';
 
 interface OrderTerminalBarProps {
@@ -59,6 +60,9 @@ export function OrderTerminalBar({
           </span>
           {activeTemplate && (
             <>
+              {isPeriodEnded(lastDate) && (
+                <span role="alert" className="px-1.5 bg-white text-black font-bold">PERIOD ENDED</span>
+              )}
               {!isExport && (
               <>
               <span className="hidden lg:inline text-[#333333]">|</span>

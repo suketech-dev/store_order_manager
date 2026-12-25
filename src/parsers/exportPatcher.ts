@@ -3,6 +3,7 @@ import * as XLSX from 'xlsx';
 import { clearWorkbooksDb, loadAllWorkbooksFromDb } from '../db/appDb';
 import type { OrderTemplate } from '../types/order';
 import { itemTotal } from '../utils/orderMath';
+import { writeQtyIntoOriginal } from './xlsxQtyWriter';
 
 export interface ExportResult {
   fileName: string;
@@ -139,19 +140,48 @@ export function buildWorksheetForTemplate(
   return XLSX.utils.aoa_to_sheet(aoa);
 }
 
-export function exportTemplateXlsx(tpl: OrderTemplate, storeCode: string, storeName: string): ExportResult {
+function downloadBlob(blob: Blob, fileName: string): void {
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = fileName;
+  a.click();
+  URL.revokeObjectURL(url);
+}
+
+/** Find each item's row in the original file by its code, so blank rows cannot shift quantities. */
+function writeBack(tpl: OrderTemplate, cached: { buffer: ArrayBuffer; sheetName: string }): Promise<Uint8Array> {
+  const wb = XLSX.read(new Uint8Array(cached.buffer.slice(0)), { type: 'array' });
+  const ws = wb.Sheets[cached.sheetName] || wb.Sheets[wb.SheetNames[0]];
+  const data = XLSX.utils.sheet_to_json<unknown[]>(ws, { header: 1, defval: '', range: 0 });
+  const rows: number[] = [];
+  for (let r = 11; r < data.length; r++) {
+    const code = String(data[r][1] || '').trim();
+    const desc = String(data[r][2] || '').trim();
+    if (!code && String(data[r][3] || '').trim().toLowerCase() === 'total') continue;
+    if (code || desc) {
+      if (tpl.items[rows.length]?.c !== code) {
+        throw new Error(`${tpl.id}: row ${r + 1} does not match the original file. Re-import the .xlsx.`);
+      }
+      rows.push(r + 1);
+    }
+  }
+  if (rows.length !== tpl.items.length) throw new Error(`${tpl.id}: item count differs from the original file.`);
+  return writeQtyIntoOriginal(cached.buffer, cached.sheetName, { days: tpl.days, items: tpl.items, rows });
+}
+
+export async function exportTemplateXlsx(
+  tpl: OrderTemplate,
+  storeCode: string,
+  storeName: string,
+): Promise<ExportResult> {
   const cached = originalWorkbookCache.get(tpl.id);
   const fname = tpl.file || `${storeCode || 'Store'}_${tpl.id}.xlsx`;
-  if (cached) {
-    const wb = patchOriginalWorkbookQtyOnly(tpl, cached);
-    XLSX.writeFile(wb, fname);
-    return { fileName: fname, preservedOriginal: true };
-  }
-  const wb = XLSX.utils.book_new();
-  const ws = buildWorksheetForTemplate(tpl, storeCode, storeName);
-  XLSX.utils.book_append_sheet(wb, ws, 'Worksheet');
-  XLSX.writeFile(wb, fname);
-  return { fileName: fname, preservedOriginal: false };
+  if (!cached) throw new Error(`${tpl.id}: original file not found. Re-import the .xlsx.`);
+  const out = await writeBack(tpl, cached);
+  const type = 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet';
+  downloadBlob(new Blob([out as BlobPart], { type }), fname);
+  return { fileName: fname, preservedOriginal: true };
 }
 
 export function exportAllTemplatesXlsx(templates: OrderTemplate[], storeCode: string, storeName: string): ExportResult {
@@ -181,7 +211,7 @@ export async function exportSeparateTemplatesXlsx(
 ): Promise<{ count: number; allPreserved: boolean }> {
   let allPreserved = templates.length > 0;
   for (let i = 0; i < templates.length; i++) {
-    const res = exportTemplateXlsx(templates[i], storeCode, storeName);
+    const res = await exportTemplateXlsx(templates[i], storeCode, storeName);
     if (!res.preservedOriginal) allPreserved = false;
     if (i < templates.length - 1) {
       await new Promise((r) => setTimeout(r, 260));
@@ -215,21 +245,12 @@ export async function exportAllAsZipForD365FO(
     return candidate;
   };
 
-  templates.forEach((tpl) => {
+  for (const tpl of templates) {
     const cached = originalWorkbookCache.get(tpl.id);
-    let wb: XLSX.WorkBook;
-    if (cached) {
-      wb = patchOriginalWorkbookQtyOnly(tpl, cached);
-    } else {
-      allPreserved = false;
-      missingOriginalCount++;
-      wb = XLSX.utils.book_new();
-      const ws = buildWorksheetForTemplate(tpl, storeCode, storeName);
-      XLSX.utils.book_append_sheet(wb, ws, 'Worksheet');
-    }
-    const out = XLSX.write(wb, { bookType: 'xlsx', type: 'array' }) as ArrayBuffer;
+    if (!cached) throw new Error(`${tpl.id}: original file not found. Re-import the .xlsx.`);
+    const out = await writeBack(tpl, cached);
     zip.file(uniqueZipName(tpl.file, tpl.id), out);
-  });
+  }
 
   const blob = await zip.generateAsync({ type: 'blob', compression: 'DEFLATE', compressionOptions: { level: 6 } });
   const now = new Date();

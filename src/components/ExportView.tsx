@@ -31,6 +31,8 @@ export function ExportView({
   onClearAll,
 }: ExportViewProps) {
   const sorted = sortTemplates(templates);
+  const hasQty = sorted.some((t) => t.items.some((it) => itemTotal(it) > 0));
+  const canExport = hasData && hasQty;
 
   return (
     <div className="space-y-8 pb-8 view-animate max-w-4xl mx-auto w-full pt-4 text-[#111827]">
@@ -38,7 +40,7 @@ export function ExportView({
         <div>
           <h1 className="text-lg font-bold text-[#111827] tracking-tight">Export File</h1>
           <p className="text-xs text-[#64748b] mt-0.5 font-mono">
-            {storeCode || storeName ? `${storeCode} ${storeName}`.trim() : 'Workspace'} · {sorted.length} templates
+            {storeCode || storeName ? `${storeCode} ${storeName}`.trim() : 'Workspace'} · {sorted.length} {sorted.length === 1 ? 'template' : 'templates'}
           </p>
         </div>
         <div className="flex items-center gap-3">
@@ -50,15 +52,19 @@ export function ExportView({
             onClick={onClearAll}
             className="h-8 px-3 rounded-md border border-[#e37151]/60 bg-[#ffffff] hover:bg-[#de5833] hover:border-[#de5833] hover:text-[#ffffff] text-[#de5833] text-xs font-semibold inline-flex items-center gap-1.5 transition-colors"
           >
-            <Trash2 className="w-3.5 h-3.5" /> Clear
+            <Trash2 className="w-3.5 h-3.5" /> Clear All
           </button>
         </div>
       </div>
 
+      {!hasQty && (
+        <p className="text-xs font-semibold text-[#111827]">No quantities ordered yet (ยังไม่มียอดสั่ง). Enter quantities to export.</p>
+      )}
+
       <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
         <button
           type="button"
-          disabled={!hasData}
+          disabled={!canExport}
           onClick={onExportSeparateXlsx}
           className="group text-left rounded-lg border border-[#e5e5e5] hover:border-[#5b9e4d] bg-[#ffffff] disabled:opacity-40 disabled:cursor-not-allowed p-5 transition-colors flex flex-col justify-between gap-5 shadow-sm"
         >
@@ -80,7 +86,7 @@ export function ExportView({
 
         <button
           type="button"
-          disabled={!hasData}
+          disabled={!canExport}
           onClick={onExportCombinedZip}
           className="group text-left rounded-lg border border-[#e5e5e5] hover:border-[#4495d4] bg-[#ffffff] disabled:opacity-40 disabled:cursor-not-allowed p-5 transition-colors flex flex-col justify-between gap-5 shadow-sm"
         >
@@ -93,9 +99,9 @@ export function ExportView({
             </span>
           </div>
           <div>
-            <h3 className="text-sm font-bold text-[#111827] tracking-tight">Combined Template</h3>
+            <h3 className="text-sm font-bold text-[#111827] tracking-tight">Download ZIP</h3>
             <p className="text-xs text-[#64748b] mt-1 leading-relaxed">
-              1 ZIP containing separate .xlsx files with original D365FO filenames.
+              All .xlsx files in one ZIP, with original D365FO filenames.
             </p>
           </div>
         </button>

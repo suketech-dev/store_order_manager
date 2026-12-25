@@ -122,6 +122,8 @@ export default function App() {
     setQuantities: applyStoreQuantities,
     handleUndo: undoStore,
     handleRedo: redoStore,
+    clearTemplateQty,
+    deleteTemplate: deleteStoreTemplate,
   } = orderStore;
   const [flowStep, setFlowStep] = useState<AppFlowStep>(() => reloadRoute.flow ?? 'boot');
   const [interfaceMode, setInterfaceMode] = useState<InterfaceMode>(() => reloadRoute.mode ?? 'graphic');
@@ -195,6 +197,7 @@ export default function App() {
   const searchInputRef = useRef<HTMLInputElement>(null);
 
   const hasData = templates.length > 0;
+  const hasQty = templates.some((t) => t.items.some((it) => itemTotal(it) > 0));
   const isOrderMode = flowStep === 'app' && interfaceMode === 'cryptic' && commandPaletteEnabled;
 
   // Keep commandOpen aligned with interfaceMode
@@ -391,6 +394,10 @@ export default function App() {
       const mod = e.ctrlKey || e.metaKey;
       if (mod && e.code === 'KeyE' && hasData && !isOrderMode) {
         e.preventDefault();
+        if (!hasQty) {
+          addToast('No quantities ordered yet (ยังไม่มียอดสั่ง)', 'info');
+          return;
+        }
         setCommandOpen(false);
         setHistoryOpen(false);
         setPresetsOpen(false);
@@ -447,7 +454,7 @@ export default function App() {
     };
     window.addEventListener('keydown', onKeyDown, true);
     return () => window.removeEventListener('keydown', onKeyDown, true);
-  }, [handleUndo, handleRedo, hasData, activeTab, flowStep, commandPaletteEnabled, commandOpen, isOrderMode, templates, activeTemplate]);
+  }, [handleUndo, handleRedo, hasData, activeTab, flowStep, commandPaletteEnabled, commandOpen, isOrderMode, templates, activeTemplate, hasQty, addToast]);
 
   // Global drag-and-drop overlay
   useEffect(() => {
@@ -484,6 +491,8 @@ export default function App() {
       window.removeEventListener('drop', onDrop);
     };
   }, [handleImportFiles]);
+
+  const onExportError = (err: unknown) => addToast(`Export failed: ${err instanceof Error ? err.message : String(err)}`, 'warning');
 
   const storeInfoText = useMemo(() => {
     if (!hasData) return 'No files loaded · Upload Excel (.xlsx) or JSON to begin';
@@ -762,6 +771,24 @@ export default function App() {
           defaultMode={interfaceMode}
           onPickFiles={() => fileInputRef.current?.click()}
           onDropFiles={(files) => void handleImportFiles(files)}
+          lastSavedAt={lastSavedAt}
+          onClearTemplateQty={(tplId) => {
+            const changed = clearTemplateQty(tplId);
+            if (changed > 0) addToast(`Cleared Qty for ${tplId}.`, 'info');
+          }}
+          onDeleteTemplate={(tplId) => {
+            setConfirmState({
+              open: true,
+              title: `Delete template ${tplId}?`,
+              message: `This removes ${tplId} and its quantities from local storage.`,
+              confirmLabel: 'Delete',
+              onConfirm: () => {
+                deleteStoreTemplate(tplId);
+                addToast(`Deleted ${tplId}.`, 'info');
+              },
+            });
+          }}
+          onClearAll={handleClearAllData}
           onSelectMode={(mode) => {
             setInterfaceMode(mode);
             setActiveTab('matrix');
@@ -1036,11 +1063,11 @@ export default function App() {
           }}
           onExportSeparate={() => {
             if (!hasData) return;
-            void exportSeparateTemplatesXlsx(templates, storeCode, storeName);
+            void exportSeparateTemplatesXlsx(templates, storeCode, storeName).catch(onExportError);
           }}
           onExportZip={() => {
             if (!hasData) return;
-            void exportAllAsZipForD365FO(templates, storeCode, storeName);
+            void exportAllAsZipForD365FO(templates, storeCode, storeName).catch(onExportError);
           }}
           onClearAll={() => {
             if (!activeTemplate) return;
@@ -1127,7 +1154,7 @@ export default function App() {
                   : `Downloaded ${res.fileName} (missing ${res.missingOriginalCount} original files).`,
                 res.allPreserved ? 'success' : 'warning',
               );
-            });
+            }).catch(onExportError);
           } else if (exportModal.mode === 'separate') {
             void exportSeparateTemplatesXlsx(templates, storeCode, storeName).then((res) => {
               addToast(
@@ -1136,7 +1163,7 @@ export default function App() {
                   : `Exported ${res.count} files (some originals missing from IndexedDB).`,
                 res.allPreserved ? 'success' : 'warning',
               );
-            });
+            }).catch(onExportError);
           } else if (exportModal.mode === 'all') {
             const res = exportAllTemplatesXlsx(templates, storeCode, storeName);
             addToast(
@@ -1146,13 +1173,14 @@ export default function App() {
               res.preservedOriginal ? 'success' : 'warning',
             );
           } else if (activeTemplate) {
-            const res = exportTemplateXlsx(activeTemplate, storeCode, storeName);
-            addToast(
-              res.preservedOriginal
-                ? `Exported ${res.fileName} (original D365FO XML preserved)`
-                : `Exported ${res.fileName} (original file missing in session; re-upload .xlsx for D365FO)`,
-              res.preservedOriginal ? 'success' : 'warning',
-            );
+            void exportTemplateXlsx(activeTemplate, storeCode, storeName).then((res) => {
+              addToast(
+                res.preservedOriginal
+                  ? `Exported ${res.fileName} (original D365FO XML preserved)`
+                  : `Exported ${res.fileName} (original file missing in session; re-upload .xlsx for D365FO)`,
+                res.preservedOriginal ? 'success' : 'warning',
+              );
+            }).catch(onExportError);
           }
         }}
       />

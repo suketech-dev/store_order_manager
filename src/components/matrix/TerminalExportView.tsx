@@ -133,11 +133,11 @@ export function TerminalExportView({
 
       {/* Monochrome Command-Driven Export Deck (KB-Only) */}
       <div className="shrink-0 px-4 py-2 flex flex-wrap gap-x-8 gap-y-2">
-        <div className={`bg-[#000000] px-2.5 py-1.5 flex items-center gap-2 rounded-none ${totalUnits === 0 ? 'opacity-40' : ''}`}>
+        <div className={`bg-[#000000] px-2.5 py-1.5 flex items-center gap-2 rounded-none ${totalUnits === 0 ? 'opacity-70' : ''}`}>
           <span className="px-1 bg-white text-black font-bold">ES</span>
           <span className="text-[#d4d4d4] truncate">{totalUnits === 0 ? 'ยังไม่มียอดสั่ง' : 'EXPORT .XLSX (แยกไฟล์)'}</span>
         </div>
-        <div className={`bg-[#000000] px-2.5 py-1.5 flex items-center gap-2 rounded-none ${totalUnits === 0 ? 'opacity-40' : ''}`}>
+        <div className={`bg-[#000000] px-2.5 py-1.5 flex items-center gap-2 rounded-none ${totalUnits === 0 ? 'opacity-70' : ''}`}>
           <span className="px-1 bg-white text-black font-bold">EZ</span>
           <span className="text-[#d4d4d4] truncate">{totalUnits === 0 ? 'ยังไม่มียอดสั่ง' : 'EXPORT .ZIP (รวมไฟล์)'}</span>
         </div>

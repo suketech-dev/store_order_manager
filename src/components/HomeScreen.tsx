@@ -1,3 +1,5 @@
+import { isPeriodEnded } from '../utils/period';
+import { TemplateFileManager } from '../shared/TemplateFileManager';
 import { useEffect, useRef, useState } from 'react';
 import {
   AlertTriangle,
@@ -22,9 +24,13 @@ interface HomeScreenProps {
   onPickFiles: () => void;
   onDropFiles: (files: FileList) => void;
   onSelectMode: (mode: InterfaceMode) => void;
+  lastSavedAt?: string | null;
+  onClearTemplateQty?: (tplId: string) => void;
+  onDeleteTemplate?: (tplId: string) => void;
+  onClearAll?: () => void;
 }
 
-type UpdateStatus = 'checking' | 'available' | 'latest' | 'offline';
+type UpdateStatus = 'checking' | 'available' | 'latest' | 'offline' | 'unknown';
 
 interface VersionPayload {
   version?: string;
@@ -37,6 +43,10 @@ export function HomeScreen({
   onPickFiles,
   onDropFiles,
   onSelectMode,
+  lastSavedAt = null,
+  onClearTemplateQty,
+  onDeleteTemplate,
+  onClearAll,
 }: HomeScreenProps) {
   const [dragging, setDragging] = useState(false);
   const [selectedMode, setSelectedMode] = useState<InterfaceMode>(defaultMode);
@@ -60,6 +70,8 @@ export function HomeScreen({
     0,
   );
 
+  const isStale = isPeriodEnded(storeInfo);
+
   useEffect(() => {
     let active = true;
     const checkForUpdates = async () => {
@@ -80,12 +92,12 @@ export function HomeScreen({
         const res = await fetch(`/version.json?t=${Date.now()}`, { cache: 'no-store' });
         if (!active) return;
         if (!res.ok) {
-          setStatus('latest');
+          setStatus('unknown');
           return;
         }
         const contentType = res.headers.get('content-type') || '';
         if (!contentType.includes('application/json')) {
-          setStatus('latest');
+          setStatus('unknown');
           return;
         }
         const data = (await res.json()) as VersionPayload;
@@ -94,9 +106,9 @@ export function HomeScreen({
           setStatus('available');
           return;
         }
-        setStatus('latest');
+        setStatus(data?.version ? 'latest' : 'unknown');
       } catch {
-        if (active) setStatus('latest');
+        if (active) setStatus('unknown');
       }
     };
     void checkForUpdates();
@@ -175,25 +187,31 @@ export function HomeScreen({
             className="w-6 h-6 rounded shrink-0 select-none"
             draggable={false}
           />
-          <span className="text-sm font-bold tracking-tight text-[#ffffff]">OrderDesk</span>
-          <span className="text-[11px] font-mono text-[#ffffff]/75">v{__APP_VERSION__}</span>
+          <span className="text-sm font-bold tracking-tight text-[#111827]">OrderDesk</span>
+          <span className="text-[11px] font-mono text-[#111827]/75">v{__APP_VERSION__}</span>
         </div>
 
         <div className="flex items-center gap-2 text-[11px] shrink-0">
           {status === 'checking' && (
-            <span className="inline-flex items-center gap-1.5 text-[#ffffff]/90">
+            <span className="inline-flex items-center gap-1.5 text-[#111827]/90">
               <Loader2 className="w-3 h-3 animate-spin" />
               Checking
             </span>
           )}
           {status === 'latest' && (
-            <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-[#5b9e4d] text-[#ffffff] font-semibold">
+            <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-[#5b9e4d] text-[#111827] font-semibold">
               <CheckCircle2 className="w-3 h-3" />
               Up to date
             </span>
           )}
+          {status === 'unknown' && (
+            <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-[#ffffff] text-[#475569] font-semibold">
+              <AlertTriangle className="w-3 h-3" />
+              Update not checked
+            </span>
+          )}
           {status === 'offline' && (
-            <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-[#de5833] text-[#ffffff] font-semibold">
+            <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-[#de5833] text-[#111827] font-semibold">
               <WifiOff className="w-3 h-3" />
               Offline
             </span>
@@ -202,7 +220,7 @@ export function HomeScreen({
             <button
               type="button"
               onClick={() => void handleApplyUpdate()}
-              className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-[#e37151] hover:bg-[#de5833] text-[#ffffff] font-semibold transition"
+              className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-[#e37151] hover:bg-[#de5833] text-[#111827] font-semibold transition"
             >
               <Sparkles className="w-3 h-3" />
               <span>
@@ -217,7 +235,7 @@ export function HomeScreen({
       {/* Full-Screen Split Gateway */}
       <main className="flex-1 min-h-0 grid grid-cols-1 md:grid-cols-12 overflow-y-auto md:overflow-hidden">
         {/* LEFT — Clean White Launch Form */}
-        <section className="md:col-span-5 lg:col-span-4 border-b md:border-b-0 md:border-r border-[#e5e5e5] bg-[#ffffff] p-6 sm:p-10 flex flex-col justify-center">
+        <section className="md:col-span-5 lg:col-span-4 border-b md:border-b-0 md:border-r border-[#e5e5e5] bg-[#ffffff] p-6 sm:p-10 md:pt-16 flex flex-col md:overflow-y-auto">
           <div className="w-full max-w-sm mx-auto space-y-6">
             <div className="flex items-baseline justify-between gap-2">
               <h1 className="text-xl font-bold tracking-tight text-[#111827]">Launch</h1>
@@ -240,7 +258,7 @@ export function HomeScreen({
                 <span className="inline-flex items-center gap-2 truncate">
                   <UploadCloud className="w-4 h-4 text-[#4495d4] shrink-0" />
                   <span className="truncate">
-                    {hasExisting ? `${templates.length} files loaded` : 'Select .xlsx files'}
+                    {hasExisting ? `${templates.length} ${templates.length === 1 ? 'file' : 'files'} loaded` : 'Select .xlsx files'}
                   </span>
                 </span>
                 <span className="text-[11px] font-mono text-[#4495d4] font-semibold shrink-0">
@@ -282,7 +300,7 @@ export function HomeScreen({
                   role="radio"
                   aria-checked={selectedMode === 'cryptic'}
                   onClick={() => setSelectedMode('cryptic')}
-                  className={`w-full px-3.5 py-3 rounded-none border-2 text-left flex items-center justify-between gap-2 transition ${
+                  className={`w-full px-3.5 py-3 rounded-lg border-2 text-left flex items-center justify-between gap-2 transition ${
                     selectedMode === 'cryptic'
                       ? 'border-[#111827] bg-[#111827] text-[#ffffff]'
                       : 'border-[#e5e5e5] bg-[#ffffff] hover:border-[#111827]/60 text-[#475569]'
@@ -316,23 +334,23 @@ export function HomeScreen({
                 onClick={() => onSelectMode(selectedMode)}
                 className={`w-full h-11 px-4 text-xs font-bold inline-flex items-center justify-center gap-2 transition ${
                   selectedMode === 'graphic'
-                    ? 'rounded-lg bg-[#e37151] hover:bg-[#de5833] text-[#ffffff]'
-                    : 'rounded-none bg-[#4495d4] hover:bg-[#357db5] text-[#ffffff] font-mono'
+                    ? 'rounded-lg bg-[#e37151] hover:bg-[#de5833] text-[#111827]'
+                    : 'rounded-lg bg-[#4495d4] hover:bg-[#357db5] text-[#111827] font-mono'
                 }`}
               >
                 <span>{selectedMode === 'graphic' ? 'Open Order' : 'OPEN TERMINAL'}</span>
                 <ArrowRight className="w-4 h-4" />
               </button>
               <p className="text-[11px] text-[#64748b] text-center">
-                ↑↓ select · 1 / 2 instant launch · Enter open
+                <kbd className="px-1.5 py-0.5 rounded border border-[#e5e5e5] bg-[#f7f8fa] font-mono text-[10px]">↑↓</kbd> select · <kbd className="px-1.5 py-0.5 rounded border border-[#e5e5e5] bg-[#f7f8fa] font-mono text-[10px]">1</kbd> <kbd className="px-1.5 py-0.5 rounded border border-[#e5e5e5] bg-[#f7f8fa] font-mono text-[10px]">2</kbd> instant launch · <kbd className="px-1.5 py-0.5 rounded border border-[#e5e5e5] bg-[#f7f8fa] font-mono text-[10px]">Enter</kbd> open
               </p>
             </div>
           </div>
         </section>
 
         {/* RIGHT — Clean Workspace Summary / Drop Panel */}
-        <section className="md:col-span-7 lg:col-span-8 bg-[#f4f6f8] p-6 sm:p-10 flex flex-col items-center justify-center">
-          <div className="w-full max-w-xl space-y-6">
+        <section className="md:col-span-7 lg:col-span-8 bg-[#f4f6f8] p-6 sm:p-10 md:pt-16 flex flex-col items-center md:overflow-y-auto">
+          <div className="w-full max-w-3xl space-y-5">
             {hasExisting ? (
               <>
                 <div className="flex flex-wrap items-end justify-between gap-3">
@@ -355,40 +373,38 @@ export function HomeScreen({
                   )}
                 </div>
 
-                <div className="rounded-xl border border-[#e5e5e5] bg-[#ffffff] overflow-auto max-h-[60vh]">
-                  <table className="w-full text-sm tabular-nums">
-                    <thead className="sticky top-0 bg-[#f7f8fa] text-xs text-[#64748b]">
-                      <tr>
-                        <th className="px-4 py-2 text-left font-semibold">Template</th>
-                        <th className="px-4 py-2 text-right font-semibold">Ordered items</th>
-                        <th className="px-4 py-2 text-right font-semibold">Units</th>
-                      </tr>
-                    </thead>
-                    <tbody>
-                      {sorted.map((tpl) => {
-                        const count = tpl.items.filter((it) => itemTotal(it) > 0).length;
-                        const units = tpl.items.reduce((s, it) => s + itemTotal(it), 0);
-                        return (
-                          <tr
-                            key={tpl.id}
-                            className={`border-t border-[#e5e5e5] ${units > 0 ? 'bg-[#f3faf1] text-[#111827] font-semibold' : 'text-[#64748b]'}`}
-                          >
-                            <td className="px-4 py-2 text-left font-bold text-[#2874a6]">{tpl.id}</td>
-                            <td className="px-4 py-2 text-right">{count} / {tpl.items.length}</td>
-                            <td className="px-4 py-2 text-right">{units.toLocaleString()}</td>
-                          </tr>
-                        );
-                      })}
-                    </tbody>
-                    <tfoot className="sticky bottom-0 bg-[#f7f8fa] font-bold text-[#111827]">
-                      <tr className="border-t-2 border-[#e5e5e5]">
-                        <td className="px-4 py-2.5 text-left">{templates.length} templates</td>
-                        <td className="px-4 py-2.5 text-right">{orderedSkus} items</td>
-                        <td className="px-4 py-2.5 text-right">{totalUnits.toLocaleString()}</td>
-                      </tr>
-                    </tfoot>
-                  </table>
-                </div>
+                {isStale && (
+                  <div role="alert" className="flex items-center gap-2 rounded-lg border border-[#e37151] bg-[#ffffff] px-3.5 py-2.5 text-xs font-semibold text-[#111827]">
+                    <AlertTriangle className="w-4 h-4 shrink-0 text-[#e37151]" />
+                    This order period has ended. Check that you loaded the latest template.
+                  </div>
+                )}
+
+                {templates.length > 1 && (
+                <dl className="grid grid-cols-3 gap-3">
+                  {[
+                    ['Files', templates.length],
+                    ['Ordered SKUs', orderedSkus],
+                    ['Total units', totalUnits],
+                  ].map(([label, value]) => (
+                    <div key={label} className="rounded-xl border border-[#e5e5e5] bg-[#ffffff] px-4 py-3">
+                      <dt className="text-[11px] font-semibold text-[#64748b]">{label}</dt>
+                      <dd className="mt-1 text-2xl font-bold tabular-nums text-[#111827]">{value.toLocaleString()}</dd>
+                    </div>
+                  ))}
+                </dl>
+                )}
+
+                {onClearTemplateQty && onDeleteTemplate && onClearAll && (
+                  <TemplateFileManager
+                    templates={templates}
+                    lastSavedAt={lastSavedAt}
+                    onAddFiles={onPickFiles}
+                    onClearTemplateQty={onClearTemplateQty}
+                    onDeleteTemplate={onDeleteTemplate}
+                    onClearAll={onClearAll}
+                  />
+                )}
               </>
             ) : (
               <div

@@ -79,14 +79,14 @@ export function TerminalExportView({
           <table className="w-full border-collapse tabular-nums">
             <thead className="sticky top-0 text-[#a1a1a1]">
               <tr>
-                <th className="px-2.5 py-1.5 text-center w-10">#</th>
-                <th className="px-2.5 py-1.5 text-left w-20">ID</th>
-                <th className="px-2.5 py-1.5 text-left">FILE</th>
-                <th className="px-2.5 py-1.5 text-right w-20">SKUS</th>
-                <th className="px-2.5 py-1.5 text-right w-20">ORD</th>
-                <th className="px-2.5 py-1.5 text-right w-24">UNITS</th>
-                <th className="px-2.5 py-1.5 text-right w-20">ERR</th>
-                <th className="px-2.5 py-1.5 text-center w-20">XML</th>
+                <th scope="col" className="px-2.5 py-1.5 text-center w-10">#</th>
+                <th scope="col" className="px-2.5 py-1.5 text-left w-20">ID</th>
+                <th scope="col" className="px-2.5 py-1.5 text-left">FILE</th>
+                <th scope="col" className="px-2.5 py-1.5 text-right w-20">SKUS</th>
+                <th scope="col" className="px-2.5 py-1.5 text-right w-20">ORD</th>
+                <th scope="col" className="px-2.5 py-1.5 text-right w-24">UNITS</th>
+                <th scope="col" className="px-2.5 py-1.5 text-right w-20">ERR</th>
+                <th scope="col" className="px-2.5 py-1.5 text-center w-20">XML</th>
               </tr>
             </thead>
             <tbody className="divide-y divide-[#1a1a1a]">
@@ -103,13 +103,13 @@ export function TerminalExportView({
                       {tpl.file}
                     </td>
                     <td className="px-2.5 py-1.5 text-right text-[#a1a1a1]">{tpl.items.length}</td>
-                    <td className={`px-2.5 py-1.5 text-right ${ord > 0 ? 'text-white font-bold' : 'text-[#525252]'}`}>
+                    <td className={`px-2.5 py-1.5 text-right ${ord > 0 ? 'text-white font-bold' : 'text-[#767676]'}`}>
                       {ord}
                     </td>
-                    <td className={`px-2.5 py-1.5 text-right ${units > 0 ? 'text-white font-bold' : 'text-[#525252]'}`}>
+                    <td className={`px-2.5 py-1.5 text-right ${units > 0 ? 'text-white font-bold' : 'text-[#767676]'}`}>
                       {units.toLocaleString()}
                     </td>
-                    <td className={`px-2.5 py-1.5 text-right ${bad > 0 ? 'text-white font-bold underline' : 'text-[#525252]'}`}>
+                    <td className={`px-2.5 py-1.5 text-right ${bad > 0 ? 'text-white font-bold underline' : 'text-[#767676]'}`}>
                       {bad}
                     </td>
                     <td className="px-2.5 py-1.5 text-center">
@@ -117,7 +117,7 @@ export function TerminalExportView({
                         className={`inline-block px-1.5 py-0.5 border font-bold rounded-none ${
                           xmlOk
                             ? 'bg-white text-black border-white'
-                            : 'bg-[#000000] text-[#a1a1a1] border-[#525252]'
+                            : 'bg-[#000000] text-[#a1a1a1] border-[#767676]'
                         }`}
                       >
                         {xmlOk ? 'OK' : 'MISS'}

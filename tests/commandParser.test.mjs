@@ -135,8 +135,8 @@ const f3Template = {
 };
 
 describe('parseDaySelector', () => {
-  it('parses all, single day, comma list, spaces around delimiters, and ranges', () => {
-    assert.deepEqual(parseDaySelector('all', 6), { ok: true, indices: [0, 1, 2, 3, 4, 5] });
+  it('parses al, single day, comma list, spaces around delimiters, and ranges', () => {
+    assert.deepEqual(parseDaySelector('al', 6), { ok: true, indices: [0, 1, 2, 3, 4, 5] });
     assert.deepEqual(parseDaySelector('3', 6), { ok: true, indices: [2] });
     assert.deepEqual(parseDaySelector('2,4,6', 6), { ok: true, indices: [1, 3, 5] });
     assert.deepEqual(parseDaySelector('2, 4, 6', 6), { ok: true, indices: [1, 3, 5] });
@@ -154,8 +154,8 @@ describe('parseDaySelector', () => {
 });
 
 describe('parseCommand (Amadeus Pro v5.3.0)', () => {
-  it('parses valid suffix command "22 20 all"', () => {
-    const res = parseCommand('22 20 all', sampleTemplate);
+  it('parses valid suffix command "22 20 al"', () => {
+    const res = parseCommand('22 20 al', sampleTemplate);
     assert.equal(res.kind, 'apply');
     assert.equal(res.item.c, 'SKU10022');
     assert.equal(res.qty, 20);
@@ -183,7 +183,7 @@ describe('parseCommand (Amadeus Pro v5.3.0)', () => {
     assert.equal(resAll.kind, 'apply');
     assert.deepEqual(resAll.dayIndices, [0, 1, 2, 3, 4, 5]);
 
-    const resMult = parseCommand('22 2ท all', sampleTemplate);
+    const resMult = parseCommand('22 2ท al', sampleTemplate);
     assert.equal(resMult.kind, 'apply');
     assert.equal(resMult.qty, 20);
 
@@ -193,26 +193,26 @@ describe('parseCommand (Amadeus Pro v5.3.0)', () => {
     assert.equal(resClr.previewTotal, 0);
   });
 
-  it('supports Line number lookup ("5 10 all"), explicit "#2 5 all", and flags Line-vs-Suffix ambiguity safely', () => {
-    const resLine5 = parseCommand('5 10 all', f3Template);
+  it('supports Line number lookup ("5 10 al"), explicit "#2 5 al", and flags Line-vs-Suffix ambiguity safely', () => {
+    const resLine5 = parseCommand('5 10 al', f3Template);
     assert.equal(resLine5.kind, 'apply');
     assert.equal(resLine5.item.c, 'TL000022');
     assert.equal(resLine5.item.l, 5);
     assert.equal(resLine5.previewTotal, 60);
 
-    const resAmb = parseCommand('2 5 all', f3Template);
+    const resAmb = parseCommand('2 5 al', f3Template);
     assert.equal(resAmb.kind, 'ambiguous');
     assert.equal(resAmb.matches[0].c, 'T8000403');
     assert.equal(resAmb.matches[1].c, 'TL000022');
 
-    const resExplicit = parseCommand('#2 5 all', f3Template);
+    const resExplicit = parseCommand('#2 5 al', f3Template);
     assert.equal(resExplicit.kind, 'apply');
     assert.equal(resExplicit.item.c, 'T8000403');
   });
 
   it('supports Smart Qty syntax: Multiple (2m), relative (+/-), and row clear (cr)', () => {
     // 2m on Line 5 (Mult=20) => 40
-    const resMult = parseCommand('5 2m all', f3Template);
+    const resMult = parseCommand('5 2m al', f3Template);
     assert.equal(resMult.kind, 'apply');
     assert.equal(resMult.qty, 40);
     assert.equal(resMult.multipleWarning, null);
@@ -232,7 +232,7 @@ describe('parseCommand (Amadeus Pro v5.3.0)', () => {
     assert.equal(resMinus.kind, 'apply');
     assert.deepEqual(resMinus.operations[0].dayUpdates, [{ dayIdx: 2, qty: 0 }]);
 
-    // Row clear shorthand: "5 cr" clears all days, "#2 cr 1-2" clears days 1-2
+    // Row clear shorthand: "5 cr" clears al days, "#2 cr 1-2" clears days 1-2
     const resClearAll = parseCommand('5 cr', f3Template);
     assert.equal(resClearAll.kind, 'apply');
     assert.equal(resClearAll.previewTotal, 0);
@@ -244,7 +244,7 @@ describe('parseCommand (Amadeus Pro v5.3.0)', () => {
   });
 
   it('supports Batch semicolon (;) commands with sequential simulation', () => {
-    const res = parseCommand('1 2m all; #2 +5 1-2; 5 cr', f3Template);
+    const res = parseCommand('1 2m al; #2 +5 1-2; 5 cr', f3Template);
     assert.equal(res.kind, 'apply');
     assert.equal(res.operations.length, 3);
     assert.equal(res.operations[0].item.c, 'T8000378');
@@ -314,11 +314,11 @@ describe('parseCommand (Amadeus Pro v5.3.0)', () => {
     assert.equal(eSyntax.kind, 'error');
     assert.equal(eSyntax.part, 'syntax');
 
-    const eExtra = parseCommand('22 20 all extra', sampleTemplate);
+    const eExtra = parseCommand('22 20 al extra', sampleTemplate);
     assert.equal(eExtra.kind, 'error');
     assert.equal(eExtra.part, 'syntax');
 
-    const eQty = parseCommand('22 abc all', sampleTemplate);
+    const eQty = parseCommand('22 abc al', sampleTemplate);
     assert.equal(eQty.kind, 'error');
     assert.equal(eQty.part, 'qty');
 
@@ -326,7 +326,7 @@ describe('parseCommand (Amadeus Pro v5.3.0)', () => {
     assert.equal(eDays.kind, 'error');
     assert.equal(eDays.part, 'days');
 
-    const eProd = parseCommand('777 20 all', sampleTemplate);
+    const eProd = parseCommand('777 20 al', sampleTemplate);
     assert.equal(eProd.kind, 'error');
     assert.equal(eProd.part, 'product');
   });
@@ -382,12 +382,12 @@ describe('getThaiWeekdayShort / getWeekdayShortEn (table header weekday labels)'
 });
 
 describe('parseCommand v5.14.0 cryptic upgrades', () => {
-  it('supports wd/we/odd/even, multi-line range, cp day, fw, and clr all', () => {
+  it('supports wd/we/odd/ev, multi-line range, cp day, fw, and clr al', () => {
   // Day selectors
   assert.deepEqual(parseDaySelector('wd', 7), { ok: true, indices: [0, 1, 2, 3, 4] });
   assert.deepEqual(parseDaySelector('we', 7), { ok: true, indices: [5, 6] });
-  assert.deepEqual(parseDaySelector('odd', 7), { ok: true, indices: [0, 2, 4, 6] });
-  assert.deepEqual(parseDaySelector('even', 7), { ok: true, indices: [1, 3, 5] });
+  assert.deepEqual(parseDaySelector('od', 7), { ok: true, indices: [0, 2, 4, 6] });
+  assert.deepEqual(parseDaySelector('ev', 7), { ok: true, indices: [1, 3, 5] });
 
   const tpl = {
     id: 'F3',
@@ -436,7 +436,7 @@ describe('parseCommand v7.14.0 pure 2-char command system', () => {
     assert.deepEqual(parseCommand('CL', tpl), { kind: 'clearAll' });
     assert.deepEqual(parseCommand('?', tpl), { kind: 'help' });
 
-    for (const old of ['exit', 'x', 'ป', 'u', 'r', 'round', 'exp', 'gui', 'imp', 'quit', 'so', 'rf', 'help', 'undo', 'redo', 'grp', 'clr all', 'clear']) {
+    for (const old of ['exit', 'x', 'ป', 'u', 'r', 'round', 'exp', 'gui', 'imp', 'quit', 'so', 'rf', 'help', 'undo', 'redo', 'grp', 'clr al', 'clear']) {
       assert.equal(parseCommand(old, tpl).kind, 'error', `Legacy alias "${old}" must be rejected in v7.14.0`);
     }
   });

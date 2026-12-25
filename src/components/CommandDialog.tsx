@@ -1,16 +1,3 @@
-import { LogOut, 
-  AlertTriangle,
-  CheckCircle2,
-  Download,
-  Filter,
-  HelpCircle,
-  Layers,
-  Navigation,
-  Redo2,
-  Undo2,
-  Wand2,
-  XCircle,
-} from 'lucide-react';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import {
   getCommandSuggestions,
@@ -830,7 +817,7 @@ export function CommandDialog({
       {showHelp && (
         <div className="terminal-mouse-lock px-3 py-2 border-b border-[#262626] bg-[#0a0a0a] text-[11px] text-zinc-300 grid grid-cols-1 sm:grid-cols-3 gap-2">
           <div>
-            <span className="text-white font-bold">ORDER:</span> #5 10 ALL · #2 2M 1-5 · 5 +10 1,3 · 5 CR · CP 1 2-5 · FW 5
+            <span className="text-white font-bold">ORDER:</span> #5 10 AL · #2 2M 1-5 · 5 +10 1,3 · 5 CR · CP 1 2-5 · FW 5
           </div>
           <div>
             <span className="text-white font-bold">NAV/FILTER:</span> OR / EP · TN / TP · GT ID · GL 45 · SR · GR · FM/FO/FA
@@ -845,19 +832,17 @@ export function CommandDialog({
       {!/^[A-Z]$/i.test(input.trim()) && (parsed.kind !== 'empty' || suggestions.length > 0) && (
         <div className="terminal-mouse-lock px-4 py-2 bg-[#000000] text-xs font-mono uppercase">
           {parsed.kind === 'exitApp' && (
-            <div className="flex items-center justify-between gap-2 text-rose-300">
+            <div className="flex items-center justify-between gap-2 text-white">
               <span className="inline-flex items-center gap-2 font-bold">
-                <LogOut className="w-3.5 h-3.5 shrink-0" />
                 [EX] Return to Home screen
               </span>
-              <span className="text-[11px] px-1.5 py-0.5 bg-rose-400 text-black font-semibold rounded-none">ENTER</span>
+              <span className="text-[11px] px-1.5 py-0.5 bg-[#0a0a0a] text-black font-semibold rounded-none">ENTER</span>
             </div>
           )}
 
           {parsed.kind === 'navOrder' && (
             <div className="flex items-center justify-between gap-2 text-white">
               <span className="inline-flex items-center gap-2 font-bold">
-                <Layers className="w-3.5 h-3.5 shrink-0" />
                 [OR] Open Order module
               </span>
               <span className="text-[11px] px-1.5 py-0.5 bg-white text-black font-semibold rounded-none">ENTER</span>
@@ -867,7 +852,6 @@ export function CommandDialog({
           {parsed.kind === 'navExport' && (
             <div className="flex items-center justify-between gap-2 text-white">
               <span className="inline-flex items-center gap-2 font-bold">
-                <Download className="w-3.5 h-3.5 shrink-0" />
                 [EP] Open Export module
               </span>
               <span className="text-[11px] px-1.5 py-0.5 bg-white text-black font-semibold rounded-none">ENTER</span>
@@ -875,39 +859,35 @@ export function CommandDialog({
           )}
 
           {parsed.kind === 'exportSeparate' && (
-            <div className="flex items-center justify-between gap-2 text-emerald-300">
+            <div className="flex items-center justify-between gap-2 text-white">
               <span className="inline-flex items-center gap-2 font-bold">
-                <Download className="w-3.5 h-3.5 shrink-0" />
                 [ES] Export separate .XLSX files (D365FO XML lock)
               </span>
-              <span className="text-[11px] px-1.5 py-0.5 bg-emerald-400 text-black font-semibold rounded-none">ENTER</span>
+              <span className="text-[11px] px-1.5 py-0.5 bg-[#0a0a0a] text-black font-semibold rounded-none">ENTER</span>
             </div>
           )}
 
           {parsed.kind === 'exportZip' && (
-            <div className="flex items-center justify-between gap-2 text-sky-300">
+            <div className="flex items-center justify-between gap-2 text-white">
               <span className="inline-flex items-center gap-2 font-bold">
-                <Download className="w-3.5 h-3.5 shrink-0" />
                 [EZ] Export combined .ZIP archive (D365FO XML lock)
               </span>
-              <span className="text-[11px] px-1.5 py-0.5 bg-sky-400 text-black font-semibold rounded-none">ENTER</span>
+              <span className="text-[11px] px-1.5 py-0.5 bg-[#0a0a0a] text-black font-semibold rounded-none">ENTER</span>
             </div>
           )}
 
           {parsed.kind === 'clearAll' && (
-            <div className="flex items-center justify-between gap-2 text-rose-300">
+            <div className="flex items-center justify-between gap-2 text-white">
               <span className="inline-flex items-center gap-2 font-bold">
-                <XCircle className="w-3.5 h-3.5 shrink-0" />
                 [CL] Clear all quantities in active template (Undo: UD)
               </span>
-              <span className="text-[11px] px-1.5 py-0.5 bg-rose-400 text-black font-semibold rounded-none">ENTER</span>
+              <span className="text-[11px] px-1.5 py-0.5 bg-[#0a0a0a] text-black font-semibold rounded-none">ENTER</span>
             </div>
           )}
 
           {parsed.kind === 'help' && (
             <div className="flex items-center justify-between gap-2 text-white">
               <span className="inline-flex items-center gap-2 font-bold">
-                <HelpCircle className="w-3.5 h-3.5 shrink-0" />
                 [?] Toggle inline command reference rail
               </span>
               <span className="text-[11px] px-1.5 py-0.5 bg-white text-black font-semibold rounded-none">ENTER</span>
@@ -917,37 +897,36 @@ export function CommandDialog({
           {parsed.kind === 'undo' && (
             <div className="flex items-center justify-between gap-2 text-white">
               <span className="inline-flex items-center gap-2 font-bold">
-                <Undo2 className="w-3.5 h-3.5 shrink-0" /> [UD] Undo last change (or press {modKeyLabel()}Z)
+                [UD] Undo last change (or press {modKeyLabel()}Z)
               </span>
-              <span className="text-[11px] px-1.5 py-0.5 bg-white text-black font-semibold rounded-md">ENTER</span>
+              <span className="text-[11px] px-1.5 py-0.5 bg-white text-black font-semibold rounded-none">ENTER</span>
             </div>
           )}
 
           {parsed.kind === 'redo' && (
             <div className="flex items-center justify-between gap-2 text-white">
               <span className="inline-flex items-center gap-2 font-bold">
-                <Redo2 className="w-3.5 h-3.5 shrink-0" /> [RD] Redo last change (or press ⇧{modKeyLabel()}Z)
+                [RD] Redo last change (or press ⇧{modKeyLabel()}Z)
               </span>
-              <span className="text-[11px] px-1.5 py-0.5 bg-white text-black font-semibold rounded-md">ENTER</span>
+              <span className="text-[11px] px-1.5 py-0.5 bg-white text-black font-semibold rounded-none">ENTER</span>
             </div>
           )}
 
           {parsed.kind === 'autoRound' && (
             <div className="flex items-center justify-between gap-2 text-white">
               <span className="inline-flex items-center gap-2 font-bold">
-                <Wand2 className="w-3.5 h-3.5 shrink-0" /> [RM] Round up all invalid multiples in {template?.id}
+                [RM] Round up all invalid multiples in {template?.id}
               </span>
-              <span className="text-[11px] px-1.5 py-0.5 bg-white text-black font-semibold rounded-md">ENTER</span>
+              <span className="text-[11px] px-1.5 py-0.5 bg-white text-black font-semibold rounded-none">ENTER</span>
             </div>
           )}
 
           {parsed.kind === 'jumpLine' && (
             <div className="flex items-center justify-between gap-2 text-white">
               <span className="inline-flex items-center gap-2 font-bold">
-                <Navigation className="w-3.5 h-3.5 shrink-0" />
                 [LIVE JUMP] Jump to L{parsed.lineNo} · {parsed.item.c} — {parsed.item.d}
               </span>
-              <span className="text-[11px] px-1.5 py-0.5 border border-[#333333] bg-[#111111] text-zinc-200 font-semibold rounded-md">
+              <span className="text-[11px] px-1.5 py-0.5 border border-[#333333] bg-[#111111] text-zinc-200 font-semibold rounded-none">
                 LIVE · ESC clear
               </span>
             </div>
@@ -956,33 +935,31 @@ export function CommandDialog({
           {parsed.kind === 'pageNav' && (
             <div className="flex items-center justify-between gap-2 text-white">
               <span className="inline-flex items-center gap-2 font-bold">
-                <Navigation className="w-3.5 h-3.5 shrink-0" />
                 {parsed.direction === 'next' ? '[PAGE] Next page' : '[PAGE] Previous page'}
               </span>
-              <span className="text-[11px] px-1.5 py-0.5 bg-white text-black font-semibold rounded-md">ENTER</span>
+              <span className="text-[11px] px-1.5 py-0.5 bg-white text-black font-semibold rounded-none">ENTER</span>
             </div>
           )}
 
           {parsed.kind === 'switchTemplate' && (
             <div className="flex items-center justify-between gap-2 text-white">
               <span className="inline-flex items-center gap-2 font-bold">
-                <Layers className="w-3.5 h-3.5 shrink-0" />
                 {parsed.target === 'next'
                   ? '[TPL] Next template'
                   : parsed.target === 'prev'
                     ? '[TPL] Previous template'
                     : `[TPL] Switch to ${parsed.templateId}`}
               </span>
-              <span className="text-[11px] px-1.5 py-0.5 bg-white text-black font-semibold rounded-md">ENTER</span>
+              <span className="text-[11px] px-1.5 py-0.5 bg-white text-black font-semibold rounded-none">ENTER</span>
             </div>
           )}
 
           {parsed.kind === 'filter' && (
             <div className="flex items-center justify-between gap-2 text-white">
               <span className="inline-flex items-center gap-2 font-bold">
-                <Filter className="w-3.5 h-3.5 shrink-0" /> [LIVE FILTER] {parsed.label}
+                [LIVE FILTER] {parsed.label}
               </span>
-              <span className="text-[11px] px-1.5 py-0.5 border border-[#333333] bg-[#111111] text-zinc-200 font-semibold rounded-md">
+              <span className="text-[11px] px-1.5 py-0.5 border border-[#333333] bg-[#111111] text-zinc-200 font-semibold rounded-none">
                 LIVE · ENTER keep · ESC clear
               </span>
             </div>
@@ -1020,7 +997,6 @@ export function CommandDialog({
 
           {parsed.kind === 'error' && suggestions.length === 0 && (
             <div className="flex items-center gap-2 text-zinc-200">
-              <XCircle className="w-3.5 h-3.5 text-white shrink-0" />
               <span className="font-bold px-1 bg-zinc-200 text-black text-[11px] shrink-0">
                 ERR:{ERROR_PART_LABELS[parsed.part]}
               </span>
@@ -1031,7 +1007,6 @@ export function CommandDialog({
           {parsed.kind === 'ambiguous' && (
             <div className="space-y-1.5 py-0.5">
               <div className="text-white font-bold flex items-center gap-1.5">
-                <AlertTriangle className="w-3.5 h-3.5 shrink-0" />
                 [SELECT] &ldquo;{parsed.query}&rdquo; matched {parsed.matches.length} items — ↑/↓ select · ENTER commit (or TAB edit)
               </div>
               <div className="max-h-36 overflow-y-auto grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-1 scrollbar-thin">
@@ -1043,8 +1018,8 @@ export function CommandDialog({
                     }}
                     className={`px-2 py-1 border text-xs flex items-center justify-between gap-2 ${
                       idx === ambiguousIdx
-                        ? 'border-white bg-white text-black font-semibold rounded-md'
-                        : 'border-[#262626] bg-[#000000] rounded-md text-zinc-300'
+                        ? 'border-white bg-white text-black font-semibold rounded-none'
+                        : 'border-[#262626] bg-[#000000] rounded-none text-zinc-300'
                     }`}
                   >
                     <div className="min-w-0 truncate">
@@ -1063,7 +1038,6 @@ export function CommandDialog({
             <div className="flex flex-wrap items-center justify-between gap-2">
               <div className="flex flex-wrap items-center gap-x-2.5 gap-y-1 min-w-0">
                 <span className="inline-flex items-center gap-1.5 font-bold text-white">
-                  <CheckCircle2 className="w-3.5 h-3.5 shrink-0" />
                   <span className="text-[11px] px-1 py-0 bg-white text-black">L{parsed.item.l}</span>
                   {parsed.item.c}
                 </span>
@@ -1089,7 +1063,7 @@ export function CommandDialog({
               </div>
               <div className="text-right shrink-0 tabular-nums">
                 <span className="text-zinc-400 mr-1.5">TOTAL:</span>
-                <span className="font-bold text-white text-sm">{parsed.previewTotal.toLocaleString()}</span>
+                <span className="font-bold text-white text-xs">{parsed.previewTotal.toLocaleString()}</span>
               </div>
             </div>
           )}
@@ -1098,12 +1072,12 @@ export function CommandDialog({
             <div className="flex flex-wrap items-center justify-between gap-2">
               <div className="flex flex-wrap items-center gap-1.5 min-w-0">
                 <span className="inline-flex items-center gap-1 font-bold text-white shrink-0">
-                  <CheckCircle2 className="w-3.5 h-3.5" /> [BATCH {parsed.operations.length}]
+                  [BATCH {parsed.operations.length}]
                 </span>
                 {parsed.operations.map((op, idx) => (
                   <span
                     key={`${op.item.c}-${idx}`}
-                    className="px-1.5 py-0.5 bg-[#111111] rounded-md border border-zinc-600 text-[11px] tabular-nums text-zinc-100"
+                    className="px-1.5 py-0.5 bg-[#111111] rounded-none border border-zinc-600 text-[11px] tabular-nums text-zinc-100"
                   >
                     L{op.item.l}={op.qtyLabel} ({op.dayIndices.length}D)
                   </span>
@@ -1114,7 +1088,7 @@ export function CommandDialog({
                   </span>
                 )}
               </div>
-              <span className="text-[11px] px-1.5 py-0.5 bg-white text-black font-semibold rounded-md shrink-0">
+              <span className="text-[11px] px-1.5 py-0.5 bg-white text-black font-semibold rounded-none shrink-0">
                 ENTER COMMIT
               </span>
             </div>
@@ -1129,7 +1103,7 @@ export function CommandDialog({
             {template.id}
           </span>
         )}
-        <span className="font-bold text-white text-base select-none shrink-0">&gt;</span>
+        <span className="font-bold text-white text-xs select-none shrink-0">&gt;</span>
         <input
           ref={inputRef}
           type="text"
@@ -1146,8 +1120,8 @@ export function CommandDialog({
           }}
           autoComplete="off"
           spellCheck={false}
-          placeholder={exportMode ? 'ES · EZ · CL · OR' : '#5 10 ALL'}
-          className="flex-1 bg-transparent text-[13px] font-mono text-white uppercase placeholder:uppercase placeholder:text-[#737373] focus:outline-none min-w-0 caret-white"
+          placeholder={exportMode ? 'ES · EZ · CL · OR' : '#5 10 AL'}
+          className="flex-1 bg-transparent text-xs font-mono text-white uppercase placeholder:uppercase placeholder:text-[#808080] focus:outline-none min-w-0 caret-white"
         />
         {lastExecuted && lastExecuted !== 'TOGGLE REF' && !lastExecuted.startsWith('MODULE:') && parsed.kind === 'empty' ? (
           <span className="hidden lg:inline-flex items-center gap-1 text-[11px] text-zinc-300 tabular-nums shrink-0 max-w-[260px] truncate">
@@ -1157,7 +1131,7 @@ export function CommandDialog({
       </div>
 
       {/* Block 6: Fixed Bottom Status Bar — borderless fixed-width terminal slots */}
-      <div className="px-4 h-[26px] border-t border-[#1c1c1c] bg-[#000000] flex items-center justify-between gap-3 text-[11px] font-mono text-[#737373] select-none">
+      <div className="px-4 h-[26px] border-t border-[#1c1c1c] bg-[#000000] flex items-center justify-between gap-3 text-[11px] font-mono text-[#808080] select-none">
         <div className="flex items-center gap-3 min-w-0">
           <span className="text-[#ededed] font-bold shrink-0">
             {exportMode ? 'Export' : 'Main Page'}

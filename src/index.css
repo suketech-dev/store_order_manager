@@ -9,6 +9,16 @@
   --brand-gray: #e5e5e5;
   --brand-green: #5b9e4d;
   --brand-blue: #4495d4;
+  /* Pure Monochrome CMD Mode Tokens (WCAG 2.1 AA on #000000) */
+  --cmd-bg: #000000;
+  --cmd-surface: #050505;
+  --cmd-surface-2: #0a0a0a;
+  --cmd-border: #262626;
+  --cmd-border-strong: #404040;
+  --cmd-fg: #ededed;
+  --cmd-fg-strong: #ffffff;
+  --cmd-muted: #a1a1a1;
+  --cmd-subtle: #808080;
 }
 
 @layer base {
@@ -339,3 +349,27 @@ kbd {
 .amadeus-terminal * {
   border-color: transparent !important;
 }
+
+/* GUI order table: laptop density and readability (CMD mode unaffected) */
+.order-matrix-table:not(.terminal-grid-table) tbody td {
+  padding-top: 2px;
+  padding-bottom: 2px;
+  line-height: 1.25;
+}
+.order-matrix-table:not(.terminal-grid-table) tbody td div { line-height: 1.25; }
+.order-matrix-table:not(.terminal-grid-table) .qty-input {
+  width: 64px;
+  height: 28px;
+  font-size: 13px;
+  text-align: center;
+}
+.order-matrix-table:not(.terminal-grid-table) .qty-input::placeholder { color: transparent; }
+/* rows that already have a quantity */
+.order-matrix-table:not(.terminal-grid-table) tbody tr:has(.qty-input.has-value) > td { background-color: #f3faf1; }
+.order-matrix-table:not(.terminal-grid-table) tbody tr:has(.qty-input:focus) > td { background-color: #eef5fb; }
+/* Fill All / × appear on the row in use */
+.order-matrix-table:not(.terminal-grid-table) tbody td button { opacity: 0; }
+.order-matrix-table:not(.terminal-grid-table) tbody tr:hover td button,
+.order-matrix-table:not(.terminal-grid-table) tbody tr:focus-within td button { opacity: 1; }
+/* day totals line up with their inputs */
+.order-matrix-table:not(.terminal-grid-table) tfoot td.tabular-nums:not(.sticky-col-right) { text-align: center; }

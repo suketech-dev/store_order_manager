@@ -75,7 +75,7 @@ export type ParsedCommandResult =
  */
 function normalizeDayToken(raw: string): string {
   const collapsed = raw.trim().toLowerCase().replace(/\s*,\s*/g, ',').replace(/\s*-\s*/g, '-');
-  if (collapsed === 'ฟสส') return 'all';
+  if (collapsed === 'ฟส' || collapsed === 'ฟสส') return 'al';
   return collapsed.replace(/ม/g, ',').replace(/ข/g, '-');
 }
 
@@ -93,29 +93,29 @@ export function parseDaySelector(
 ): { ok: true; indices: number[] } | { ok: false; message: string } {
   const clean = normalizeDayToken(token);
   if (!clean) {
-    return { ok: false, message: 'กรุณาระบุวัน เช่น all, 3, 2,4,6 หรือ 1-5' };
+    return { ok: false, message: 'กรุณาระบุวัน เช่น AL, WD, WE, OD, EV, 3, 2,4,6 หรือ 1-5' };
   }
   if (dayCount <= 0) {
     return { ok: false, message: 'Template นี้ไม่มีคอลัมน์วันส่ง' };
   }
-  if (clean === 'all' || clean === '*') {
+  if (clean === 'al') {
     return { ok: true, indices: Array.from({ length: dayCount }, (_, i) => i) };
   }
-  if (clean === 'wd' || clean === 'weekday' || clean === 'weekdays') {
+  if (clean === 'wd') {
     const indices = Array.from({ length: Math.min(5, dayCount) }, (_, i) => i);
     return { ok: true, indices };
   }
-  if (clean === 'we' || clean === 'weekend') {
+  if (clean === 'we') {
     const indices = Array.from({ length: dayCount }, (_, i) => i).filter((i) => i >= 5);
     if (indices.length === 0) {
       return { ok: false, message: 'Template นี้ไม่มีวันเสาร์-อาทิตย์ (วัน 6–7)' };
     }
     return { ok: true, indices };
   }
-  if (clean === 'odd') {
+  if (clean === 'od') {
     return { ok: true, indices: Array.from({ length: dayCount }, (_, i) => i).filter((i) => i % 2 === 0) };
   }
-  if (clean === 'even') {
+  if (clean === 'ev') {
     const indices = Array.from({ length: dayCount }, (_, i) => i).filter((i) => i % 2 === 1);
     if (indices.length === 0) return { ok: false, message: 'Template นี้ไม่มีวันคู่' };
     return { ok: true, indices };
@@ -266,7 +266,7 @@ function parseSingleOrderSegment(
   let qtySpec: ParsedQtySpec;
 
   if (isClearShorthand) {
-    dayToken = rawTokens.length >= 3 ? rawTokens.slice(2).join(' ') : 'all';
+    dayToken = rawTokens.length >= 3 ? rawTokens.slice(2).join(' ') : 'al';
     qtySpec = { ok: true, mode: 'set', value: 0, isMult: false };
   } else {
     if (rawTokens.length < 3) {

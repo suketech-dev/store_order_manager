@@ -179,6 +179,8 @@ export function CommandDialog({
     ) {
       return [];
     }
+    // A single letter is usually the start of a command (OR, EP): don't pop suggestions yet
+    if (/^[A-Z]$/i.test(input.trim())) return [];
     return getCommandSuggestions(input, template, 6);
   }, [open, template, input, parsed.kind]);
 
@@ -838,7 +840,7 @@ export function CommandDialog({
       )}
 
       {/* Live Preview / Status Strip (Monochrome — appears only when typing or matching) */}
-      {(parsed.kind !== 'empty' || suggestions.length > 0) && (
+      {!/^[A-Z]$/i.test(input.trim()) && (parsed.kind !== 'empty' || suggestions.length > 0) && (
         <div className="terminal-mouse-lock px-3 sm:px-4 py-1.5 border-b border-[#262626] bg-[#0a0a0a] text-xs">
           {parsed.kind === 'exitApp' && (
             <div className="flex items-center justify-between gap-2 text-rose-300">
@@ -1143,21 +1145,14 @@ export function CommandDialog({
           }}
           autoComplete="off"
           spellCheck={false}
-          placeholder="#5 10 ALL · EP EXPORT · EZ ZIP · ES XLSX · OR ORDER · RF REF · EX HOME"
+          placeholder="#5 10 ALL   (RF = HELP)"
           className="flex-1 bg-transparent text-[13px] font-mono text-white uppercase placeholder:uppercase placeholder:text-[#737373] focus:outline-none min-w-0 caret-white"
         />
         {lastExecuted && parsed.kind === 'empty' ? (
           <span className="hidden lg:inline-flex items-center gap-1 text-[11px] text-zinc-300 tabular-nums shrink-0 max-w-[260px] truncate">
             <CheckCircle2 className="w-3 h-3 shrink-0 text-white" /> {lastExecuted}
           </span>
-        ) : (
-          <span className="hidden xl:inline text-[11px] text-zinc-400 shrink-0">
-            OR ORDER · EP EXPORT · ES XLSX · EZ ZIP · UD UNDO · EX HOME
-          </span>
-        )}
-        <span className="hidden sm:inline text-[11px] text-[#737373] shrink-0">
-          SESSION LOCKED
-        </span>
+        ) : null}
       </div>
 
       {/* Block 6: Fixed Bottom Status Bar — borderless fixed-width terminal slots */}

@@ -107,7 +107,7 @@ export function TerminalOpenMatrix({
                 <div
                   key={idx}
                   className={`flex flex-col items-center justify-center py-0.5 rounded-none leading-tight ${
-                    isCmdCol ? 'bg-emerald-400 text-black font-bold' : isWeekend ? 'bg-[#141414] text-[#a3a3a3]' : 'text-[#a3a3a3]'
+                    isCmdCol ? 'bg-emerald-400 text-black font-bold' : isWeekend ? 'text-[#666666]' : 'text-[#a3a3a3]'
                   }`}
                 >
                   <span>
@@ -151,7 +151,7 @@ export function TerminalOpenMatrix({
                   key={`${tpl.id}-${it.c}`}
                   data-sku={it.c}
                   style={{ gridTemplateColumns: gridTemplate }}
-                  className={`h-[34px] grid items-center gap-x-2.5 rounded-none border-b border-[#171717] ${
+                  className={`h-[34px] grid items-center gap-x-2.5 rounded-none ${
                     isTargetRow
                       ? 'bg-[#121212] shadow-[inset_2px_0_0_#ffffff]'
                       : isDimmed
@@ -225,12 +225,10 @@ export function TerminalOpenMatrix({
                     const isFlash = cmdFlashSet.has(cellKey);
                     const isTargetCol = cmdPreviewDaySet.has(colIdx);
                     const isTargetCell = isTargetRow && isTargetCol;
-                    const weekday = getThaiWeekdayShort(headerTpl.days[colIdx].date);
-                    const isWeekend = weekday === 'SAT' || weekday === 'SUN';
                     const cellBad = displayVal > 0 && it.m > 1 && displayVal % it.m !== 0;
 
                     return (
-                      <div key={colIdx} className={`h-full flex items-center justify-center ${isWeekend ? 'bg-[#0f0f0f]' : ''}`}>
+                      <div key={colIdx} className={`h-full flex items-center justify-center`}>
                         <span
                           className={`min-w-[46px] h-[24px] px-1.5 inline-flex items-center justify-center rounded-none text-[13.5px] tabular-nums ${
                             isFlash

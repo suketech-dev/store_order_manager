@@ -86,24 +86,10 @@ export function OrderTerminalBar({
           )}
         </div>
 
-        {/* Right Monochrome Status Strip */}
-        <div className="flex items-center gap-2.5 shrink-0">
-          {activeTemplate && (
-            <>
-              <span className="hidden xl:inline-block text-[#a3a3a3] truncate max-w-[180px]" title={activeTemplate.file}>
-                {activeTemplate.file}
-              </span>
-              <span className="text-[#333333] hidden xl:inline-block">|</span>
-            </>
-          )}
-          <span className="text-[#a3a3a3]">D365FO:LOCK</span>
-          <span className="text-[#333333]">|</span>
-          <span className={`px-1.5 py-0.5 rounded-none border font-bold ${activeModule === 'ref' ? 'bg-white text-black border-white' : 'border-[#444444] text-white'}`}>
-            {activeModule === 'ref' ? 'REF' : 'CMD'}
-          </span>
-          <span className="text-[#333333]">|</span>
-          <span className="text-white font-bold">KB-100%</span>
-        </div>
+        {/* Right: show only while the command reference is open */}
+        {activeModule === 'ref' && (
+          <span className="px-1.5 py-0.5 bg-white text-black font-bold shrink-0">REF</span>
+        )}
       </div>
 
       {/* Persistent Template Strip + 2 Module Tabs (ORDER / EXPORT) */}

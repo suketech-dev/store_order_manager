@@ -1,7 +1,7 @@
 {
   "name": "store-order-manager",
   "private": true,
-  "version": "7.13.8",
+  "version": "7.14.3",
   "type": "module",
   "scripts": {
     "dev": "vite",

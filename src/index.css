@@ -293,7 +293,7 @@ kbd {
 }
 
 .amadeus-terminal .font-sans {
-  font-family: 'IBM Plex Sans Thai Looped', sans-serif !important;
+  font-family: 'IBM Plex Mono', 'IBM Plex Sans Thai Looped', monospace !important;
 }
 
 .amadeus-terminal .font-mono,

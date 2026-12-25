@@ -962,6 +962,7 @@ export default function App() {
           }
           template={activeTemplate}
           templates={templates}
+          exportMode={activeTab === 'export'}
           onClose={() => {
             // Mode is locked per session
             setCmdPreview(null);

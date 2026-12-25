@@ -30,6 +30,11 @@ export function OrderTerminalBar({
   orderedSkus = 0,
   totalUnits = 0,
 }: OrderTerminalBarProps) {
+  const isExport = activeModule === 'export';
+  const allItems = sortedTemplates.flatMap((t) => t.items);
+  const shownSkus = isExport ? allItems.filter((it) => itemTotal(it) > 0).length : orderedSkus;
+  const shownItems = isExport ? allItems.length : (activeTemplate?.items.length ?? 0);
+  const shownUnits = isExport ? allItems.reduce((s, it) => s + itemTotal(it), 0) : totalUnits;
   const dayCount = activeTemplate?.days.length ?? 0;
   const firstDate = activeTemplate?.days[0]?.date ? activeTemplate.days[0].date.slice(0, 5) : '';
   const lastDate = activeTemplate?.days[dayCount - 1]?.date ? activeTemplate.days[dayCount - 1].date.slice(0, 10) : '';
@@ -51,13 +56,17 @@ export function OrderTerminalBar({
           </span>
           {activeTemplate && (
             <>
+              {!isExport && (
+              <>
               <span className="hidden lg:inline text-[#333333]">|</span>
               <span className="hidden lg:inline text-[#a3a3a3] tabular-nums">
                 {dateSpan} ({dayCount}D)
               </span>
+              </>
+              )}
               <span className="hidden md:inline text-[#333333]">|</span>
               <span className="hidden md:inline text-white font-bold tabular-nums">
-                {orderedSkus}/{activeTemplate.items.length} · {totalUnits.toLocaleString()}U
+                {shownSkus}/{shownItems} · {shownUnits.toLocaleString()}U
               </span>
             </>
           )}

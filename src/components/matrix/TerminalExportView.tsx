@@ -132,20 +132,20 @@ export function TerminalExportView({
       </div>
 
       {/* Monochrome Command-Driven Export Deck (KB-Only) */}
-      <div className="shrink-0 px-4 py-2 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2">
-        <div className={`bg-[#000000] px-2.5 py-1.5 flex items-center justify-between gap-2 rounded-none ${totalUnits === 0 ? 'opacity-40' : ''}`}>
+      <div className="shrink-0 px-4 py-2 flex flex-wrap gap-x-8 gap-y-2">
+        <div className={`bg-[#000000] px-2.5 py-1.5 flex items-center gap-2 rounded-none ${totalUnits === 0 ? 'opacity-40' : ''}`}>
           <span className="px-1 bg-white text-black font-bold">ES</span>
           <span className="text-[#d4d4d4] truncate">{totalUnits === 0 ? 'ยังไม่มียอดสั่ง' : 'EXPORT .XLSX (แยกไฟล์)'}</span>
         </div>
-        <div className={`bg-[#000000] px-2.5 py-1.5 flex items-center justify-between gap-2 rounded-none ${totalUnits === 0 ? 'opacity-40' : ''}`}>
+        <div className={`bg-[#000000] px-2.5 py-1.5 flex items-center gap-2 rounded-none ${totalUnits === 0 ? 'opacity-40' : ''}`}>
           <span className="px-1 bg-white text-black font-bold">EZ</span>
           <span className="text-[#d4d4d4] truncate">{totalUnits === 0 ? 'ยังไม่มียอดสั่ง' : 'EXPORT .ZIP (รวมไฟล์)'}</span>
         </div>
-        <div className="bg-[#000000] px-2.5 py-1.5 flex items-center justify-between gap-2 rounded-none">
+        <div className="bg-[#000000] px-2.5 py-1.5 flex items-center gap-2 rounded-none">
           <span className="px-1 border border-white text-white font-bold">CL</span>
           <span className="text-[#a1a1a1] truncate">CLEAR QTY (ล้างยอด)</span>
         </div>
-        <div className="bg-[#000000] px-2.5 py-1.5 flex items-center justify-between gap-2 rounded-none">
+        <div className="bg-[#000000] px-2.5 py-1.5 flex items-center gap-2 rounded-none">
           <span className="font-bold text-white">OR / EX</span>
           <span className="text-[#a3a3a3] truncate">ORDER / HOME</span>
         </div>

@@ -43,6 +43,7 @@ interface CommandDialogProps {
   open: boolean;
   template: OrderTemplate | null;
   templates: OrderTemplate[];
+  exportMode?: boolean;
   onClose: () => void;
   onApplyOperations: (operations: ApplyOperation[]) => void;
   onTriggerExport: () => void;
@@ -80,6 +81,7 @@ export function CommandDialog({
   open,
   template,
   templates,
+  exportMode = false,
   onClose,
   onApplyOperations,
   onTriggerExport,
@@ -1122,7 +1124,7 @@ export function CommandDialog({
 
       {/* Razor-Thin Monochrome Amadeus Command Prompt (100% Keyboard) */}
       <div className="px-4 py-2 border-t border-[#262626] bg-[#000000] flex items-center gap-2.5">
-        {template && (
+        {template && !exportMode && (
           <span className="text-[11px] font-bold text-white shrink-0 tabular-nums">
             {template.id}
           </span>
@@ -1144,7 +1146,7 @@ export function CommandDialog({
           }}
           autoComplete="off"
           spellCheck={false}
-          placeholder="#5 10 ALL"
+          placeholder={exportMode ? 'ES · EZ · CL · OR' : '#5 10 ALL'}
           className="flex-1 bg-transparent text-[13px] font-mono text-white uppercase placeholder:uppercase placeholder:text-[#737373] focus:outline-none min-w-0 caret-white"
         />
         {lastExecuted && lastExecuted !== 'TOGGLE REF' && !lastExecuted.startsWith('MODULE:') && parsed.kind === 'empty' ? (
@@ -1158,17 +1160,19 @@ export function CommandDialog({
       <div className="px-4 h-[26px] border-t border-[#1c1c1c] bg-[#000000] flex items-center justify-between gap-3 text-[11px] font-mono text-[#737373] select-none">
         <div className="flex items-center gap-3 min-w-0">
           <span className="text-[#ededed] font-bold shrink-0">
-            Main Page
+            {exportMode ? 'Export' : 'Main Page'}
           </span>
           <span className="text-[#2e2e2e] shrink-0">|</span>
           <span className="w-[144px] text-[#9e9e9e] truncate shrink-0">
-            CMD · {template ? template.id : 'NONE'}
+            CMD · {exportMode ? 'ALL' : template ? template.id : 'NONE'}
           </span>
         </div>
         <div className="flex items-center gap-3 shrink-0 tabular-nums">
           <span className="w-[78px] text-right text-[#8a8a8a]">
             {input.length} input
           </span>
+          {!exportMode && (
+          <>
           <span className="w-[86px] text-right text-[#a1a1a1] truncate">
             Line:{' '}
             {parsed.kind === 'apply'
@@ -1187,6 +1191,8 @@ export function CommandDialog({
                 ? gridSelection.dayIndices.map((d) => d + 1).join(',')
                 : 'ALL'}
           </span>
+          </>
+          )}
           <span className="hidden md:inline-block text-[#2e2e2e]">|</span>
           <span className="hidden md:inline-block shrink-0 whitespace-nowrap text-right text-[#d4d4d4] font-semibold">
             Office ID: D365FO:LOCK

@@ -165,7 +165,7 @@ html.dark .scrollbar-thin::-webkit-scrollbar-thumb:hover { background: #4495d4; 
   background-color: #000000 !important;
   background-image: none !important;
   color: #ededed !important;
-  font-family: 'IBM Plex Sans Thai', system-ui, -apple-system, BlinkMacSystemFont, sans-serif;
+  font-family: 'IBM Plex Sans Thai Looped', system-ui, -apple-system, BlinkMacSystemFont, sans-serif;
   cursor: default !important;
   user-select: none !important;
 }
@@ -189,7 +189,7 @@ html.dark .scrollbar-thin::-webkit-scrollbar-thumb:hover { background: #4495d4; 
   border-radius: 0 !important;
   color: #ededed !important;
   font-size: 12px !important;
-  font-family: 'IBM Plex Mono', 'IBM Plex Sans Thai', ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace !important;
+  font-family: 'IBM Plex Mono', 'IBM Plex Sans Thai Looped', ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace !important;
 }
 
 .amadeus-terminal .qty-input::placeholder {
@@ -250,7 +250,7 @@ html.dark .scrollbar-thin::-webkit-scrollbar-thumb:hover { background: #4495d4; 
   width: 100%;
   height: 28px;
   padding: 0 10px;
-  font-family: 'IBM Plex Mono', 'IBM Plex Sans Thai', ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+  font-family: 'IBM Plex Mono', 'IBM Plex Sans Thai Looped', ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
   font-variant-numeric: tabular-nums;
   font-size: 12px;
   line-height: 1;
@@ -293,13 +293,13 @@ kbd {
 }
 
 .amadeus-terminal .font-sans {
-  font-family: 'IBM Plex Sans Thai', sans-serif !important;
+  font-family: 'IBM Plex Sans Thai Looped', sans-serif !important;
 }
 
 .amadeus-terminal .font-mono,
 .amadeus-terminal code,
 .amadeus-terminal input {
-  font-family: 'IBM Plex Mono', 'IBM Plex Sans Thai', ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace !important;
+  font-family: 'IBM Plex Mono', 'IBM Plex Sans Thai Looped', ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace !important;
 }
 
 /* Hidden scrollbars for Command Mode (navigate via Arrow keys ↑/↓/←/→) */
@@ -313,7 +313,7 @@ kbd {
   height: 0;
 }
 
-/* CMD Mode: force ALL UI text to uniform 12px IBM monospace CAPITAL LETTERS */
+/* CMD Mode: force ALL UI text to uniform 13px IBM monospace CAPITAL LETTERS */
 .amadeus-terminal,
 .amadeus-terminal input,
 .amadeus-terminal button,
@@ -323,6 +323,6 @@ kbd {
 .amadeus-terminal span,
 .amadeus-terminal div {
   text-transform: uppercase;
-  font-size: 12px !important;
-  font-family: 'IBM Plex Mono', 'IBM Plex Sans Thai', ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace !important;
+  font-size: 13px !important;
+  font-family: 'IBM Plex Mono', 'IBM Plex Sans Thai Looped', ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace !important;
 }

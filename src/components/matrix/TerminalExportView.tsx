@@ -46,23 +46,23 @@ export function TerminalExportView({
       {/* Monochrome Summary KPI Row */}
       <div className="shrink-0 grid grid-cols-4 border-b border-[#262626] divide-x divide-[#262626] bg-[#000000] text-center">
         <div className="py-2 px-2">
-          <div className="text-[#737373]">TEMPLATES</div>
+          <div className="text-[#a3a3a3]">TEMPLATES</div>
           <div className="font-bold text-white tabular-nums">{templates.length}</div>
         </div>
         <div className="py-2 px-2">
-          <div className="text-[#737373]">ORDERED SKUS</div>
+          <div className="text-[#a3a3a3]">ORDERED SKUS</div>
           <div className="font-bold text-white tabular-nums">
             {orderedSkus}/{totalSkus}
           </div>
         </div>
         <div className="py-2 px-2">
-          <div className="text-[#737373]">TOTAL UNITS</div>
+          <div className="text-[#a3a3a3]">TOTAL UNITS</div>
           <div className="font-bold text-white tabular-nums">
             {totalUnits.toLocaleString()}
           </div>
         </div>
         <div className="py-2 px-2">
-          <div className="text-[#737373]">INVALID MULT</div>
+          <div className="text-[#a3a3a3]">INVALID MULT</div>
           <div className={`font-bold tabular-nums ${invalidTotal > 0 ? 'text-white underline' : 'text-[#a1a1a1]'}`}>
             {invalidTotal}
           </div>
@@ -72,7 +72,7 @@ export function TerminalExportView({
       {/* Monochrome Template Status Table */}
       <div className="flex-1 min-h-0 overflow-y-auto no-scrollbar">
         {!hasData ? (
-          <div className="h-full flex items-center justify-center p-6 text-[#737373]">
+          <div className="h-full flex items-center justify-center p-6 text-[#a3a3a3]">
             NO TEMPLATES LOADED · TYPE EX TO RETURN HOME
           </div>
         ) : (
@@ -97,7 +97,7 @@ export function TerminalExportView({
                 const xmlOk = Boolean(getOriginalWorkbookEntry(tpl.id));
                 return (
                   <tr key={tpl.id} className={idx % 2 === 1 ? 'bg-[#050505]' : 'bg-[#000000]'}>
-                    <td className="px-2.5 py-1.5 text-center text-[#737373]">{idx + 1}</td>
+                    <td className="px-2.5 py-1.5 text-center text-[#a3a3a3]">{idx + 1}</td>
                     <td className="px-2.5 py-1.5 font-bold text-white">{tpl.id}</td>
                     <td className="px-2.5 py-1.5 text-[#d4d4d4] truncate max-w-[260px]" title={tpl.file}>
                       {tpl.file}
@@ -133,13 +133,13 @@ export function TerminalExportView({
 
       {/* Monochrome Command-Driven Export Deck (KB-Only) */}
       <div className="shrink-0 border-t border-[#262626] bg-[#050505] px-3 py-2 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2">
-        <div className="border border-[#444444] bg-[#000000] px-2.5 py-1.5 flex items-center justify-between gap-2 rounded-none">
+        <div className={`border border-[#444444] bg-[#000000] px-2.5 py-1.5 flex items-center justify-between gap-2 rounded-none ${totalUnits === 0 ? 'opacity-40' : ''}`}>
           <span className="px-1 bg-white text-black font-bold">ES</span>
-          <span className="text-[#d4d4d4] truncate">EXPORT .XLSX (แยกไฟล์)</span>
+          <span className="text-[#d4d4d4] truncate">{totalUnits === 0 ? 'ยังไม่มียอดสั่ง' : 'EXPORT .XLSX (แยกไฟล์)'}</span>
         </div>
-        <div className="border border-[#444444] bg-[#000000] px-2.5 py-1.5 flex items-center justify-between gap-2 rounded-none">
+        <div className={`border border-[#444444] bg-[#000000] px-2.5 py-1.5 flex items-center justify-between gap-2 rounded-none ${totalUnits === 0 ? 'opacity-40' : ''}`}>
           <span className="px-1 bg-white text-black font-bold">EZ</span>
-          <span className="text-[#d4d4d4] truncate">EXPORT .ZIP (รวมไฟล์)</span>
+          <span className="text-[#d4d4d4] truncate">{totalUnits === 0 ? 'ยังไม่มียอดสั่ง' : 'EXPORT .ZIP (รวมไฟล์)'}</span>
         </div>
         <div className="border border-[#333333] bg-[#000000] px-2.5 py-1.5 flex items-center justify-between gap-2 rounded-none">
           <span className="px-1 border border-white text-white font-bold">CL</span>
@@ -147,7 +147,7 @@ export function TerminalExportView({
         </div>
         <div className="border border-[#262626] bg-[#000000] px-2.5 py-1.5 flex items-center justify-between gap-2 rounded-none">
           <span className="font-bold text-white">OR / EX</span>
-          <span className="text-[#8a8a8a] truncate">ORDER / HOME</span>
+          <span className="text-[#a3a3a3] truncate">ORDER / HOME</span>
         </div>
       </div>
     </div>

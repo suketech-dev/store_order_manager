@@ -479,6 +479,13 @@ export function CommandDialog({
       recordHistory(raw, 'MODULE: EXPORT');
       return;
     }
+    if (
+      (parsed.kind === 'exportSeparate' || parsed.kind === 'exportZip') &&
+      !templates.some((t) => t.items.some((it) => it.q.some((q) => Number(q) > 0)))
+    ) {
+      recordHistory(raw, 'NO QTY TO EXPORT');
+      return;
+    }
     if (parsed.kind === 'exportSeparate') {
       setInput('');
       onExportSeparate?.();
@@ -819,7 +826,7 @@ export function CommandDialog({
       {showHelp && (
         <div className="terminal-mouse-lock px-3 py-2 border-b border-[#262626] bg-[#0a0a0a] text-[11px] text-zinc-300 grid grid-cols-1 sm:grid-cols-3 gap-2">
           <div>
-            <span className="text-white font-bold">ORDER:</span> 5 10 ALL · #2 2M 1-5 · 5 +10 1,3 · 5 C · CP 1 2-5 · FW 5
+            <span className="text-white font-bold">ORDER:</span> #5 10 ALL · #2 2M 1-5 · 5 +10 1,3 · 5 C · CP 1 2-5 · FW 5
           </div>
           <div>
             <span className="text-white font-bold">NAV/FILTER:</span> OR / EP · TN / TP · GT ID · GL 45 · SR · GR · FM/FO/FA
@@ -1136,7 +1143,7 @@ export function CommandDialog({
           }}
           autoComplete="off"
           spellCheck={false}
-          placeholder="5 10 ALL · EP EXPORT · EZ ZIP · ES XLSX · OR ORDER · RF REF · EX HOME"
+          placeholder="#5 10 ALL · EP EXPORT · EZ ZIP · ES XLSX · OR ORDER · RF REF · EX HOME"
           className="flex-1 bg-transparent text-[13px] font-mono text-white uppercase placeholder:uppercase placeholder:text-[#737373] focus:outline-none min-w-0 caret-white"
         />
         {lastExecuted && parsed.kind === 'empty' ? (
@@ -1148,10 +1155,6 @@ export function CommandDialog({
             OR ORDER · EP EXPORT · ES XLSX · EZ ZIP · UD UNDO · EX HOME
           </span>
         )}
-        <span className="hidden sm:inline text-[11px] text-[#737373] shrink-0">
-          RF REF
-        </span>
-        <span className="hidden sm:inline text-[#2e2e2e] shrink-0">·</span>
         <span className="hidden sm:inline text-[11px] text-[#737373] shrink-0">
           SESSION LOCKED
         </span>
@@ -1191,7 +1194,7 @@ export function CommandDialog({
                 : 'ALL'}
           </span>
           <span className="hidden md:inline-block text-[#2e2e2e]">|</span>
-          <span className="hidden md:inline-block w-[168px] text-right text-[#d4d4d4] font-semibold">
+          <span className="hidden md:inline-block shrink-0 whitespace-nowrap text-right text-[#d4d4d4] font-semibold">
             Office ID: D365FO:LOCK
           </span>
         </div>

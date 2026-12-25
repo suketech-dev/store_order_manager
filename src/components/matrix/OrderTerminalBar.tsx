@@ -32,7 +32,7 @@ export function OrderTerminalBar({
 }: OrderTerminalBarProps) {
   const dayCount = activeTemplate?.days.length ?? 0;
   const firstDate = activeTemplate?.days[0]?.date ? activeTemplate.days[0].date.slice(0, 5) : '';
-  const lastDate = activeTemplate?.days[dayCount - 1]?.date ? activeTemplate.days[dayCount - 1].date.slice(0, 5) : '';
+  const lastDate = activeTemplate?.days[dayCount - 1]?.date ? activeTemplate.days[dayCount - 1].date.slice(0, 10) : '';
   const dateSpan = firstDate && lastDate ? `${firstDate}-${lastDate}` : '--/--';
   const resolvedCode = activeTemplate?.storeCode || storeCode;
   const resolvedName = activeTemplate?.storeName || storeName;
@@ -52,7 +52,7 @@ export function OrderTerminalBar({
           {activeTemplate && (
             <>
               <span className="hidden lg:inline text-[#333333]">|</span>
-              <span className="hidden lg:inline text-[#8a8a8a] tabular-nums">
+              <span className="hidden lg:inline text-[#a3a3a3] tabular-nums">
                 {dateSpan} ({dayCount}D)
               </span>
               <span className="hidden md:inline text-[#333333]">|</span>
@@ -90,13 +90,13 @@ export function OrderTerminalBar({
         <div className="flex items-center gap-2.5 shrink-0">
           {activeTemplate && (
             <>
-              <span className="hidden xl:inline-block text-[#8a8a8a] truncate max-w-[180px]" title={activeTemplate.file}>
+              <span className="hidden xl:inline-block text-[#a3a3a3] truncate max-w-[180px]" title={activeTemplate.file}>
                 {activeTemplate.file}
               </span>
               <span className="text-[#333333] hidden xl:inline-block">|</span>
             </>
           )}
-          <span className="text-[#8a8a8a]">D365FO:LOCK</span>
+          <span className="text-[#a3a3a3]">D365FO:LOCK</span>
           <span className="text-[#333333]">|</span>
           <span className={`px-1.5 py-0.5 rounded-none border font-bold ${activeModule === 'ref' ? 'bg-white text-black border-white' : 'border-[#444444] text-white'}`}>
             {activeModule === 'ref' ? 'REF' : 'CMD'}
@@ -110,7 +110,7 @@ export function OrderTerminalBar({
       <div className="h-[30px] bg-[#000000] flex items-stretch justify-between whitespace-nowrap overflow-hidden">
         <div className="flex items-stretch min-w-0">
           {sortedTemplates.length === 0 ? (
-            <span className="px-3 inline-flex items-center text-[#737373] border-r border-[#222222]">
+            <span className="px-3 inline-flex items-center text-[#a3a3a3] border-r border-[#222222]">
               NO TEMPLATES LOADED
             </span>
           ) : (
@@ -120,15 +120,15 @@ export function OrderTerminalBar({
               return (
                 <span
                   key={t.id}
-                  className={`w-[104px] px-2.5 border-r border-[#222222] inline-flex items-center justify-between gap-1 shrink-0 rounded-none ${
+                  className={`w-[120px] px-2 border-r border-[#222222] inline-flex items-center justify-between gap-1 shrink-0 rounded-none ${
                     active
                       ? 'bg-white text-black font-bold'
-                      : 'bg-[#050505] text-[#8a8a8a]'
+                      : 'bg-[#050505] text-[#a3a3a3]'
                   }`}
                 >
                   <span className="inline-flex items-center gap-1 min-w-0">
-                    <span className={`tabular-nums ${active ? 'text-black/60' : 'text-[#525252]'}`}>
-                      F{idx + 1}
+                    <span className={`tabular-nums ${active ? 'text-black/60' : 'text-[#a3a3a3]'}`}>
+                      [F{idx + 1}]
                     </span>
                     <span className="truncate">{t.id}</span>
                   </span>
@@ -152,7 +152,7 @@ export function OrderTerminalBar({
             className={`px-3 inline-flex items-center border-r border-[#222222] rounded-none ${
               activeModule === 'order'
                 ? 'bg-white text-black font-bold'
-                : 'bg-[#050505] text-[#8a8a8a]'
+                : 'bg-[#050505] text-[#a3a3a3]'
             }`}
           >
             1. ORDER (OR)
@@ -161,7 +161,7 @@ export function OrderTerminalBar({
             className={`px-3 inline-flex items-center rounded-none ${
               activeModule === 'export'
                 ? 'bg-white text-black font-bold'
-                : 'bg-[#050505] text-[#8a8a8a]'
+                : 'bg-[#050505] text-[#a3a3a3]'
             }`}
           >
             2. EXPORT (EP)

@@ -90,7 +90,7 @@ export function TerminalOpenMatrix({
         <div className="w-fit min-w-full flex-1 min-h-0 flex flex-col">
           {/* Pinned Column Ruler */}
           <div
-            className="shrink-0 h-[40px] grid items-center gap-x-2.5 border-b border-[#1c1c1c] text-[11px] uppercase text-[#6e6e6e]"
+            className="shrink-0 h-[40px] grid items-center gap-x-2.5 border-b border-[#1c1c1c] text-[11px] uppercase text-[#a3a3a3]"
             style={{ gridTemplateColumns: gridTemplate }}
           >
             <div className="text-center">LN</div>
@@ -98,22 +98,23 @@ export function TerminalOpenMatrix({
             <div>Description</div>
             <div className="text-center">GR</div>
             <div>Promo/Note</div>
-            <div className="text-right">M</div>
+            <div className="text-right">Mult</div>
             {headerTpl.days.map((d, idx) => {
               const isCmdCol = cmdPreviewDaySet.has(idx);
               const weekday = getThaiWeekdayShort(d.date);
+              const isWeekend = weekday === 'SAT' || weekday === 'SUN';
               return (
                 <div
                   key={idx}
                   className={`flex flex-col items-center justify-center py-0.5 rounded-none leading-tight ${
-                    isCmdCol ? 'bg-emerald-400 text-black font-bold' : 'text-[#8a8a8a]'
+                    isCmdCol ? 'bg-emerald-400 text-black font-bold' : isWeekend ? 'bg-[#141414] text-[#a3a3a3]' : 'text-[#a3a3a3]'
                   }`}
                 >
                   <span>
                     {idx + 1}
                     {weekday ? ` ${weekday}` : ''}
                   </span>
-                  <span className={`tabular-nums text-[11px] ${isCmdCol ? 'text-black/75' : 'text-[#5c5c5c]'}`}>
+                  <span className={`tabular-nums text-[11px] ${isCmdCol ? 'text-black/75' : 'text-[#a3a3a3]'}`}>
                     {d.date ? d.date.slice(0, 5) : `D${idx + 1}`}
                   </span>
                 </div>
@@ -150,7 +151,7 @@ export function TerminalOpenMatrix({
                   key={`${tpl.id}-${it.c}`}
                   data-sku={it.c}
                   style={{ gridTemplateColumns: gridTemplate }}
-                  className={`h-[34px] grid items-center gap-x-2.5 rounded-none ${
+                  className={`h-[34px] grid items-center gap-x-2.5 rounded-none border-b border-[#171717] ${
                     isTargetRow
                       ? 'bg-[#121212] shadow-[inset_2px_0_0_#ffffff]'
                       : isDimmed
@@ -166,7 +167,7 @@ export function TerminalOpenMatrix({
                           ? 'bg-white text-black font-bold'
                           : total > 0
                             ? 'text-white font-semibold'
-                            : 'text-[#666666]'
+                            : 'text-[#a3a3a3]'
                       }`}
                     >
                       {isTargetRow ? padLine(it.l) : <HighlightText text={padLine(it.l)} query={cmdPreviewQuery} />}
@@ -174,7 +175,7 @@ export function TerminalOpenMatrix({
                   </div>
 
                   {/* 2. Code (SKU) */}
-                  <div className="text-[12px] text-[#8a8a8a] tabular-nums truncate">
+                  <div className="text-[12px] text-[#a3a3a3] tabular-nums truncate">
                     <HighlightText text={it.c} query={cmdPreviewQuery} />
                   </div>
 
@@ -203,14 +204,14 @@ export function TerminalOpenMatrix({
                   <div
                     title={noteInfo.full}
                     className={`text-[12px] font-sans truncate ${
-                      it.p ? 'text-[#bdbdbd] font-medium' : 'text-[#6e6e6e]'
+                      it.p ? 'text-[#bdbdbd] font-medium' : 'text-[#a3a3a3]'
                     }`}
                   >
                     {noteInfo.primary}
                   </div>
 
                   {/* 6. Multiple Qty */}
-                  <div className="text-right text-[12.5px] tabular-nums text-[#7a7a7a]">
+                  <div className="text-right text-[12.5px] tabular-nums text-[#a3a3a3]">
                     {it.m}
                   </div>
 
@@ -224,10 +225,12 @@ export function TerminalOpenMatrix({
                     const isFlash = cmdFlashSet.has(cellKey);
                     const isTargetCol = cmdPreviewDaySet.has(colIdx);
                     const isTargetCell = isTargetRow && isTargetCol;
+                    const weekday = getThaiWeekdayShort(headerTpl.days[colIdx].date);
+                    const isWeekend = weekday === 'SAT' || weekday === 'SUN';
                     const cellBad = displayVal > 0 && it.m > 1 && displayVal % it.m !== 0;
 
                     return (
-                      <div key={colIdx} className="flex items-center justify-center">
+                      <div key={colIdx} className={`h-full flex items-center justify-center ${isWeekend ? 'bg-[#0f0f0f]' : ''}`}>
                         <span
                           className={`min-w-[46px] h-[24px] px-1.5 inline-flex items-center justify-center rounded-none text-[13.5px] tabular-nums ${
                             isFlash
@@ -241,11 +244,11 @@ export function TerminalOpenMatrix({
                                       ? 'bg-[#242424] text-white font-bold'
                                       : 'bg-[#171717] text-white font-bold'
                                     : isTargetCol
-                                      ? 'bg-[#0e0e0e] text-[#666666]'
-                                      : 'text-[#3a3a3a]'
+                                      ? 'bg-[#0e0e0e] text-[#a3a3a3]'
+                                      : 'text-[#5c5c5c]'
                           }`}
                         >
-                          {displayVal === 0 && !isTargetCell ? '·' : displayVal.toLocaleString()}
+                          {displayVal === 0 && !isTargetCell ? '·' : `${displayVal.toLocaleString()}${cellBad ? '!' : ''}`}
                         </span>
                       </div>
                     );
@@ -263,7 +266,7 @@ export function TerminalOpenMatrix({
                           ? 'text-amber-300 font-bold underline decoration-dashed'
                           : total > 0
                             ? 'text-emerald-400 font-bold'
-                            : 'text-[#3a3a3a]'
+                            : 'text-[#5c5c5c]'
                     }`}
                   >
                     {showPreviewTotal
@@ -277,7 +280,7 @@ export function TerminalOpenMatrix({
             })}
 
             {entries.length === 0 && (
-              <div className="py-16 text-center text-sm text-[#5c5c5c]">
+              <div className="py-16 text-center text-sm text-[#a3a3a3]">
                 NO MATCH FOUND · Check query or press ESC to clear filter
               </div>
             )}
@@ -289,8 +292,8 @@ export function TerminalOpenMatrix({
               className="h-[36px] grid items-center gap-x-2.5 text-[13px]"
               style={{ gridTemplateColumns: gridTemplate }}
             >
-              <div className="text-center text-[11px] text-[#5c5c5c]">TOT</div>
-              <div className="text-[#7a7a7a] text-[12px]">{entries.length} LINES</div>
+              <div className="text-center text-[11px] text-[#a3a3a3]">TOT</div>
+              <div className="text-[#a3a3a3] text-[12px]">{entries.length} LINES</div>
               <div />
               <div />
               <div />
@@ -298,7 +301,7 @@ export function TerminalOpenMatrix({
               {footerByDay.map((v, idx) => (
                 <div
                   key={idx}
-                  className={`text-center tabular-nums ${v > 0 ? 'text-[#ededed] font-bold' : 'text-[#3a3a3a]'}`}
+                  className={`text-center tabular-nums ${v > 0 ? 'text-[#ededed] font-bold' : 'text-[#5c5c5c]'}`}
                 >
                   {v === 0 ? '·' : v.toLocaleString()}
                 </div>

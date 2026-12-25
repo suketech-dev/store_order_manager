@@ -176,7 +176,7 @@ describe('parseCommand (Amadeus Pro v5.3.0)', () => {
     assert.ok(res2.multipleWarning && res2.multipleWarning.includes('Multiple'));
   });
 
-  it('supports Thai Kedmanee fallback tokens (ฟสส, ม, ข, ท, แ)', () => {
+  it('supports Thai Kedmanee fallback tokens (ฟสส, ม, ข, ท, แพ)', () => {
     assert.equal(parseCommand('ป', sampleTemplate).kind, 'error');
 
     const resAll = parseCommand('22 20 ฟสส', sampleTemplate);
@@ -187,7 +187,7 @@ describe('parseCommand (Amadeus Pro v5.3.0)', () => {
     assert.equal(resMult.kind, 'apply');
     assert.equal(resMult.qty, 20);
 
-    const resClr = parseCommand('22 แ', sampleTemplate);
+    const resClr = parseCommand('22 แพ', sampleTemplate);
     assert.equal(resClr.kind, 'apply');
     assert.equal(resClr.qty, 0);
     assert.equal(resClr.previewTotal, 0);
@@ -210,7 +210,7 @@ describe('parseCommand (Amadeus Pro v5.3.0)', () => {
     assert.equal(resExplicit.item.c, 'T8000403');
   });
 
-  it('supports Smart Qty syntax: Multiple (2m), relative (+/-), and row clear (c)', () => {
+  it('supports Smart Qty syntax: Multiple (2m), relative (+/-), and row clear (cr)', () => {
     // 2m on Line 5 (Mult=20) => 40
     const resMult = parseCommand('5 2m all', f3Template);
     assert.equal(resMult.kind, 'apply');
@@ -232,19 +232,19 @@ describe('parseCommand (Amadeus Pro v5.3.0)', () => {
     assert.equal(resMinus.kind, 'apply');
     assert.deepEqual(resMinus.operations[0].dayUpdates, [{ dayIdx: 2, qty: 0 }]);
 
-    // Row clear shorthand: "5 c" clears all days, "#2 c 1-2" clears days 1-2
-    const resClearAll = parseCommand('5 c', f3Template);
+    // Row clear shorthand: "5 cr" clears all days, "#2 cr 1-2" clears days 1-2
+    const resClearAll = parseCommand('5 cr', f3Template);
     assert.equal(resClearAll.kind, 'apply');
     assert.equal(resClearAll.previewTotal, 0);
     assert.equal(resClearAll.dayIndices.length, 6);
 
-    const resClearRange = parseCommand('#2 c 1-2', f3Template);
+    const resClearRange = parseCommand('#2 cr 1-2', f3Template);
     assert.equal(resClearRange.kind, 'apply');
     assert.equal(resClearRange.previewTotal, 5);
   });
 
   it('supports Batch semicolon (;) commands with sequential simulation', () => {
-    const res = parseCommand('1 2m all; #2 +5 1-2; 5 c', f3Template);
+    const res = parseCommand('1 2m all; #2 +5 1-2; 5 cr', f3Template);
     assert.equal(res.kind, 'apply');
     assert.equal(res.operations.length, 3);
     assert.equal(res.operations[0].item.c, 'T8000378');
@@ -258,7 +258,7 @@ describe('parseCommand (Amadeus Pro v5.3.0)', () => {
     assert.equal(res.operations[2].previewTotal, 0);
   });
 
-  it('supports 2-Char System Commands (OR, EP, ES, EZ, CL, EX, RF, UD, RD, RM, TN, TP, GT, GL, PN, PP, SR, FM, FO, FA)', () => {
+  it('supports 2-Char System Commands (OR, EP, ES, EZ, CL, EX, ?, UD, RD, RM, TN, TP, GT, GL, PN, PP, SR, FM, FO, FA)', () => {
     const allTpls = [f3Template, sampleTemplate];
     assert.deepEqual(parseCommand('GT F3', sampleTemplate, undefined, allTpls), {
       kind: 'switchTemplate',
@@ -282,7 +282,7 @@ describe('parseCommand (Amadeus Pro v5.3.0)', () => {
     assert.equal(parseCommand('UD', f3Template).kind, 'undo');
     assert.equal(parseCommand('RD', f3Template).kind, 'redo');
     assert.equal(parseCommand('RM', f3Template).kind, 'autoRound');
-    assert.equal(parseCommand('RF', f3Template).kind, 'help');
+    assert.equal(parseCommand('?', f3Template).kind, 'help');
     assert.equal(parseCommand('OR', f3Template).kind, 'navOrder');
     assert.equal(parseCommand('EP', f3Template).kind, 'navExport');
     assert.equal(parseCommand('ES', f3Template).kind, 'exportSeparate');
@@ -425,7 +425,7 @@ describe('parseCommand v5.14.0 cryptic upgrades', () => {
 });
 
 describe('parseCommand v7.14.0 pure 2-char command system', () => {
-  it('accepts 2-char EX/OR/EP/ES/EZ/CL/RF and rejects legacy 1-char & long aliases', () => {
+  it('accepts 2-char EX/OR/EP/ES/EZ/CL/? and rejects legacy 1-char & long aliases', () => {
     const tpl = { id: 'F1.8', file: 'f18.xlsx', storeCode: '14599', storeName: 'Test', days: [{ so: 'SO1', date: '28/10/2026' }], items: [] };
     assert.deepEqual(parseCommand('EX', null), { kind: 'exitApp' });
     assert.deepEqual(parseCommand('ex', null), { kind: 'exitApp' });
@@ -434,9 +434,9 @@ describe('parseCommand v7.14.0 pure 2-char command system', () => {
     assert.deepEqual(parseCommand('ES', tpl), { kind: 'exportSeparate' });
     assert.deepEqual(parseCommand('EZ', tpl), { kind: 'exportZip' });
     assert.deepEqual(parseCommand('CL', tpl), { kind: 'clearAll' });
-    assert.deepEqual(parseCommand('RF', tpl), { kind: 'help' });
+    assert.deepEqual(parseCommand('?', tpl), { kind: 'help' });
 
-    for (const old of ['exit', 'x', 'ป', 'u', 'r', '?', 'round', 'exp', 'gui', 'imp', 'quit', 'so', 'help', 'undo', 'redo', 'grp', 'clr all', 'clear']) {
+    for (const old of ['exit', 'x', 'ป', 'u', 'r', 'round', 'exp', 'gui', 'imp', 'quit', 'so', 'rf', 'help', 'undo', 'redo', 'grp', 'clr all', 'clear']) {
       assert.equal(parseCommand(old, tpl).kind, 'error', `Legacy alias "${old}" must be rejected in v7.14.0`);
     }
   });

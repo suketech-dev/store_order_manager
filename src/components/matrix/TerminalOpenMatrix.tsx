@@ -76,7 +76,7 @@ export function TerminalOpenMatrix({
   const emptyDaySlots = Math.max(0, slotCount - dayCount);
   const hasSelection = cmdPreviewSkuSet.size > 0;
   // Exact real ExportSO Excel column order with fixed 7-day slot lock
-  const gridTemplate = `44px 88px 340px 46px 140px 48px repeat(${slotCount}, 62px) 72px`;
+  const gridTemplate = `44px 96px 360px 46px 140px 48px repeat(${slotCount}, 62px) 72px`;
 
   const firstDate = headerTpl.days[0]?.date ? headerTpl.days[0].date.slice(0, 5) : '';
   const lastDate = headerTpl.days[dayCount - 1]?.date ? headerTpl.days[dayCount - 1].date.slice(0, 5) : '';
@@ -84,13 +84,13 @@ export function TerminalOpenMatrix({
   const orderedCount = entries.filter(({ it }) => itemTotal(it) > 0).length;
 
   return (
-    <div className="terminal-mouse-lock flex-1 min-h-0 flex flex-col bg-[#000000] select-none font-mono overflow-hidden">
+    <div className="om-grid terminal-mouse-lock flex-1 min-h-0 flex flex-col bg-[#000000] select-none font-mono overflow-hidden">
       {/* Open Terminal Matrix — zero nested outer boxes, single-axis hairlines only */}
       <div className="flex-1 min-h-0 flex flex-col overflow-x-auto overflow-y-hidden px-4 no-scrollbar">
         <div className="w-fit min-w-full flex-1 min-h-0 flex flex-col">
           {/* Pinned Column Ruler */}
           <div
-            className="shrink-0 h-[40px] grid items-center gap-x-2.5 border-b border-[#1c1c1c] text-[11px] uppercase text-[#a3a3a3]"
+            className="shrink-0 h-[32px] grid items-center gap-x-2.5 border-b border-[#1c1c1c] text-[11px] uppercase text-[#a3a3a3]"
             style={{ gridTemplateColumns: gridTemplate }}
           >
             <div className="text-center">LN</div>
@@ -127,7 +127,7 @@ export function TerminalOpenMatrix({
           </div>
 
           {/* Dedicated vertical scroll area — zero scrollbars, Arrow Keys only */}
-          <div data-order-table-scroll="true" className="flex-1 min-h-0 overflow-y-auto overflow-x-hidden py-1 space-y-[2px] no-scrollbar">
+          <div data-order-table-scroll="true" className="flex-1 min-h-0 overflow-y-auto overflow-x-hidden py-1 no-scrollbar">
             {entries.map(({ tpl, it }) => {
               const total = itemTotal(it);
               const isTargetRow = tpl.id === activeTemplateId && cmdPreviewSkuSet.has(it.c);
@@ -151,7 +151,7 @@ export function TerminalOpenMatrix({
                   key={`${tpl.id}-${it.c}`}
                   data-sku={it.c}
                   style={{ gridTemplateColumns: gridTemplate }}
-                  className={`h-[34px] grid items-center gap-x-2.5 rounded-none ${
+                  className={`h-[32px] grid items-center gap-x-2.5 rounded-none ${
                     isTargetRow
                       ? 'bg-[#121212] shadow-[inset_2px_0_0_#ffffff]'
                       : isDimmed

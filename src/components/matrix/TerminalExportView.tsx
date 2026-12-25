@@ -34,7 +34,7 @@ export function TerminalExportView({
   return (
     <div className="terminal-mouse-lock flex-1 min-h-0 flex flex-col bg-[#000000] text-[#ededed] text-xs font-mono uppercase select-none overflow-hidden">
       {/* Sub-header matching Matrix / Ref */}
-      <div className="shrink-0 px-3 py-1.5 border-b border-[#262626] bg-[#050505] flex flex-wrap items-center justify-between gap-2">
+      <div className="shrink-0 px-4 py-1.5 flex flex-wrap items-center justify-between gap-2">
         <span className="font-bold text-white truncate">
           EXPORT MODULE · {storeCode ? `${storeCode} ${storeName}`.trim() : 'NO STORE'}
         </span>
@@ -44,7 +44,7 @@ export function TerminalExportView({
       </div>
 
       {/* Monochrome Summary KPI Row */}
-      <div className="shrink-0 grid grid-cols-4 border-b border-[#262626] divide-x divide-[#262626] bg-[#000000] text-center">
+      <div className="shrink-0 grid grid-cols-4 bg-[#000000] text-center">
         <div className="py-2 px-2">
           <div className="text-[#a3a3a3]">TEMPLATES</div>
           <div className="font-bold text-white tabular-nums">{templates.length}</div>
@@ -77,7 +77,7 @@ export function TerminalExportView({
           </div>
         ) : (
           <table className="w-full border-collapse tabular-nums">
-            <thead className="sticky top-0 bg-[#050505] border-b border-[#262626] text-[#a1a1a1]">
+            <thead className="sticky top-0 text-[#a1a1a1]">
               <tr>
                 <th className="px-2.5 py-1.5 text-center w-10">#</th>
                 <th className="px-2.5 py-1.5 text-left w-20">ID</th>
@@ -132,20 +132,20 @@ export function TerminalExportView({
       </div>
 
       {/* Monochrome Command-Driven Export Deck (KB-Only) */}
-      <div className="shrink-0 border-t border-[#262626] bg-[#050505] px-3 py-2 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2">
-        <div className={`border border-[#444444] bg-[#000000] px-2.5 py-1.5 flex items-center justify-between gap-2 rounded-none ${totalUnits === 0 ? 'opacity-40' : ''}`}>
+      <div className="shrink-0 px-4 py-2 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2">
+        <div className={`bg-[#000000] px-2.5 py-1.5 flex items-center justify-between gap-2 rounded-none ${totalUnits === 0 ? 'opacity-40' : ''}`}>
           <span className="px-1 bg-white text-black font-bold">ES</span>
           <span className="text-[#d4d4d4] truncate">{totalUnits === 0 ? 'ยังไม่มียอดสั่ง' : 'EXPORT .XLSX (แยกไฟล์)'}</span>
         </div>
-        <div className={`border border-[#444444] bg-[#000000] px-2.5 py-1.5 flex items-center justify-between gap-2 rounded-none ${totalUnits === 0 ? 'opacity-40' : ''}`}>
+        <div className={`bg-[#000000] px-2.5 py-1.5 flex items-center justify-between gap-2 rounded-none ${totalUnits === 0 ? 'opacity-40' : ''}`}>
           <span className="px-1 bg-white text-black font-bold">EZ</span>
           <span className="text-[#d4d4d4] truncate">{totalUnits === 0 ? 'ยังไม่มียอดสั่ง' : 'EXPORT .ZIP (รวมไฟล์)'}</span>
         </div>
-        <div className="border border-[#333333] bg-[#000000] px-2.5 py-1.5 flex items-center justify-between gap-2 rounded-none">
+        <div className="bg-[#000000] px-2.5 py-1.5 flex items-center justify-between gap-2 rounded-none">
           <span className="px-1 border border-white text-white font-bold">CL</span>
           <span className="text-[#a1a1a1] truncate">CLEAR QTY (ล้างยอด)</span>
         </div>
-        <div className="border border-[#262626] bg-[#000000] px-2.5 py-1.5 flex items-center justify-between gap-2 rounded-none">
+        <div className="bg-[#000000] px-2.5 py-1.5 flex items-center justify-between gap-2 rounded-none">
           <span className="font-bold text-white">OR / EX</span>
           <span className="text-[#a3a3a3] truncate">ORDER / HOME</span>
         </div>

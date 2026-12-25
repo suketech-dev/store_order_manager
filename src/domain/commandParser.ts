@@ -182,7 +182,7 @@ function parseQtySpec(rawToken: string): ParsedQtySpec {
   }
   return {
     ok: false,
-    message: `จำนวน "${rawToken}" ไม่ถูกต้อง — ใช้ตัวเลข (10), พหุคูณ (2m), เพิ่ม/ลด (+10, -5) หรือล้างแถว (c)`,
+    message: `จำนวน "${rawToken}" ไม่ถูกต้อง — ใช้ตัวเลข (10), พหุคูณ (2m), เพิ่ม/ลด (+10, -5) หรือล้างแถว (cr)`,
   };
 }
 
@@ -252,7 +252,7 @@ function parseSingleOrderSegment(
       ok: false,
       kind: 'error',
       part: 'syntax',
-      message: 'รูปแบบคำสั่งไม่ครบ: ใช้ "<เลขแถว/รหัส> <จำนวน|2m|+10|c> <วัน>" เช่น 5 2m all หรือ 5 c',
+      message: 'รูปแบบคำสั่งไม่ครบ: ใช้ "<เลขแถว/รหัส> <จำนวน|2m|+10|cr> <วัน>" เช่น 5 2m all หรือ 5 cr',
     };
   }
 
@@ -260,8 +260,8 @@ function parseSingleOrderSegment(
   const qtyTokenRaw = rawTokens[1];
   const qtyTokenLower = qtyTokenRaw.toLowerCase();
 
-  // Clear shorthand: "<product> c" or "<product> clr [days]"
-  const isClearShorthand = qtyTokenLower === 'c' || qtyTokenLower === 'clr' || qtyTokenLower === 'แ';
+  // Clear shorthand: "<product> cr [days]"
+  const isClearShorthand = qtyTokenLower === 'cr' || qtyTokenLower === 'แพ';
   let dayToken = '';
   let qtySpec: ParsedQtySpec;
 
@@ -390,9 +390,9 @@ export function getCommandSuggestions(
   const q = trimmed.toLowerCase();
   // Skip reserved 2-char system commands
   const RESERVED_2CHAR = [
-    'ex', 'or', 'ep', 'ez', 'es', 'cl', 'rf', 'ud', 'rd', 'rm',
+    'ex', 'or', 'ep', 'ez', 'es', 'cl', 'ud', 'rd', 'rm',
     'tn', 'tp', 'gt', 'gl', 'pn', 'pp', 'gr', 'fm', 'fo', 'fa',
-    'sr', 'cp', 'fw',
+    'sr', 'cp', 'fw', 'cr',
   ];
   if (RESERVED_2CHAR.includes(q)) return [];
 
@@ -426,8 +426,8 @@ export function getCommandSuggestions(
 /**
  * Pure parser for Amadeus Pro Cryptic Command Mode (v5.3.0):
  * - System commands: x (export), ? (help), u/undo, r/redo, round, t <id>/tn/tp, /<text>, f m/o/all
- * - Smart Qty: "<product> <qty|2m|+10|-5> <days>", "<product> c [days]"
- * - Batch mode: separate multiple commands with ";" (e.g. "1 12 all; 2 2m 1-5; 5 c")
+ * - Smart Qty: "<product> <qty|2m|+10|-5> <days>", "<product> cr [days]"
+ * - Batch mode: separate multiple commands with ";" (e.g. "1 12 all; 2 2m 1-5; 5 cr")
  */
 
 /**
@@ -473,7 +473,7 @@ function resolveMultiLineItems(
  * - "cp <srcDay> <targetDays>" : copy all ordered SKUs from srcDay to targetDays (e.g. "cp 1 2", "cp 1 2-5", "cp 1 all")
  * - "clr all" / "clear"        : clear all ordered rows in current template (reversible via Undo)
  * - "<line> fw|fill"           : fill row's day-1 qty across the full week
- * - "<range> <qty|2m|+10|c> [days]" : apply to multiple lines (e.g. "1-4 10 all", "1,3,5 2m wd", "2-5 c")
+ * - "<range> <qty|2m|+10|cr> [days]" : apply to multiple lines (e.g. "1-4 10 all", "1,3,5 2m wd", "2-5 cr")
  */
 function parseAdvancedShortcut(
   trimmed: string,
@@ -567,7 +567,7 @@ function parseAdvancedShortcut(
     };
   }
 
-  // Multi-line range / list: "1-5 10 all", "1,3,5 2m wd", "#2-4 c"
+  // Multi-line range / list: "1-5 10 all", "1,3,5 2m wd", "#2-4 cr"
   const tokens = trimmed.split(/\s+/);
   if (tokens.length >= 2) {
     const multiRes = resolveMultiLineItems(tokens[0], template);
@@ -623,7 +623,7 @@ export function parseCommand(
   if (lowerTrimmed === 'es') return { kind: 'exportSeparate' };
   if (lowerTrimmed === 'ez') return { kind: 'exportZip' };
   if (lowerTrimmed === 'cl') return { kind: 'clearAll' };
-  if (lowerTrimmed === 'rf') return { kind: 'help' };
+  if (lowerTrimmed === '?') return { kind: 'help' };
   if (lowerTrimmed === 'ud') return { kind: 'undo' };
   if (lowerTrimmed === 'rd') return { kind: 'redo' };
   if (lowerTrimmed === 'rm') return { kind: 'autoRound' };

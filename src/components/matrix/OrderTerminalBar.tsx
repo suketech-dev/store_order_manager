@@ -41,7 +41,7 @@ export function OrderTerminalBar({
   return (
     <header className="terminal-mouse-lock shrink-0 flex flex-col bg-[#000000] text-xs font-mono uppercase select-none border-b border-[#262626]">
       {/* Persistent Monochrome CMD Head Bar (NO ICON) */}
-      <div className="h-10 px-3 border-b border-[#222222] bg-[#000000] flex items-center justify-between gap-4 whitespace-nowrap overflow-hidden">
+      <div className="h-11 px-4 border-b border-[#222222] bg-[#000000] flex items-center justify-between gap-4 whitespace-nowrap overflow-hidden">
         <div className="flex items-center gap-2 min-w-0">
           <span className="font-bold text-white">ORDERDESK</span>
           <span className="text-[#a1a1a1]">V{__APP_VERSION__}</span>
@@ -86,17 +86,39 @@ export function OrderTerminalBar({
           )}
         </div>
 
+        <div className="flex items-center gap-3 self-stretch shrink-0">
         {/* Right: show only while the command reference is open */}
         {activeModule === 'ref' && (
           <span className="px-1.5 py-0.5 bg-white text-black font-bold shrink-0">REF</span>
         )}
+        <div className="flex items-stretch self-stretch shrink-0 py-1.5">
+          <span
+            className={`px-3 inline-flex items-center rounded-none ${
+              activeModule === 'order'
+                ? 'bg-white text-black font-bold'
+                : 'text-[#a3a3a3]'
+            }`}
+          >
+            1. ORDER (OR)
+          </span>
+          <span
+            className={`px-3 inline-flex items-center rounded-none ${
+              activeModule === 'export'
+                ? 'bg-white text-black font-bold'
+                : 'text-[#a3a3a3]'
+            }`}
+          >
+            2. EXPORT (EP)
+          </span>
+        </div>
+        </div>
       </div>
 
       {/* Persistent Template Strip + 2 Module Tabs (ORDER / EXPORT) */}
-      <div className="h-[30px] bg-[#000000] flex items-stretch justify-between whitespace-nowrap overflow-hidden">
+      <div className="h-[30px] px-4 bg-[#000000] flex items-stretch whitespace-nowrap overflow-hidden">
         <div className="flex items-stretch min-w-0">
           {sortedTemplates.length === 0 ? (
-            <span className="px-3 inline-flex items-center text-[#a3a3a3] border-r border-[#222222]">
+            <span className="px-3 inline-flex items-center text-[#a3a3a3]">
               NO TEMPLATES LOADED
             </span>
           ) : (
@@ -106,10 +128,10 @@ export function OrderTerminalBar({
               return (
                 <span
                   key={t.id}
-                  className={`w-[120px] px-2 border-r border-[#222222] inline-flex items-center justify-between gap-1 shrink-0 rounded-none ${
+                  className={`w-[120px] px-2 inline-flex items-center gap-2 shrink-0 rounded-none ${
                     active
                       ? 'bg-white text-black font-bold'
-                      : 'bg-[#050505] text-[#a3a3a3]'
+                      : 'text-[#a3a3a3]'
                   }`}
                 >
                   <span className="inline-flex items-center gap-1 min-w-0">
@@ -133,26 +155,6 @@ export function OrderTerminalBar({
           )}
         </div>
 
-        <div className="flex items-stretch shrink-0 border-l border-[#222222]">
-          <span
-            className={`px-3 inline-flex items-center border-r border-[#222222] rounded-none ${
-              activeModule === 'order'
-                ? 'bg-white text-black font-bold'
-                : 'bg-[#050505] text-[#a3a3a3]'
-            }`}
-          >
-            1. ORDER (OR)
-          </span>
-          <span
-            className={`px-3 inline-flex items-center rounded-none ${
-              activeModule === 'export'
-                ? 'bg-white text-black font-bold'
-                : 'bg-[#050505] text-[#a3a3a3]'
-            }`}
-          >
-            2. EXPORT (EP)
-          </span>
-        </div>
       </div>
     </header>
   );

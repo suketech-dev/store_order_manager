@@ -326,3 +326,16 @@ kbd {
   font-size: 13px !important;
   font-family: 'IBM Plex Mono', 'IBM Plex Sans Thai Looped', ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace !important;
 }
+
+/* One font size for the whole CMD mode */
+.amadeus-terminal,
+.amadeus-terminal *,
+.amadeus-terminal input::placeholder {
+  font-size: 13px !important;
+}
+
+/* CMD mode has no lines: zones are separated by spacing only */
+.amadeus-terminal,
+.amadeus-terminal * {
+  border-color: transparent !important;
+}

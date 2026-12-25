@@ -841,7 +841,7 @@ export default function App() {
             }}
           />
         )}
-        <main className="flex-1 min-w-0 min-h-0 px-2 sm:px-3 py-1.5 flex flex-col overflow-y-auto print:h-auto print:overflow-visible">
+        <main className={`flex-1 min-w-0 min-h-0 flex flex-col overflow-y-auto print:h-auto print:overflow-visible ${isOrderMode ? "pt-3" : "px-2 sm:px-3 py-1.5"}`}>
         {isOrderMode && showCheatsheetRail ? (
           <CommandCheatsheetRail recentCommands={recentCommands} />
         ) : (
@@ -859,7 +859,7 @@ export default function App() {
                   </p>
                   <div className="space-y-1 text-[12px] pt-1">
                     <div><span className="text-white font-bold">EX</span> <span className="text-[#737373]">— Return to Home screen to import / switch mode</span></div>
-                    <div><span className="text-white font-bold">RF</span> <span className="text-[#737373]">— Toggle inline command reference rail</span></div>
+                    <div><span className="text-white font-bold">?</span> <span className="text-[#737373]">— Toggle inline command reference rail</span></div>
                   </div>
                 </div>
               </div>

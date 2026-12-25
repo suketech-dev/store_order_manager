@@ -828,20 +828,20 @@ export function CommandDialog({
       {showHelp && (
         <div className="terminal-mouse-lock px-3 py-2 border-b border-[#262626] bg-[#0a0a0a] text-[11px] text-zinc-300 grid grid-cols-1 sm:grid-cols-3 gap-2">
           <div>
-            <span className="text-white font-bold">ORDER:</span> #5 10 ALL · #2 2M 1-5 · 5 +10 1,3 · 5 C · CP 1 2-5 · FW 5
+            <span className="text-white font-bold">ORDER:</span> #5 10 ALL · #2 2M 1-5 · 5 +10 1,3 · 5 CR · CP 1 2-5 · FW 5
           </div>
           <div>
             <span className="text-white font-bold">NAV/FILTER:</span> OR / EP · TN / TP · GT ID · GL 45 · SR · GR · FM/FO/FA
           </div>
           <div>
-            <span className="text-white font-bold">EXPORT/SYS:</span> ES XLSX · EZ ZIP · CL CLEAR · RM ROUND · UD/RD · RF REF · EX HOME
+            <span className="text-white font-bold">EXPORT/SYS:</span> ES XLSX · EZ ZIP · CL CLEAR · RM ROUND · UD/RD · ? HELP · EX HOME
           </div>
         </div>
       )}
 
       {/* Live Preview / Status Strip (Monochrome — appears only when typing or matching) */}
       {!/^[A-Z]$/i.test(input.trim()) && (parsed.kind !== 'empty' || suggestions.length > 0) && (
-        <div className="terminal-mouse-lock px-3 sm:px-4 py-1.5 border-b border-[#262626] bg-[#0a0a0a] text-xs">
+        <div className="terminal-mouse-lock px-4 py-2 bg-[#000000] text-xs font-mono uppercase">
           {parsed.kind === 'exitApp' && (
             <div className="flex items-center justify-between gap-2 text-rose-300">
               <span className="inline-flex items-center gap-2 font-bold">
@@ -906,7 +906,7 @@ export function CommandDialog({
             <div className="flex items-center justify-between gap-2 text-white">
               <span className="inline-flex items-center gap-2 font-bold">
                 <HelpCircle className="w-3.5 h-3.5 shrink-0" />
-                [RF] Toggle inline command reference rail
+                [?] Toggle inline command reference rail
               </span>
               <span className="text-[11px] px-1.5 py-0.5 bg-white text-black font-semibold rounded-none">ENTER</span>
             </div>
@@ -988,29 +988,28 @@ export function CommandDialog({
 
           {suggestions.length > 0 && (
             <div className="space-y-1.5 py-0.5">
-              <div className="text-zinc-200 font-bold flex items-center justify-between gap-2">
+              <div className="text-[#a3a3a3]">
                 <span>[MATCH {suggestions.length}] ↑/↓ select · TAB fill #Line</span>
-                <span className="text-[11px] px-1.5 py-0.5 bg-white text-black font-semibold rounded-md">TAB</span>
               </div>
-              <div className="max-h-32 overflow-y-auto grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-1 scrollbar-thin">
+              <div className="max-h-32 overflow-y-auto no-scrollbar">
                 {suggestions.map((m, idx) => (
                   <div
                     key={m.c}
                     ref={(el) => {
                       suggestionRefs.current[idx] = el;
                     }}
-                    className={`px-2 py-1 border text-xs flex items-center justify-between gap-2 ${
+                    className={`h-[24px] px-2 flex items-center justify-between gap-2 rounded-none ${
                       idx === suggestionIdx
-                        ? 'border-white bg-white text-black font-semibold rounded-md'
-                        : 'border-[#262626] bg-[#000000] rounded-md text-zinc-300'
+                        ? 'bg-white text-black font-bold'
+                        : 'text-[#e0e0e0]'
                     }`}
                   >
                     <div className="min-w-0 truncate">
-                      <span className="mr-1.5">#{m.l}</span>
-                      <span className="mr-1.5">{m.c}</span>
+                      <span className="inline-block w-[44px]">{String(m.l).padStart(2, '0')}</span>
+                      <span className="inline-block w-[96px]">{m.c}</span>
                       <span>{m.d}</span>
                     </div>
-                    <span className="text-[11px] shrink-0 tabular-nums">M:{m.m}</span>
+                    <span className="shrink-0 tabular-nums">MULT {m.m}</span>
                   </div>
                 ))}
               </div>
@@ -1122,9 +1121,9 @@ export function CommandDialog({
       )}
 
       {/* Razor-Thin Monochrome Amadeus Command Prompt (100% Keyboard) */}
-      <div className="px-3.5 py-2 border-t border-[#262626] bg-[#000000] flex items-center gap-2.5">
+      <div className="px-4 py-2 border-t border-[#262626] bg-[#000000] flex items-center gap-2.5">
         {template && (
-          <span className="w-[64px] text-center text-[11px] font-bold px-1.5 py-0.5 bg-white text-black shrink-0 rounded-none tabular-nums">
+          <span className="text-[11px] font-bold text-white shrink-0 tabular-nums">
             {template.id}
           </span>
         )}
@@ -1145,18 +1144,18 @@ export function CommandDialog({
           }}
           autoComplete="off"
           spellCheck={false}
-          placeholder="#5 10 ALL   (RF = HELP)"
+          placeholder="#5 10 ALL"
           className="flex-1 bg-transparent text-[13px] font-mono text-white uppercase placeholder:uppercase placeholder:text-[#737373] focus:outline-none min-w-0 caret-white"
         />
-        {lastExecuted && parsed.kind === 'empty' ? (
+        {lastExecuted && lastExecuted !== 'TOGGLE REF' && !lastExecuted.startsWith('MODULE:') && parsed.kind === 'empty' ? (
           <span className="hidden lg:inline-flex items-center gap-1 text-[11px] text-zinc-300 tabular-nums shrink-0 max-w-[260px] truncate">
-            <CheckCircle2 className="w-3 h-3 shrink-0 text-white" /> {lastExecuted}
+            {lastExecuted}
           </span>
         ) : null}
       </div>
 
       {/* Block 6: Fixed Bottom Status Bar — borderless fixed-width terminal slots */}
-      <div className="px-3.5 h-[26px] border-t border-[#1c1c1c] bg-[#000000] flex items-center justify-between gap-3 text-[11px] font-mono text-[#737373] select-none">
+      <div className="px-4 h-[26px] border-t border-[#1c1c1c] bg-[#000000] flex items-center justify-between gap-3 text-[11px] font-mono text-[#737373] select-none">
         <div className="flex items-center gap-3 min-w-0">
           <span className="text-[#ededed] font-bold shrink-0">
             Main Page

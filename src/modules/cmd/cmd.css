@@ -1,0 +1,182 @@
+/* ============================================================================
+   VERCEL GEIST ULTRA-CLEAN TABULAR ORDER TERMINAL (v5.8.0 — 100% Keyboard-Only)
+   ============================================================================ */
+.amadeus-terminal {
+  background-color: #000000 !important;
+  background-image: none !important;
+  color: #ededed !important;
+  font-family: 'IBM Plex Sans Thai Looped', system-ui, -apple-system, BlinkMacSystemFont, sans-serif;
+  cursor: default !important;
+  user-select: none !important;
+}
+
+.amadeus-terminal * {
+  cursor: default !important;
+}
+
+.amadeus-terminal .terminal-mouse-lock {
+  pointer-events: none !important;
+}
+
+/* Flush borderless numeric cells inside crisp hairline table grid */
+.amadeus-terminal .qty-input {
+  width: 100% !important;
+  min-width: 44px;
+  height: 32px !important;
+  padding: 0 10px !important;
+  background: transparent !important;
+  border: 1px solid transparent !important;
+  border-radius: 0 !important;
+  color: #ededed !important;
+  font-size: 12px !important;
+  font-family: 'IBM Plex Mono', 'IBM Plex Sans Thai Looped', ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace !important;
+}
+
+.amadeus-terminal .qty-input::placeholder {
+  color: #525252 !important;
+}
+
+.amadeus-terminal .qty-input.has-value {
+  background: #161616 !important;
+  border-color: transparent !important;
+  color: #ffffff !important;
+  font-weight: 700 !important;
+}
+
+.amadeus-terminal .qty-input.invalid-mult {
+  background: #1a1a1a !important;
+  border: 1px dashed #ffffff !important;
+  color: #ffffff !important;
+  font-weight: 700 !important;
+}
+
+.amadeus-terminal .terminal-flash-cell {
+  background: #ffffff !important;
+  color: #000000 !important;
+  border-color: #ffffff !important;
+  box-shadow: inset 0 0 0 1px #ffffff !important;
+}
+
+.amadeus-terminal .terminal-target-cell {
+  background: #1c1c1c !important;
+  border-color: #ffffff !important;
+  box-shadow: inset 0 0 0 1px #ffffff !important;
+}
+
+/* Crisp hairline table grid in Order Terminal Mode */
+.amadeus-terminal .terminal-grid-table th,
+.amadeus-terminal .terminal-grid-table td {
+  border-right: 1px solid #1a1a1a;
+}
+
+.amadeus-terminal .terminal-grid-table th:last-child,
+.amadeus-terminal .terminal-grid-table td:last-child {
+  border-right: none;
+}
+
+.amadeus-terminal .sticky-col-2 {
+  left: 40px !important;
+}
+
+.amadeus-terminal .sticky-col-right {
+  box-shadow: -1px 0 0 0 #262626 !important;
+}
+
+/* Precision Matrix Cell (Terminal Mode — ultra-fast static grid, zero input chrome) */
+.amadeus-terminal .matrix-cell {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  width: 100%;
+  height: 28px;
+  padding: 0 10px;
+  font-family: 'IBM Plex Mono', 'IBM Plex Sans Thai Looped', ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+  font-variant-numeric: tabular-nums;
+  font-size: 12px;
+  line-height: 1;
+  transition: background-color 120ms ease, color 120ms ease;
+}
+
+.amadeus-terminal .matrix-cell-zero {
+  justify-content: center;
+  color: #2f2f2f;
+  font-size: 14px;
+}
+
+.amadeus-terminal .matrix-cell-val {
+  background-color: #161616;
+  color: #ffffff;
+  font-weight: 700;
+}
+
+.amadeus-terminal .matrix-cell-invalid {
+  background-color: #1f1f1f;
+  color: #ffffff;
+  font-weight: 700;
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.85);
+}
+
+.amadeus-terminal .matrix-cell-col-active {
+  background-color: #0d0d0d;
+}
+
+
+/* Final Strict Font Isolation (v7.9.3):
+   - Launch / GUI Mode: Google Sans ONLY
+   - CMD Mode (.amadeus-terminal): IBM Plex Mono / IBM Plex Sans Thai ONLY */
+.font-sans,
+.font-mono,
+code,
+pre,
+kbd {
+  font-family: 'Google Sans', sans-serif;
+}
+
+.amadeus-terminal .font-sans {
+  font-family: 'IBM Plex Mono', 'IBM Plex Sans Thai Looped', monospace !important;
+}
+
+.amadeus-terminal .font-mono,
+.amadeus-terminal code,
+.amadeus-terminal input {
+  font-family: 'IBM Plex Mono', 'IBM Plex Sans Thai Looped', ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace !important;
+}
+
+/* Hidden scrollbars for Command Mode (navigate via Arrow keys ↑/↓/←/→) */
+.no-scrollbar {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+  width: 0;
+  height: 0;
+}
+
+/* CMD Mode: force ALL UI text to uniform 13px IBM monospace CAPITAL LETTERS */
+.amadeus-terminal,
+.amadeus-terminal input,
+.amadeus-terminal button,
+.amadeus-terminal code,
+.amadeus-terminal th,
+.amadeus-terminal td,
+.amadeus-terminal span,
+.amadeus-terminal div {
+  text-transform: uppercase;
+  font-size: 13px !important;
+  font-family: 'IBM Plex Mono', 'IBM Plex Sans Thai Looped', ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace !important;
+}
+
+/* One font size for the whole CMD mode */
+.amadeus-terminal,
+.amadeus-terminal *,
+.amadeus-terminal input::placeholder {
+  font-size: 13px !important;
+}
+
+/* CMD mode has no lines: zones are separated by spacing only */
+.amadeus-terminal,
+.amadeus-terminal * {
+  border-color: transparent !important;
+}
+

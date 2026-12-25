@@ -1,0 +1,23 @@
+/* GUI order table: laptop density and readability (CMD mode unaffected) */
+.order-matrix-table:not(.terminal-grid-table) tbody td {
+  padding-top: 2px;
+  padding-bottom: 2px;
+  line-height: 1.25;
+}
+.order-matrix-table:not(.terminal-grid-table) tbody td div { line-height: 1.25; }
+.order-matrix-table:not(.terminal-grid-table) .qty-input {
+  width: 64px;
+  height: 28px;
+  font-size: 13px;
+  text-align: center;
+}
+.order-matrix-table:not(.terminal-grid-table) .qty-input::placeholder { color: transparent; }
+/* rows that already have a quantity */
+.order-matrix-table:not(.terminal-grid-table) tbody tr:has(.qty-input.has-value) > td { background-color: #f3faf1; }
+.order-matrix-table:not(.terminal-grid-table) tbody tr:has(.qty-input:focus) > td { background-color: #eef5fb; }
+/* Fill All / × appear on the row in use */
+.order-matrix-table:not(.terminal-grid-table) tbody td button { opacity: 0; }
+.order-matrix-table:not(.terminal-grid-table) tbody tr:hover td button,
+.order-matrix-table:not(.terminal-grid-table) tbody tr:focus-within td button { opacity: 1; }
+/* day totals line up with their inputs */
+.order-matrix-table:not(.terminal-grid-table) tfoot td.tabular-nums:not(.sticky-col-right) { text-align: center; }

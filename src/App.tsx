@@ -1,6 +1,7 @@
 import { UploadCloud } from 'lucide-react';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { applyQuantityPatches, type QuantityPatch } from './application/setQuantities';
+import type { QuantityPatch } from './application/setQuantities';
+import { useOrderStore } from './core/useOrderStore';
 import { CommandCheatsheetRail, type RecentCommandItem } from './components/CommandCheatsheetRail';
 import { CommandDialog, type CommandFilterPayload, type CommandPreviewTarget } from './components/CommandDialog';
 import { ExportView } from './components/ExportView';
@@ -55,9 +56,6 @@ const MAX_HISTORY = 30;
 export default function App() {
   const initial = useMemo(() => loadOrderState(), []);
   const commandPaletteEnabled = useMemo(() => isCommandPaletteEnabled(), []);
-  const [templates, setTemplates] = useState<OrderTemplate[]>(initial?.templates ?? []);
-  const [storeCode, setStoreCode] = useState<string>(initial?.storeCode ?? '');
-  const [storeName, setStoreName] = useState<string>(initial?.storeName ?? '');
   type AppFlowStep = 'boot' | 'home' | 'app';
   const SESSION_FLOW_KEY = 'exportso_session_flow_v1';
   const SESSION_MODE_KEY = 'exportso_session_mode_v1';
@@ -97,9 +95,34 @@ export default function App() {
 
   const reloadRoute = useMemo(() => readReloadRoute(), []);
 
-  const [activeTemplateId, setActiveTemplateId] = useState<string>(
-    reloadRoute.tpl || initial?.activeTemplateId || '',
-  );
+  const orderStore = useOrderStore({
+    templates: initial?.templates ?? [],
+    storeCode: initial?.storeCode ?? '',
+    storeName: initial?.storeName ?? '',
+    activeTemplateId: reloadRoute.tpl || initial?.activeTemplateId || '',
+  });
+  const {
+    templates,
+    setTemplates,
+    storeCode,
+    setStoreCode,
+    storeName,
+    setStoreName,
+    activeTemplateId,
+    setActiveTemplateId,
+    undoStack,
+    setUndoStack,
+    redoStack,
+    setRedoStack,
+    lastSavedAt,
+    setLastSavedAt,
+    dbReady,
+    setDbReady,
+    pushHistory,
+    setQuantities: applyStoreQuantities,
+    handleUndo: undoStore,
+    handleRedo: redoStore,
+  } = orderStore;
   const [flowStep, setFlowStep] = useState<AppFlowStep>(() => reloadRoute.flow ?? 'boot');
   const [interfaceMode, setInterfaceMode] = useState<InterfaceMode>(() => reloadRoute.mode ?? 'graphic');
   const [activeTab, setActiveTab] = useState<TabKey>(() => reloadRoute.tab ?? 'matrix');
@@ -134,8 +157,6 @@ export default function App() {
   const [isOnline, setIsOnline] = useState<boolean>(() =>
     typeof navigator !== 'undefined' ? navigator.onLine : true,
   );
-  const [lastSavedAt, setLastSavedAt] = useState<string | null>(null);
-  const [dbReady, setDbReady] = useState<boolean>(false);
   const [compactMode, setCompactMode] = useState<boolean>(() => loadJsonPref('compact', false));
   const [colPrefs, setColPrefs] = useState<{ group: boolean; note: boolean }>(() =>
     loadJsonPref('cols', { group: true, note: true }),
@@ -146,8 +167,6 @@ export default function App() {
   const [historyOpen, setHistoryOpen] = useState(false);
   const [exportModal, setExportModal] = useState<{ open: boolean; mode: 'current' | 'all' | 'separate' | 'zip' }>({ open: false, mode: 'current' });
 
-  const [undoStack, setUndoStack] = useState<OrderTemplate[][]>([]);
-  const [redoStack, setRedoStack] = useState<OrderTemplate[][]>([]);
 
   const [toasts, setToasts] = useState<ToastMessage[]>([]);
   const [presetsOpen, setPresetsOpen] = useState(false);
@@ -323,42 +342,24 @@ export default function App() {
     });
   }, [dbReady, templates, storeCode, storeName, activeTemplateId]);
 
-  const pushHistory = useCallback(() => {
-    setUndoStack((prev) => [...prev.slice(-(MAX_HISTORY - 1)), JSON.parse(JSON.stringify(templates))]);
-    setRedoStack([]);
-  }, [templates]);
-
   const setQuantities = useCallback(
     (patches: QuantityPatch[], opts?: { recordHistory?: boolean; toastMessage?: string }) => {
       if (patches.length === 0) return;
-      if (opts?.recordHistory) {
-        pushHistory();
-      }
-      setTemplates((prev) => applyQuantityPatches(prev, patches));
+      applyStoreQuantities(patches, Boolean(opts?.recordHistory));
       if (opts?.toastMessage) {
         addToast(opts.toastMessage, 'success');
       }
     },
-    [pushHistory, addToast],
+    [applyStoreQuantities, addToast],
   );
 
   const handleUndo = useCallback(() => {
-    if (undoStack.length === 0) return;
-    const prev = undoStack[undoStack.length - 1];
-    setRedoStack((r) => [...r, JSON.parse(JSON.stringify(templates))]);
-    setUndoStack((u) => u.slice(0, -1));
-    setTemplates(prev);
-    addToast('Undid last change.', 'info');
-  }, [undoStack, templates, addToast]);
+    if (undoStore()) addToast('Undid last change.', 'info');
+  }, [undoStore, addToast]);
 
   const handleRedo = useCallback(() => {
-    if (redoStack.length === 0) return;
-    const next = redoStack[redoStack.length - 1];
-    setUndoStack((u) => [...u, JSON.parse(JSON.stringify(templates))]);
-    setRedoStack((r) => r.slice(0, -1));
-    setTemplates(next);
-    addToast('Redid last change.', 'info');
-  }, [redoStack, templates, addToast]);
+    if (redoStore()) addToast('Redid last change.', 'info');
+  }, [redoStore, addToast]);
 
   const handleImportFiles = useCallback(
     async (files: FileList | File[]) => {

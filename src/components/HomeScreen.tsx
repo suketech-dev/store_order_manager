@@ -335,15 +335,16 @@ export function HomeScreen({
           <div className="w-full max-w-xl space-y-6">
             {hasExisting ? (
               <>
-                <div className="flex flex-wrap items-center justify-between gap-2">
-                  <div className="space-y-1 min-w-0">
-                    <div className="inline-flex items-center gap-2 text-xs text-[#5b9e4d] font-bold">
-                      <CheckCircle2 className="w-4 h-4 shrink-0" />
-                      <span>Ready</span>
-                    </div>
-                    <h2 className="text-lg sm:text-xl font-bold text-[#111827] break-words">
-                      {storeInfo}
+                <div className="flex flex-wrap items-end justify-between gap-3">
+                  <div className="min-w-0">
+                    <h2 className="text-2xl font-bold tracking-tight text-[#111827] break-words">
+                      {storeInfo.split(' · ')[1] ?? storeInfo}
                     </h2>
+                    {storeInfo.includes(' · ') && (
+                      <p className="mt-1.5 text-sm text-[#475569] tabular-nums">
+                        {storeInfo.split(' · ').filter((_, i) => i !== 1).join(' · ')}
+                      </p>
+                    )}
                   </div>
 
                   {invalidMultCount > 0 && (
@@ -354,45 +355,39 @@ export function HomeScreen({
                   )}
                 </div>
 
-                <div className="grid grid-cols-3 gap-6 py-5 border border-[#e5e5e5] bg-[#ffffff] rounded-xl px-6 shadow-sm">
-                  <div>
-                    <div className="text-[11px] text-[#64748b]">Templates</div>
-                    <div className="text-2xl font-bold font-mono text-[#4495d4] tabular-nums mt-0.5">
-                      {templates.length}
-                    </div>
-                  </div>
-                  <div>
-                    <div className="text-[11px] text-[#64748b]">Ordered</div>
-                    <div className="text-2xl font-bold font-mono text-[#5b9e4d] tabular-nums mt-0.5">
-                      {orderedSkus}
-                    </div>
-                  </div>
-                  <div>
-                    <div className="text-[11px] text-[#64748b]">Units</div>
-                    <div className="text-2xl font-bold font-mono text-[#e37151] tabular-nums mt-0.5">
-                      {totalUnits.toLocaleString()}
-                    </div>
-                  </div>
-                </div>
-
-                <div className="flex flex-wrap gap-2">
-                  {sorted.map((tpl) => {
-                    const tplUnits = tpl.items.reduce((s, it) => s + itemTotal(it), 0);
-                    return (
-                      <span
-                        key={tpl.id}
-                        className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md border border-[#e5e5e5] bg-[#ffffff] text-[11px] font-mono text-[#111827] shadow-sm tabular-nums"
-                      >
-                        <span className="font-bold text-[#4495d4]">{tpl.id}</span>
-                        <span className="text-[#94a3b8]">{tpl.items.length}</span>
-                        {tplUnits > 0 && (
-                          <span className="text-[#5b9e4d] font-bold">
-                            · {tplUnits.toLocaleString()}
-                          </span>
-                        )}
-                      </span>
-                    );
-                  })}
+                <div className="rounded-xl border border-[#e5e5e5] bg-[#ffffff] overflow-auto max-h-[60vh]">
+                  <table className="w-full text-sm tabular-nums">
+                    <thead className="sticky top-0 bg-[#f7f8fa] text-xs text-[#64748b]">
+                      <tr>
+                        <th className="px-4 py-2 text-left font-semibold">Template</th>
+                        <th className="px-4 py-2 text-right font-semibold">Ordered items</th>
+                        <th className="px-4 py-2 text-right font-semibold">Units</th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      {sorted.map((tpl) => {
+                        const count = tpl.items.filter((it) => itemTotal(it) > 0).length;
+                        const units = tpl.items.reduce((s, it) => s + itemTotal(it), 0);
+                        return (
+                          <tr
+                            key={tpl.id}
+                            className={`border-t border-[#e5e5e5] ${units > 0 ? 'bg-[#f3faf1] text-[#111827] font-semibold' : 'text-[#64748b]'}`}
+                          >
+                            <td className="px-4 py-2 text-left font-bold text-[#2874a6]">{tpl.id}</td>
+                            <td className="px-4 py-2 text-right">{count} / {tpl.items.length}</td>
+                            <td className="px-4 py-2 text-right">{units.toLocaleString()}</td>
+                          </tr>
+                        );
+                      })}
+                    </tbody>
+                    <tfoot className="sticky bottom-0 bg-[#f7f8fa] font-bold text-[#111827]">
+                      <tr className="border-t-2 border-[#e5e5e5]">
+                        <td className="px-4 py-2.5 text-left">{templates.length} templates</td>
+                        <td className="px-4 py-2.5 text-right">{orderedSkus} items</td>
+                        <td className="px-4 py-2.5 text-right">{totalUnits.toLocaleString()}</td>
+                      </tr>
+                    </tfoot>
+                  </table>
                 </div>
               </>
             ) : (

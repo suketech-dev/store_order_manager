@@ -86,7 +86,7 @@ function Section({ title, rows }: { title: string; rows: Row[] }) {
   );
 }
 
-export function CommandCheatsheetRail({ recentCommands = [] }: CommandCheatsheetRailProps) {
+export function CommandCheatsheetRail(_props: CommandCheatsheetRailProps) {
   return (
     <div
       aria-label="OrderDesk Command Reference"
@@ -102,18 +102,6 @@ export function CommandCheatsheetRail({ recentCommands = [] }: CommandCheatsheet
           <Section key={g.title} {...g} />
         ))}
       </div>
-
-      {recentCommands.length > 0 && (
-        <section className="pt-6 pb-3">
-          <div className="h-6 text-[#666666]">คำสั่งล่าสุด</div>
-          {recentCommands.slice(0, 4).map((item, idx) => (
-            <div key={`${item.raw}-${idx}`} className="h-6 grid grid-cols-[112px_1fr] items-center gap-3">
-              <code className="font-bold text-white truncate">{item.raw}</code>
-              <span className="text-[#a3a3a3] truncate">{item.summary}</span>
-            </div>
-          ))}
-        </section>
-      )}
     </div>
   );
 }

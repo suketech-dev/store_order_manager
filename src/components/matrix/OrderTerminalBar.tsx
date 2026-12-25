@@ -86,35 +86,14 @@ export function OrderTerminalBar({
           )}
         </div>
 
-        <div className="flex items-center gap-3 self-stretch shrink-0">
-        {/* Right: show only while the command reference is open */}
-        {activeModule === 'ref' && (
-          <span className="px-1.5 py-0.5 bg-white text-black font-bold shrink-0">REF</span>
-        )}
-        <div className="flex items-stretch self-stretch shrink-0 py-1.5">
-          <span
-            className={`px-3 inline-flex items-center rounded-none ${
-              activeModule === 'order'
-                ? 'bg-white text-black font-bold'
-                : 'text-[#a3a3a3]'
-            }`}
-          >
-            1. ORDER (OR)
-          </span>
-          <span
-            className={`px-3 inline-flex items-center rounded-none ${
-              activeModule === 'export'
-                ? 'bg-white text-black font-bold'
-                : 'text-[#a3a3a3]'
-            }`}
-          >
-            2. EXPORT (EP)
-          </span>
-        </div>
-        </div>
+        {/* Right: current page only */}
+        <span className="font-bold text-white shrink-0">
+          {activeModule === 'ref' ? 'REF' : activeModule === 'export' ? 'EXPORT' : 'ORDER'}
+        </span>
       </div>
 
       {/* Persistent Template Strip + 2 Module Tabs (ORDER / EXPORT) */}
+      {activeModule !== 'export' && (
       <div className="h-[30px] px-4 bg-[#000000] flex items-stretch whitespace-nowrap overflow-hidden">
         <div className="flex items-stretch min-w-0">
           {sortedTemplates.length === 0 ? (
@@ -156,6 +135,7 @@ export function OrderTerminalBar({
         </div>
 
       </div>
+      )}
     </header>
   );
 }

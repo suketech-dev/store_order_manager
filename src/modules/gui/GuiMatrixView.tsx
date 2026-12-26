@@ -430,7 +430,7 @@ export function GuiMatrixView({
             <thead className={`sticky top-0 z-[25] ${isFocusMode ? "bg-[#0a0a0a]" : "bg-[#f4f6f8]"}`}>
               <tr className={`text-[11px] ${isFocusMode ? "bg-[#050505] text-[#737373]" : "bg-[#f7f8fa] text-[#64748b]"}`}>
                 <th className={`sticky-col-1 px-1 py-1 text-center ${isFocusMode ? "bg-[#050505] w-[40px]" : "bg-[#f7f8fa] w-[44px]"}`}>#</th>
-                <th className={`sticky-col-2 px-2 py-1 text-left font-normal ${isFocusMode ? "bg-[#050505] min-w-[175px]" : "bg-[#f7f8fa] min-w-[200px]"}`}>SO Number</th>
+                <th className={`sticky-col-2 px-2 py-1 text-left font-normal overflow-hidden border-r border-[#e5e5e5] ${isFocusMode ? "bg-[#050505] w-[190px] max-w-[190px]" : "bg-[#f7f8fa] w-[200px] max-w-[200px]"}`}>SO Number</th>
                 {effShowGroup && <th className={`px-2 py-1 ${isFocusMode ? "bg-[#050505]" : "bg-[#f7f8fa]"}`} />}
                 {effShowNote && <th className={`px-2 py-1 ${isFocusMode ? "bg-[#050505]" : "bg-[#f7f8fa]"}`} />}
                 <th className={`px-1.5 py-1 ${isFocusMode ? "bg-[#050505]" : "bg-[#f7f8fa]"}`} />
@@ -463,7 +463,7 @@ export function GuiMatrixView({
               </tr>
               <tr className={`text-[11px] font-semibold ${isFocusMode ? "bg-[#0a0a0a] text-[#ededed]" : "bg-[#f4f6f8] text-[#111827]"}`}>
                 <th className={`sticky-col-1 px-1 py-1.5 text-center ${isFocusMode ? "bg-[#0a0a0a] w-[40px] text-[#a1a1a1] font-mono text-[11px]" : "bg-[#f4f6f8] w-[44px] text-[#475569]"}`}>Line</th>
-                <th className={`sticky-col-2 px-2 py-1.5 text-left ${isFocusMode ? "bg-[#0a0a0a] min-w-[175px]" : "bg-[#f4f6f8] min-w-[200px] text-[#111827]"}`}>SKU / Description</th>
+                <th className={`sticky-col-2 px-2 py-1.5 text-left overflow-hidden border-r border-[#e5e5e5] ${isFocusMode ? "bg-[#0a0a0a] w-[190px] max-w-[190px]" : "bg-[#f4f6f8] w-[200px] max-w-[200px] text-[#111827]"}`}>SKU / Description</th>
                 {effShowGroup && <th className={`px-2 py-2 text-left ${isFocusMode ? "bg-[#0a0a0a]" : "bg-[#f4f6f8] text-[#475569]"}`}>Group</th>}
                 {effShowNote && <th className={`px-2 ${isFocusMode ? 'bg-[#0a0a0a] py-1.5 px-2.5 min-w-[140px]' : 'bg-[#f4f6f8] text-[#475569] py-2 min-w-[140px]'} text-left`}>Promo / Note</th>}
                 <th className={`${isFocusMode ? 'bg-[#0a0a0a] px-2 py-1.5 w-[42px] text-[#a1a1a1]' : 'bg-[#f4f6f8] text-[#475569] px-2 py-2'} text-right`}>Mult</th>
@@ -571,7 +571,7 @@ export function GuiMatrixView({
                     <td className={`sticky-col-1 px-1.5 ${isFocusMode ? 'py-1 font-mono text-[11px]' : 'py-1 text-[11px]'} text-center tabular-nums ${stickyBg} ${isFocusMode ? (isCmdTargetRow ? 'text-white font-bold shadow-[inset_3px_0_0_#ffffff]' : total > 0 ? 'text-white font-semibold shadow-[inset_2px_0_0_#ffffff]' : 'text-[#8a8a8a]') : isActiveRow ? 'text-[#4495d4] font-semibold' : 'text-[#64748b]'}`}>
                       {it.l}
                     </td>
-                    <td className={`sticky-col-2 px-2.5 ${isFocusMode ? 'py-1 px-2.5 min-w-[220px] max-w-[300px]' : 'py-1 min-w-[200px]'} ${stickyBg}`}>
+                    <td className={`sticky-col-2 px-2.5 overflow-hidden border-r border-[#e5e5e5] ${isFocusMode ? 'py-1 px-2.5 w-[220px] max-w-[220px]' : 'py-1 w-[200px] max-w-[200px]'} ${stickyBg}`}>
                       {isFocusMode ? (
                         <div className="flex items-center gap-2.5 min-w-0">
                           <span className="font-mono text-[11px] text-[#8a8a8a] w-[66px] shrink-0 tabular-nums">{it.c}</span>
@@ -712,8 +712,8 @@ export function GuiMatrixView({
                 : 'bg-[#ffffff] text-[#111827] border-[#e5e5e5]'
             }`}>
               <tr>
-                <td className={`sticky-col-1 px-2 ${isFocusMode ? 'bg-[#0a0a0a] py-1.5' : '!bg-[#e5e5e5]/30 py-2.5'}`} />
-                <td className={`sticky-col-2 px-2.5 ${isFocusMode ? 'bg-[#0a0a0a] px-2.5 py-2 text-[#a1a1a1] font-medium' : '!bg-[#e5e5e5]/30 py-2 text-[#111827] font-semibold'}`}>Filtered Total ({filteredEntries.length} items)</td>
+                <td className={`sticky-col-1 px-2 ${isFocusMode ? 'bg-[#0a0a0a] py-1.5' : '!bg-[#f7f7f7] py-2.5'}`} />
+                <td className={`sticky-col-2 px-2.5 ${isFocusMode ? 'bg-[#0a0a0a] px-2.5 py-2 text-[#a1a1a1] font-medium' : '!bg-[#f7f7f7] py-2 text-[#111827] font-semibold'}`}>Filtered Total ({filteredEntries.length} items)</td>
                 {effShowGroup && <td className={isFocusMode ? 'bg-[#0a0a0a]' : 'bg-[#e5e5e5]/30'} />}
                 {effShowNote && <td className={isFocusMode ? 'bg-[#0a0a0a]' : 'bg-[#e5e5e5]/30'} />}
                 <td className={isFocusMode ? 'bg-[#0a0a0a]' : 'bg-[#e5e5e5]/30'} />

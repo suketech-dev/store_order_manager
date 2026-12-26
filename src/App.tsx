@@ -1153,6 +1153,7 @@ export default function App() {
             handleChangeSecoViewMode(secoViewMode === 'split' ? 'gui' : 'split')
           }
           splitActive={secoViewMode === 'split'}
+          cmdMode={secoViewMode === 'cmd'}
         />
       </div>
 

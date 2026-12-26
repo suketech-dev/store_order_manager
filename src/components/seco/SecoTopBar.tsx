@@ -33,7 +33,7 @@ export function SecoTopBar({
       {/* Left: Wordmark */}
       <div className="flex items-center gap-2.5 shrink-0">
         <span className="text-sm font-bold tracking-tight text-[#111827]">OrderDesk</span>
-        <span className="text-[11px] font-mono text-[#111827]/75">v{version}</span>
+        <span className="text-[11px] font-mono text-[#111827]/75">{version.startsWith('v') ? version : `v${version}`}</span>
       </div>
 
       {/* Center: SECO universal command / search bar */}

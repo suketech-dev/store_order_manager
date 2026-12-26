@@ -7,10 +7,12 @@ export interface SecoUtilityRailProps {
   onOpenHistory: () => void;
   onToggleSplit: () => void;
   splitActive?: boolean;
+  cmdMode?: boolean;
 }
 
 /**
- * SECO Release 29.4 right-side docked utility rail.
+ * SECO Release 29.4 right-side docked utility rail (compact 48px).
+ * Pure-black text-only (0 icons) when cmdMode is active.
  */
 export function SecoUtilityRail({
   onOpenHelp,
@@ -19,35 +21,52 @@ export function SecoUtilityRail({
   onOpenHistory,
   onToggleSplit,
   splitActive = false,
+  cmdMode = false,
 }: SecoUtilityRailProps) {
   const items = [
-    { label: 'Ref', icon: HelpCircle, onClick: onOpenHelp, active: false },
-    { label: 'Split', icon: Columns2, onClick: onToggleSplit, active: splitActive },
-    { label: 'Presets', icon: Bookmark, onClick: onOpenPresets, active: false },
-    { label: 'Par', icon: Calculator, onClick: onOpenPar, active: false },
-    { label: 'History', icon: History, onClick: onOpenHistory, active: false },
+    { label: 'Ref', short: 'REF', icon: HelpCircle, onClick: onOpenHelp, active: false },
+    { label: 'Split', short: 'SPLT', icon: Columns2, onClick: onToggleSplit, active: splitActive },
+    { label: 'Presets', short: 'PRST', icon: Bookmark, onClick: onOpenPresets, active: false },
+    { label: 'Par', short: 'PAR', icon: Calculator, onClick: onOpenPar, active: false },
+    { label: 'History', short: 'HIST', icon: History, onClick: onOpenHistory, active: false },
   ];
 
   return (
     <aside
       aria-label="Utility tools"
-      className="w-[var(--seco-rail-w,56px)] bg-[#ffffff] border-l border-[#e5e5e5] py-2 flex flex-col items-center gap-1 shrink-0 select-none"
+      className={`w-12 py-2 flex flex-col items-center gap-1 shrink-0 select-none border-l ${
+        cmdMode
+          ? 'bg-[#000000] border-[#262626] font-mono'
+          : 'bg-[#ffffff] border-[#e5e5e5]'
+      }`}
     >
-      {items.map(({ label, icon: Icon, onClick, active }) => (
+      {items.map(({ label, short, icon: Icon, onClick, active }) => (
         <button
           key={label}
           type="button"
           onClick={onClick}
           title={label}
           aria-label={label}
-          className={`w-12 py-2 rounded-lg flex flex-col items-center gap-1 text-[11px] font-medium transition ${
-            active
-              ? 'bg-[#4495d4]/15 text-[#111827] font-semibold'
-              : 'text-[#111827]/75 hover:bg-[#e5e5e5]/60 hover:text-[#111827]'
-          }`}
+          className={
+            cmdMode
+              ? `w-10 py-2 flex flex-col items-center text-[11px] leading-none transition ${
+                  active ? 'text-[#5b9e4d] font-bold' : 'text-[#a1a1a1] hover:text-white'
+                }`
+              : `w-10 py-1.5 rounded-lg flex flex-col items-center gap-1 text-[11px] font-medium transition ${
+                  active
+                    ? 'bg-[#4495d4]/15 text-[#111827] font-semibold'
+                    : 'text-[#111827]/75 hover:bg-[#e5e5e5]/60 hover:text-[#111827]'
+                }`
+          }
         >
-          <Icon className="w-4 h-4" />
-          <span className="leading-none">{label}</span>
+          {cmdMode ? (
+            <span className="leading-none">{short}</span>
+          ) : (
+            <>
+              <Icon className="w-3.5 h-3.5" />
+              <span className="leading-none">{label === 'Presets' ? 'Preset' : label === 'History' ? 'Hist' : label}</span>
+            </>
+          )}
         </button>
       ))}
     </aside>

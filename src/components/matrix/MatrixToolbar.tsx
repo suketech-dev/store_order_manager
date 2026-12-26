@@ -127,24 +127,8 @@ export function MatrixToolbar({
       {/* Vercel-style Underline Template Tabs */}
       {!compactMode && (
         <div className={`flex flex-wrap items-center justify-between gap-3 border-b border-[#e5e5e5]${sortedTemplates.length <= 3 ? ' xl:border-0 xl:flex-nowrap xl:shrink-0' : ''}`}>
-          <div className="flex items-center gap-1.5 py-1.5 overflow-x-auto scrollbar-none">
-            {sortedTemplates.map((t) => {
-              const active = t.id === activeTemplate.id;
-              return (
-                <button
-                  key={t.id}
-                  type="button"
-                  onClick={() => onSelectTemplate(t.id)}
-                  className={`h-8 px-3 rounded-full text-xs transition-colors inline-flex items-center gap-1.5 whitespace-nowrap border ${
-                    active
-                      ? 'border-[#4495d4] bg-[#4495d4] text-[#111827] font-semibold'
-                      : 'border-[#e5e5e5] bg-[#ffffff] text-[#111827]/75 hover:border-[#4495d4] hover:text-[#111827]'
-                  }`}
-                >
-                  <span className="font-mono">{t.id}</span>
-                </button>
-              );
-            })}
+          <div className="flex items-center gap-2 py-1 text-xs font-semibold text-[#111827]">
+            <span className="font-mono px-2 py-0.5 rounded-full bg-[#e5e5e5]/60">{activeTemplate.id}</span>
           </div>
 
           <div className="flex items-center gap-3 py-1 text-[11px]">

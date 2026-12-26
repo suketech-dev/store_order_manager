@@ -8,7 +8,6 @@ import { ExportView } from './components/ExportView';
 import { OrderTerminalBar } from './components/matrix/OrderTerminalBar';
 import { TerminalExportView } from './components/matrix/TerminalExportView';
 import { Header } from './components/Header';
-import { LeftNavRail } from './components/LeftNavRail';
 import { MatrixView } from './components/MatrixView';
 import { BootSplashScreen } from './components/BootSplashScreen';
 import { HomeScreen } from './components/HomeScreen';
@@ -932,24 +931,6 @@ export default function App() {
       )}
 
       <div className="flex-1 min-h-0 flex overflow-hidden print:block print:overflow-visible">
-        {!isOrderMode && (
-          <LeftNavRail
-            activeTab={activeTab}
-            onChangeTab={(tab) => {
-              if (tab !== 'matrix') {
-                setCommandOpen(false);
-                setCmdPreview(null);
-              }
-              setActiveTab(tab);
-            }}
-            onGoHome={() => {
-              setCommandOpen(false);
-              setCmdPreview(null);
-              setActiveTab('matrix');
-              setFlowStep('home');
-            }}
-          />
-        )}
         <main className={`flex-1 min-w-0 min-h-0 flex flex-col overflow-y-auto print:h-auto print:overflow-visible ${isOrderMode ? "pt-3" : "px-2 sm:px-3 py-1.5"}`}>
         {isOrderMode && showCheatsheetRail ? (
           <CommandCheatsheetRail recentCommands={recentCommands} />

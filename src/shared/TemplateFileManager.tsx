@@ -34,44 +34,43 @@ export function TemplateFileManager({
   return (
     <section
       aria-label="Template File Manager"
-      className="w-full max-w-4xl mx-auto mt-6 rounded-xl border border-[#e5e5e5] bg-white overflow-hidden"
+      className="w-full flex-1 min-h-0 flex flex-col rounded-xl border border-[#e5e5e5] bg-[#ffffff] overflow-hidden"
     >
-      <div className="px-4 py-3 border-b border-[#e5e5e5] flex flex-wrap items-center justify-between gap-2 bg-[#ffffff]">
-        <div className="flex items-center gap-2 text-sm text-[#1a1a1a]">
-          <FileSpreadsheet className="w-4 h-4 text-[#e37151]" />
+      {/* Header */}
+      <div className="shrink-0 px-4 py-3 border-b border-[#e5e5e5] flex items-center justify-between gap-3 bg-[#ffffff]">
+        <div className="flex items-center gap-2.5 text-sm text-[#111827] min-w-0">
+          <FileSpreadsheet className="w-4 h-4 text-[#de5833] shrink-0" />
           <span className="font-semibold">Loaded Templates ({sorted.length})</span>
-          <span className="text-xs px-2 py-0.5 rounded-full bg-[#e5e5e5]/60 text-[#333333] tabular-nums">
-            XML Lock {xmlReadyCount}/{sorted.length}
+          <span className="text-[11px] px-2 py-0.5 rounded-full bg-[#e5e5e5] text-[#111827] font-medium tabular-nums shrink-0">
+            XML {xmlReadyCount}/{sorted.length}
           </span>
           {lastSavedAt && (
-            <span className="text-xs text-[#666666] hidden sm:inline">
-              Saved {lastSavedAt}
+            <span className="text-[11px] text-[#111827]/70 truncate">
             </span>
           )}
         </div>
 
-        <div className="flex items-center gap-2">
-          <button
-            type="button"
-            onClick={onAddFiles}
-            className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-medium bg-[#4495d4] text-[#111827] hover:opacity-90 transition-opacity"
-          >
-            <Plus className="w-3.5 h-3.5" />
-            Add Files
-          </button>
-        </div>
+        <button
+          type="button"
+          onClick={onAddFiles}
+          className="shrink-0 inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full text-xs font-semibold border border-[#4495d4] bg-[#ffffff] text-[#111827] hover:bg-[#4495d4]/10 transition-colors"
+        >
+          <Plus className="w-3.5 h-3.5" />
+          Add / Replace
+        </button>
       </div>
 
-      <div className="overflow-x-auto">
+      {/* Scrollable Table */}
+      <div className="flex-1 min-h-0 overflow-auto">
         <table className="w-full text-xs border-collapse">
-          <thead>
-            <tr className="border-b border-[#e5e5e5] text-[#666666] bg-[#fafafa]">
-              <th scope="col" className="px-3 py-2 text-left font-medium">ID</th>
-              <th scope="col" className="px-3 py-2 text-left font-medium">File</th>
-              <th scope="col" className="px-3 py-2 text-right font-medium">SKUs</th>
-              <th scope="col" className="px-3 py-2 text-right font-medium">Units</th>
-              <th scope="col" className="px-3 py-2 text-center font-medium">XML</th>
-              <th scope="col" className="px-3 py-2 text-right font-medium">Actions</th>
+          <thead className="sticky top-0 z-10 bg-[#e5e5e5]/60">
+            <tr className="border-b border-[#e5e5e5] text-[#111827]">
+              <th scope="col" className="px-4 py-2.5 text-left font-semibold">ID</th>
+              <th scope="col" className="px-4 py-2.5 text-left font-semibold">File</th>
+              <th scope="col" className="px-4 py-2.5 text-right font-semibold">SKUs</th>
+              <th scope="col" className="px-4 py-2.5 text-right font-semibold">Units</th>
+              <th scope="col" className="px-4 py-2.5 text-center font-semibold">XML</th>
+              <th scope="col" className="px-4 py-2.5 text-right font-semibold">Actions</th>
             </tr>
           </thead>
           <tbody>
@@ -80,32 +79,32 @@ export function TemplateFileManager({
               const units = tpl.items.reduce((sum, it) => sum + itemTotal(it), 0);
               const xmlOk = Boolean(getOriginalWorkbookEntry(tpl.id));
               return (
-                <tr key={tpl.id} className="border-b border-[#e5e5e5]/70 last:border-b-0 hover:bg-[#fafafa]">
-                  <td className="px-3 py-2 font-semibold text-[#1a1a1a] whitespace-nowrap">{tpl.id}</td>
-                  <td className="px-3 py-2 text-[#444444] truncate max-w-[260px]" title={tpl.file}>{tpl.file}</td>
-                  <td className="px-3 py-2 text-right tabular-nums text-[#333333] whitespace-nowrap">
+                <tr key={tpl.id} className="border-b border-[#e5e5e5] last:border-b-0 bg-[#ffffff] hover:bg-[#e5e5e5]/25 transition-colors">
+                  <td className="px-4 py-2.5 font-semibold text-[#111827] whitespace-nowrap">{tpl.id}</td>
+                  <td className="px-4 py-2.5 text-[#111827]/85 truncate max-w-[340px]" title={tpl.file}>{tpl.file}</td>
+                  <td className="px-4 py-2.5 text-right tabular-nums text-[#111827] whitespace-nowrap">
                     {orderedSkus}/{tpl.items.length}
                   </td>
-                  <td className="px-3 py-2 text-right tabular-nums font-medium text-[#1a1a1a] whitespace-nowrap">
+                  <td className="px-4 py-2.5 text-right tabular-nums font-semibold text-[#111827] whitespace-nowrap">
                     {units.toLocaleString()}
                   </td>
-                  <td className="px-3 py-2 text-center whitespace-nowrap">
+                  <td className="px-4 py-2.5 text-center whitespace-nowrap">
                     <span
-                      className={`inline-block px-2 py-0.5 rounded-full text-[11px] font-medium ${
-                        xmlOk ? 'bg-[#5b9e4d]/15 text-[#5b9e4d]' : 'bg-[#de5833]/15 text-[#e37151]'
+                      className={`inline-block px-2 py-0.5 rounded-full text-[11px] font-semibold ${
+                        xmlOk ? 'bg-[#5b9e4d]/20 text-[#111827]' : 'bg-[#e37151]/25 text-[#111827]'
                       }`}
                     >
                       {xmlOk ? 'OK' : 'Missing'}
                     </span>
                   </td>
-                  <td className="px-3 py-2 text-right whitespace-nowrap">
-                    <div className="inline-flex items-center gap-1">
+                  <td className="px-4 py-2.5 text-right whitespace-nowrap">
+                    <div className="inline-flex items-center gap-1.5">
                       <button
                         type="button"
                         onClick={() => onClearTemplateQty(tpl.id)}
                         disabled={units === 0}
                         title={`Clear Qty for ${tpl.id}`}
-                        className="inline-flex items-center gap-1 px-2 py-1 rounded border border-[#e5e5e5] text-[#444444] hover:bg-[#e5e5e5]/40 disabled:opacity-40 disabled:cursor-not-allowed"
+                        className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full border border-[#e5e5e5] bg-[#ffffff] text-[#111827] font-medium hover:bg-[#e5e5e5]/40 disabled:opacity-35 disabled:cursor-not-allowed transition-colors"
                       >
                         <RotateCcw className="w-3 h-3" />
                         Clear Qty
@@ -114,7 +113,7 @@ export function TemplateFileManager({
                         type="button"
                         onClick={() => onDeleteTemplate(tpl.id)}
                         title={`Delete ${tpl.id}`}
-                        className="inline-flex items-center gap-1 px-2 py-1 rounded border border-[#e5e5e5] text-[#e37151] hover:bg-[#de5833]/10"
+                        className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full border border-[#e37151] bg-[#ffffff] text-[#de5833] font-medium hover:bg-[#e37151]/10 transition-colors"
                       >
                         <Trash2 className="w-3 h-3" />
                         Delete
@@ -128,15 +127,16 @@ export function TemplateFileManager({
         </table>
       </div>
 
-      <div className="flex flex-wrap items-center justify-between gap-2 px-4 py-2.5 border-t border-[#e5e5e5] bg-[#fafafa]">
-        <div className="flex flex-wrap items-center gap-2">
+      {/* Footer Actions */}
+      <div className="shrink-0 flex items-center justify-between gap-2 px-4 py-3 border-t border-[#e5e5e5] bg-[#ffffff]">
+        <div className="flex items-center gap-2">
           {onExportSeparateXlsx && (
             <button
               type="button"
               onClick={onExportSeparateXlsx}
-              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-medium border border-[#5b9e4d]/40 bg-white text-[#5b9e4d] hover:bg-[#5b9e4d]/10 transition-colors"
+              className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full text-xs font-semibold border border-[#5b9e4d] bg-[#ffffff] text-[#111827] hover:bg-[#5b9e4d]/10 transition-colors"
             >
-              <Download className="w-3.5 h-3.5" />
+              <Download className="w-3.5 h-3.5 text-[#5b9e4d]" />
               Export .xlsx (Separate)
             </button>
           )}
@@ -144,7 +144,7 @@ export function TemplateFileManager({
             <button
               type="button"
               onClick={onExportCombinedZip}
-              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold bg-[#5b9e4d] text-white hover:opacity-90 transition-opacity"
+              className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full text-xs font-semibold border border-[#5b9e4d] bg-[#5b9e4d] text-[#111827] hover:opacity-90 transition-opacity"
             >
               <FileArchive className="w-3.5 h-3.5" />
               Export .zip (D365FO)
@@ -154,7 +154,7 @@ export function TemplateFileManager({
         <button
           type="button"
           onClick={onClearAll}
-          className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-medium border border-[#e5e5e5] text-[#e37151] hover:bg-[#de5833]/5 transition-colors"
+          className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full text-xs font-semibold border border-[#e37151] bg-[#ffffff] text-[#de5833] hover:bg-[#e37151]/10 transition-colors"
         >
           <Trash2 className="w-3.5 h-3.5" />
           Clear All

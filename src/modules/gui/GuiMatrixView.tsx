@@ -610,7 +610,7 @@ export function GuiMatrixView({
                           </div>
                         ) : (
                           <>
-                            {it.p && <div className="text-[11px] text-[#e37151] font-medium truncate max-w-[160px]" title={it.p}>{it.p}</div>}
+                            {it.p && <div className="text-[11px] inline-block px-2 py-0.5 rounded-full bg-[#e37151]/15 text-[#111827] font-medium truncate max-w-[160px]" title={it.p}>{it.p}</div>}
                             <div className="text-[11px] text-[#64748b] truncate max-w-[160px]" title={it.n || ''}>
                               {it.n || (it.p ? '' : '—')}
                             </div>
@@ -692,7 +692,7 @@ export function GuiMatrixView({
                         </button>
                       </td>
                     )}
-                    <td className={`sticky-col-right ${isFocusMode ? "px-2.5 py-1 text-xs font-mono" : "px-3 py-1"} text-right tabular-nums font-bold border-l ${isFocusMode ? "border-[#262626]" : "border-[#e5e5e5]"} ${stickyBg} ${isFocusMode ? (total > 0 ? 'text-white' : 'text-[#333333]') : (total > 0 ? 'text-[#5b9e4d]' : 'text-[#94a3b8]')}`}>
+                    <td className={`sticky-col-right ${isFocusMode ? "px-2.5 py-1 text-xs font-mono" : "px-3 py-1"} text-right tabular-nums font-bold border-l ${isFocusMode ? "border-[#262626]" : "border-[#e5e5e5]"} ${stickyBg} ${isFocusMode ? (total > 0 ? 'text-white' : 'text-[#333333]') : (total > 0 ? 'text-[#111827]' : 'text-[#111827]/40')}`}>
                       {isFocusMode && total === 0 ? '·' : total.toLocaleString()}
                     </td>
                   </tr>
@@ -709,28 +709,34 @@ export function GuiMatrixView({
             <tfoot className={`sticky bottom-0 z-10 border-t-2 text-xs font-semibold ${
               isFocusMode
                 ? 'bg-[#0a0a0a] text-white border-[#262626]'
-                : 'bg-[#f4f6f8] text-[#111827] border-[#e5e5e5]'
+                : 'bg-[#ffffff] text-[#111827] border-[#e5e5e5]'
             }`}>
               <tr>
-                <td className={`sticky-col-1 px-2 ${isFocusMode ? 'bg-[#0a0a0a] py-1.5' : 'bg-[#f4f6f8] py-2.5'}`} />
-                <td className={`sticky-col-2 px-2.5 ${isFocusMode ? 'bg-[#0a0a0a] px-2.5 py-2 text-[#a1a1a1] font-medium' : 'bg-[#f4f6f8] py-2 text-[#111827]'}`}>Filtered Total ({filteredEntries.length} items)</td>
-                {effShowGroup && <td className={isFocusMode ? 'bg-[#0a0a0a]' : 'bg-[#f4f6f8]'} />}
-                {effShowNote && <td className={isFocusMode ? 'bg-[#0a0a0a]' : 'bg-[#f4f6f8]'} />}
-                <td className={isFocusMode ? 'bg-[#0a0a0a]' : 'bg-[#f4f6f8]'} />
+                <td className={`sticky-col-1 px-2 ${isFocusMode ? 'bg-[#0a0a0a] py-1.5' : '!bg-[#e5e5e5]/30 py-2.5'}`} />
+                <td className={`sticky-col-2 px-2.5 ${isFocusMode ? 'bg-[#0a0a0a] px-2.5 py-2 text-[#a1a1a1] font-medium' : '!bg-[#e5e5e5]/30 py-2 text-[#111827] font-semibold'}`}>Filtered Total ({filteredEntries.length} items)</td>
+                {effShowGroup && <td className={isFocusMode ? 'bg-[#0a0a0a]' : 'bg-[#e5e5e5]/30'} />}
+                {effShowNote && <td className={isFocusMode ? 'bg-[#0a0a0a]' : 'bg-[#e5e5e5]/30'} />}
+                <td className={isFocusMode ? 'bg-[#0a0a0a]' : 'bg-[#e5e5e5]/30'} />
                 {footerTotals.byDay.map((v, idx) => (
-                  <td key={idx} className={`text-right tabular-nums ${isFocusMode ? 'bg-[#0a0a0a] px-2.5 py-2 font-mono text-[#ededed]' : 'bg-[#f4f6f8] px-2 py-1.5 text-[#111827] font-mono'}`}>{v.toLocaleString()}</td>
+                  <td key={idx} className={`text-right tabular-nums ${isFocusMode ? 'bg-[#0a0a0a] px-2.5 py-2 font-mono text-[#ededed]' : 'bg-[#e5e5e5]/30 px-2 py-2 text-[#111827] font-mono font-semibold'}`}>{v.toLocaleString()}</td>
                 ))}
-                {!isFocusMode && <td className="bg-[#f4f6f8]" />}
+                {!isFocusMode && <td className="bg-[#e5e5e5]/30" />}
                 <td className={`sticky-col-right text-right tabular-nums border-l font-bold font-mono ${
                   isFocusMode
                     ? footerTotals.grand > 0
                       ? '!bg-white !text-black border-white px-2.5 py-2 text-xs'
                       : '!bg-[#0a0a0a] !text-[#737373] border-[#262626] px-2.5 py-2 text-xs'
                     : footerTotals.grand > 0
-                      ? 'px-3 !bg-[#5b9e4d] !text-[#ffffff] border-[#5b9e4d] py-2.5 text-sm'
-                      : 'px-3 !bg-[#f4f6f8] !text-[#64748b] border-[#e5e5e5] py-2.5 text-sm'
+                      ? 'px-3 bg-[#e5e5e5]/30 border-[#e5e5e5] py-2 text-sm'
+                      : 'px-3 bg-[#e5e5e5]/30 border-[#e5e5e5] py-2 text-sm'
                 }`}>
-                  {footerTotals.grand.toLocaleString()}
+                  {isFocusMode ? (
+                    footerTotals.grand.toLocaleString()
+                  ) : (
+                    <span className={`inline-flex items-center px-3 py-0.5 rounded-full text-xs font-bold tabular-nums ${footerTotals.grand > 0 ? 'bg-[#5b9e4d] text-[#111827]' : 'bg-[#ffffff] border border-[#e5e5e5] text-[#111827]/60'}`}>
+                      {footerTotals.grand.toLocaleString()}
+                    </span>
+                  )}
                 </td>
               </tr>
             </tfoot>
@@ -739,6 +745,19 @@ export function GuiMatrixView({
         )}
 
       </div>
+      {!isFocusMode && (
+        <footer aria-label="Order bottom panel" className="h-11 border-t border-[#e5e5e5] bg-[#ffffff] -mx-3 sm:-mx-4 px-4 flex items-center justify-between gap-4 shrink-0 text-[11px]">
+          <div className="flex items-center gap-2">
+            <span className="inline-flex items-center px-2.5 py-0.5 rounded-full border border-[#e5e5e5] bg-[#ffffff] font-semibold text-[#111827]">D365FO Qty Lock</span>
+            <span className="inline-flex items-center px-2.5 py-0.5 rounded-full border border-[#e5e5e5] bg-[#ffffff] text-[#111827]/75 tabular-nums">{activeTemplate.days.length} days</span>
+          </div>
+          <div className="flex items-center gap-2 font-mono">
+            <span className="inline-flex items-center px-2.5 py-0.5 rounded-full border border-[#e5e5e5] bg-[#ffffff] text-[#111827]">Tab Next</span>
+            <span className="inline-flex items-center px-2.5 py-0.5 rounded-full border border-[#e5e5e5] bg-[#ffffff] text-[#111827]">Enter Down</span>
+            <span className="inline-flex items-center px-2.5 py-0.5 rounded-full border border-[#e5e5e5] bg-[#ffffff] text-[#111827]">/ Search</span>
+          </div>
+        </footer>
+      )}
     </div>
   );
 }

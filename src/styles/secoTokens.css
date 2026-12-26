@@ -1,0 +1,32 @@
+/* SECO Release 29.4 layout tokens mapped to OrderDesk BrandColors */
+:root {
+  --seco-brand-blue: #4495d4;
+  --seco-brand-coral: #e37151;
+  --seco-brand-coral-dark: #de5833;
+  --seco-brand-green: #5b9e4d;
+  --seco-surface: #ffffff;
+  --seco-bar-grey: #e5e5e5;
+  --seco-ink: #111827;
+
+  --seco-topbar-h: 48px;
+  --seco-tabbar-h: 38px;
+  --seco-rail-w: 56px;
+}
+
+@keyframes seco-shimmer {
+  0% { background-position: -200% 0; }
+  100% { background-position: 200% 0; }
+}
+
+/* Skeleton loader (SECO 29.4 p.7) */
+.seco-skeleton {
+  background: linear-gradient(
+    90deg,
+    rgba(229, 229, 229, 0.55) 25%,
+    rgba(229, 229, 229, 0.95) 50%,
+    rgba(229, 229, 229, 0.55) 75%
+  );
+  background-size: 200% 100%;
+  animation: seco-shimmer 1.4s ease-in-out infinite;
+  border-radius: 6px;
+}

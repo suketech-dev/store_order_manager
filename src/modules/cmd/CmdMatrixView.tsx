@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useState } from 'react';
+import type { RecentCommandItem } from '../../components/CommandCheatsheetRail';
 import type { CommandFilterPayload, CommandPreviewTarget } from '../../components/CommandDialog';
 import { TerminalOpenMatrix } from '../../components/matrix/TerminalOpenMatrix';
 import type { OrderItem, OrderTemplate } from '../../types/order';
@@ -11,6 +12,7 @@ export interface CmdMatrixViewProps {
   cmdFlashCells?: string[];
   externalFilter?: (CommandFilterPayload & { seq: number }) | null;
   externalJumpSku?: { sku: string; seq: number } | null;
+  recentCommands?: RecentCommandItem[];
 }
 
 export function CmdMatrixView({
@@ -20,6 +22,7 @@ export function CmdMatrixView({
   cmdFlashCells = [],
   externalFilter = null,
   externalJumpSku = null,
+  recentCommands = [],
 }: CmdMatrixViewProps) {
   const [search, setSearch] = useState('');
   const [groupFilter, setGroupFilter] = useState('');
@@ -85,18 +88,47 @@ export function CmdMatrixView({
 
   return (
     <div className="flex-1 min-h-0 flex flex-col bg-[#000000] terminal-mouse-lock overflow-hidden">
-      <TerminalOpenMatrix
-        headerTpl={activeTemplate}
-        entries={entries}
-        activeTemplateId={activeTemplate.id}
-        cmdPreviewSkuSet={cmdPreviewSkuSet}
-        cmdPreviewDaySet={cmdPreviewDaySet}
-        cmdPreviewQuery={cmdPreview?.query || ''}
-        cmdPreviewValues={cmdPreview?.previewValues || {}}
-        cmdFlashSet={cmdFlashSet}
-        footerByDay={footerTotals.byDay}
-        footerGrand={footerTotals.grand}
-      />
+      {/* Top 70%: Live Matrix Output */}
+      <div className="flex-[7] min-h-0 flex flex-col overflow-hidden">
+        <TerminalOpenMatrix
+          headerTpl={activeTemplate}
+          entries={entries}
+          activeTemplateId={activeTemplate.id}
+          cmdPreviewSkuSet={cmdPreviewSkuSet}
+          cmdPreviewDaySet={cmdPreviewDaySet}
+          cmdPreviewQuery={cmdPreview?.query || ''}
+          cmdPreviewValues={cmdPreview?.previewValues || {}}
+          cmdFlashSet={cmdFlashSet}
+          footerByDay={footerTotals.byDay}
+          footerGrand={footerTotals.grand}
+        />
+      </div>
+
+      {/* Bottom 30%: Command Console / Output Log */}
+      <section
+        aria-label="Command output log"
+        className="flex-[3] min-h-[120px] max-h-[220px] flex flex-col bg-[#0a0a0a] font-mono overflow-hidden shrink-0"
+      >
+        <div className="h-[26px] px-4 bg-[#141414] flex items-center justify-between gap-4 shrink-0 text-[#a3a3a3] uppercase">
+          <span className="font-bold text-white">OUTPUT</span>
+          <span className="tabular-nums text-[#808080]">{recentCommands.length} LOG</span>
+        </div>
+        <div className="flex-1 min-h-0 overflow-y-auto px-4 py-2 space-y-1">
+          {recentCommands.length === 0 ? (
+            <div className="text-[#767676] uppercase">
+              READY — ENTER COMMAND BELOW (E.G. #5 10 AL  |  ? FOR REF)
+            </div>
+          ) : (
+            recentCommands.map((entry, idx) => (
+              <div key={`${entry.raw}-${idx}`} className="flex items-baseline gap-3 leading-snug">
+                <span className="text-[#808080] tabular-nums shrink-0">{String(recentCommands.length - idx).padStart(2, '0')}</span>
+                <span className="text-white font-bold shrink-0">{'>'} {entry.raw}</span>
+                <span className="text-[#a3a3a3] truncate">{entry.summary}</span>
+              </div>
+            ))
+          )}
+        </div>
+      </section>
     </div>
   );
 }

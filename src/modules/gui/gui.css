@@ -47,5 +47,5 @@
 /* keep Filtered Total row background uniform across sticky left cells */
 .order-matrix-table:not(.terminal-grid-table) tfoot .sticky-col-1,
 .order-matrix-table:not(.terminal-grid-table) tfoot .sticky-col-2 {
-  background-color: rgba(229, 229, 229, 0.30) !important;
+  background-color: #f7f7f7 !important;
 }

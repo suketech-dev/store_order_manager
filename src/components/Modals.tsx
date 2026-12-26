@@ -76,10 +76,10 @@ export function ConfirmModal({
       onClick={onCancel}
     >
       <div
-        className="bg-[#ffffff] border border-[#e5e5e5] rounded-2xl shadow-2xl w-full max-w-md overflow-hidden view-animate"
+        className="bg-[#ffffff] border border-[#e5e5e5] rounded-xl shadow-xl w-full max-w-md overflow-hidden view-animate"
         onClick={(e) => e.stopPropagation()}
       >
-        <div className="px-5 py-4 border-b border-[#e5e5e5]">
+        <div className="px-5 py-3.5 bg-[#e5e5e5]/40 border-b border-[#e5e5e5]">
           <h3 className="text-sm font-semibold text-[#111827]">{title}</h3>
         </div>
         <div className="p-5 text-xs sm:text-sm text-[#475569] leading-relaxed">{message}</div>
@@ -94,7 +94,7 @@ export function ConfirmModal({
           <button
             type="button"
             onClick={onConfirm}
-            className="h-9 px-4 rounded-lg bg-[#de5833] hover:bg-[#c44825] text-[#ffffff] text-xs font-semibold transition"
+            className="h-9 px-4 rounded-lg bg-[#de5833] hover:bg-[#e37151] text-[#111827] text-xs font-semibold transition"
           >
             {confirmLabel}
           </button>
@@ -157,10 +157,10 @@ export function ShortcutsModal({
       onClick={onClose}
     >
       <div
-        className="bg-[#ffffff] border border-[#e5e5e5] rounded-2xl shadow-2xl w-full max-w-lg max-h-[88vh] flex flex-col overflow-hidden view-animate"
+        className="bg-[#ffffff] border border-[#e5e5e5] rounded-xl shadow-xl w-full max-w-lg max-h-[88vh] flex flex-col overflow-hidden view-animate"
         onClick={(e) => e.stopPropagation()}
       >
-        <div className="px-5 py-4 border-b border-[#e5e5e5] flex items-center justify-between">
+        <div className="px-5 py-3.5 bg-[#e5e5e5]/40 border-b border-[#e5e5e5] flex items-center justify-between">
           <h3 className="text-base font-semibold text-[#111827] flex items-center gap-2">
             <Keyboard className="w-4 h-4 text-[#4495d4]" /> Keyboard Shortcuts (EN/TH Layout Supported)
           </h3>
@@ -232,8 +232,8 @@ export function PresetsModal({
 
   return (
     <div role="dialog" aria-modal="true" className="fixed inset-0 z-50 flex items-center justify-center bg-[#111827]/40 backdrop-blur-sm p-4" onClick={onClose}>
-      <div className="bg-[#ffffff] border border-[#e5e5e5] rounded-2xl shadow-2xl w-full max-w-lg overflow-hidden view-animate" onClick={(e) => e.stopPropagation()}>
-        <div className="px-5 py-4 border-b border-[#e5e5e5] flex items-center justify-between">
+      <div className="bg-[#ffffff] border border-[#e5e5e5] rounded-xl shadow-xl w-full max-w-lg overflow-hidden view-animate" onClick={(e) => e.stopPropagation()}>
+        <div className="px-5 py-3.5 bg-[#e5e5e5]/40 border-b border-[#e5e5e5] flex items-center justify-between">
           <h3 className="text-base font-semibold text-[#111827] flex items-center gap-2">
             <Bookmark className="w-4 h-4 text-[#4495d4]" /> Order Presets · {template.id}
           </h3>
@@ -257,7 +257,7 @@ export function PresetsModal({
                 onSavePreset(name.trim());
                 setName('');
               }}
-              className="px-4 py-2 rounded-xl bg-[#5b9e4d] hover:bg-[#4e8a41] text-white text-sm font-medium whitespace-nowrap"
+              className="px-4 py-2 rounded-xl bg-[#5b9e4d] hover:opacity-90 text-[#111827] font-semibold text-sm font-medium whitespace-nowrap"
             >
               Save Current Preset
             </button>
@@ -273,10 +273,10 @@ export function PresetsModal({
                     <div className="text-xs text-[#64748b]">{p.createdAt} · {Object.keys(p.items).length} items</div>
                   </div>
                   <div className="flex items-center gap-1.5 shrink-0">
-                    <button type="button" onClick={() => onLoadPreset(p)} className="px-3 py-1.5 rounded-lg bg-[#5b9e4d] hover:bg-[#4e8a41] text-white text-xs font-medium">
+                    <button type="button" onClick={() => onLoadPreset(p)} className="px-3 py-1.5 rounded-lg bg-[#5b9e4d] hover:opacity-90 text-[#111827] font-semibold text-xs font-medium">
                       Load
                     </button>
-                    <button type="button" onClick={() => onDeletePreset(p.id)} aria-label="Delete preset" className="p-1.5 rounded-lg border border-[#de5833]/30 text-[#de5833] hover:bg-[#de5833]/10">
+                    <button type="button" onClick={() => onDeletePreset(p.id)} aria-label="Delete preset" className="p-1.5 rounded-lg border border-[#de5833] text-[#111827] hover:bg-[#de5833]/15">
                       <Trash2 className="w-3.5 h-3.5" />
                     </button>
                   </div>
@@ -317,8 +317,8 @@ export function ParModal({
 
   return (
     <div role="dialog" aria-modal="true" className="fixed inset-0 z-50 flex items-center justify-center bg-[#111827]/40 backdrop-blur-sm p-4" onClick={onClose}>
-      <div className="bg-[#ffffff] border border-[#e5e5e5] rounded-2xl shadow-2xl w-full max-w-3xl max-h-[85vh] flex flex-col overflow-hidden view-animate" onClick={(e) => e.stopPropagation()}>
-        <div className="px-5 py-4 border-b border-[#e5e5e5] flex items-center justify-between">
+      <div className="bg-[#ffffff] border border-[#e5e5e5] rounded-xl shadow-xl w-full max-w-3xl max-h-[85vh] flex flex-col overflow-hidden view-animate" onClick={(e) => e.stopPropagation()}>
+        <div className="px-5 py-3.5 bg-[#e5e5e5]/40 border-b border-[#e5e5e5] flex items-center justify-between">
           <h3 className="text-base font-semibold text-[#111827] flex items-center gap-2">
             <Calculator className="w-4 h-4 text-[#4495d4]" /> Par Level Calculator · {template.id}
           </h3>
@@ -381,7 +381,7 @@ export function ParModal({
               <button
                 type="button"
                 onClick={() => setShowAll(true)}
-                className="px-2.5 py-1 rounded-lg border border-[#5b9e4d]/40 bg-[#5b9e4d]/10 text-[#5b9e4d] font-medium hover:bg-[#5b9e4d]/20"
+                className="px-2.5 py-1 rounded-lg border border-[#5b9e4d] bg-[#5b9e4d]/15 text-[#111827] font-medium hover:bg-[#5b9e4d]/20"
               >
                 Show All ({matched.length})
               </button>
@@ -398,7 +398,7 @@ export function ParModal({
           </div>
           <div className="flex items-center gap-2">
             <button type="button" onClick={onClose} className="px-4 py-2 rounded-xl border border-[#e5e5e5] text-sm font-medium">Cancel</button>
-            <button type="button" onClick={() => onApplyPar(dayIdx)} className="px-4 py-2 rounded-xl bg-[#5b9e4d] hover:bg-[#4e8a41] text-white text-sm font-medium">
+            <button type="button" onClick={() => onApplyPar(dayIdx)} className="px-4 py-2 rounded-xl bg-[#5b9e4d] hover:opacity-90 text-[#111827] font-semibold text-sm font-medium">
               Apply Suggestions
             </button>
           </div>
@@ -428,8 +428,8 @@ export function HistoryModal({
 
   return (
     <div role="dialog" aria-modal="true" className="fixed inset-0 z-50 flex items-center justify-center bg-[#111827]/40 backdrop-blur-sm p-4" onClick={onClose}>
-      <div className="bg-[#ffffff] border border-[#e5e5e5] rounded-2xl shadow-2xl w-full max-w-lg overflow-hidden view-animate" onClick={(e) => e.stopPropagation()}>
-        <div className="px-5 py-4 border-b border-[#e5e5e5] flex items-center justify-between">
+      <div className="bg-[#ffffff] border border-[#e5e5e5] rounded-xl shadow-xl w-full max-w-lg overflow-hidden view-animate" onClick={(e) => e.stopPropagation()}>
+        <div className="px-5 py-3.5 bg-[#e5e5e5]/40 border-b border-[#e5e5e5] flex items-center justify-between">
           <h3 className="text-base font-semibold text-[#111827] flex items-center gap-2">
             <History className="w-4 h-4 text-[#4495d4]" /> Draft Snapshots (up to 5)
           </h3>
@@ -452,7 +452,7 @@ export function HistoryModal({
                 onSaveSnapshot(label.trim() || `Saved ${new Date().toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit' })}`);
                 setLabel('');
               }}
-              className="px-4 py-2 rounded-xl bg-[#5b9e4d] hover:bg-[#4e8a41] text-white text-sm font-medium whitespace-nowrap"
+              className="px-4 py-2 rounded-xl bg-[#5b9e4d] hover:opacity-90 text-[#111827] font-semibold text-sm font-medium whitespace-nowrap"
             >
               Save Snapshot
             </button>
@@ -473,7 +473,7 @@ export function HistoryModal({
                     <button
                       type="button"
                       onClick={() => onRestoreSnapshot(snap)}
-                      className="px-2.5 py-1.5 rounded-lg bg-[#5b9e4d] hover:bg-[#4e8a41] text-white text-xs font-medium inline-flex items-center gap-1"
+                      className="px-2.5 py-1.5 rounded-lg bg-[#5b9e4d] hover:opacity-90 text-[#111827] font-semibold text-xs font-medium inline-flex items-center gap-1"
                     >
                       <RotateCcw className="w-3 h-3" /> Restore
                     </button>
@@ -481,7 +481,7 @@ export function HistoryModal({
                       type="button"
                       onClick={() => onDeleteSnapshot(snap.id)}
                       aria-label="Delete snapshot"
-                      className="p-1.5 rounded-lg border border-[#de5833]/30 text-[#de5833] hover:bg-[#de5833]/10"
+                      className="p-1.5 rounded-lg border border-[#de5833] text-[#111827] hover:bg-[#de5833]/15"
                     >
                       <Trash2 className="w-3.5 h-3.5" />
                     </button>
@@ -636,7 +636,7 @@ export function ExportSummaryModal({
 
   return (
     <div role="dialog" aria-modal="true" className="fixed inset-0 z-50 flex items-center justify-center bg-[#111827]/40 backdrop-blur-sm p-4" onClick={onClose}>
-      <div className="bg-[#ffffff] border border-[#e5e5e5] rounded-2xl shadow-2xl w-full max-w-lg max-h-[88vh] flex flex-col overflow-hidden view-animate" onClick={(e) => e.stopPropagation()}>
+      <div className="bg-[#ffffff] border border-[#e5e5e5] rounded-xl shadow-xl w-full max-w-lg max-h-[88vh] flex flex-col overflow-hidden view-animate" onClick={(e) => e.stopPropagation()}>
         <div className="px-5 py-4 border-b border-[#e5e5e5] flex items-center justify-between gap-2">
           <div className="min-w-0">
             <h3 className="text-base font-semibold text-[#111827] truncate">{title}</h3>

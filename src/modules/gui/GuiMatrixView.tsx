@@ -1,5 +1,6 @@
 import { Copy } from 'lucide-react';
 import { useEffect, useMemo, useRef, useState } from 'react';
+import { SecoAppliedFilterChips } from '../../components/seco/SecoAppliedFilterChips';
 import type { QuantityPatch } from '../../application/setQuantities';
 import type { CommandFilterPayload, CommandPreviewTarget } from '../../components/CommandDialog';
 import { MatrixCardGrid } from '../../components/matrix/MatrixCardGrid';
@@ -15,6 +16,7 @@ interface MatrixViewProps {
   activeTemplate: OrderTemplate;
   onSelectTemplate: (id: string) => void;
   compactMode: boolean;
+  preview?: boolean;
   onToggleCompact: () => void;
   showGroup: boolean;
   showNote: boolean;
@@ -49,6 +51,7 @@ export function GuiMatrixView({
   activeTemplate,
   onSelectTemplate,
   compactMode,
+  preview,
   onToggleCompact,
   showGroup,
   showNote,
@@ -335,14 +338,10 @@ export function GuiMatrixView({
 
   return (
     <div className="flex-1 min-h-0 flex flex-col gap-1.5 view-animate">
-      {!isFocusMode && (
+      {!isFocusMode && !preview && (
         <MatrixToolbar
           sortedTemplates={sortedTemplates}
           activeTemplate={activeTemplate}
-          onSelectTemplate={(id) => {
-            onSelectTemplate(id);
-            setGroupFilter('');
-                  }}
           compactMode={compactMode}
           onToggleCompact={onToggleCompact}
           showGroup={showGroup}
@@ -381,9 +380,6 @@ export function GuiMatrixView({
           onRedo={onRedo}
           onAutoRound={onAutoRound}
           onClearTemplate={onClearTemplate}
-          onOpenPresets={onOpenPresets}
-          onOpenPar={onOpenPar}
-          onOpenHistory={onOpenHistory}
           commandPaletteEnabled={commandPaletteEnabled}
           commandOpen={commandOpen}
           onOpenCommandPalette={onOpenCommandPalette}
@@ -393,8 +389,27 @@ export function GuiMatrixView({
         />
       )}
 
+      {!isFocusMode && !preview && (
+        <SecoAppliedFilterChips
+          search={search}
+          groupFilter={groupFilter}
+          onlyOrdered={onlyOrdered}
+          onlyInvalid={onlyInvalid}
+          onClearSearch={() => setSearch('')}
+          onClearGroup={() => setGroupFilter('')}
+          onClearOrdered={() => setOnlyOrdered(false)}
+          onClearInvalid={() => setOnlyInvalid(false)}
+          onClearAll={() => {
+            setSearch('');
+            setGroupFilter('');
+            setOnlyOrdered(false);
+            setOnlyInvalid(false);
+          }}
+        />
+      )}
+
       {/* Open Borderless View (Terminal Mode) / Grid Table (Graphic Mode) */}
-      <div className={`flex-1 min-h-[260px] flex flex-col overflow-hidden ${isFocusMode ? "terminal-mouse-lock bg-[#000000]" : "bg-[#ffffff] -mx-3 sm:-mx-4"}`}>
+      <div className={`flex-1 min-h-[260px] flex flex-col overflow-hidden ${isFocusMode ? "terminal-mouse-lock bg-[#000000]" : "bg-[#ffffff]"}`}>
         {isFocusMode ? (
           <TerminalOpenMatrix
             headerTpl={headerTpl}
@@ -426,9 +441,9 @@ export function GuiMatrixView({
           />
         ) : (
         <div data-order-table-scroll="true" className="flex-1 min-h-0 overflow-auto scrollbar-thin">
-          <table className={`order-matrix-table w-full text-sm ${isFocusMode ? "terminal-grid-table table-auto" : "min-w-[960px]"}`}>
+          <table {...(preview ? { inert: '' } : {})} className={`order-matrix-table w-full text-sm ${isFocusMode ? "terminal-grid-table table-auto" : "min-w-[960px]"}`}>
             <thead className={`sticky top-0 z-[25] ${isFocusMode ? "bg-[#0a0a0a]" : "bg-[#f4f6f8]"}`}>
-              <tr className={`text-[11px] ${isFocusMode ? "bg-[#050505] text-[#737373]" : "bg-[#f7f8fa] text-[#64748b]"}`}>
+              <tr className={`text-[12px] ${isFocusMode ? "bg-[#050505] text-[#737373]" : "bg-[#f7f8fa] text-[#64748b]"}`}>
                 <th className={`sticky-col-1 px-1 py-1 text-center ${isFocusMode ? "bg-[#050505] w-[40px]" : "bg-[#f7f8fa] w-[48px] min-w-[48px]"}`}>#</th>
                 <th className={`sticky-col-2 px-2 py-1 text-left font-normal overflow-hidden border-r border-[#e5e5e5] ${isFocusMode ? "bg-[#050505] w-[190px] max-w-[190px]" : "bg-[#f7f8fa] w-[200px] max-w-[200px]"}`}>SO Number</th>
                 {effShowGroup && <th className={`px-2 py-1 ${isFocusMode ? "bg-[#050505]" : "bg-[#f7f8fa]"}`} />}
@@ -444,14 +459,14 @@ export function GuiMatrixView({
                     {isFocusMode ? (
                       <span
                         title="SO Number is locked"
-                        className="block truncate text-[11px] font-mono font-normal text-[#8a8a8a] tracking-tight tabular-nums"
+                        className="block truncate text-[12px] font-mono font-normal text-[#8a8a8a] tracking-tight tabular-nums"
                       >
                         {d.so || '—'}
                       </span>
                     ) : (
                       <span
                         title="SO Number is locked"
-                        className="inline-block w-[78px] truncate text-center text-[11px] font-mono text-[#64748b] px-1 py-0.5 select-all cursor-default"
+                        className="inline-block w-[78px] truncate text-center text-[12px] font-mono text-[#64748b] px-1 py-0.5 select-all cursor-default"
                       >
                         {d.so || '—'}
                       </span>
@@ -461,9 +476,9 @@ export function GuiMatrixView({
                 {!isFocusMode && <th className="px-2 py-1.5 bg-[#f7f8fa]" />}
                 <th className={`sticky-col-right px-2 py-1 ${isFocusMode ? "bg-[#050505]" : "bg-[#f7f8fa]"}`} />
               </tr>
-              <tr className={`text-[11px] font-semibold ${isFocusMode ? "bg-[#0a0a0a] text-[#ededed]" : "bg-[#f4f6f8] text-[#111827]"}`}>
-                <th className={`sticky-col-1 px-1 py-1.5 text-center ${isFocusMode ? "bg-[#0a0a0a] w-[40px] text-[#a1a1a1] font-mono text-[11px]" : "bg-[#f4f6f8] w-[48px] min-w-[48px] text-[#475569]"}`}>Line</th>
-                <th className={`sticky-col-2 px-2 py-1.5 text-left overflow-hidden border-r border-[#e5e5e5] ${isFocusMode ? "bg-[#0a0a0a] w-[190px] max-w-[190px]" : "bg-[#f4f6f8] w-[200px] max-w-[200px] text-[#111827]"}`}>SKU / Description</th>
+              <tr className={`text-[12px] font-semibold ${isFocusMode ? "bg-[#0a0a0a] text-[#ededed]" : "bg-[#f4f6f8] text-[#111827]"}`}>
+                <th className={`sticky-col-1 px-1 py-1.5 text-center ${isFocusMode ? "bg-[#0a0a0a] w-[40px] text-[#a1a1a1] font-mono text-[12px]" : "bg-[#f4f6f8] w-[48px] min-w-[48px] text-[#475569]"}`}>Line</th>
+                <th className={`sticky-col-2 px-2 py-1.5 text-left overflow-hidden border-r border-[#e5e5e5] ${isFocusMode ? "bg-[#0a0a0a] w-[190px] max-w-[190px]" : "bg-[#f4f6f8] w-[240px] min-w-[240px] text-[#111827]"}`}>SKU / Description</th>
                 {effShowGroup && <th className={`px-2 py-2 text-left ${isFocusMode ? "bg-[#0a0a0a]" : "bg-[#f4f6f8] text-[#475569]"}`}>Group</th>}
                 {effShowNote && <th className={`px-2 ${isFocusMode ? 'bg-[#0a0a0a] py-1.5 px-2.5 min-w-[140px]' : 'bg-[#f4f6f8] text-[#475569] py-2 min-w-[140px]'} text-left`}>Promo / Note</th>}
                 <th className={`${isFocusMode ? 'bg-[#0a0a0a] px-2 py-1.5 w-[42px] text-[#a1a1a1]' : 'bg-[#f4f6f8] text-[#475569] px-2 py-2'} text-right`}>Mult</th>
@@ -486,19 +501,19 @@ export function GuiMatrixView({
                     >
                       {isFocusMode ? (
                         <div className="flex flex-col items-center leading-tight">
-                          <span className="inline-flex items-center gap-1 font-mono text-[11px]">
+                          <span className="inline-flex items-center gap-1 font-mono text-[12px]">
                             <span className={`font-bold ${isCmdCol ? 'text-black' : 'text-white'}`}>#{idx + 1}</span>
                             {weekday && <span className={`font-normal ${isCmdCol ? 'text-black/75' : 'text-[#a1a1a1]'}`}>{weekday}</span>}
                           </span>
-                          <span className={`font-mono text-[11px] font-medium tabular-nums ${isCmdCol ? 'text-black' : 'text-[#d4d4d4]'}`}>
+                          <span className={`font-mono text-[12px] font-medium tabular-nums ${isCmdCol ? 'text-black' : 'text-[#d4d4d4]'}`}>
                             {d.date ? d.date.slice(0, 5) : `D${idx + 1}`}
                           </span>
                         </div>
                       ) : (
                         <div className="inline-flex flex-col items-center justify-center gap-0.5">
-                          <span className="inline-flex items-center gap-1 tabular-nums font-mono text-[11px]">
+                          <span className="inline-flex items-center gap-1 tabular-nums font-mono text-[12px]">
                             {weekday && (
-                              <span className={`text-[11px] font-semibold ${isActiveCol ? 'text-[#4495d4]' : 'text-[#64748b]'}`}>
+                              <span className={`text-[12px] font-semibold ${isActiveCol ? 'text-[#4495d4]' : 'text-[#64748b]'}`}>
                                 {weekday}
                               </span>
                             )}
@@ -511,12 +526,12 @@ export function GuiMatrixView({
                               type="button"
                               onClick={() => onCopyPrevDay(headerTpl.id, idx)}
                               title="Copy from previous day"
-                              className="text-[11px] text-[#64748b] hover:text-[#4495d4] inline-flex items-center gap-0.5 font-normal transition"
+                              className="text-[12px] text-[#64748b] hover:text-[#4495d4] inline-flex items-center gap-0.5 font-normal transition"
                             >
                               <Copy className="w-2.5 h-2.5" /> Copy
                             </button>
                           ) : (
-                            <span className="text-[11px] font-mono text-[#94a3b8] select-none">
+                            <span className="text-[12px] font-mono text-[#94a3b8] select-none">
                               {!isGlobal ? 'Day 1' : ' '}
                             </span>
                           )}
@@ -568,24 +583,24 @@ export function GuiMatrixView({
                               : 'bg-[#ffffff] hover:bg-[#f7f8fa]'
                     }`}
                   >
-                    <td className={`sticky-col-1 px-1.5 ${isFocusMode ? 'py-1 font-mono text-[11px]' : 'py-1 text-[11px]'} text-center tabular-nums ${stickyBg} ${isFocusMode ? (isCmdTargetRow ? 'text-white font-bold shadow-[inset_3px_0_0_#ffffff]' : total > 0 ? 'text-white font-semibold shadow-[inset_2px_0_0_#ffffff]' : 'text-[#8a8a8a]') : isActiveRow ? 'text-[#4495d4] font-semibold' : 'text-[#64748b]'}`}>
+                    <td className={`sticky-col-1 px-1.5 ${isFocusMode ? 'py-1 font-mono text-[12px]' : 'py-1 text-[12px]'} text-center tabular-nums ${stickyBg} ${isFocusMode ? (isCmdTargetRow ? 'text-white font-bold shadow-[inset_3px_0_0_#ffffff]' : total > 0 ? 'text-white font-semibold shadow-[inset_2px_0_0_#ffffff]' : 'text-[#8a8a8a]') : isActiveRow ? 'text-[#4495d4] font-semibold' : 'text-[#64748b]'}`}>
                       {it.l}
                     </td>
                     <td className={`sticky-col-2 px-2.5 overflow-hidden border-r border-[#e5e5e5] ${isFocusMode ? 'py-1 px-2.5 w-[220px] max-w-[220px]' : 'py-1 w-[200px] max-w-[200px]'} ${stickyBg}`}>
                       {isFocusMode ? (
                         <div className="flex items-center gap-2.5 min-w-0">
-                          <span className="font-mono text-[11px] text-[#8a8a8a] w-[66px] shrink-0 tabular-nums">{it.c}</span>
-                          <span className={`text-[12.5px] truncate ${total > 0 ? 'font-semibold text-white' : 'font-normal text-[#e5e5e5]'}`} title={it.d}>{it.d}</span>
+                          <span className="font-mono text-[12px] text-[#8a8a8a] w-[66px] shrink-0 tabular-nums">{it.c}</span>
+                          <span className={`text-[13px] truncate ${total > 0 ? 'font-semibold text-white' : 'font-normal text-[#e5e5e5]'}`} title={it.d}>{it.d}</span>
                         </div>
                       ) : (
                         <>
                           <div className="flex items-center gap-1.5">
                             {isGlobal && (
-                              <span className="text-[11px] font-semibold px-1.5 py-0.5 rounded bg-[#eef5fb] text-[#4495d4]">
+                              <span className="text-[12px] font-semibold px-1.5 py-0.5 rounded bg-[#eef5fb] text-[#4495d4]">
                                 {tpl.id}
                               </span>
                             )}
-                            <span className="font-mono text-[11px] text-[#64748b]">{it.c}</span>
+                            <span className="font-mono text-[12px] text-[#64748b]">{it.c}</span>
                           </div>
                           <div className="text-xs font-medium text-[#111827] leading-snug">{it.d}</div>
                         </>
@@ -596,7 +611,7 @@ export function GuiMatrixView({
                       <td className={`px-2 ${isFocusMode ? 'py-1 px-2.5 min-w-[140px] max-w-[220px]' : 'py-1 min-w-[130px]'}`}>
                         {isFocusMode ? (
                           <div
-                            className="text-[11px] text-[#a1a1a1] truncate"
+                            className="text-[12px] text-[#a1a1a1] truncate"
                             title={[it.p, it.n].filter(Boolean).join(' · ') || ''}
                           >
                             {it.p ? (
@@ -610,15 +625,15 @@ export function GuiMatrixView({
                           </div>
                         ) : (
                           <>
-                            {it.p && <div className="text-[11px] inline-block px-2 py-0.5 rounded-full bg-[#e37151]/15 text-[#111827] font-medium truncate max-w-[160px]" title={it.p}>{it.p}</div>}
-                            <div className="text-[11px] text-[#64748b] truncate max-w-[160px]" title={it.n || ''}>
+                            {it.p && <div className="text-[12px] inline-block px-2 py-0.5 rounded-full bg-[#e37151]/15 text-[#111827] font-medium truncate max-w-[160px]" title={it.p}>{it.p}</div>}
+                            <div className="text-[12px] text-[#64748b] truncate max-w-[160px]" title={it.n || ''}>
                               {it.n || (it.p ? '' : '—')}
                             </div>
                           </>
                         )}
                       </td>
                     )}
-                    <td className={`${isFocusMode ? "px-2 py-1 text-[11px] font-mono text-[#a1a1a1]" : "px-2 py-1 text-xs text-[#475569]"} text-right tabular-nums`}>{it.m}</td>
+                    <td className={`${isFocusMode ? "px-2 py-1 text-[12px] font-mono text-[#a1a1a1]" : "px-2 py-1 text-xs text-[#475569]"} text-right tabular-nums`}>{it.m}</td>
                     {headerTpl.days.map((_, colIdx) => {
                       if (colIdx >= tpl.days.length) {
                         return <td key={colIdx} className="px-1.5 py-2 text-center text-zinc-300">—</td>;
@@ -684,10 +699,10 @@ export function GuiMatrixView({
                     })}
                     {!isFocusMode && (
                       <td className="px-2 py-1 text-center whitespace-nowrap">
-                        <button type="button" onClick={() => onFillRowWeek(tpl.id, it.c)} title="Fill all days with the first ordered qty (or Mult if empty)" className="text-[11px] px-1.5 py-0.5 rounded text-[#64748b] hover:text-[#5b9e4d] hover:bg-[#5b9e4d]/10 font-medium transition mr-0.5">
+                        <button type="button" onClick={() => onFillRowWeek(tpl.id, it.c)} title="Fill all days with the first ordered qty (or Mult if empty)" className="text-[12px] px-1.5 py-0.5 rounded text-[#64748b] hover:text-[#5b9e4d] hover:bg-[#5b9e4d]/10 font-medium transition mr-0.5">
                           Fill All
                         </button>
-                        <button type="button" onClick={() => onClearRow(tpl.id, it.c)} title="Clear this row" className="text-[11px] px-1.5 py-0.5 rounded text-[#64748b] hover:text-[#de5833] hover:bg-[#de5833]/10 font-medium transition">
+                        <button type="button" onClick={() => onClearRow(tpl.id, it.c)} title="Clear this row" className="text-[12px] px-1.5 py-0.5 rounded text-[#64748b] hover:text-[#de5833] hover:bg-[#de5833]/10 font-medium transition">
                           ×
                         </button>
                       </td>
@@ -746,7 +761,7 @@ export function GuiMatrixView({
 
       </div>
       {!isFocusMode && (
-        <footer aria-label="Order bottom panel" className="h-7 -mx-3 sm:-mx-4 px-4 flex items-center justify-between gap-4 shrink-0 text-[11px] text-[#64748b]">
+        <footer aria-label="Order bottom panel" className="h-7 px-4 flex items-center justify-between gap-4 shrink-0 text-[12px] text-[#64748b]">
           <span className="tabular-nums">D365FO Qty Lock · {activeTemplate.days.length} days</span>
           <span>Tab next · Enter down · / search</span>
         </footer>

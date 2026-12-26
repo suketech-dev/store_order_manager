@@ -9,7 +9,6 @@ import { TerminalExportView } from './components/matrix/TerminalExportView';
 import { SecoTopBar, type SecoViewMode } from './components/seco/SecoTopBar';
 import { SecoTabBar } from './components/seco/SecoTabBar';
 import { SecoUtilityRail } from './components/seco/SecoUtilityRail';
-import { SecoSplitWorkspace } from './components/seco/SecoSplitWorkspace';
 import { MatrixView } from './components/MatrixView';
 import { BootSplashScreen } from './components/BootSplashScreen';
 import { HomeScreen } from './components/HomeScreen';
@@ -179,7 +178,7 @@ export default function App() {
   const [secoViewMode, setSecoViewMode] = useState<SecoViewMode>(() => {
     try {
       const raw = window.localStorage.getItem('orderdesk.seco.viewMode');
-      if (raw === 'gui' || raw === 'split' || raw === 'cmd') return raw;
+      if (raw === 'gui' || raw === 'cmd') return raw;
     } catch {
       // ignore storage errors
     }
@@ -209,6 +208,21 @@ export default function App() {
       setCmdPreview(null);
     }
   }, []);
+  // Cmd/Ctrl + K toggles GUI / CMD (only switch-mode shortcut)
+  useEffect(() => {
+    if (flowStep !== 'app') return;
+    const onKey = (e: KeyboardEvent) => {
+      if (e.repeat) return;
+      if ((e.metaKey || e.ctrlKey) && !e.altKey && e.code === 'KeyK') {
+        e.preventDefault();
+        e.stopPropagation();
+        handleChangeSecoViewMode(secoViewMode === 'gui' ? 'cmd' : 'gui');
+        return;
+      }
+    };
+    window.addEventListener('keydown', onKey, true);
+    return () => window.removeEventListener('keydown', onKey, true);
+  }, [flowStep, handleChangeSecoViewMode, secoViewMode]);
   const secoFilterTimerRef = useRef<number | null>(null);
   const handleSecoActionChange = useCallback((q: string) => {
     setSecoActionQuery(q);
@@ -274,21 +288,6 @@ export default function App() {
     setCommandOpen(interfaceMode === 'cryptic');
     if (interfaceMode !== 'cryptic') setCmdPreview(null);
   }, [interfaceMode]);
-
-  // 100% Keyboard-Only Lock during Order Terminal Mode: silently intercept mouse interactions
-  useEffect(() => {
-    if (!isOrderMode) return;
-    setToasts([]);
-    const blockMouse = (e: Event) => {
-      e.preventDefault();
-      e.stopPropagation();
-    };
-    const events = ['mousedown', 'mouseup', 'click', 'dblclick', 'contextmenu', 'wheel'];
-    events.forEach((ev) => window.addEventListener(ev, blockMouse, { capture: true, passive: false }));
-    return () => {
-      events.forEach((ev) => window.removeEventListener(ev, blockMouse, { capture: true }));
-    };
-  }, [isOrderMode]);
 
   const activeTemplate = useMemo(
     () => templates.find((t) => t.id === activeTemplateId) || templates[0] || null,
@@ -835,7 +834,7 @@ export default function App() {
         }
         confirmLabel={exportModal.mode === 'zip' ? 'Confirm ZIP Download' : exportModal.mode === 'separate' ? 'Confirm Separate Export' : 'Confirm Excel Export'}
         report={preFlightReport}
-        terminalMode={flowStep !== 'home' && isOrderMode}
+        terminalMode={false}
         onClose={() => setExportModal((m) => ({ ...m, open: false }))}
         onConfirmExport={() => {
           setExportModal((m) => ({ ...m, open: false }));
@@ -886,7 +885,7 @@ export default function App() {
         message={confirmState.message}
         confirmLabel={confirmState.confirmLabel}
         cancelLabel={confirmState.cancelLabel}
-        terminalMode={flowStep !== 'home' && isOrderMode}
+        terminalMode={false}
         onCancel={() => setConfirmState((c) => ({ ...c, open: false }))}
         onConfirm={confirmState.onConfirm}
       />
@@ -908,7 +907,7 @@ export default function App() {
         <HomeScreen
           templates={templates}
           storeInfo={storeInfoText}
-          defaultMode={interfaceMode}
+          defaultMode={secoViewMode === 'cmd' ? 'cryptic' : 'graphic'}
           onPickFiles={() => fileInputRef.current?.click()}
           onDropFiles={(files) => void handleImportFiles(files)}
           lastSavedAt={lastSavedAt}
@@ -953,11 +952,7 @@ export default function App() {
 
   return (
     <div
-      className={`h-[100dvh] flex flex-col overflow-hidden print:h-auto print:overflow-visible ${isOrderMode ? "amadeus-terminal cmd-mouse-lock fixed inset-0 z-40 h-screen w-screen bg-[#000000] border border-[#262626] rounded-none" : ""}`}
-      onMouseDownCapture={isOrderMode ? (e) => { e.preventDefault(); e.stopPropagation(); } : undefined}
-      onClickCapture={isOrderMode ? (e) => { e.preventDefault(); e.stopPropagation(); } : undefined}
-      onDoubleClickCapture={isOrderMode ? (e) => { e.preventDefault(); e.stopPropagation(); } : undefined}
-      onContextMenuCapture={isOrderMode ? (e) => { e.preventDefault(); e.stopPropagation(); } : undefined}
+      className="h-[100dvh] flex flex-col overflow-hidden print:h-auto print:overflow-visible"
     >
       <input
         ref={fileInputRef}
@@ -983,6 +978,7 @@ export default function App() {
         version={__APP_VERSION__}
       />
       <SecoTabBar
+        dark={secoViewMode === 'cmd'}
         templates={templates}
         activeTab={activeTemplate?.id ?? 'home'}
         onSelectHome={() => {
@@ -1000,7 +996,7 @@ export default function App() {
       />
 
       <div className="flex-1 min-h-0 flex overflow-hidden print:block print:overflow-visible">
-        <main className={`flex-1 min-w-0 min-h-0 flex flex-col overflow-y-auto print:h-auto print:overflow-visible ${isOrderMode ? "pt-3" : "px-2 sm:px-3 py-1.5"}`}>
+        <main className={`flex-1 min-w-0 min-h-0 flex flex-col overflow-y-auto print:h-auto print:overflow-visible ${isOrderMode ? "amadeus-terminal px-2 sm:px-3 py-1.5" : "px-2 sm:px-3 py-1.5"}`}>
         {isOrderMode && showCheatsheetRail ? (
           <CommandCheatsheetRail recentCommands={recentCommands} />
         ) : (
@@ -1024,10 +1020,8 @@ export default function App() {
               </div>
             ) : null
           ) : (
-            <SecoSplitWorkspace
-              mode={secoViewMode}
-              commandPane={
-                <div className="h-full min-h-0 flex flex-col bg-[#000000]">
+            secoViewMode === 'cmd' ? (
+              <div className="amadeus-terminal h-full min-h-0 flex flex-col bg-[#000000]">
                   <MatrixView
               templates={templates}
               activeTemplate={activeTemplate}
@@ -1080,9 +1074,8 @@ export default function App() {
               externalPageNav={externalPageNav}
             />
                 </div>
-              }
-              graphicPane={
-                <div className="h-full min-h-0 flex flex-col bg-[#ffffff]">
+            ) : (
+              <div className="h-full min-h-0 flex flex-col bg-[#ffffff]">
                   <MatrixView
               templates={templates}
               activeTemplate={activeTemplate}
@@ -1134,9 +1127,8 @@ export default function App() {
               externalJumpSku={externalJumpSku}
               externalPageNav={externalPageNav}
             />
-                </div>
-              }
-            />
+              </div>
+            )
           ))}
 
         
@@ -1149,15 +1141,13 @@ export default function App() {
           onOpenPresets={() => setPresetsOpen(true)}
           onOpenPar={() => setParOpen(true)}
           onOpenHistory={() => setHistoryOpen(true)}
-          onToggleSplit={() =>
-            handleChangeSecoViewMode(secoViewMode === 'split' ? 'gui' : 'split')
-          }
-          splitActive={secoViewMode === 'split'}
           cmdMode={secoViewMode === 'cmd'}
+          helpActive={showCheatsheetRail}
         />
       </div>
 
       {commandPaletteEnabled && interfaceMode === 'cryptic' && (
+        <div className={isOrderMode ? "amadeus-terminal shrink-0" : "contents"}>
         <CommandDialog
           open={isOrderMode}
           onJumpLine={(item) => setExternalJumpSku({ sku: item.c, seq: Date.now() })}
@@ -1270,6 +1260,7 @@ export default function App() {
             setFlowStep('home');
           }}
         />
+        </div>
       )}
 
       {dragOverlay && (

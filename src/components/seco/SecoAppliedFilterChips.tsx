@@ -45,7 +45,7 @@ export function SecoAppliedFilterChips({
   return (
     <div
       aria-label="Applied filters"
-      className="px-4 py-1.5 bg-[#ffffff] border-b border-[#e5e5e5] flex flex-wrap items-center justify-between gap-2 text-[11px]"
+      className="px-4 py-1.5 bg-[#ffffff] border-b border-[#e5e5e5] flex flex-wrap items-center justify-between gap-2 text-[12px]"
     >
       <div className="flex flex-wrap items-center gap-1.5">
         <span className="font-semibold text-[#111827]/70 mr-1">Applied Filters</span>
@@ -64,7 +64,7 @@ export function SecoAppliedFilterChips({
       <button
         type="button"
         onClick={onClearAll}
-        className="text-[11px] font-semibold text-[#111827] hover:underline"
+        className="text-[12px] font-semibold text-[#111827] hover:underline"
       >
         Clear all
       </button>

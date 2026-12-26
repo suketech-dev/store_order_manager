@@ -33,7 +33,7 @@ export function MatrixCardGrid({
   return (
     <div className="flex-1 min-h-0 overflow-auto p-2.5 space-y-2.5 scrollbar-thin bg-[#f7f8fa]">
       <div className="sticky top-0 z-10 flex items-center gap-1.5 overflow-x-auto pb-2 bg-[#ffffff]/95 border-b border-[#e5e5e5] backdrop-blur-sm">
-        <span className="text-[11px] text-[#64748b] whitespace-nowrap mr-1">Day:</span>
+        <span className="text-[12px] text-[#64748b] whitespace-nowrap mr-1">Day:</span>
         {headerTpl.days.map((d, idx) => (
           <button
             key={idx}
@@ -70,7 +70,7 @@ export function MatrixCardGrid({
             >
               <div className="flex items-start justify-between gap-2">
                 <div className="min-w-0">
-                  <div className="flex items-center gap-1.5 text-[11px] font-mono text-[#64748b]">
+                  <div className="flex items-center gap-1.5 text-[12px] font-mono text-[#64748b]">
                     {isGlobal && (
                       <span className="px-1.5 py-0.5 rounded bg-[#eef5fb] text-[#4495d4] font-semibold">{tpl.id}</span>
                     )}
@@ -82,7 +82,7 @@ export function MatrixCardGrid({
                   </div>
                 </div>
                 <div className="text-right shrink-0">
-                  <div className="text-[11px] text-[#94a3b8]">Weekly Total</div>
+                  <div className="text-[12px] text-[#94a3b8]">Weekly Total</div>
                   <div
                     className={`text-sm font-bold tabular-nums ${
                       total > 0 ? 'text-[#5b9e4d]' : 'text-[#94a3b8]'
@@ -141,7 +141,7 @@ export function MatrixCardGrid({
                 <button
                   type="button"
                   onClick={() => onFillRowWeek(tpl.id, it.c)}
-                  className="px-2.5 py-1.5 rounded-lg bg-[#f4f6f8] border border-[#e5e5e5] hover:bg-[#eef5fb] hover:border-[#4495d4] text-[#111827] text-[11px] font-medium"
+                  className="px-2.5 py-1.5 rounded-lg bg-[#f4f6f8] border border-[#e5e5e5] hover:bg-[#eef5fb] hover:border-[#4495d4] text-[#111827] text-[12px] font-medium"
                 >
                   Fill Week
                 </button>

@@ -54,7 +54,7 @@ export function HomeScreen({
   onExportCombinedZip,
 }: HomeScreenProps) {
   const [dragging, setDragging] = useState(false);
-  const [selectedMode, setSelectedMode] = useState<InterfaceMode>(defaultMode);
+  const selectedMode = defaultMode;
   const [status, setStatus] = useState<UpdateStatus>('checking');
   const [nextVersion, setNextVersion] = useState<string | null>(null);
   const mountedAtRef = useRef<number>(Date.now());
@@ -119,18 +119,7 @@ export function HomeScreen({
       if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT') return;
       if (e.repeat || Date.now() - mountedAtRef.current < 250) return;
 
-      if (e.key === 'ArrowUp' || e.key === 'ArrowDown') {
-        e.preventDefault();
-        setSelectedMode((prev) => (prev === 'graphic' ? 'cryptic' : 'graphic'));
-      } else if (e.key === '1') {
-        e.preventDefault();
-        setSelectedMode('graphic');
-        if (hasExisting) onSelectMode('graphic');
-      } else if (e.key === '2') {
-        e.preventDefault();
-        setSelectedMode('cryptic');
-        if (hasExisting) onSelectMode('cryptic');
-      } else if (e.key === 'Enter' && tag !== 'BUTTON' && hasExisting) {
+      if (e.key === 'Enter' && tag !== 'BUTTON' && hasExisting) {
         e.preventDefault();
         onSelectMode(selectedMode);
       }
@@ -188,10 +177,10 @@ export function HomeScreen({
         <header className="h-11 bg-[#4495d4] border-b border-[#e5e5e5] px-6 flex items-center justify-between gap-4 shrink-0">
           <div className="flex items-center gap-2.5">
             <span className="text-sm font-bold tracking-tight text-[#111827]">OrderDesk</span>
-            <span className="text-[11px] font-mono text-[#111827]/75">v{__APP_VERSION__}</span>
+            <span className="text-[12px] font-mono text-[#111827]/75">v{__APP_VERSION__}</span>
           </div>
 
-          <div className="flex items-center gap-2 text-[11px] shrink-0">
+          <div className="flex items-center gap-2 text-[12px] shrink-0">
             {status === 'checking' && (
               <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-[#ffffff] text-[#111827] font-semibold">
                 <Loader2 className="w-3 h-3 animate-spin" />
@@ -239,82 +228,9 @@ export function HomeScreen({
             <div className="w-full max-w-sm mx-auto space-y-6">
               <div className="flex items-baseline justify-between gap-2">
                 <h1 className="text-xl font-bold tracking-tight text-[#111827]">Launch</h1>
-                <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-[#e37151] text-[11px] font-mono font-semibold text-[#111827]">
+                <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-[#e37151] text-[12px] font-mono font-semibold text-[#111827]">
                   <Lock className="w-3 h-3" /> QTY ONLY
                 </span>
-              </div>
-
-              <div className="space-y-2">
-                <div className="text-[11px] font-semibold text-[#111827]/70">Mode</div>
-                <div className="grid grid-cols-1 gap-2.5" role="radiogroup" aria-label="Workspace mode">
-                  <button
-                    type="button"
-                    role="radio"
-                    aria-checked={selectedMode === 'graphic'}
-                    onClick={() => setSelectedMode('graphic')}
-                    className={`w-full px-4 py-3.5 rounded-xl border-2 bg-[#ffffff] text-left flex items-center justify-between gap-2 transition ${
-                      selectedMode === 'graphic'
-                        ? 'border-[#4495d4] text-[#111827]'
-                        : 'border-[#e5e5e5] hover:border-[#4495d4]/60 text-[#111827]/75'
-                    }`}
-                  >
-                    <span className="inline-flex items-center gap-3">
-                      <MousePointerClick
-                        className={`w-4 h-4 shrink-0 ${
-                          selectedMode === 'graphic' ? 'text-[#4495d4]' : 'text-[#111827]/50'
-                        }`}
-                      />
-                      <span className="flex flex-col">
-                        <span className="text-xs font-bold text-[#111827]">Graphic Mode</span>
-                        <span className="text-[11px] text-[#111827]/65 font-normal">
-                          Menus, buttons &amp; inputs
-                        </span>
-                      </span>
-                    </span>
-                    <span
-                      className={`text-[11px] font-mono font-bold ${
-                        selectedMode === 'graphic' ? 'text-[#4495d4]' : 'text-[#111827]/50'
-                      }`}
-                    >
-                      1 · GUI
-                    </span>
-                  </button>
-
-                  <button
-                    type="button"
-                    role="radio"
-                    aria-checked={selectedMode === 'cryptic'}
-                    onClick={() => setSelectedMode('cryptic')}
-                    className={`w-full px-4 py-3.5 rounded-xl border-2 bg-[#ffffff] text-left flex items-center justify-between gap-2 transition ${
-                      selectedMode === 'cryptic'
-                        ? 'border-[#111827] text-[#111827]'
-                        : 'border-[#e5e5e5] hover:border-[#111827]/60 text-[#111827]/75'
-                    }`}
-                  >
-                    <span className="inline-flex items-center gap-3">
-                      <Terminal
-                        className={`w-4 h-4 shrink-0 ${
-                          selectedMode === 'cryptic' ? 'text-[#111827]' : 'text-[#111827]/50'
-                        }`}
-                      />
-                      <span className="flex flex-col">
-                        <span className="text-xs font-bold font-mono text-[#111827]">
-                          Cryptic Mode
-                        </span>
-                        <span className="text-[11px] text-[#111827]/65 font-normal">
-                          Fast CLI · Multi-step (;)
-                        </span>
-                      </span>
-                    </span>
-                    <span
-                      className={`text-[11px] font-mono font-bold ${
-                        selectedMode === 'cryptic' ? 'text-[#111827]' : 'text-[#111827]/50'
-                      }`}
-                    >
-                      2 · CMD
-                    </span>
-                  </button>
-                </div>
               </div>
 
               <button
@@ -329,7 +245,7 @@ export function HomeScreen({
                       : 'bg-[#111827] hover:opacity-90 text-[#ffffff] font-mono'
                 }`}
               >
-                <span>{selectedMode === 'graphic' ? 'Open Order' : 'Open Terminal'}</span>
+                <span>{selectedMode === 'graphic' ? 'Open Order' : 'Open Order'}</span>
                 <ArrowRight className="w-4 h-4" />
               </button>
             </div>
@@ -355,7 +271,7 @@ export function HomeScreen({
                   </div>
 
                   {invalidMultCount > 0 && (
-                    <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full border border-[#de5833] bg-[#ffffff] text-[#111827] text-[11px] font-semibold tabular-nums">
+                    <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full border border-[#de5833] bg-[#ffffff] text-[#111827] text-[12px] font-semibold tabular-nums">
                       <AlertTriangle className="w-3.5 h-3.5 shrink-0 text-[#de5833]" />
                       {invalidMultCount} Invalid Mult
                     </span>
@@ -413,7 +329,7 @@ export function HomeScreen({
         {/* Bottom Panel */}
         <footer
           aria-label="Home bottom panel"
-          className="h-10 border-t border-[#e5e5e5] bg-[#e5e5e5]/40 px-6 flex items-center justify-between gap-4 shrink-0 text-[11px]"
+          className="h-10 border-t border-[#e5e5e5] bg-[#e5e5e5]/40 px-6 flex items-center justify-between gap-4 shrink-0 text-[12px]"
         >
           <div className="flex items-center gap-2">
             <span className="inline-flex items-center px-2.5 py-0.5 rounded-full border border-[#e5e5e5] bg-[#ffffff] font-semibold text-[#111827]">
@@ -432,15 +348,6 @@ export function HomeScreen({
           </div>
 
           <div className="flex items-center gap-2">
-            <span className="inline-flex items-center px-2.5 py-0.5 rounded-full border border-[#e5e5e5] bg-[#ffffff] font-mono text-[#111827]">
-              ↑↓ Select
-            </span>
-            <span className="inline-flex items-center px-2.5 py-0.5 rounded-full border border-[#e5e5e5] bg-[#ffffff] font-mono text-[#111827]">
-              1 GUI
-            </span>
-            <span className="inline-flex items-center px-2.5 py-0.5 rounded-full border border-[#e5e5e5] bg-[#ffffff] font-mono text-[#111827]">
-              2 CMD
-            </span>
             <span className="inline-flex items-center px-2.5 py-0.5 rounded-full border border-[#e5e5e5] bg-[#ffffff] font-mono text-[#111827]">
               Enter Open
             </span>

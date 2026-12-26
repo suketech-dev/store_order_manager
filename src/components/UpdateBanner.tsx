@@ -92,7 +92,7 @@ export function UpdateBanner() {
             <div className="text-xs font-semibold text-[#111827]">
               New version v{nextVersion} available
             </div>
-            <div className="text-[11px] text-[#64748b] truncate">
+            <div className="text-[12px] text-[#64748b] truncate">
               Your local workspace data will be preserved.
             </div>
           </div>

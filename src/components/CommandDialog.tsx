@@ -271,7 +271,7 @@ export function CommandDialog({
     const cleanFirst = first.replace(/^#/, '');
 
     // Ignore 2-char system commands
-    if (!explicitHash && ['ex', 'or', 'ep', 'ez', 'es', 'cl', 'rf', 'ud', 'rd', 'rm', 'tn', 'tp', 'gt', 'gl', 'pn', 'pp', 'gr', 'fm', 'fo', 'fa', 'sr', 'cp', 'fw'].includes(cleanFirst.toLowerCase())) {
+    if (!explicitHash && ['ex', 'or', 'cl', 'rf', 'ud', 'rd', 'rm', 'tn', 'tp', 'gt', 'gl', 'pn', 'pp', 'gr', 'fm', 'fo', 'fa', 'sr', 'cp', 'fw'].includes(cleanFirst.toLowerCase())) {
       return { skuCodes: [] as string[], lineNos: [] as number[], primarySku: null as string | null, dayIndices: [] as number[], explicitHash: false };
     }
 
@@ -399,7 +399,7 @@ export function CommandDialog({
     }
 
     // Even before a full match, emit raw first token for instant per-character highlight
-    if (firstToken && !['ex', 'or', 'ep', 'ez', 'es', 'cl', 'rf', 'ud', 'rd', 'rm', 'tn', 'tp', 'gt', 'gl', 'pn', 'pp', 'gr', 'fm', 'fo', 'fa', 'sr', 'cp', 'fw'].includes(firstToken.toLowerCase())) {
+    if (firstToken && !['ex', 'or', 'cl', 'rf', 'ud', 'rd', 'rm', 'tn', 'tp', 'gt', 'gl', 'pn', 'pp', 'gr', 'fm', 'fo', 'fa', 'sr', 'cp', 'fw'].includes(firstToken.toLowerCase())) {
       onPreviewChange({ skuCodes: [], primarySku: null, dayIndices: [], query: firstToken });
       return;
     }

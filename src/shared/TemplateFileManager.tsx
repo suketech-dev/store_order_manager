@@ -1,3 +1,4 @@
+import { sortTemplates } from '../utils/orderMath';
 import { Download, FileArchive, FileSpreadsheet, Plus, RotateCcw, Trash2 } from 'lucide-react';
 import { getOriginalWorkbookEntry } from '../parsers/exportPatcher';
 import type { OrderTemplate } from '../types/order';
@@ -26,9 +27,7 @@ export function TemplateFileManager({
 }: TemplateFileManagerProps) {
   if (templates.length === 0) return null;
 
-  const sorted = [...templates].sort((a, b) =>
-    a.id.localeCompare(b.id, undefined, { numeric: true }),
-  );
+  const sorted = sortTemplates(templates);
   const xmlReadyCount = sorted.filter((t) => Boolean(getOriginalWorkbookEntry(t.id))).length;
 
   return (
@@ -41,11 +40,11 @@ export function TemplateFileManager({
         <div className="flex items-center gap-2.5 text-sm text-[#111827] min-w-0">
           <FileSpreadsheet className="w-4 h-4 text-[#de5833] shrink-0" />
           <span className="font-semibold">Loaded Templates ({sorted.length})</span>
-          <span className="text-[11px] px-2 py-0.5 rounded-full bg-[#e5e5e5] text-[#111827] font-medium tabular-nums shrink-0">
+          <span className="text-[12px] px-2 py-0.5 rounded-full bg-[#e5e5e5] text-[#111827] font-medium tabular-nums shrink-0">
             XML {xmlReadyCount}/{sorted.length}
           </span>
           {lastSavedAt && (
-            <span className="text-[11px] text-[#111827]/70 truncate">
+            <span className="text-[12px] text-[#111827]/70 truncate">
             </span>
           )}
         </div>
@@ -90,7 +89,7 @@ export function TemplateFileManager({
                   </td>
                   <td className="px-4 py-2.5 text-center whitespace-nowrap">
                     <span
-                      className={`inline-block px-2 py-0.5 rounded-full text-[11px] font-semibold ${
+                      className={`inline-block px-2 py-0.5 rounded-full text-[12px] font-semibold ${
                         xmlOk ? 'bg-[#5b9e4d]/20 text-[#111827]' : 'bg-[#e37151]/25 text-[#111827]'
                       }`}
                     >
@@ -113,7 +112,7 @@ export function TemplateFileManager({
                         type="button"
                         onClick={() => onDeleteTemplate(tpl.id)}
                         title={`Delete ${tpl.id}`}
-                        className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full border border-[#e37151] bg-[#ffffff] text-[#de5833] font-medium hover:bg-[#e37151]/10 transition-colors"
+                        className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full border border-[#e5e5e5] bg-[#ffffff] text-[#64748b] hover:border-[#e37151] hover:text-[#de5833] font-medium hover:bg-[#e37151]/10 transition-colors"
                       >
                         <Trash2 className="w-3 h-3" />
                         Delete

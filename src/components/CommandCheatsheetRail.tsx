@@ -53,10 +53,13 @@ const GROUPS: { title: string; rows: Row[] }[] = [
     ],
   },
   {
-    title: 'ระบบ',
+    title: 'ระบบ / คีย์ลัด',
     rows: [
       ['?', 'เปิด / ปิดคู่มือ'],
       ['EX', 'กลับหน้า HOME'],
+      ['Cmd/Ctrl+K', 'สลับ GUI ↔ CMD'],
+      ['[ / ]', 'เทมเพลตก่อน / ถัดไป'],
+      ['Shift+↑/↓', 'เลื่อนดูแถว'],
     ],
   },
   {
@@ -73,11 +76,11 @@ const GROUPS: { title: string; rows: Row[] }[] = [
 function Section({ title, rows }: { title: string; rows: Row[] }) {
   return (
     <section>
-      <div className="h-6 text-[#8a8a8a]">{title}</div>
+      <div className="h-6 font-semibold text-[#94a3b8]">{title}</div>
       {rows.map(([cmd, desc]) => (
         <div key={cmd} className="h-6 grid grid-cols-[112px_1fr] items-center gap-3">
-          <code className="font-bold text-white whitespace-nowrap">{cmd}</code>
-          <span className="text-[#a3a3a3] truncate">{desc}</span>
+          <code className="font-bold text-[#f1f5f9] whitespace-nowrap">{cmd}</code>
+          <span className="text-[#cbd5e1] truncate">{desc}</span>
         </div>
       ))}
     </section>
@@ -88,11 +91,11 @@ export function CommandCheatsheetRail(_props: CommandCheatsheetRailProps) {
   return (
     <div
       aria-label="OrderDesk Command Reference"
-      className="terminal-mouse-lock flex-1 min-h-0 overflow-y-auto no-scrollbar px-4 bg-[#000000] text-[#ededed] text-xs font-mono uppercase select-none print:hidden"
+      className="terminal-mouse-lock flex-1 min-h-0 overflow-y-auto no-scrollbar px-4 py-3 bg-[#111317] text-[#f1f5f9] text-xs font-mono uppercase select-none print:hidden"
     >
-      <div className="pb-4 flex items-center justify-between gap-4">
-        <span className="font-bold text-white">คู่มือคำสั่ง</span>
-        <span className="text-[#a3a3a3]">? / ESC กลับ</span>
+      <div className="pb-4 flex items-center justify-between gap-4 border-b border-[#30363d] mb-4">
+        <span className="font-bold text-[#f1f5f9]">คู่มือคำสั่ง</span>
+        <span className="text-[#94a3b8]">? / ESC กลับ</span>
       </div>
 
       <div className="grid grid-cols-1 md:grid-cols-3 gap-x-10 gap-y-5">

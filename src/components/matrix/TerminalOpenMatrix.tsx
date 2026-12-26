@@ -1,3 +1,4 @@
+import type { CSSProperties } from 'react';
 import type { OrderItem, OrderTemplate } from '../../types/order';
 import { getThaiWeekdayShort } from '../../domain/dateLabel';
 import { itemHasInvalidMult, itemTotal } from '../../utils/orderMath';
@@ -76,7 +77,8 @@ export function TerminalOpenMatrix({
   const emptyDaySlots = Math.max(0, slotCount - dayCount);
   const hasSelection = cmdPreviewSkuSet.size > 0;
   // Exact real ExportSO Excel column order with fixed 7-day slot lock
-  const gridTemplate = `44px 96px 360px 46px 140px 48px repeat(${slotCount}, 62px) 72px`;
+  const compactTemplate = `26px 0 minmax(60px, 1fr) 0 0 34px repeat(${slotCount}, 38px) 40px`;
+  const gridTemplate = `40px 92px minmax(220px, 1fr) 32px 120px 44px repeat(${slotCount}, 60px) 64px`;
 
   const firstDate = headerTpl.days[0]?.date ? headerTpl.days[0].date.slice(0, 5) : '';
   const lastDate = headerTpl.days[dayCount - 1]?.date ? headerTpl.days[dayCount - 1].date.slice(0, 5) : '';
@@ -84,14 +86,14 @@ export function TerminalOpenMatrix({
   const orderedCount = entries.filter(({ it }) => itemTotal(it) > 0).length;
 
   return (
-    <div className="om-grid terminal-mouse-lock flex-1 min-h-0 flex flex-col bg-[#000000] select-none font-mono overflow-hidden">
+    <div className="term-matrix om-grid terminal-mouse-lock flex-1 min-h-0 flex flex-col bg-[#000000] select-none font-mono overflow-hidden">
       {/* Open Terminal Matrix — zero nested outer boxes, single-axis hairlines only */}
       <div className="flex-1 min-h-0 flex flex-col overflow-x-auto overflow-y-hidden px-2.5">
         <div className="w-fit min-w-full flex-1 min-h-0 flex flex-col">
           {/* Pinned Column Ruler */}
           <div
-            className="shrink-0 h-[32px] grid items-center gap-x-2.5 text-[11px] uppercase text-[#a3a3a3]"
-            style={{ gridTemplateColumns: gridTemplate, borderBottom: '1px solid #404040' }}
+            className="term-row shrink-0 h-[36px] grid items-center gap-x-2.5 text-[12px] font-semibold uppercase text-[#94a3b8]"
+            style={{ '--term-compact': compactTemplate, gridTemplateColumns: gridTemplate, backgroundColor: '#1c2128', borderBottom: '2px solid #30363d' } as CSSProperties}
           >
             <div className="text-center">LN</div>
             <div>Code</div>
@@ -102,19 +104,24 @@ export function TerminalOpenMatrix({
             {headerTpl.days.map((d, idx) => {
               const isCmdCol = cmdPreviewDaySet.has(idx);
               const weekday = getThaiWeekdayShort(d.date);
-              const isWeekend = weekday === 'SAT' || weekday === 'SUN';
               return (
                 <div
                   key={idx}
                   className={`flex flex-col items-center justify-center py-0.5 rounded-none leading-tight ${
-                    isCmdCol ? 'bg-emerald-400 text-black font-bold' : isWeekend ? 'text-[#8a8a8a]' : 'text-[#a3a3a3]'
+                    isCmdCol ? 'bg-emerald-400 text-black font-bold' : ''
                   }`}
                 >
                   <span>
-                    [{idx + 1}]
-                    {weekday ? ` ${weekday}` : ''}
+                    <span className={isCmdCol ? 'text-black font-bold' : 'text-[#f1f5f9] font-bold'}>
+                      [{idx + 1}]
+                    </span>
+                    {weekday ? (
+                      <span className={isCmdCol ? 'text-black/75 font-normal' : 'text-[#94a3b8] font-normal'}>
+                        {` ${weekday}`}
+                      </span>
+                    ) : null}
                   </span>
-                  <span className={`tabular-nums text-[11px] ${isCmdCol ? 'text-black/75' : 'text-[#a3a3a3]'}`}>
+                  <span className={`tabular-nums text-[12px] font-normal ${isCmdCol ? 'text-black/75' : 'text-[#94a3b8]'}`}>
                     {d.date ? d.date.slice(0, 5) : `D${idx + 1}`}
                   </span>
                 </div>
@@ -150,8 +157,8 @@ export function TerminalOpenMatrix({
                 <div
                   key={`${tpl.id}-${it.c}`}
                   data-sku={it.c}
-                  style={{ gridTemplateColumns: gridTemplate, borderBottom: '1px solid #404040' }}
-                  className={`h-[32px] grid items-center gap-x-2.5 rounded-none ${
+                  style={{ '--term-compact': compactTemplate, gridTemplateColumns: gridTemplate, borderBottom: '1px solid #30363d' } as CSSProperties}
+                  className={`term-row h-[32px] grid items-center gap-x-2.5 rounded-none ${
                     isTargetRow
                       ? 'bg-[#121212] shadow-[inset_2px_0_0_#ffffff]'
                       : isDimmed
@@ -162,7 +169,7 @@ export function TerminalOpenMatrix({
                   {/* 1. Line no. */}
                   <div className="flex items-center justify-center">
                     <span
-                      className={`inline-flex items-center justify-center min-w-[28px] px-1.5 py-0.5 rounded-none text-[12.5px] leading-none tabular-nums ${
+                      className={`inline-flex items-center justify-center min-w-[28px] px-1.5 py-0.5 rounded-none text-[13px] leading-none tabular-nums ${
                         isTargetRow
                           ? 'bg-white text-black font-bold'
                           : total > 0
@@ -182,7 +189,7 @@ export function TerminalOpenMatrix({
                   {/* 3. Description */}
                   <div
                     title={it.d}
-                    className={`text-[13.5px] font-sans truncate ${
+                    className={`text-[13px] font-sans truncate ${
                       isTargetRow || total > 0 ? 'text-white font-semibold' : 'text-[#e0e0e0]'
                     }`}
                   >
@@ -211,7 +218,7 @@ export function TerminalOpenMatrix({
                   </div>
 
                   {/* 6. Multiple Qty */}
-                  <div className="text-right text-[12.5px] tabular-nums text-[#a3a3a3]">
+                  <div className="text-right text-[13px] tabular-nums text-[#a3a3a3]">
                     {it.m}
                   </div>
 
@@ -230,7 +237,7 @@ export function TerminalOpenMatrix({
                     return (
                       <div key={colIdx} className={`h-full flex items-center justify-center`}>
                         <span
-                          className={`min-w-[46px] h-[24px] px-1.5 inline-flex items-center justify-center rounded-none text-[13.5px] tabular-nums ${
+                          className={`min-w-[46px] h-[24px] px-1.5 inline-flex items-center justify-center rounded-none text-[13px] tabular-nums ${
                             isFlash
                               ? 'bg-white text-black font-bold'
                               : isTargetCell
@@ -257,7 +264,7 @@ export function TerminalOpenMatrix({
 
                   {/* 8. Total */}
                   <div
-                    className={`text-right text-[13.5px] tabular-nums pr-1 ${
+                    className={`text-right text-[13px] tabular-nums pr-1 ${
                       showPreviewTotal
                         ? 'text-emerald-300 font-bold'
                         : bad
@@ -287,10 +294,10 @@ export function TerminalOpenMatrix({
           {/* Pinned Clean Terminal Footer */}
           <div className="shrink-0 bg-[#000000] z-20" style={{ borderTop: "1px solid #404040" }}>
             <div
-              className="h-[36px] grid items-center gap-x-2.5 text-[13px]"
-              style={{ gridTemplateColumns: gridTemplate, borderBottom: '1px solid #404040' }}
+              className="term-row h-[36px] grid items-center gap-x-2.5 text-[13px]"
+              style={{ '--term-compact': compactTemplate, gridTemplateColumns: gridTemplate, borderBottom: '1px solid #30363d' } as CSSProperties}
             >
-              <div className="text-center text-[11px] text-[#a3a3a3]">TOT</div>
+              <div className="text-center text-[12px] text-[#a3a3a3]">TOT</div>
               <div className="text-[#a3a3a3] text-[12px]">{entries.length} LINES</div>
               <div />
               <div />

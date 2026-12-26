@@ -56,7 +56,7 @@ export function ConfirmModal({
         <div className="bg-[#000000] border border-[#ededed] rounded-none w-full max-w-md overflow-hidden">
           <div className="px-4 py-2.5 border-b border-[#262626] bg-[#0a0a0a] flex items-center justify-between">
             <h3 className="text-xs font-bold uppercase text-white">{title}</h3>
-            <span className="text-[11px] text-[#737373]">KB-ONLY</span>
+            <span className="text-[12px] text-[#737373]">KB-ONLY</span>
           </div>
           <div className="p-4 text-xs text-[#d4d4d4] leading-relaxed">{message}</div>
           <div className="px-4 py-2.5 bg-[#0a0a0a] border-t border-[#262626] flex items-center justify-between gap-2 text-xs">
@@ -355,7 +355,7 @@ export function ParModal({
                 return (
                   <tr key={it.c}>
                     <td className="px-4 py-2">
-                      <div className="font-mono text-[11px] text-[#64748b]">{it.c}</div>
+                      <div className="font-mono text-[12px] text-[#64748b]">{it.c}</div>
                       <div className="text-xs font-medium text-[#111827] truncate max-w-[260px]">{it.d}</div>
                     </td>
                     <td className="px-2 py-2 text-right tabular-nums text-[#64748b]">{it.m}</td>
@@ -465,7 +465,7 @@ export function HistoryModal({
                 <div key={snap.id} className="flex items-center justify-between gap-3 p-3 rounded-xl border border-[#e5e5e5] bg-[#f7f8fa]">
                   <div className="min-w-0">
                     <div className="text-sm font-semibold text-[#111827] truncate">{snap.label}</div>
-                    <div className="text-[11px] text-[#64748b] flex items-center gap-1.5 mt-0.5 tabular-nums">
+                    <div className="text-[12px] text-[#64748b] flex items-center gap-1.5 mt-0.5 tabular-nums">
                       <Clock className="w-3 h-3" /> {snap.createdAt} · {snap.orderedSkus} SKUs ({snap.totalUnits.toLocaleString()} units)
                     </div>
                   </div>
@@ -562,7 +562,7 @@ export function ExportSummaryModal({
         <div className="bg-[#000000] border border-[#ededed] rounded-none w-full max-w-2xl max-h-[88vh] flex flex-col overflow-hidden">
           <div className="px-4 py-2.5 bg-[#0a0a0a] border-b border-[#262626] flex items-center justify-between gap-2">
             <span className="text-xs font-bold uppercase text-white truncate">{title}</span>
-            <span className={`px-2 py-0.5 border text-[11px] font-bold uppercase rounded-none ${
+            <span className={`px-2 py-0.5 border text-[12px] font-bold uppercase rounded-none ${
               report.overallStatus === 'pass'
                 ? 'border-emerald-500 text-emerald-300 bg-emerald-500/10'
                 : report.overallStatus === 'warn'
@@ -575,15 +575,15 @@ export function ExportSummaryModal({
 
           <div className="grid grid-cols-3 divide-x divide-[#262626] border-b border-[#262626] text-center bg-[#050505]">
             <div className="py-2.5">
-              <div className="text-[11px] text-[#737373] uppercase">Templates</div>
+              <div className="text-[12px] text-[#737373] uppercase">Templates</div>
               <div className="text-base font-bold text-white tabular-nums">{report.templateCount}</div>
             </div>
             <div className="py-2.5">
-              <div className="text-[11px] text-[#737373] uppercase">Ordered SKUs</div>
+              <div className="text-[12px] text-[#737373] uppercase">Ordered SKUs</div>
               <div className="text-base font-bold text-white tabular-nums">{report.orderedSkus}</div>
             </div>
             <div className="py-2.5">
-              <div className="text-[11px] text-emerald-400 uppercase">Total Units</div>
+              <div className="text-[12px] text-emerald-400 uppercase">Total Units</div>
               <div className="text-base font-bold text-emerald-300 tabular-nums">{report.totalUnits.toLocaleString()}</div>
             </div>
           </div>
@@ -593,9 +593,9 @@ export function ExportSummaryModal({
               <div key={chk.id} className="px-4 py-2 flex items-start justify-between gap-3 text-xs">
                 <div className="min-w-0">
                   <div className="text-white font-semibold">{chk.label}</div>
-                  <div className="text-[11px] text-[#8a8a8a]">{chk.detail}</div>
+                  <div className="text-[12px] text-[#8a8a8a]">{chk.detail}</div>
                 </div>
-                <span className={`shrink-0 text-[11px] font-bold uppercase px-1.5 py-0.5 border rounded-none ${
+                <span className={`shrink-0 text-[12px] font-bold uppercase px-1.5 py-0.5 border rounded-none ${
                   chk.status === 'pass'
                     ? 'border-emerald-500/50 text-emerald-400'
                     : chk.status === 'warn'
@@ -609,7 +609,7 @@ export function ExportSummaryModal({
           </div>
 
           {report.issues.length > 0 && (
-            <div className="px-4 py-2.5 border-t border-amber-500/40 bg-amber-950/20 text-[11px] text-amber-200 space-y-1 max-h-28 overflow-y-auto scrollbar-none">
+            <div className="px-4 py-2.5 border-t border-amber-500/40 bg-amber-950/20 text-[12px] text-amber-200 space-y-1 max-h-28 overflow-y-auto scrollbar-none">
               <div className="font-bold uppercase">Issues ({report.issues.length})</div>
               {report.issues.map((iss, idx) => (
                 <div key={`${iss.templateId}-${iss.skuCode || 'tpl'}-${idx}`}>
@@ -648,15 +648,15 @@ export function ExportSummaryModal({
         <div className="p-5 space-y-4 overflow-y-auto scrollbar-thin">
           <div className="grid grid-cols-3 gap-2 text-center">
             <div className="rounded-xl bg-[#f7f8fa] border border-[#e5e5e5] p-2.5">
-              <div className="text-[11px] text-[#64748b]">Templates</div>
+              <div className="text-[12px] text-[#64748b]">Templates</div>
               <div className="text-lg font-bold tabular-nums">{report.templateCount}</div>
             </div>
             <div className="rounded-xl bg-[#f7f8fa] border border-[#e5e5e5] p-2.5">
-              <div className="text-[11px] text-[#64748b]">Ordered SKUs</div>
+              <div className="text-[12px] text-[#64748b]">Ordered SKUs</div>
               <div className="text-lg font-bold tabular-nums">{report.orderedSkus}</div>
             </div>
             <div className="rounded-xl bg-[#5b9e4d]/10 border border-[#5b9e4d]/30 p-2.5">
-              <div className="text-[11px] text-[#5b9e4d]">Total Units</div>
+              <div className="text-[12px] text-[#5b9e4d]">Total Units</div>
               <div className="text-lg font-bold text-[#5b9e4d] tabular-nums">{report.totalUnits.toLocaleString()}</div>
             </div>
           </div>
@@ -666,7 +666,7 @@ export function ExportSummaryModal({
               <span className="text-xs font-semibold text-[#111827] inline-flex items-center gap-1.5">
                 <ShieldCheck className="w-4 h-4 text-[#4495d4]" /> Excel Pre-Flight Validator
               </span>
-              <span className={`px-2 py-0.5 rounded-full border text-[11px] font-semibold ${badgeStyles}`}>
+              <span className={`px-2 py-0.5 rounded-full border text-[12px] font-semibold ${badgeStyles}`}>
                 {badgeText}
               </span>
             </div>
@@ -691,10 +691,10 @@ export function ExportSummaryModal({
 
           {report.issues.length > 0 && (
             <div className="rounded-xl border border-[#e37151]/30 bg-[#e37151]/5 p-3 space-y-1.5">
-              <div className="text-[11px] font-semibold text-[#e37151]">
+              <div className="text-[12px] font-semibold text-[#e37151]">
                 Details ({report.issues.length} items)
               </div>
-              <ul className="space-y-1 text-[11px] text-[#475569]">
+              <ul className="space-y-1 text-[12px] text-[#475569]">
                 {report.issues.map((iss, idx) => (
                   <li key={`${iss.templateId}-${iss.skuCode || 'tpl'}-${idx}`} className="flex items-start gap-1.5">
                     <span className={`font-mono font-semibold shrink-0 ${iss.severity === 'fail' ? 'text-[#de5833]' : 'text-[#e37151]'}`}>

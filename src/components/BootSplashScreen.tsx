@@ -39,7 +39,7 @@ export function BootSplashScreen({ dbReady, onComplete }: BootSplashScreenProps)
           <span>{dbReady ? 'Ready' : 'Loading workspace...'}</span>
         </div>
 
-        <div className="flex items-center justify-center gap-1.5 text-[11px] font-mono text-[#94a3b8] pt-2 whitespace-nowrap">
+        <div className="flex items-center justify-center gap-1.5 text-[12px] font-mono text-[#94a3b8] pt-2 whitespace-nowrap">
           <span className="text-[#4495d4] font-semibold">Splash</span>
           <span>›</span>
           <span>Home</span>

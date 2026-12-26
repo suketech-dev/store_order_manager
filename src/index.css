@@ -100,12 +100,6 @@ html.dark .qty-input:focus {
   box-shadow: 0 0 0 2px rgba(68, 149, 212, 0.24);
 }
 
-.cmd-mouse-lock {
-  cursor: default !important;
-}
-.cmd-mouse-lock * {
-  cursor: default !important;
-}
 
 .qty-input::placeholder {
   color: #a1a1aa;
@@ -168,3 +162,18 @@ html.dark .scrollbar-thin::-webkit-scrollbar-track { background: #f5f5f5; }
 html.dark .scrollbar-thin::-webkit-scrollbar-thumb { background: #cbd5e1; }
 html.dark .scrollbar-thin::-webkit-scrollbar-thumb:hover { background: #4495d4; }
 
+
+
+.term-matrix { container-type: inline-size; }
+@container (max-width: 900px) {
+  .term-row { grid-template-columns: var(--term-compact) !important; column-gap: 3px !important; }
+  .term-row > :nth-child(2), .term-row > :nth-child(4), .term-row > :nth-child(5) { visibility: hidden; overflow: hidden; min-width: 0; padding: 0; }
+  .term-row > * { min-width: 0; overflow: hidden; white-space: nowrap; }
+  .term-row > .flex-col > span:first-child { display: none; }
+  .term-row > .flex-col > span { font-size: 11px !important; letter-spacing: -0.02em; }
+}
+
+/* Sticky Total must be opaque, or quantities show through it when the table scrolls */
+.order-matrix-table:not(.terminal-grid-table) .sticky-col-right { background-color: #ffffff !important; }
+
+.order-matrix-table tbody td { font-size: 13px; }

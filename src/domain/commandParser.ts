@@ -28,6 +28,9 @@ export type ParsedCommandResult =
   | { kind: 'clearAll' }
   | { kind: 'exitApp' }
   | { kind: 'help' }
+  | { kind: 'openPresets' }
+  | { kind: 'openPar' }
+  | { kind: 'openHistory' }
   | { kind: 'undo' }
   | { kind: 'redo' }
   | { kind: 'autoRound' }
@@ -621,6 +624,9 @@ export function parseCommand(
   if (lowerTrimmed === 'or') return { kind: 'navOrder' };
   if (lowerTrimmed === 'cl') return { kind: 'clearAll' };
   if (lowerTrimmed === '?') return { kind: 'help' };
+  if (lowerTrimmed === 'pr') return { kind: 'openPresets' };
+  if (lowerTrimmed === 'pa') return { kind: 'openPar' };
+  if (lowerTrimmed === 'hi') return { kind: 'openHistory' };
   if (lowerTrimmed === 'ud') return { kind: 'undo' };
   if (lowerTrimmed === 'rd') return { kind: 'redo' };
   if (lowerTrimmed === 'rm') return { kind: 'autoRound' };

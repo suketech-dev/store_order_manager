@@ -2,6 +2,21 @@
 
 All notable changes to **OrderDesk** (`store_order_manager`) are documented in this file.
 
+## [7.16.0] - 2026-12-26
+
+### Added
+- Unified **Home** and **GUI** bottom status/shortcut panels (`<footer>`).
+- Laptop-only full-screen shell with `< 1024px` mobile blocker on `HomeScreen`.
+- `← Home` pill button inside `Header` replacing `LeftNavRail`.
+
+### Changed
+- Centralized all Import/Export/Template controls and modals (`ExportSummaryModal`, `ConfirmModal`) on `HomeScreen`.
+- Unified pill UI (`rounded-full`) and BrandColors WCAG 2.1 AA contrast across Home and GUI (`QTY ONLY` pill `5.70:1`, `Header` `#111827` on `#4495d4`, Option-A outline mode cards, pill template tabs/toggles/`Qty` inputs/`Filtered Total` badge, promo pill contrast, uniform `tfoot` sticky row background).
+
+### Removed
+- Deleted unused `src/components/LeftNavRail.tsx`.
+- Removed legacy `ES`, `EZ`, `EP` commands from CMD mode, `CommandCheatsheetRail`, `CommandDialog`, and tests.
+
 ## [7.15.0] - 2026-12-26
 
 ### Added

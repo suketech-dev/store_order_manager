@@ -2,6 +2,25 @@
 
 All notable changes to **OrderDesk** (`store_order_manager`) are documented in this file.
 
+## [8.0.0] - 2026-12-27
+
+### Added
+- SECO Release 29.4 workspace shell across the app: `SecoTopBar`, enlarged `SecoTabBar` with ordered unit badges (`F3 805`, `F1.6 47`), and right-docked `SecoUtilityRail` (`Preset`, `Par`, `Hist`, plus `Ref` in CMD mode only).
+- New 2-character CMD commands `PR` (Presets), `PA` (Par Level), and `HI` (History) synced with `CMD Ref` (31 entries, 0 duplicates, 0 legacy `ES`/`EZ`/`EP` tokens).
+- Distinct mode theming: **GUI = Light Mode** (`#ffffff`) and **CMD = Charcoal Dark Mode** (`#111317` canvas, `#1c2128` header/chrome, `#f1f5f9` / `#94a3b8` WCAG 2.1 AA text).
+
+### Changed
+- Mode switching locked strictly to **`Cmd/Ctrl + K`** (removed `Alt/Option + 1/2` and Split mode).
+- Restored `.terminal-mouse-lock` CSS so CMD matrix stays 100% keyboard-driven.
+- Deduplicated `MatrixToolbar` (`Tools` → `View`, keeping `Search All Templates` and `Table/Card View`), removed redundant top search bar in CMD mode, and unified version display via `__APP_VERSION__`.
+
+### Fixed
+- Fixed sticky-column alignment (`48px`), solid opaque `Filtered Total` footer background, `CMD` day header hierarchy (`[1]–[7]` bold primary, weekday/date secondary), and `SecoUtilityRail` dark-mode wiring (`cmdMode={secoViewMode === 'cmd'}`).
+- Raised BrandColors contrast across `Modals.tsx` and `HomeScreen.tsx` to meet WCAG 2.1 AA.
+
+### Removed
+- Removed Split mode (`SecoSplitWorkspace.tsx`, `.split-gui` CSS), unused `SecoTableSkeleton.tsx`, legacy `Header.tsx` & `OrderTerminalBar.tsx`, and unused props in `MatrixToolbar.tsx`.
+
 ## [7.16.0] - 2026-12-26
 
 ### Added

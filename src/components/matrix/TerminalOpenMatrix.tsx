@@ -93,7 +93,7 @@ export function TerminalOpenMatrix({
           {/* Pinned Column Ruler */}
           <div
             className="term-row shrink-0 h-[36px] grid items-center gap-x-2.5 text-[12px] font-semibold uppercase text-[#94a3b8]"
-            style={{ '--term-compact': compactTemplate, gridTemplateColumns: gridTemplate, backgroundColor: '#1c2128', borderBottom: '2px solid #30363d' } as CSSProperties}
+            style={{ '--term-compact': compactTemplate, gridTemplateColumns: gridTemplate, backgroundColor: '#1c2128', borderBottom: '1px solid #30363d' } as CSSProperties}
           >
             <div className="text-center">LN</div>
             <div>Code</div>
@@ -157,7 +157,7 @@ export function TerminalOpenMatrix({
                 <div
                   key={`${tpl.id}-${it.c}`}
                   data-sku={it.c}
-                  style={{ '--term-compact': compactTemplate, gridTemplateColumns: gridTemplate, borderBottom: '1px solid #30363d' } as CSSProperties}
+                  style={{ '--term-compact': compactTemplate, gridTemplateColumns: gridTemplate } as CSSProperties}
                   className={`term-row h-[32px] grid items-center gap-x-2.5 rounded-none ${
                     isTargetRow
                       ? 'bg-[#121212] shadow-[inset_2px_0_0_#ffffff]'
@@ -250,7 +250,7 @@ export function TerminalOpenMatrix({
                                       : 'bg-[#171717] text-white font-bold'
                                     : isTargetCol
                                       ? 'bg-[#0e0e0e] text-[#a3a3a3]'
-                                      : 'text-[#8a8a8a]'
+                                      : 'text-[#475569]'
                           }`}
                         >
                           {displayVal === 0 && !isTargetCell ? '·' : `${displayVal.toLocaleString()}${cellBad ? '!' : ''}`}
@@ -271,7 +271,7 @@ export function TerminalOpenMatrix({
                           ? 'text-amber-300 font-bold underline decoration-dashed'
                           : total > 0
                             ? 'text-emerald-400 font-bold'
-                            : 'text-[#8a8a8a]'
+                            : 'text-[#475569]'
                     }`}
                   >
                     {showPreviewTotal
@@ -292,13 +292,13 @@ export function TerminalOpenMatrix({
           </div>
 
           {/* Pinned Clean Terminal Footer */}
-          <div className="shrink-0 bg-[#000000] z-20" style={{ borderTop: "1px solid #404040" }}>
+          <div className="shrink-0 bg-[#111317] z-20" style={{ borderTop: "1px solid #30363d" }}>
             <div
               className="term-row h-[36px] grid items-center gap-x-2.5 text-[13px]"
-              style={{ '--term-compact': compactTemplate, gridTemplateColumns: gridTemplate, borderBottom: '1px solid #30363d' } as CSSProperties}
+              style={{ '--term-compact': compactTemplate, gridTemplateColumns: gridTemplate } as CSSProperties}
             >
-              <div className="text-center text-[12px] text-[#a3a3a3]">TOT</div>
-              <div className="text-[#a3a3a3] text-[12px]">{entries.length} LINES</div>
+              <div className="text-center text-[12px] text-[#94a3b8]">TOT</div>
+              <div className="text-[#94a3b8] text-[12px]">{entries.length} LINES</div>
               <div />
               <div />
               <div />
@@ -306,7 +306,7 @@ export function TerminalOpenMatrix({
               {footerByDay.map((v, idx) => (
                 <div
                   key={idx}
-                  className={`text-center tabular-nums ${v > 0 ? 'text-[#ededed] font-bold' : 'text-[#8a8a8a]'}`}
+                  className={`text-center tabular-nums ${v > 0 ? 'text-[#ededed] font-bold' : 'text-[#475569]'}`}
                 >
                   {v === 0 ? '·' : v.toLocaleString()}
                 </div>
@@ -317,7 +317,7 @@ export function TerminalOpenMatrix({
               <div className="flex justify-end pr-0.5">
                 <span
                   className={`px-2 py-0.5 rounded-none tabular-nums font-bold ${
-                    footerGrand > 0 ? 'bg-emerald-400 text-black' : 'text-[#8a8a8a]'
+                    footerGrand > 0 ? 'bg-emerald-400 text-black' : 'text-[#475569]'
                   }`}
                 >
                   {footerGrand.toLocaleString()}

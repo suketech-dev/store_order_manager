@@ -145,7 +145,7 @@ export function MatrixToolbar({
               <button
                 type="button"
                 onClick={onToggleGroup}
-                className={`px-3 py-1 rounded-full text-[12px] font-medium border transition-colors ${
+                className={`h-8 px-3 inline-flex items-center rounded-full text-[12px] font-medium border transition-colors ${
                   showGroup ? 'bg-[#4495d4]/10 text-[#111827] font-semibold border-[#4495d4]' : 'bg-[#ffffff] text-[#111827]/75 hover:text-[#111827] border-[#e5e5e5]'
                 }`}
               >
@@ -154,7 +154,7 @@ export function MatrixToolbar({
               <button
                 type="button"
                 onClick={onToggleNote}
-                className={`px-3 py-1 rounded-full text-[12px] font-medium border transition-colors ${
+                className={`h-8 px-3 inline-flex items-center rounded-full text-[12px] font-medium border transition-colors ${
                   showNote ? 'bg-[#4495d4]/10 text-[#111827] font-semibold border-[#4495d4]' : 'bg-[#ffffff] text-[#111827]/75 hover:text-[#111827] border-[#e5e5e5]'
                 }`}
               >

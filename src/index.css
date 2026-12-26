@@ -177,3 +177,44 @@ html.dark .scrollbar-thin::-webkit-scrollbar-thumb:hover { background: #4495d4; 
 .order-matrix-table:not(.terminal-grid-table) .sticky-col-right { background-color: #ffffff !important; }
 
 .order-matrix-table tbody td { font-size: 13px; }
+
+/* Charcoal Dark theme for Modals opened from CMD mode */
+.seco-modal-dark {
+  background-color: #111317 !important;
+  border-color: #30363d !important;
+  color: #f1f5f9 !important;
+}
+.seco-modal-dark > div:first-child,
+.seco-modal-dark thead {
+  background-color: #1c2128 !important;
+  border-color: #30363d !important;
+}
+.seco-modal-dark [class*="border-[#e5e5e5]"],
+.seco-modal-dark th,
+.seco-modal-dark td {
+  border-color: #30363d !important;
+}
+.seco-modal-dark [class*="text-[#111827]"] {
+  color: #f1f5f9 !important;
+}
+.seco-modal-dark [class*="text-[#64748b]"],
+.seco-modal-dark [class*="text-[#475569]"],
+.seco-modal-dark [class*="text-[#94a3b8]"] {
+  color: #94a3b8 !important;
+}
+.seco-modal-dark input,
+.seco-modal-dark select {
+  background-color: #1c2128 !important;
+  border-color: #30363d !important;
+  color: #f1f5f9 !important;
+}
+.seco-modal-dark input::placeholder {
+  color: #94a3b8 !important;
+}
+.seco-modal-dark [class*="bg-[#f7f8fa]"],
+.seco-modal-dark [class*="bg-[#f4f6f8]"] {
+  background-color: #1c2128 !important;
+}
+.seco-modal-dark [class*="bg-[#5b9e4d]"] {
+  color: #111827 !important;
+}

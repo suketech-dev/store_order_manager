@@ -761,7 +761,7 @@ export function GuiMatrixView({
 
       </div>
       {!isFocusMode && (
-        <footer aria-label="Order bottom panel" className="h-7 px-4 flex items-center justify-between gap-4 shrink-0 text-[12px] text-[#64748b]">
+        <footer aria-label="Order bottom panel" className="h-8 px-4 flex items-center justify-between gap-4 shrink-0 text-[12px] text-[#64748b]">
           <span className="tabular-nums">D365FO Qty Lock · {activeTemplate.days.length} days</span>
           <span>Tab next · Enter down · / search</span>
         </footer>

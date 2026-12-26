@@ -7,7 +7,6 @@
 
 .amadeus-terminal .term-row {
   background-color: #111317;
-  border-bottom: 1px solid #1f242c;
 }
 
 .amadeus-terminal .text-white,
@@ -18,8 +17,7 @@
 .amadeus-terminal [class~="text-[#a1a1a1]"],
 .amadeus-terminal [class~="text-[#8a8a8a]"],
 .amadeus-terminal [class~="text-[#737373]"],
-.amadeus-terminal [class~="text-[#a3a3a3]"],
-.amadeus-terminal [class~="text-[#475569]"] {
+.amadeus-terminal [class~="text-[#a3a3a3]"] {
   color: #94a3b8 !important;
 }
 

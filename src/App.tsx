@@ -1276,6 +1276,7 @@ export default function App() {
       )}
 
       <PresetsModal
+        dark={secoViewMode === 'cmd'}
         open={presetsOpen}
         template={activeTemplate}
         presets={presets}
@@ -1285,6 +1286,7 @@ export default function App() {
         onDeletePreset={handleDeletePreset}
       />
       <ParModal
+        dark={secoViewMode === 'cmd'}
         open={parOpen}
         template={activeTemplate}
         parMap={parMap}
@@ -1293,6 +1295,7 @@ export default function App() {
         onApplyPar={handleApplyPar}
       />
       <HistoryModal
+        dark={secoViewMode === 'cmd'}
         open={historyOpen}
         snapshots={snapshots}
         onClose={() => setHistoryOpen(false)}

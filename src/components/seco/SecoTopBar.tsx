@@ -1,3 +1,4 @@
+import { BrandWordmark } from '../BrandWordmark';
 import { AlertTriangle, Search, WifiOff } from 'lucide-react';
 import { isPeriodEnded } from '../../utils/period';
 
@@ -37,9 +38,7 @@ export function SecoTopBar({
     >
       {/* Left: Wordmark */}
       <div className="flex items-center gap-2.5 shrink-0">
-        <span className={`text-sm font-bold tracking-tight ${dark ? 'text-[#f1f5f9]' : 'text-[#111827]'}`}>
-          OrderDesk
-        </span>
+        <BrandWordmark dark={dark} />
         <span className={`text-[12px] font-mono ${dark ? 'text-[#94a3b8]' : 'text-[#111827]/75'}`}>
           {version.startsWith('v') ? version : `v${version}`}
         </span>

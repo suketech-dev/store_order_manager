@@ -22,7 +22,7 @@ export function SecoTabBar({
   return (
     <nav
       aria-label="Workspace tabs"
-      className={`h-[var(--seco-tabbar-h,38px)] border-b px-2 pt-1 flex items-stretch gap-px overflow-x-auto shrink-0 select-none ${
+      className={`h-[var(--seco-tabbar-h,36px)] border-b px-2 pt-1 flex items-stretch gap-px overflow-x-auto shrink-0 select-none ${
         dark ? 'bg-[#1c2128] border-[#30363d]' : 'bg-[#e5e5e5] border-[#e5e5e5]'
       }`}
     >

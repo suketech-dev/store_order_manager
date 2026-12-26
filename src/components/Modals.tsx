@@ -216,6 +216,7 @@ export function PresetsModal({
   onSavePreset,
   onLoadPreset,
   onDeletePreset,
+  dark = false,
 }: {
   open: boolean;
   template: OrderTemplate | null;
@@ -224,6 +225,7 @@ export function PresetsModal({
   onSavePreset: (name: string) => void;
   onLoadPreset: (preset: OrderPreset) => void;
   onDeletePreset: (id: string) => void;
+  dark?: boolean;
 }) {
   const [name, setName] = useState('');
   if (!open || !template) return null;
@@ -232,7 +234,7 @@ export function PresetsModal({
 
   return (
     <div role="dialog" aria-modal="true" className="fixed inset-0 z-50 flex items-center justify-center bg-[#111827]/40 backdrop-blur-sm p-4" onClick={onClose}>
-      <div className="bg-[#ffffff] border border-[#e5e5e5] rounded-xl shadow-xl w-full max-w-lg overflow-hidden view-animate" onClick={(e) => e.stopPropagation()}>
+      <div className={(dark ? 'seco-modal-dark ' : '') + 'bg-[#ffffff] border border-[#e5e5e5] rounded-xl shadow-xl w-full max-w-lg overflow-hidden view-animate'} onClick={(e) => e.stopPropagation()}>
         <div className="px-5 py-3.5 bg-[#e5e5e5]/40 border-b border-[#e5e5e5] flex items-center justify-between">
           <h3 className="text-base font-semibold text-[#111827] flex items-center gap-2">
             <Bookmark className="w-4 h-4 text-[#4495d4]" /> Order Presets · {template.id}
@@ -297,6 +299,7 @@ export function ParModal({
   onClose,
   onUpdatePar,
   onApplyPar,
+  dark = false,
 }: {
   open: boolean;
   template: OrderTemplate | null;
@@ -304,6 +307,7 @@ export function ParModal({
   onClose: () => void;
   onUpdatePar: (code: string, patch: Partial<ParEntry>) => void;
   onApplyPar: (dayIdx: number) => void;
+  dark?: boolean;
 }) {
   const [search, setSearch] = useState('');
   const [dayIdx, setDayIdx] = useState(0);
@@ -317,7 +321,7 @@ export function ParModal({
 
   return (
     <div role="dialog" aria-modal="true" className="fixed inset-0 z-50 flex items-center justify-center bg-[#111827]/40 backdrop-blur-sm p-4" onClick={onClose}>
-      <div className="bg-[#ffffff] border border-[#e5e5e5] rounded-xl shadow-xl w-full max-w-3xl max-h-[85vh] flex flex-col overflow-hidden view-animate" onClick={(e) => e.stopPropagation()}>
+      <div className={(dark ? 'seco-modal-dark ' : '') + 'bg-[#ffffff] border border-[#e5e5e5] rounded-xl shadow-xl w-full max-w-3xl max-h-[85vh] flex flex-col overflow-hidden view-animate'} onClick={(e) => e.stopPropagation()}>
         <div className="px-5 py-3.5 bg-[#e5e5e5]/40 border-b border-[#e5e5e5] flex items-center justify-between">
           <h3 className="text-base font-semibold text-[#111827] flex items-center gap-2">
             <Calculator className="w-4 h-4 text-[#4495d4]" /> Par Level Calculator · {template.id}
@@ -415,6 +419,7 @@ export function HistoryModal({
   onSaveSnapshot,
   onRestoreSnapshot,
   onDeleteSnapshot,
+  dark = false,
 }: {
   open: boolean;
   snapshots: OrderSnapshot[];
@@ -422,13 +427,14 @@ export function HistoryModal({
   onSaveSnapshot: (label: string) => void;
   onRestoreSnapshot: (snap: OrderSnapshot) => void;
   onDeleteSnapshot: (id: string) => void;
+  dark?: boolean;
 }) {
   const [label, setLabel] = useState('');
   if (!open) return null;
 
   return (
     <div role="dialog" aria-modal="true" className="fixed inset-0 z-50 flex items-center justify-center bg-[#111827]/40 backdrop-blur-sm p-4" onClick={onClose}>
-      <div className="bg-[#ffffff] border border-[#e5e5e5] rounded-xl shadow-xl w-full max-w-lg overflow-hidden view-animate" onClick={(e) => e.stopPropagation()}>
+      <div className={(dark ? 'seco-modal-dark ' : '') + 'bg-[#ffffff] border border-[#e5e5e5] rounded-xl shadow-xl w-full max-w-lg overflow-hidden view-animate'} onClick={(e) => e.stopPropagation()}>
         <div className="px-5 py-3.5 bg-[#e5e5e5]/40 border-b border-[#e5e5e5] flex items-center justify-between">
           <h3 className="text-base font-semibold text-[#111827] flex items-center gap-2">
             <History className="w-4 h-4 text-[#4495d4]" /> Draft Snapshots (up to 5)

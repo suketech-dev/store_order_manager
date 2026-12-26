@@ -1,3 +1,4 @@
+import { BrandWordmark } from './BrandWordmark';
 import { isPeriodEnded } from '../utils/period';
 import { TemplateFileManager } from '../shared/TemplateFileManager';
 import { useEffect, useRef, useState } from 'react';
@@ -174,9 +175,9 @@ export function HomeScreen({
         }}
       >
         {/* Top Blue Brand Bar */}
-        <header className="h-11 bg-[#4495d4] border-b border-[#e5e5e5] px-6 flex items-center justify-between gap-4 shrink-0">
+        <header className="h-[var(--seco-topbar-h,48px)] bg-[#4495d4] border-b border-[#e5e5e5] px-4 flex items-center justify-between gap-4 shrink-0 select-none">
           <div className="flex items-center gap-2.5">
-            <span className="text-sm font-bold tracking-tight text-[#111827]">OrderDesk</span>
+            <BrandWordmark />
             <span className="text-[12px] font-mono text-[#111827]/75">v{__APP_VERSION__}</span>
           </div>
 
@@ -221,47 +222,29 @@ export function HomeScreen({
           </div>
         </header>
 
-        {/* Main Split Gateway */}
-        <main className="flex-1 min-h-0 grid grid-cols-12 overflow-hidden">
-          {/* LEFT — Clean Launch Controls */}
-          <section className="col-span-4 border-r border-[#e5e5e5] bg-[#ffffff] px-8 pt-12 pb-6 flex flex-col overflow-y-auto">
-            <div className="w-full max-w-sm mx-auto space-y-6">
-              <div className="flex items-baseline justify-between gap-2">
-                <h1 className="text-xl font-bold tracking-tight text-[#111827]">Launch</h1>
-                <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-[#e37151] text-[12px] font-mono font-semibold text-[#111827]">
-                  <Lock className="w-3 h-3" /> QTY ONLY
-                </span>
-              </div>
-
-              <button
-                type="button"
-                disabled={!hasExisting}
-                onClick={() => onSelectMode(selectedMode)}
-                className={`w-full h-11 px-5 rounded-full text-xs font-bold inline-flex items-center justify-center gap-2 transition ${
-                  !hasExisting
-                    ? 'bg-[#e5e5e5] text-[#111827]/50 cursor-not-allowed'
-                    : selectedMode === 'graphic'
-                      ? 'bg-[#4495d4] hover:opacity-90 text-[#111827]'
-                      : 'bg-[#111827] hover:opacity-90 text-[#ffffff] font-mono'
-                }`}
-              >
-                <span>{selectedMode === 'graphic' ? 'Open Order' : 'Open Order'}</span>
-                <ArrowRight className="w-4 h-4" />
-              </button>
-            </div>
-          </section>
-
-          {/* RIGHT — Workspace File Hub / Full-Height Empty Dropzone */}
-          <section className="col-span-8 bg-[#ffffff] px-8 pt-12 pb-6 flex flex-col min-h-0 overflow-hidden">
+        {/* Main Centered Workspace */}
+        <main className="flex-1 min-h-0 flex flex-col overflow-hidden bg-[#f8fafc]">
+          <div className="w-full max-w-5xl mx-auto flex-1 min-h-0 px-6 py-7 flex flex-col gap-5 overflow-hidden">
             {hasExisting ? (
-              <div className="w-full flex-1 min-h-0 flex flex-col space-y-4">
-                <div className="flex flex-wrap items-end justify-between gap-3 shrink-0">
-                  <div className="min-w-0">
-                    <h2 className="text-2xl font-bold tracking-tight text-[#111827] break-words">
-                      {storeInfo.split(' · ')[1] ?? storeInfo}
-                    </h2>
+              <>
+                <div className="flex flex-wrap items-center justify-between gap-4 shrink-0">
+                  <div className="min-w-0 space-y-1">
+                    <div className="flex flex-wrap items-center gap-2.5">
+                      <h1 className="text-2xl font-bold tracking-tight text-[#111827] break-words">
+                        {storeInfo.split(' · ')[1] ?? storeInfo}
+                      </h1>
+                      <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-[#e37151] text-[12px] font-mono font-semibold text-[#111827]">
+                        <Lock className="w-3 h-3" /> QTY ONLY
+                      </span>
+                      {invalidMultCount > 0 && (
+                        <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full border border-[#de5833] bg-[#ffffff] text-[#111827] text-[12px] font-semibold tabular-nums">
+                          <AlertTriangle className="w-3.5 h-3.5 shrink-0 text-[#de5833]" />
+                          {invalidMultCount} Invalid Mult
+                        </span>
+                      )}
+                    </div>
                     {storeInfo.includes(' · ') && (
-                      <p className="mt-1 text-sm text-[#111827]/70 tabular-nums">
+                      <p className="text-sm text-[#475569] tabular-nums">
                         {storeInfo
                           .split(' · ')
                           .filter((_, i) => i !== 1)
@@ -270,12 +253,18 @@ export function HomeScreen({
                     )}
                   </div>
 
-                  {invalidMultCount > 0 && (
-                    <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full border border-[#de5833] bg-[#ffffff] text-[#111827] text-[12px] font-semibold tabular-nums">
-                      <AlertTriangle className="w-3.5 h-3.5 shrink-0 text-[#de5833]" />
-                      {invalidMultCount} Invalid Mult
-                    </span>
-                  )}
+                  <button
+                    type="button"
+                    onClick={() => onSelectMode(selectedMode)}
+                    className={`h-10 px-6 rounded-full text-xs font-bold inline-flex items-center justify-center gap-2 shrink-0 transition shadow-sm ${
+                      selectedMode === 'graphic'
+                        ? 'bg-[#4495d4] hover:opacity-90 text-[#111827]'
+                        : 'bg-[#111827] hover:opacity-90 text-[#f1f5f9] font-mono'
+                    }`}
+                  >
+                    <span>Open Order</span>
+                    <ArrowRight className="w-4 h-4" />
+                  </button>
                 </div>
 
                 {isStale && (
@@ -289,47 +278,61 @@ export function HomeScreen({
                 )}
 
                 {onClearTemplateQty && onDeleteTemplate && onClearAll && (
-                  <TemplateFileManager
-                    templates={templates}
-                    lastSavedAt={lastSavedAt}
-                    onAddFiles={onPickFiles}
-                    onClearTemplateQty={onClearTemplateQty}
-                    onDeleteTemplate={onDeleteTemplate}
-                    onClearAll={onClearAll}
-                    onExportSeparateXlsx={onExportSeparateXlsx}
-                    onExportCombinedZip={onExportCombinedZip}
-                  />
+                  <div className="flex-1 min-h-0 flex flex-col">
+                    <TemplateFileManager
+                      templates={templates}
+                      lastSavedAt={lastSavedAt}
+                      onAddFiles={onPickFiles}
+                      onClearTemplateQty={onClearTemplateQty}
+                      onDeleteTemplate={onDeleteTemplate}
+                      onClearAll={onClearAll}
+                      onExportSeparateXlsx={onExportSeparateXlsx}
+                      onExportCombinedZip={onExportCombinedZip}
+                    />
+                  </div>
                 )}
-              </div>
+              </>
             ) : (
-              <div
-                onClick={onPickFiles}
-                role="button"
-                tabIndex={0}
-                onKeyDown={(e) => {
-                  if (e.key === 'Enter' || e.key === ' ') {
-                    e.preventDefault();
-                    onPickFiles();
-                  }
-                }}
-                className={`flex-1 flex flex-col items-center justify-center rounded-xl border-2 border-dashed p-12 text-center cursor-pointer transition space-y-3 bg-[#ffffff] ${
-                  dragging
-                    ? 'border-[#5b9e4d] bg-[#5b9e4d]/5'
-                    : 'border-[#4495d4] hover:border-[#de5833]'
-                }`}
-              >
-                <UploadCloud className="w-10 h-10 text-[#4495d4]" />
-                <div className="text-base font-bold text-[#111827]">Drop .xlsx files here</div>
-                <p className="text-xs text-[#111827]/65">D365FO ExportSO templates</p>
+              <div className="flex-1 flex flex-col gap-5">
+                <div className="flex items-center justify-between gap-3">
+                  <div>
+                    <h1 className="text-2xl font-bold tracking-tight text-[#111827]">Welcome to orderdesk</h1>
+                    <p className="text-sm text-[#475569] mt-0.5">Import D365FO ExportSO templates (.xlsx) to start ordering.</p>
+                  </div>
+                  <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-[#e37151] text-[12px] font-mono font-semibold text-[#111827]">
+                    <Lock className="w-3 h-3" /> QTY ONLY
+                  </span>
+                </div>
+
+                <div
+                  onClick={onPickFiles}
+                  role="button"
+                  tabIndex={0}
+                  onKeyDown={(e) => {
+                    if (e.key === 'Enter' || e.key === ' ') {
+                      e.preventDefault();
+                      onPickFiles();
+                    }
+                  }}
+                  className={`flex-1 flex flex-col items-center justify-center rounded-2xl border-2 border-dashed p-12 text-center cursor-pointer transition space-y-3 bg-[#ffffff] ${
+                    dragging
+                      ? 'border-[#5b9e4d] bg-[#5b9e4d]/5'
+                      : 'border-[#4495d4] hover:border-[#de5833]'
+                  }`}
+                >
+                  <UploadCloud className="w-10 h-10 text-[#4495d4]" />
+                  <div className="text-base font-bold text-[#111827]">Drop .xlsx files here</div>
+                  <p className="text-xs text-[#475569]">or click to browse D365FO ExportSO templates</p>
+                </div>
               </div>
             )}
-          </section>
+          </div>
         </main>
 
         {/* Bottom Panel */}
         <footer
           aria-label="Home bottom panel"
-          className="h-10 border-t border-[#e5e5e5] bg-[#e5e5e5]/40 px-6 flex items-center justify-between gap-4 shrink-0 text-[12px]"
+          className="h-8 border-t border-[#e5e5e5] bg-[#e5e5e5]/40 px-4 flex items-center justify-between gap-4 shrink-0 text-[12px]"
         >
           <div className="flex items-center gap-2">
             <span className="inline-flex items-center px-2.5 py-0.5 rounded-full border border-[#e5e5e5] bg-[#ffffff] font-semibold text-[#111827]">

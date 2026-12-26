@@ -123,15 +123,13 @@ export function MatrixToolbar({
   }, [toolsMenuOpen]);
 
   return (
-    <div className="shrink-0 bg-[#ffffff] border-b border-[#e5e5e5] -mx-3 sm:-mx-4 px-3 sm:px-4">
+    <div className={`shrink-0 bg-[#ffffff] border-b border-[#e5e5e5] -mx-3 sm:-mx-4 px-3 sm:px-4${sortedTemplates.length <= 3 ? ' xl:flex xl:items-center xl:gap-3' : ''}`}>
       {/* Vercel-style Underline Template Tabs */}
       {!compactMode && (
-        <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[#e5e5e5]">
+        <div className={`flex flex-wrap items-center justify-between gap-3 border-b border-[#e5e5e5]${sortedTemplates.length <= 3 ? ' xl:border-0 xl:flex-nowrap xl:shrink-0' : ''}`}>
           <div className="flex items-center gap-1.5 py-1.5 overflow-x-auto scrollbar-none">
             {sortedTemplates.map((t) => {
               const active = t.id === activeTemplate.id;
-              const ord = t.items.filter((it) => itemTotal(it) > 0).length;
-              const units = t.items.reduce((s, it) => s + itemTotal(it), 0);
               return (
                 <button
                   key={t.id}
@@ -144,14 +142,6 @@ export function MatrixToolbar({
                   }`}
                 >
                   <span className="font-mono">{t.id}</span>
-                  <span className={`text-[11px] font-mono tabular-nums ${active ? 'text-[#111827]/70' : 'text-[#111827]/50'}`}>
-                    {t.items.length} ·
-                  </span>
-                  {ord > 0 && (
-                    <span className="text-[11px] font-mono font-semibold tabular-nums text-[#111827]">
-                      {units.toLocaleString()}
-                    </span>
-                  )}
                 </button>
               );
             })}
@@ -183,7 +173,7 @@ export function MatrixToolbar({
       )}
 
       {/* Clean Geist Filter & Command Row */}
-      <div className="py-2 flex flex-wrap 2xl:flex-nowrap items-center justify-between gap-2.5">
+      <div className={`py-2 flex flex-wrap 2xl:flex-nowrap items-center justify-between gap-2.5${sortedTemplates.length <= 3 ? ' xl:flex-1 xl:min-w-0' : ''}`}>
         <div className="flex flex-wrap items-center gap-3 flex-1 min-w-0">
           <div className="relative flex-1 min-w-[180px] max-w-[260px]">
             <Search className="w-3.5 h-3.5 text-[#94a3b8] absolute left-2.5 top-1/2 -translate-y-1/2 pointer-events-none" />

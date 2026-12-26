@@ -5,9 +5,11 @@ import { useOrderStore } from './core/useOrderStore';
 import { CommandCheatsheetRail, type RecentCommandItem } from './components/CommandCheatsheetRail';
 import { CommandDialog, type CommandFilterPayload, type CommandPreviewTarget } from './components/CommandDialog';
 import { ExportView } from './components/ExportView';
-import { OrderTerminalBar } from './components/matrix/OrderTerminalBar';
 import { TerminalExportView } from './components/matrix/TerminalExportView';
-import { Header } from './components/Header';
+import { SecoTopBar, type SecoViewMode } from './components/seco/SecoTopBar';
+import { SecoTabBar } from './components/seco/SecoTabBar';
+import { SecoUtilityRail } from './components/seco/SecoUtilityRail';
+import { SecoSplitWorkspace } from './components/seco/SecoSplitWorkspace';
 import { MatrixView } from './components/MatrixView';
 import { BootSplashScreen } from './components/BootSplashScreen';
 import { HomeScreen } from './components/HomeScreen';
@@ -174,6 +176,48 @@ export default function App() {
   const [parOpen, setParOpen] = useState(false);
   const [commandOpen, setCommandOpen] = useState(false);
   const [showCheatsheetRail, setShowCheatsheetRail] = useState(false);
+  const [secoViewMode, setSecoViewMode] = useState<SecoViewMode>(() => {
+    try {
+      const raw = window.localStorage.getItem('orderdesk.seco.viewMode');
+      if (raw === 'gui' || raw === 'split' || raw === 'cmd') return raw;
+    } catch {
+      // ignore storage errors
+    }
+    return 'gui';
+  });
+  const [secoActionQuery, setSecoActionQuery] = useState('');
+  const handleChangeSecoViewMode = useCallback((mode: SecoViewMode) => {
+    setSecoViewMode(mode);
+    try {
+      window.localStorage.setItem('orderdesk.seco.viewMode', mode);
+    } catch {
+      // ignore storage errors
+    }
+    if (mode === 'cmd') {
+      setInterfaceMode('cryptic');
+      setCommandOpen(true);
+    } else {
+      setInterfaceMode('graphic');
+      setCommandOpen(false);
+      setCmdPreview(null);
+    }
+  }, []);
+  const handleSecoActionChange = useCallback((q: string) => {
+    setSecoActionQuery(q);
+    if (!q.trim()) {
+      setExternalFilter({ reset: true, label: 'Reset filters', seq: Date.now() });
+    } else {
+      setExternalFilter({ search: q, label: `Search: ${q}`, seq: Date.now() });
+    }
+  }, []);
+  const handleSecoActionSubmit = useCallback(() => {
+    const q = secoActionQuery.trim();
+    if (!q) {
+      setExternalFilter({ reset: true, label: 'Reset filters', seq: Date.now() });
+      return;
+    }
+    setExternalFilter({ search: q, label: `Search: ${q}`, seq: Date.now() });
+  }, [secoActionQuery]);
   const [recentCommands, setRecentCommands] = useState<RecentCommandItem[]>([]);
   const [cmdPreview, setCmdPreview] = useState<CommandPreviewTarget | null>(null);
   const [cmdFlashCells, setCmdFlashCells] = useState<string[]>([]);
@@ -901,34 +945,31 @@ export default function App() {
         }}
       />
 
-      {isOrderMode ? (
-        <OrderTerminalBar
-          sortedTemplates={sortedTemplates}
-          activeTemplate={activeTemplate}
-          activeModule={showCheatsheetRail ? 'ref' : activeTab === 'export' ? 'export' : 'order'}
-          storeCode={storeCode}
-          storeName={storeName}
-          search={externalFilter?.search ?? ''}
-          onlyOrdered={Boolean(externalFilter?.onlyOrdered)}
-          onlyInvalid={Boolean(externalFilter?.onlyInvalid)}
-          invalidCount={cmdInvalidCount}
-          groupFilter={externalFilter?.group ?? ''}
-          orderedSkus={cmdOrderedSkus}
-          totalUnits={cmdTotalUnits}
-        />
-      ) : (
-        <Header
-          storeInfo={storeInfoText}
-          isOnline={isOnline}
-          lastSavedAt={lastSavedAt}
-          onGoHome={() => {
-            setCommandOpen(false);
-            setCmdPreview(null);
-            setActiveTab('matrix');
-            setFlowStep('home');
-          }}
-        />
-      )}
+      <SecoTopBar
+        storeInfo={storeInfoText}
+        isOnline={isOnline}
+        lastSavedAt={lastSavedAt}
+        viewMode={secoViewMode}
+        onChangeViewMode={handleChangeSecoViewMode}
+        actionQuery={secoActionQuery}
+        onActionQueryChange={handleSecoActionChange}
+        onActionSubmit={handleSecoActionSubmit}
+        version="v8.0"
+      />
+      <SecoTabBar
+        templates={templates}
+        activeTab={activeTemplate?.id ?? 'home'}
+        onSelectHome={() => {
+          setCommandOpen(false);
+          setCmdPreview(null);
+          setActiveTab('matrix');
+          setFlowStep('home');
+        }}
+        onSelectTemplate={(tplId) => {
+          setActiveTemplateId(tplId);
+          setActiveTab('matrix');
+        }}
+      />
 
       <div className="flex-1 min-h-0 flex overflow-hidden print:block print:overflow-visible">
         <main className={`flex-1 min-w-0 min-h-0 flex flex-col overflow-y-auto print:h-auto print:overflow-visible ${isOrderMode ? "pt-3" : "px-2 sm:px-3 py-1.5"}`}>
@@ -955,9 +996,14 @@ export default function App() {
               </div>
             ) : null
           ) : (
-            <MatrixView
+            <SecoSplitWorkspace
+              mode={secoViewMode}
+              commandPane={
+                <div className="h-full min-h-0 flex flex-col bg-[#000000]">
+                  <MatrixView
               templates={templates}
               activeTemplate={activeTemplate}
+              recentCommands={recentCommands}
               onSelectTemplate={setActiveTemplateId}
               compactMode={compactMode}
               onToggleCompact={() => {
@@ -996,7 +1042,7 @@ export default function App() {
               onFillRowWeek={handleFillRowWeek}
               onClearRow={handleClearRow}
               commandPaletteEnabled={commandPaletteEnabled}
-              commandOpen={commandOpen}
+              commandOpen={true}
               onOpenCommandPalette={() => setCommandOpen((o) => !o)}
               searchInputRef={searchInputRef}
               cmdPreview={cmdPreview}
@@ -1005,6 +1051,64 @@ export default function App() {
               externalJumpSku={externalJumpSku}
               externalPageNav={externalPageNav}
             />
+                </div>
+              }
+              graphicPane={
+                <div className="h-full min-h-0 flex flex-col bg-[#ffffff]">
+                  <MatrixView
+              templates={templates}
+              activeTemplate={activeTemplate}
+              recentCommands={recentCommands}
+              onSelectTemplate={setActiveTemplateId}
+              compactMode={compactMode}
+              onToggleCompact={() => {
+                setCompactMode((v) => {
+                  saveJsonPref('compact', !v);
+                  return !v;
+                });
+              }}
+              showGroup={colPrefs.group}
+              showNote={colPrefs.note}
+              onToggleGroup={() => {
+                setColPrefs((prev) => {
+                  const next = { ...prev, group: !prev.group };
+                  saveJsonPref('cols', next);
+                  return next;
+                });
+              }}
+              onToggleNote={() => {
+                setColPrefs((prev) => {
+                  const next = { ...prev, note: !prev.note };
+                  saveJsonPref('cols', next);
+                  return next;
+                });
+              }}
+              canUndo={undoStack.length > 0}
+              canRedo={redoStack.length > 0}
+              onUndo={handleUndo}
+              onRedo={handleRedo}
+              onAutoRound={handleAutoRound}
+              onClearTemplate={handleClearTemplate}
+              onOpenPresets={() => setPresetsOpen(true)}
+              onOpenPar={() => setParOpen(true)}
+              onOpenHistory={() => setHistoryOpen(true)}
+              onSetQuantities={setQuantities}
+              onCopyPrevDay={handleCopyPrevDay}
+              onFillRowWeek={handleFillRowWeek}
+              onClearRow={handleClearRow}
+              commandPaletteEnabled={commandPaletteEnabled}
+              commandOpen={false}
+              onOpenCommandPalette={() => setCommandOpen((o) => !o)}
+              searchInputRef={searchInputRef}
+              cmdPreview={cmdPreview}
+              cmdFlashCells={cmdFlashCells}
+              externalFilter={externalFilter}
+              externalJumpSku={externalJumpSku}
+              externalPageNav={externalPageNav}
+            />
+                </div>
+              }
+            />
           ))}
 
         
@@ -1012,6 +1116,16 @@ export default function App() {
         </>
         )}
         </main>
+        <SecoUtilityRail
+          onOpenHelp={() => setShowCheatsheetRail((v) => !v)}
+          onOpenPresets={() => setPresetsOpen(true)}
+          onOpenPar={() => setParOpen(true)}
+          onOpenHistory={() => setHistoryOpen(true)}
+          onToggleSplit={() =>
+            handleChangeSecoViewMode(secoViewMode === 'split' ? 'gui' : 'split')
+          }
+          splitActive={secoViewMode === 'split'}
+        />
       </div>
 
       {commandPaletteEnabled && interfaceMode === 'cryptic' && (
@@ -1023,7 +1137,7 @@ export default function App() {
           onCloseCheatsheetRail={() => setShowCheatsheetRail(false)}
           onToggleCheatsheetRail={() => setShowCheatsheetRail((v) => !v)}
           onRecordCommand={(entry) =>
-            setRecentCommands((prev) => [entry, ...prev].slice(0, 6))
+            setRecentCommands((prev) => [entry, ...prev].slice(0, 20))
           }
           template={activeTemplate}
           templates={templates}

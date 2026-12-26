@@ -4,6 +4,7 @@ import App from './App';
 import './index.css';
 import './modules/cmd/cmd.css';
 import './modules/gui/gui.css';
+import './styles/secoTokens.css';
 
 if (import.meta.env.PROD && 'serviceWorker' in navigator) {
   window.addEventListener('load', () => {

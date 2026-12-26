@@ -17,7 +17,7 @@ export function Header({
   return (
     <header className="h-11 bg-[#4495d4] border-b border-[#e5e5e5] sticky top-0 z-30 shrink-0 select-none">
       <div className="w-full h-full px-4 flex items-center justify-between gap-4">
-        <div className="flex items-center gap-2.5 min-w-0">
+        <div className="flex items-center gap-3 min-w-0">
           <button
             type="button"
             onClick={onGoHome}
@@ -27,18 +27,12 @@ export function Header({
             <ArrowLeft className="w-3.5 h-3.5" />
             Home
           </button>
-          <div className="flex items-center gap-2 shrink-0">
-            <img
-              src="/icon.svg"
-              alt="OrderDesk"
-              className="w-5 h-5 rounded shrink-0"
-              draggable={false}
-            />
-            <span className="font-bold text-xs text-[#111827] tracking-tight">OrderDesk</span>
-          </div>
-          <div className="flex items-center gap-2 min-w-0 text-xs whitespace-nowrap">
-            <span className="text-[#111827]/45">/</span>
-            <span className="text-[11px] font-mono text-[#111827]/85 truncate">
+          <span className="font-bold text-sm text-[#111827] tracking-tight shrink-0">
+            OrderDesk
+          </span>
+          <div className="flex items-center gap-2 min-w-0 whitespace-nowrap">
+            <span className="text-xs text-[#111827]/40">/</span>
+            <span className="text-xs font-medium text-[#111827]/90 truncate tabular-nums">
               {storeInfo}
             </span>
             {isPeriodEnded(storeInfo) && (
@@ -52,13 +46,13 @@ export function Header({
           </div>
         </div>
 
-        <div className="flex items-center gap-2 shrink-0 text-[11px] font-mono whitespace-nowrap">
-          <span className="text-[#111827]/75">v{__APP_VERSION__}</span>
-          <span className="px-2.5 py-0.5 rounded-full bg-[#ffffff] text-[#111827] text-[11px] font-bold">
+        <div className="flex items-center gap-2 shrink-0 text-[11px] whitespace-nowrap">
+          <span className="font-mono text-[#111827]/80">v{__APP_VERSION__}</span>
+          <span className="px-2.5 py-0.5 rounded-full bg-[#ffffff] text-[#111827] font-bold">
             GUI
           </span>
           {isOnline ? (
-            <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-[#ffffff] text-[#111827] tabular-nums">
+            <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-[#ffffff] text-[#111827] font-mono tabular-nums">
               <span className="w-2 h-2 rounded-full bg-[#5b9e4d]" />
               {lastSavedAt ? lastSavedAt : 'Saved'}
             </span>

@@ -187,12 +187,6 @@ export function HomeScreen({
         {/* Top Blue Brand Bar */}
         <header className="h-11 bg-[#4495d4] border-b border-[#e5e5e5] px-6 flex items-center justify-between gap-4 shrink-0">
           <div className="flex items-center gap-2.5">
-            <img
-              src="/icon.svg"
-              alt="OrderDesk"
-              className="w-6 h-6 rounded shrink-0 select-none"
-              draggable={false}
-            />
             <span className="text-sm font-bold tracking-tight text-[#111827]">OrderDesk</span>
             <span className="text-[11px] font-mono text-[#111827]/75">v{__APP_VERSION__}</span>
           </div>

@@ -46,7 +46,7 @@ export function OrderTerminalBar({
   const storeCfg = [resolvedCode, resolvedName].filter(Boolean).join(' ') || 'NO STORE';
 
   return (
-    <header className="terminal-mouse-lock shrink-0 flex flex-col bg-[#000000] text-xs font-mono uppercase select-none border-b border-[#262626]">
+    <header className="terminal-mouse-lock shrink-0 flex flex-col bg-[#000000] text-xs font-mono uppercase select-none">
       {/* Persistent Monochrome CMD Head Bar (NO ICON) */}
       <div className={`h-11 px-4 bg-[#000000] flex items-center justify-between gap-4 whitespace-nowrap overflow-hidden ${!isRef ? 'border-b border-[#222222]' : ''}`}>
         <div className="flex items-center gap-2 min-w-0">
@@ -60,26 +60,22 @@ export function OrderTerminalBar({
           </span>
           {activeTemplate && (
             <>
+              {!isExport && (
+                <>
+                  <span className="hidden lg:inline text-[#333333]">|</span>
+                  <span className="hidden lg:inline text-[#a3a3a3] tabular-nums">
+                    {dateSpan} ({dayCount}D)
+                  </span>
+                </>
+              )}
               {isPeriodEnded(lastDate) && (
                 <span role="alert" className="px-1.5 bg-white text-black font-bold">PERIOD ENDED</span>
               )}
-              {!isExport && (
-              <>
-              <span className="hidden lg:inline text-[#333333]">|</span>
-              <span className="hidden lg:inline text-[#a3a3a3] tabular-nums">
-                {dateSpan} ({dayCount}D)
-              </span>
-              </>
-              )}
-              <span className="hidden md:inline text-[#333333]">|</span>
-              <span className="hidden md:inline text-white font-bold tabular-nums">
-                {shownSkus}/{shownItems} · {shownUnits.toLocaleString()}U
-              </span>
             </>
           )}
 
           {(search.trim() || onlyOrdered || onlyInvalid || groupFilter) && (
-            <div className="flex items-center gap-1.5 pl-2 border-l border-[#262626] shrink-0">
+            <div className="flex items-center gap-1.5 pl-2 border-l !border-[#595959] shrink-0">
               {search.trim() && (
                 <span className="px-1.5 py-0.5 bg-white text-black font-bold rounded-none">
                   SR:{search.trim().toUpperCase()}
@@ -104,15 +100,25 @@ export function OrderTerminalBar({
           )}
         </div>
 
-        {/* Right: current page only */}
-        <span className="font-bold text-white shrink-0">
-          {activeModule === 'ref' ? 'REF' : activeModule === 'export' ? 'EXPORT' : 'ORDER'}
-        </span>
+        {/* Right: SKU counter + current page */}
+        <div className="flex items-center gap-2 shrink-0">
+          {!isRef && activeTemplate && (
+            <>
+              <span className="hidden md:inline text-white font-bold tabular-nums">
+                {shownSkus}/{shownItems}
+              </span>
+              <span className="hidden md:inline text-[#333333]">|</span>
+            </>
+          )}
+          <span className="font-bold text-white">
+            {activeModule === 'ref' ? 'REF' : activeModule === 'export' ? 'EXPORT' : 'ORDER'}
+          </span>
+        </div>
       </div>
 
       {/* Persistent Template Strip + 2 Module Tabs (ORDER / EXPORT) */}
       {activeModule === 'order' && (
-      <div className="h-[30px] px-4 bg-[#000000] flex items-stretch whitespace-nowrap overflow-hidden">
+      <div className="h-[30px] px-4 bg-[#000000] flex items-stretch whitespace-nowrap overflow-hidden" style={{ borderBottom: "1px solid #404040" }}>
         <div className="flex items-stretch min-w-0">
           {sortedTemplates.length === 0 ? (
             <span className="px-3 inline-flex items-center text-[#a3a3a3]">
@@ -121,7 +127,6 @@ export function OrderTerminalBar({
           ) : (
             sortedTemplates.map((t, idx) => {
               const active = activeModule === 'order' && activeTemplate?.id === t.id;
-              const units = t.items.reduce((s, it) => s + itemTotal(it), 0);
               return (
                 <span
                   key={t.id}
@@ -136,15 +141,6 @@ export function OrderTerminalBar({
                       [F{idx + 1}]
                     </span>
                     <span className="truncate">{t.id}</span>
-                  </span>
-                  <span
-                    className={`tabular-nums text-right ${
-                      units > 0
-                        ? active ? 'text-black font-bold' : 'text-[#d4d4d4]'
-                        : 'text-transparent'
-                    }`}
-                  >
-                    {units > 0 ? units.toLocaleString() : '0'}
                   </span>
                 </span>
               );

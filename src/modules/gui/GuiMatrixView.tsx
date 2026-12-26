@@ -684,7 +684,7 @@ export function GuiMatrixView({
                     })}
                     {!isFocusMode && (
                       <td className="px-2 py-1 text-center whitespace-nowrap">
-                        <button type="button" onClick={() => onFillRowWeek(tpl.id, it.c)} title="Fill day-1 qty across week" className="text-[11px] px-1.5 py-0.5 rounded text-[#64748b] hover:text-[#5b9e4d] hover:bg-[#5b9e4d]/10 font-medium transition mr-0.5">
+                        <button type="button" onClick={() => onFillRowWeek(tpl.id, it.c)} title="Fill all days with the first ordered qty (or Mult if empty)" className="text-[11px] px-1.5 py-0.5 rounded text-[#64748b] hover:text-[#5b9e4d] hover:bg-[#5b9e4d]/10 font-medium transition mr-0.5">
                           Fill All
                         </button>
                         <button type="button" onClick={() => onClearRow(tpl.id, it.c)} title="Clear this row" className="text-[11px] px-1.5 py-0.5 rounded text-[#64748b] hover:text-[#de5833] hover:bg-[#de5833]/10 font-medium transition">
@@ -746,16 +746,9 @@ export function GuiMatrixView({
 
       </div>
       {!isFocusMode && (
-        <footer aria-label="Order bottom panel" className="h-11 border-t border-[#e5e5e5] bg-[#ffffff] -mx-3 sm:-mx-4 px-4 flex items-center justify-between gap-4 shrink-0 text-[11px]">
-          <div className="flex items-center gap-2">
-            <span className="inline-flex items-center px-2.5 py-0.5 rounded-full border border-[#e5e5e5] bg-[#ffffff] font-semibold text-[#111827]">D365FO Qty Lock</span>
-            <span className="inline-flex items-center px-2.5 py-0.5 rounded-full border border-[#e5e5e5] bg-[#ffffff] text-[#111827]/75 tabular-nums">{activeTemplate.days.length} days</span>
-          </div>
-          <div className="flex items-center gap-2 font-mono">
-            <span className="inline-flex items-center px-2.5 py-0.5 rounded-full border border-[#e5e5e5] bg-[#ffffff] text-[#111827]">Tab Next</span>
-            <span className="inline-flex items-center px-2.5 py-0.5 rounded-full border border-[#e5e5e5] bg-[#ffffff] text-[#111827]">Enter Down</span>
-            <span className="inline-flex items-center px-2.5 py-0.5 rounded-full border border-[#e5e5e5] bg-[#ffffff] text-[#111827]">/ Search</span>
-          </div>
+        <footer aria-label="Order bottom panel" className="h-7 -mx-3 sm:-mx-4 px-4 flex items-center justify-between gap-4 shrink-0 text-[11px] text-[#64748b]">
+          <span className="tabular-nums">D365FO Qty Lock · {activeTemplate.days.length} days</span>
+          <span>Tab next · Enter down · / search</span>
         </footer>
       )}
     </div>

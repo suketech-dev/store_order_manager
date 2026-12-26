@@ -390,7 +390,7 @@ export function getCommandSuggestions(
   const q = trimmed.toLowerCase();
   // Skip reserved 2-char system commands
   const RESERVED_2CHAR = [
-    'ex', 'or', 'ep', 'ez', 'es', 'cl', 'ud', 'rd', 'rm',
+    'ex', 'or', 'cl', 'ud', 'rd', 'rm',
     'tn', 'tp', 'gt', 'gl', 'pn', 'pp', 'gr', 'fm', 'fo', 'fa',
     'sr', 'cp', 'fw', 'cr',
   ];
@@ -619,9 +619,6 @@ export function parseCommand(
   // Navigation & System
   if (lowerTrimmed === 'ex') return { kind: 'exitApp' };
   if (lowerTrimmed === 'or') return { kind: 'navOrder' };
-  if (lowerTrimmed === 'ep') return { kind: 'navExport' };
-  if (lowerTrimmed === 'es') return { kind: 'exportSeparate' };
-  if (lowerTrimmed === 'ez') return { kind: 'exportZip' };
   if (lowerTrimmed === 'cl') return { kind: 'clearAll' };
   if (lowerTrimmed === '?') return { kind: 'help' };
   if (lowerTrimmed === 'ud') return { kind: 'undo' };

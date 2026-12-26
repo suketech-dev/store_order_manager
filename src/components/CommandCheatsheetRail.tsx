@@ -34,7 +34,7 @@ const GROUPS: { title: string; rows: Row[] }[] = [
   {
     title: 'นำทาง',
     rows: [
-      ['OR / EP', 'หน้า ORDER / EXPORT'],
+      ['OR', 'หน้า ORDER'],
       ['TN / TP', 'เทมเพลตถัดไป / ก่อน'],
       ['GT A1.6', 'ไปเทมเพลต ID'],
       ['F1 – F12', 'กระโดดเทมเพลต 1–12'],
@@ -53,10 +53,8 @@ const GROUPS: { title: string; rows: Row[] }[] = [
     ],
   },
   {
-    title: 'ส่งออก / ระบบ',
+    title: 'ระบบ',
     rows: [
-      ['ES', 'ส่งออก .XLSX แยกไฟล์'],
-      ['EZ', 'ส่งออก .ZIP รวมไฟล์'],
       ['?', 'เปิด / ปิดคู่มือ'],
       ['EX', 'กลับหน้า HOME'],
     ],

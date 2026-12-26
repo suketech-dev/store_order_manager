@@ -24,7 +24,7 @@ export function LeftNavRail({ activeTab, onChangeTab, onGoHome }: LeftNavRailPro
             <button
               key={key}
               type="button"
-              title={key === 'export' ? 'Export File' : 'Order'}
+              title='Order'
               onClick={() => onChangeTab(key)}
               className={`relative w-12 py-2 rounded-md flex flex-col items-center justify-center gap-1 transition-colors ${
                 active

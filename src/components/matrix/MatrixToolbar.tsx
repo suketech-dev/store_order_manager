@@ -127,7 +127,7 @@ export function MatrixToolbar({
       {/* Vercel-style Underline Template Tabs */}
       {!compactMode && (
         <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[#e5e5e5]">
-          <div className="flex items-center gap-1 overflow-x-auto scrollbar-none">
+          <div className="flex items-center gap-1.5 py-1.5 overflow-x-auto scrollbar-none">
             {sortedTemplates.map((t) => {
               const active = t.id === activeTemplate.id;
               const ord = t.items.filter((it) => itemTotal(it) > 0).length;
@@ -137,18 +137,18 @@ export function MatrixToolbar({
                   key={t.id}
                   type="button"
                   onClick={() => onSelectTemplate(t.id)}
-                  className={`h-9 px-2.5 text-xs transition-colors inline-flex items-center gap-1.5 whitespace-nowrap border-b-2 ${
+                  className={`h-8 px-3 rounded-full text-xs transition-colors inline-flex items-center gap-1.5 whitespace-nowrap border ${
                     active
-                      ? 'border-[#4495d4] text-[#4495d4] font-semibold bg-[#f5f9fd]'
-                      : 'border-transparent text-[#64748b] hover:text-[#111827] hover:bg-[#f7f8fa]'
+                      ? 'border-[#4495d4] bg-[#4495d4] text-[#111827] font-semibold'
+                      : 'border-[#e5e5e5] bg-[#ffffff] text-[#111827]/75 hover:border-[#4495d4] hover:text-[#111827]'
                   }`}
                 >
                   <span className="font-mono">{t.id}</span>
-                  <span className="text-[11px] font-mono tabular-nums text-[#94a3b8]">
-                    {t.items.length}
+                  <span className={`text-[11px] font-mono tabular-nums ${active ? 'text-[#111827]/70' : 'text-[#111827]/50'}`}>
+                    {t.items.length} ·
                   </span>
                   {ord > 0 && (
-                    <span className="text-[11px] font-mono font-semibold tabular-nums text-[#5b9e4d]">
+                    <span className="text-[11px] font-mono font-semibold tabular-nums text-[#111827]">
                       {units.toLocaleString()}
                     </span>
                   )}
@@ -158,18 +158,12 @@ export function MatrixToolbar({
           </div>
 
           <div className="flex items-center gap-3 py-1 text-[11px]">
-            <span title={`File: ${activeTemplate.file}`} className="hidden lg:inline text-[#64748b] font-mono tabular-nums">
-              {activeTemplate.days.length}d · {orderedSkus}/{activeTemplate.items.length} · {totalUnits.toLocaleString()}u
-            </span>
-            <span className="inline-flex items-center gap-1 text-[11px] font-mono font-medium text-[#e37151]">
-              <Lock className="w-2.5 h-2.5 text-[#e37151]" /> QTY ONLY
-            </span>
             <div className="inline-flex items-center gap-0.5">
               <button
                 type="button"
                 onClick={onToggleGroup}
-                className={`px-2 py-0.5 rounded text-[11px] transition-colors ${
-                  showGroup ? 'bg-[#eef5fb] text-[#4495d4] font-semibold border border-[#4495d4]/30' : 'text-[#64748b] hover:text-[#111827] hover:bg-[#f4f6f8] border border-transparent'
+                className={`px-3 py-1 rounded-full text-[11px] font-medium border transition-colors ${
+                  showGroup ? 'bg-[#4495d4]/10 text-[#111827] font-semibold border-[#4495d4]' : 'bg-[#ffffff] text-[#111827]/75 hover:text-[#111827] border-[#e5e5e5]'
                 }`}
               >
                 Group
@@ -177,8 +171,8 @@ export function MatrixToolbar({
               <button
                 type="button"
                 onClick={onToggleNote}
-                className={`px-2 py-0.5 rounded text-[11px] transition-colors ${
-                  showNote ? 'bg-[#eef5fb] text-[#4495d4] font-semibold border border-[#4495d4]/30' : 'text-[#64748b] hover:text-[#111827] hover:bg-[#f4f6f8] border border-transparent'
+                className={`px-3 py-1 rounded-full text-[11px] font-medium border transition-colors ${
+                  showNote ? 'bg-[#4495d4]/10 text-[#111827] font-semibold border-[#4495d4]' : 'bg-[#ffffff] text-[#111827]/75 hover:text-[#111827] border-[#e5e5e5]'
                 }`}
               >
                 Promo/Note
@@ -208,9 +202,9 @@ export function MatrixToolbar({
               }}
               type="text"
               placeholder="Search SKU or name..."
-              className="w-full h-8 pl-8 pr-7 text-xs rounded-md bg-[#ffffff] border border-[#e5e5e5] text-[#111827] placeholder-[#94a3b8] focus:outline-none focus:border-[#4495d4] focus:ring-2 focus:ring-[#4495d4]/20 transition-colors"
+              className="w-full h-8 pl-8 pr-7 text-xs rounded-full bg-[#ffffff] border border-[#e5e5e5] text-[#111827] placeholder-[#94a3b8] focus:outline-none focus:border-[#4495d4] focus:ring-2 focus:ring-[#4495d4]/20 transition-colors"
             />
-            <span className="hidden sm:inline-block absolute right-2 top-1/2 -translate-y-1/2 text-[11px] font-mono text-[#94a3b8] pointer-events-none">
+            <span className="hidden sm:inline-block absolute right-3 top-1/2 -translate-y-1/2 text-[11px] font-mono text-[#111827]/50 pointer-events-none">
               /
             </span>
           </div>
@@ -218,7 +212,7 @@ export function MatrixToolbar({
           <select
             value={groupFilter}
             onChange={(e) => onGroupFilterChange(e.target.value)}
-            className="h-8 px-2.5 text-xs rounded-md bg-[#ffffff] border border-[#e5e5e5] text-[#111827] max-w-[170px] focus:outline-none focus:border-[#4495d4] focus:ring-2 focus:ring-[#4495d4]/20 transition-colors"
+            className="h-8 pl-3.5 pr-4 text-xs rounded-full bg-[#ffffff] border border-[#e5e5e5] text-[#111827] max-w-[170px] focus:outline-none focus:border-[#4495d4] focus:ring-2 focus:ring-[#4495d4]/20 transition-colors"
           >
             <option value="">All Groups ({groups.length})</option>
             {groups.map((g) => (
@@ -228,7 +222,7 @@ export function MatrixToolbar({
             ))}
           </select>
 
-          <label className="inline-flex items-center gap-1.5 text-xs text-[#475569] hover:text-[#111827] cursor-pointer select-none whitespace-nowrap transition-colors">
+          <label className={`inline-flex items-center gap-1.5 h-8 px-3 rounded-full border text-xs cursor-pointer select-none whitespace-nowrap transition-colors ${onlyOrdered ? 'border-[#4495d4] bg-[#4495d4]/10 text-[#111827] font-semibold' : 'border-[#e5e5e5] bg-[#ffffff] text-[#111827]/80 hover:border-[#4495d4]'}`}>
             <input
               type="checkbox"
               checked={onlyOrdered}
@@ -238,7 +232,7 @@ export function MatrixToolbar({
             Ordered Only
           </label>
 
-          <label className="inline-flex items-center gap-1.5 text-xs text-[#475569] hover:text-[#de5833] cursor-pointer select-none whitespace-nowrap transition-colors">
+          <label className={`inline-flex items-center gap-1.5 h-8 px-3 rounded-full border text-xs cursor-pointer select-none whitespace-nowrap transition-colors ${onlyInvalid ? 'border-[#de5833] bg-[#de5833]/10 text-[#111827] font-semibold' : 'border-[#e5e5e5] bg-[#ffffff] text-[#111827]/80 hover:border-[#de5833]'}`}>
             <input
               type="checkbox"
               checked={onlyInvalid}
@@ -258,7 +252,7 @@ export function MatrixToolbar({
             disabled={!canUndo}
             onClick={onUndo}
             title={`Undo (${modLabel}+Z)`}
-            className="w-8 h-8 rounded-md inline-flex items-center justify-center text-[#64748b] hover:text-[#4495d4] hover:bg-[#f5f9fd] disabled:opacity-30 transition-colors"
+            className="w-8 h-8 rounded-full inline-flex items-center justify-center text-[#64748b] hover:text-[#4495d4] hover:bg-[#f5f9fd] disabled:opacity-30 transition-colors"
           >
             <Undo2 className="w-3.5 h-3.5" />
           </button>
@@ -267,7 +261,7 @@ export function MatrixToolbar({
             disabled={!canRedo}
             onClick={onRedo}
             title={`Redo (${modLabel}+Shift+Z)`}
-            className="w-8 h-8 rounded-md inline-flex items-center justify-center text-[#64748b] hover:text-[#4495d4] hover:bg-[#f5f9fd] disabled:opacity-30 transition-colors"
+            className="w-8 h-8 rounded-full inline-flex items-center justify-center text-[#64748b] hover:text-[#4495d4] hover:bg-[#f5f9fd] disabled:opacity-30 transition-colors"
           >
             <Redo2 className="w-3.5 h-3.5" />
           </button>
@@ -275,7 +269,7 @@ export function MatrixToolbar({
           <button
             type="button"
             onClick={onAutoRound}
-            className="h-8 px-2.5 rounded-md border border-[#e5e5e5] bg-[#ffffff] hover:bg-[#f5f9fd] hover:border-[#4495d4] text-[#111827] text-xs font-medium inline-flex items-center gap-1.5 whitespace-nowrap transition-colors"
+            className="h-8 px-2.5 rounded-full border border-[#e5e5e5] bg-[#ffffff] hover:bg-[#f5f9fd] hover:border-[#4495d4] text-[#111827] text-xs font-medium inline-flex items-center gap-1.5 whitespace-nowrap transition-colors"
           >
             <Wand2 className="w-3.5 h-3.5 text-[#4495d4]" /> Round Mult
           </button>
@@ -283,7 +277,7 @@ export function MatrixToolbar({
           <button
             type="button"
             onClick={onClearTemplate}
-            className="h-8 px-2.5 rounded-md border border-[#e5e5e5] bg-[#ffffff] hover:bg-[#de5833]/5 hover:border-[#de5833]/50 text-[#475569] hover:text-[#de5833] text-xs font-medium inline-flex items-center gap-1.5 whitespace-nowrap transition-colors"
+            className="h-8 px-2.5 rounded-full border border-[#e5e5e5] bg-[#ffffff] hover:bg-[#de5833]/5 hover:border-[#de5833]/50 text-[#475569] hover:text-[#de5833] text-xs font-medium inline-flex items-center gap-1.5 whitespace-nowrap transition-colors"
           >
             <Eraser className="w-3.5 h-3.5" /> Clear Qty
           </button>
@@ -293,9 +287,9 @@ export function MatrixToolbar({
               type="button"
               onClick={() => setToolsMenuOpen((o) => !o)}
               aria-expanded={toolsMenuOpen}
-              className={`h-8 px-2.5 rounded-md border text-xs font-medium inline-flex items-center gap-1.5 whitespace-nowrap transition-colors ${
+              className={`h-8 px-2.5 rounded-full border text-xs font-medium inline-flex items-center gap-1.5 whitespace-nowrap transition-colors ${
                 toolsMenuOpen || globalSearch
-                  ? 'border-[#4495d4] bg-[#eef5fb] text-[#4495d4]'
+                  ? 'border-[#4495d4] bg-[#4495d4]/10 text-[#111827]'
                   : 'border-[#e5e5e5] bg-[#ffffff] hover:bg-[#f5f9fd] hover:border-[#4495d4] text-[#111827]'
               }`}
             >

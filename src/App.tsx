@@ -980,7 +980,7 @@ export default function App() {
         actionQuery={secoActionQuery}
         onActionQueryChange={handleSecoActionChange}
         onActionSubmit={handleSecoActionSubmit}
-        version="v8.0"
+        version={__APP_VERSION__}
       />
       <SecoTabBar
         templates={templates}

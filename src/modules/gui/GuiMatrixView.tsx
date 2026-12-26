@@ -429,7 +429,7 @@ export function GuiMatrixView({
           <table className={`order-matrix-table w-full text-sm ${isFocusMode ? "terminal-grid-table table-auto" : "min-w-[960px]"}`}>
             <thead className={`sticky top-0 z-[25] ${isFocusMode ? "bg-[#0a0a0a]" : "bg-[#f4f6f8]"}`}>
               <tr className={`text-[11px] ${isFocusMode ? "bg-[#050505] text-[#737373]" : "bg-[#f7f8fa] text-[#64748b]"}`}>
-                <th className={`sticky-col-1 px-1 py-1 text-center ${isFocusMode ? "bg-[#050505] w-[40px]" : "bg-[#f7f8fa] w-[44px]"}`}>#</th>
+                <th className={`sticky-col-1 px-1 py-1 text-center ${isFocusMode ? "bg-[#050505] w-[40px]" : "bg-[#f7f8fa] w-[48px] min-w-[48px]"}`}>#</th>
                 <th className={`sticky-col-2 px-2 py-1 text-left font-normal overflow-hidden border-r border-[#e5e5e5] ${isFocusMode ? "bg-[#050505] w-[190px] max-w-[190px]" : "bg-[#f7f8fa] w-[200px] max-w-[200px]"}`}>SO Number</th>
                 {effShowGroup && <th className={`px-2 py-1 ${isFocusMode ? "bg-[#050505]" : "bg-[#f7f8fa]"}`} />}
                 {effShowNote && <th className={`px-2 py-1 ${isFocusMode ? "bg-[#050505]" : "bg-[#f7f8fa]"}`} />}
@@ -462,7 +462,7 @@ export function GuiMatrixView({
                 <th className={`sticky-col-right px-2 py-1 ${isFocusMode ? "bg-[#050505]" : "bg-[#f7f8fa]"}`} />
               </tr>
               <tr className={`text-[11px] font-semibold ${isFocusMode ? "bg-[#0a0a0a] text-[#ededed]" : "bg-[#f4f6f8] text-[#111827]"}`}>
-                <th className={`sticky-col-1 px-1 py-1.5 text-center ${isFocusMode ? "bg-[#0a0a0a] w-[40px] text-[#a1a1a1] font-mono text-[11px]" : "bg-[#f4f6f8] w-[44px] text-[#475569]"}`}>Line</th>
+                <th className={`sticky-col-1 px-1 py-1.5 text-center ${isFocusMode ? "bg-[#0a0a0a] w-[40px] text-[#a1a1a1] font-mono text-[11px]" : "bg-[#f4f6f8] w-[48px] min-w-[48px] text-[#475569]"}`}>Line</th>
                 <th className={`sticky-col-2 px-2 py-1.5 text-left overflow-hidden border-r border-[#e5e5e5] ${isFocusMode ? "bg-[#0a0a0a] w-[190px] max-w-[190px]" : "bg-[#f4f6f8] w-[200px] max-w-[200px] text-[#111827]"}`}>SKU / Description</th>
                 {effShowGroup && <th className={`px-2 py-2 text-left ${isFocusMode ? "bg-[#0a0a0a]" : "bg-[#f4f6f8] text-[#475569]"}`}>Group</th>}
                 {effShowNote && <th className={`px-2 ${isFocusMode ? 'bg-[#0a0a0a] py-1.5 px-2.5 min-w-[140px]' : 'bg-[#f4f6f8] text-[#475569] py-2 min-w-[140px]'} text-left`}>Promo / Note</th>}

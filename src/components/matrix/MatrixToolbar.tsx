@@ -123,13 +123,11 @@ export function MatrixToolbar({
   }, [toolsMenuOpen]);
 
   return (
-    <div className={`shrink-0 bg-[#ffffff] border-b border-[#e5e5e5] -mx-3 sm:-mx-4 px-3 sm:px-4${sortedTemplates.length <= 3 ? ' xl:flex xl:items-center xl:gap-3' : ''}`}>
+    <div className={`shrink-0 bg-[#ffffff] border-b border-[#e5e5e5] px-2 sm:px-3${sortedTemplates.length <= 3 ? ' xl:flex xl:items-center xl:gap-3' : ''}`}>
       {/* Vercel-style Underline Template Tabs */}
       {!compactMode && (
         <div className={`flex flex-wrap items-center justify-between gap-3 border-b border-[#e5e5e5]${sortedTemplates.length <= 3 ? ' xl:border-0 xl:flex-nowrap xl:shrink-0' : ''}`}>
-          <div className="flex items-center gap-2 py-1 text-xs font-semibold text-[#111827]">
-            <span className="font-mono px-2 py-0.5 rounded-full bg-[#e5e5e5]/60">{activeTemplate.id}</span>
-          </div>
+          <div className="text-[11px] font-medium text-[#111827]/60">Columns</div>
 
           <div className="flex items-center gap-3 py-1 text-[11px]">
             <div className="inline-flex items-center gap-0.5">

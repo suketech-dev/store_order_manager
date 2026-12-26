@@ -155,8 +155,8 @@ html.dark tbody tr:has(.note-input:focus) {
 .order-matrix-table tfoot td {
   border-top: 1px solid #e5e5e5;
 }
-.sticky-col-1 { position: sticky; left: 0; z-index: 10; background: inherit; }
-.sticky-col-2 { position: sticky; left: 44px; z-index: 10; background: inherit; }
+.sticky-col-1 { position: sticky; left: 0; width: 48px; min-width: 48px; max-width: 48px; z-index: 12; background: inherit; }
+.sticky-col-2 { position: sticky; left: 48px; z-index: 12; background: inherit; }
 .sticky-col-right { position: sticky; right: 0; z-index: 10; background: inherit; box-shadow: -3px 0 6px -4px rgba(0,0,0,0.08); }
 thead .sticky-col-1, thead .sticky-col-2, thead .sticky-col-right { z-index: 30; }
 tfoot .sticky-col-right { z-index: 30; }

@@ -209,15 +209,34 @@ export default function App() {
       setCmdPreview(null);
     }
   }, []);
+  const secoFilterTimerRef = useRef<number | null>(null);
   const handleSecoActionChange = useCallback((q: string) => {
     setSecoActionQuery(q);
-    if (!q.trim()) {
-      setExternalFilter({ reset: true, label: 'Reset filters', seq: Date.now() });
-    } else {
-      setExternalFilter({ search: q, label: `Search: ${q}`, seq: Date.now() });
+    if (secoFilterTimerRef.current !== null) {
+      window.clearTimeout(secoFilterTimerRef.current);
     }
+    secoFilterTimerRef.current = window.setTimeout(() => {
+      secoFilterTimerRef.current = null;
+      const trimmed = q.trim();
+      if (!trimmed) {
+        setExternalFilter({ reset: true, label: 'Reset filters', seq: Date.now() });
+      } else {
+        setExternalFilter({ search: trimmed, label: `Search: ${trimmed}`, seq: Date.now() });
+      }
+    }, 150);
+  }, []);
+  useEffect(() => {
+    return () => {
+      if (secoFilterTimerRef.current !== null) {
+        window.clearTimeout(secoFilterTimerRef.current);
+      }
+    };
   }, []);
   const handleSecoActionSubmit = useCallback(() => {
+    if (secoFilterTimerRef.current !== null) {
+      window.clearTimeout(secoFilterTimerRef.current);
+      secoFilterTimerRef.current = null;
+    }
     const q = secoActionQuery.trim();
     if (!q) {
       setExternalFilter({ reset: true, label: 'Reset filters', seq: Date.now() });

@@ -186,6 +186,13 @@ export default function App() {
     return 'gui';
   });
   const [secoActionQuery, setSecoActionQuery] = useState('');
+  useEffect(() => {
+    if (secoViewMode === 'cmd') {
+      setInterfaceMode('cryptic');
+      setCommandOpen(true);
+    }
+  }, []); // eslint-disable-line react-hooks/exhaustive-deps
+
   const handleChangeSecoViewMode = useCallback((mode: SecoViewMode) => {
     setSecoViewMode(mode);
     try {
@@ -962,6 +969,8 @@ export default function App() {
         onSelectHome={() => {
           setCommandOpen(false);
           setCmdPreview(null);
+          setSecoActionQuery('');
+          setExternalFilter({ reset: true, label: 'Reset filters', seq: Date.now() });
           setActiveTab('matrix');
           setFlowStep('home');
         }}

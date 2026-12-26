@@ -712,8 +712,8 @@ export function GuiMatrixView({
                 : 'bg-[#ffffff] text-[#111827] border-[#e5e5e5]'
             }`}>
               <tr>
-                <td className={`sticky-col-1 px-2 ${isFocusMode ? 'bg-[#0a0a0a] py-1.5' : 'bg-[#e5e5e5]/30 py-2.5'}`} />
-                <td className={`sticky-col-2 px-2.5 ${isFocusMode ? 'bg-[#0a0a0a] px-2.5 py-2 text-[#a1a1a1] font-medium' : 'bg-[#e5e5e5]/30 py-2 text-[#111827]'}`}>Filtered Total ({filteredEntries.length} items)</td>
+                <td className={`sticky-col-1 px-2 ${isFocusMode ? 'bg-[#0a0a0a] py-1.5' : '!bg-[#e5e5e5]/30 py-2.5'}`} />
+                <td className={`sticky-col-2 px-2.5 ${isFocusMode ? 'bg-[#0a0a0a] px-2.5 py-2 text-[#a1a1a1] font-medium' : '!bg-[#e5e5e5]/30 py-2 text-[#111827] font-semibold'}`}>Filtered Total ({filteredEntries.length} items)</td>
                 {effShowGroup && <td className={isFocusMode ? 'bg-[#0a0a0a]' : 'bg-[#e5e5e5]/30'} />}
                 {effShowNote && <td className={isFocusMode ? 'bg-[#0a0a0a]' : 'bg-[#e5e5e5]/30'} />}
                 <td className={isFocusMode ? 'bg-[#0a0a0a]' : 'bg-[#e5e5e5]/30'} />

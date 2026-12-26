@@ -43,3 +43,9 @@
 .order-matrix-table:not(.terminal-grid-table) tfoot td.tabular-nums:not(.sticky-col-right) {
   text-align: center;
 }
+
+/* keep Filtered Total row background uniform across sticky left cells */
+.order-matrix-table:not(.terminal-grid-table) tfoot .sticky-col-1,
+.order-matrix-table:not(.terminal-grid-table) tfoot .sticky-col-2 {
+  background-color: rgba(229, 229, 229, 0.30) !important;
+}

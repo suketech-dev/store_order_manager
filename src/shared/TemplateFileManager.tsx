@@ -1,4 +1,4 @@
-import { FileSpreadsheet, Plus, RotateCcw, Trash2 } from 'lucide-react';
+import { Download, FileArchive, FileSpreadsheet, Plus, RotateCcw, Trash2 } from 'lucide-react';
 import { getOriginalWorkbookEntry } from '../parsers/exportPatcher';
 import type { OrderTemplate } from '../types/order';
 import { itemTotal } from '../utils/orderMath';
@@ -10,6 +10,8 @@ export interface TemplateFileManagerProps {
   onClearTemplateQty: (tplId: string) => void;
   onDeleteTemplate: (tplId: string) => void;
   onClearAll: () => void;
+  onExportSeparateXlsx?: () => void;
+  onExportCombinedZip?: () => void;
 }
 
 export function TemplateFileManager({
@@ -19,6 +21,8 @@ export function TemplateFileManager({
   onClearTemplateQty,
   onDeleteTemplate,
   onClearAll,
+  onExportSeparateXlsx,
+  onExportCombinedZip,
 }: TemplateFileManagerProps) {
   if (templates.length === 0) return null;
 
@@ -124,15 +128,37 @@ export function TemplateFileManager({
         </table>
       </div>
 
-      <div className="flex justify-end px-4 py-2.5 border-t border-[#e5e5e5]">
-          <button
-            type="button"
-            onClick={onClearAll}
-            className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-medium border border-[#e5e5e5] text-[#e37151] hover:bg-[#de5833]/5 transition-colors"
-          >
-            <Trash2 className="w-3.5 h-3.5" />
-            Clear All
-          </button>
+      <div className="flex flex-wrap items-center justify-between gap-2 px-4 py-2.5 border-t border-[#e5e5e5] bg-[#fafafa]">
+        <div className="flex flex-wrap items-center gap-2">
+          {onExportSeparateXlsx && (
+            <button
+              type="button"
+              onClick={onExportSeparateXlsx}
+              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-medium border border-[#5b9e4d]/40 bg-white text-[#5b9e4d] hover:bg-[#5b9e4d]/10 transition-colors"
+            >
+              <Download className="w-3.5 h-3.5" />
+              Export .xlsx (Separate)
+            </button>
+          )}
+          {onExportCombinedZip && (
+            <button
+              type="button"
+              onClick={onExportCombinedZip}
+              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold bg-[#5b9e4d] text-white hover:opacity-90 transition-opacity"
+            >
+              <FileArchive className="w-3.5 h-3.5" />
+              Export .zip (D365FO)
+            </button>
+          )}
+        </div>
+        <button
+          type="button"
+          onClick={onClearAll}
+          className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-medium border border-[#e5e5e5] text-[#e37151] hover:bg-[#de5833]/5 transition-colors"
+        >
+          <Trash2 className="w-3.5 h-3.5" />
+          Clear All
+        </button>
       </div>
     </section>
   );

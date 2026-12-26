@@ -9,7 +9,6 @@ interface LeftNavRailProps {
 
 const NAV_ITEMS: { key: TabKey; label: string; icon: typeof Table2 }[] = [
   { key: 'matrix', label: 'Order', icon: Table2 },
-  { key: 'export', label: 'Export', icon: Download },
 ];
 
 export function LeftNavRail({ activeTab, onChangeTab, onGoHome }: LeftNavRailProps) {

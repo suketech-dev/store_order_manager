@@ -258,7 +258,7 @@ describe('parseCommand (Amadeus Pro v5.3.0)', () => {
     assert.equal(res.operations[2].previewTotal, 0);
   });
 
-  it('supports 2-Char System Commands (OR, EP, ES, EZ, CL, EX, ?, UD, RD, RM, TN, TP, GT, GL, PN, PP, SR, FM, FO, FA)', () => {
+  it('supports 2-Char System Commands (OR, CL, EX, ?, UD, RD, RM, TN, TP, GT, GL, PN, PP, SR, FM, FO, FA)', () => {
     const allTpls = [f3Template, sampleTemplate];
     assert.deepEqual(parseCommand('GT F3', sampleTemplate, undefined, allTpls), {
       kind: 'switchTemplate',
@@ -284,9 +284,6 @@ describe('parseCommand (Amadeus Pro v5.3.0)', () => {
     assert.equal(parseCommand('RM', f3Template).kind, 'autoRound');
     assert.equal(parseCommand('?', f3Template).kind, 'help');
     assert.equal(parseCommand('OR', f3Template).kind, 'navOrder');
-    assert.equal(parseCommand('EP', f3Template).kind, 'navExport');
-    assert.equal(parseCommand('ES', f3Template).kind, 'exportSeparate');
-    assert.equal(parseCommand('EZ', f3Template).kind, 'exportZip');
     assert.equal(parseCommand('CL', f3Template).kind, 'clearAll');
     assert.equal(parseCommand('EX', f3Template).kind, 'exitApp');
     const resJump = parseCommand('GL 5', f3Template);
@@ -425,18 +422,15 @@ describe('parseCommand v5.14.0 cryptic upgrades', () => {
 });
 
 describe('parseCommand v7.14.0 pure 2-char command system', () => {
-  it('accepts 2-char EX/OR/EP/ES/EZ/CL/? and rejects legacy 1-char & long aliases', () => {
+  it('accepts 2-char EX/OR/CL/? and rejects legacy 1-char & long aliases', () => {
     const tpl = { id: 'F1.8', file: 'f18.xlsx', storeCode: '14599', storeName: 'Test', days: [{ so: 'SO1', date: '28/10/2026' }], items: [] };
     assert.deepEqual(parseCommand('EX', null), { kind: 'exitApp' });
     assert.deepEqual(parseCommand('ex', null), { kind: 'exitApp' });
     assert.deepEqual(parseCommand('OR', tpl), { kind: 'navOrder' });
-    assert.deepEqual(parseCommand('EP', tpl), { kind: 'navExport' });
-    assert.deepEqual(parseCommand('ES', tpl), { kind: 'exportSeparate' });
-    assert.deepEqual(parseCommand('EZ', tpl), { kind: 'exportZip' });
     assert.deepEqual(parseCommand('CL', tpl), { kind: 'clearAll' });
     assert.deepEqual(parseCommand('?', tpl), { kind: 'help' });
 
-    for (const old of ['exit', 'x', 'ป', 'u', 'r', 'round', 'exp', 'gui', 'imp', 'quit', 'so', 'rf', 'help', 'undo', 'redo', 'grp', 'clr al', 'clear']) {
+    for (const old of ['exit', 'x', 'ป', 'u', 'r', 'round', 'exp', 'gui', 'imp', 'quit', 'so', 'rf', 'help', 'undo', 'redo', 'grp', 'clr al', 'clear', 'ep', 'es', 'ez']) {
       assert.equal(parseCommand(old, tpl).kind, 'error', `Legacy alias "${old}" must be rejected in v7.14.0`);
     }
   });

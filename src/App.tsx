@@ -71,7 +71,7 @@ export default function App() {
       const sm = sessionStorage.getItem(SESSION_MODE_KEY);
       if (sm === 'graphic' || sm === 'cryptic') out.mode = sm;
       const st = sessionStorage.getItem(SESSION_TAB_KEY);
-      if (st === 'matrix' || st === 'export') out.tab = st;
+      if (st === 'matrix') out.tab = st;
       const stpl = sessionStorage.getItem(SESSION_TPL_KEY);
       if (stpl) out.tpl = stpl;
     } catch {
@@ -85,7 +85,7 @@ export default function App() {
       else if (parts[0] === 'app') {
         out.flow = 'app';
         if (parts[1] === 'graphic' || parts[1] === 'cryptic') out.mode = parts[1];
-        if (parts[2] === 'matrix' || parts[2] === 'export') out.tab = parts[2];
+        if (parts[2] === 'matrix') out.tab = 'matrix';
       }
     } catch {
       // ignore hash errors
@@ -752,6 +752,77 @@ export default function App() {
     />
   );
 
+  const exportSummaryModal = (
+      <ExportSummaryModal
+        open={exportModal.open}
+        title={
+          exportModal.mode === 'zip'
+            ? 'Pre-Flight Check Before ZIP Download (D365FO)'
+            : exportModal.mode === 'separate'
+              ? 'Export Summary: Separate Files (D365FO)'
+              : exportModal.mode === 'all'
+                ? 'Export Summary: Combined Workbook (.xlsx)'
+                : `Export Summary: ${activeTemplate?.id || ''} (.xlsx)`
+        }
+        confirmLabel={exportModal.mode === 'zip' ? 'Confirm ZIP Download' : exportModal.mode === 'separate' ? 'Confirm Separate Export' : 'Confirm Excel Export'}
+        report={preFlightReport}
+        terminalMode={flowStep !== 'home' && isOrderMode}
+        onClose={() => setExportModal((m) => ({ ...m, open: false }))}
+        onConfirmExport={() => {
+          setExportModal((m) => ({ ...m, open: false }));
+          if (exportModal.mode === 'zip') {
+            void exportAllAsZipForD365FO(templates, storeCode, storeName).then((res) => {
+              addToast(
+                res.allPreserved
+                  ? `Downloaded ${res.fileName} (${res.count} files, D365FO-ready).`
+                  : `Downloaded ${res.fileName} (missing ${res.missingOriginalCount} original files).`,
+                res.allPreserved ? 'success' : 'warning',
+              );
+            }).catch(onExportError);
+          } else if (exportModal.mode === 'separate') {
+            void exportSeparateTemplatesXlsx(templates, storeCode, storeName).then((res) => {
+              addToast(
+                res.allPreserved
+                  ? `Exported ${res.count} separate files with original D365FO names.`
+                  : `Exported ${res.count} files (some originals missing from IndexedDB).`,
+                res.allPreserved ? 'success' : 'warning',
+              );
+            }).catch(onExportError);
+          } else if (exportModal.mode === 'all') {
+            const res = exportAllTemplatesXlsx(templates, storeCode, storeName);
+            addToast(
+              res.preservedOriginal
+                ? `Exported ${res.fileName} (original D365FO XML preserved)`
+                : `Exported ${res.fileName} (original file missing; re-upload .xlsx for D365FO)`,
+              res.preservedOriginal ? 'success' : 'warning',
+            );
+          } else if (activeTemplate) {
+            void exportTemplateXlsx(activeTemplate, storeCode, storeName).then((res) => {
+              addToast(
+                res.preservedOriginal
+                  ? `Exported ${res.fileName} (original D365FO XML preserved)`
+                  : `Exported ${res.fileName} (original file missing in session; re-upload .xlsx for D365FO)`,
+                res.preservedOriginal ? 'success' : 'warning',
+              );
+            }).catch(onExportError);
+          }
+        }}
+      />
+  );
+
+  const confirmModal = (
+      <ConfirmModal
+        open={confirmState.open}
+        title={confirmState.title}
+        message={confirmState.message}
+        confirmLabel={confirmState.confirmLabel}
+        cancelLabel={confirmState.cancelLabel}
+        terminalMode={flowStep !== 'home' && isOrderMode}
+        onCancel={() => setConfirmState((c) => ({ ...c, open: false }))}
+        onConfirm={confirmState.onConfirm}
+      />
+  );
+
   if (flowStep === 'boot') {
     return (
       <BootSplashScreen
@@ -789,6 +860,14 @@ export default function App() {
             });
           }}
           onClearAll={handleClearAllData}
+          onExportSeparateXlsx={() => {
+            if (!hasData) return;
+            setExportModal({ open: true, mode: 'separate' });
+          }}
+          onExportCombinedZip={() => {
+            if (!hasData) return;
+            setExportModal({ open: true, mode: 'zip' });
+          }}
           onSelectMode={(mode) => {
             setInterfaceMode(mode);
             setActiveTab('matrix');
@@ -796,6 +875,8 @@ export default function App() {
             setFlowStep('app');
           }}
         />
+        {exportSummaryModal}
+        {confirmModal}
         <ToastContainer toasts={toasts} />
       </>
     );
@@ -945,32 +1026,7 @@ export default function App() {
             />
           ))}
 
-        {activeTab === 'export' && (
-          isOrderMode ? (
-            <TerminalExportView
-              hasData={hasData}
-              storeCode={storeCode}
-              storeName={storeName}
-              templates={templates}
-            />
-          ) : (
-            <ExportView
-              hasData={hasData}
-              storeCode={storeCode}
-              storeName={storeName}
-              templates={templates}
-              onExportSeparateXlsx={() => {
-                if (!hasData) return;
-                setExportModal({ open: true, mode: 'separate' });
-              }}
-              onExportCombinedZip={() => {
-                if (!hasData) return;
-                setExportModal({ open: true, mode: 'zip' });
-              }}
-              onClearAll={handleClearAllData}
-            />
-          )
-        )}
+        
 
         </>
         )}
@@ -990,7 +1046,7 @@ export default function App() {
           }
           template={activeTemplate}
           templates={templates}
-          exportMode={activeTab === 'export'}
+          exportMode={false}
           onClose={() => {
             // Mode is locked per session
             setCmdPreview(null);
@@ -1129,71 +1185,8 @@ export default function App() {
         onRestoreSnapshot={handleRestoreSnapshot}
         onDeleteSnapshot={handleDeleteSnapshot}
       />
-      <ExportSummaryModal
-        open={exportModal.open}
-        title={
-          exportModal.mode === 'zip'
-            ? 'Pre-Flight Check Before ZIP Download (D365FO)'
-            : exportModal.mode === 'separate'
-              ? 'Export Summary: Separate Files (D365FO)'
-              : exportModal.mode === 'all'
-                ? 'Export Summary: Combined Workbook (.xlsx)'
-                : `Export Summary: ${activeTemplate?.id || ''} (.xlsx)`
-        }
-        confirmLabel={exportModal.mode === 'zip' ? 'Confirm ZIP Download' : exportModal.mode === 'separate' ? 'Confirm Separate Export' : 'Confirm Excel Export'}
-        report={preFlightReport}
-        terminalMode={isOrderMode}
-        onClose={() => setExportModal((m) => ({ ...m, open: false }))}
-        onConfirmExport={() => {
-          setExportModal((m) => ({ ...m, open: false }));
-          if (exportModal.mode === 'zip') {
-            void exportAllAsZipForD365FO(templates, storeCode, storeName).then((res) => {
-              addToast(
-                res.allPreserved
-                  ? `Downloaded ${res.fileName} (${res.count} files, D365FO-ready).`
-                  : `Downloaded ${res.fileName} (missing ${res.missingOriginalCount} original files).`,
-                res.allPreserved ? 'success' : 'warning',
-              );
-            }).catch(onExportError);
-          } else if (exportModal.mode === 'separate') {
-            void exportSeparateTemplatesXlsx(templates, storeCode, storeName).then((res) => {
-              addToast(
-                res.allPreserved
-                  ? `Exported ${res.count} separate files with original D365FO names.`
-                  : `Exported ${res.count} files (some originals missing from IndexedDB).`,
-                res.allPreserved ? 'success' : 'warning',
-              );
-            }).catch(onExportError);
-          } else if (exportModal.mode === 'all') {
-            const res = exportAllTemplatesXlsx(templates, storeCode, storeName);
-            addToast(
-              res.preservedOriginal
-                ? `Exported ${res.fileName} (original D365FO XML preserved)`
-                : `Exported ${res.fileName} (original file missing; re-upload .xlsx for D365FO)`,
-              res.preservedOriginal ? 'success' : 'warning',
-            );
-          } else if (activeTemplate) {
-            void exportTemplateXlsx(activeTemplate, storeCode, storeName).then((res) => {
-              addToast(
-                res.preservedOriginal
-                  ? `Exported ${res.fileName} (original D365FO XML preserved)`
-                  : `Exported ${res.fileName} (original file missing in session; re-upload .xlsx for D365FO)`,
-                res.preservedOriginal ? 'success' : 'warning',
-              );
-            }).catch(onExportError);
-          }
-        }}
-      />
-      <ConfirmModal
-        open={confirmState.open}
-        title={confirmState.title}
-        message={confirmState.message}
-        confirmLabel={confirmState.confirmLabel}
-        cancelLabel={confirmState.cancelLabel}
-        terminalMode={isOrderMode}
-        onCancel={() => setConfirmState((c) => ({ ...c, open: false }))}
-        onConfirm={confirmState.onConfirm}
-      />
+      {exportSummaryModal}
+      {confirmModal}
       {!isOrderMode && <ToastContainer toasts={toasts} />}
     </div>
   );

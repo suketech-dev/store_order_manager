@@ -28,6 +28,8 @@ interface HomeScreenProps {
   onClearTemplateQty?: (tplId: string) => void;
   onDeleteTemplate?: (tplId: string) => void;
   onClearAll?: () => void;
+  onExportSeparateXlsx?: () => void;
+  onExportCombinedZip?: () => void;
 }
 
 type UpdateStatus = 'checking' | 'available' | 'latest' | 'offline' | 'unknown';
@@ -47,6 +49,8 @@ export function HomeScreen({
   onClearTemplateQty,
   onDeleteTemplate,
   onClearAll,
+  onExportSeparateXlsx,
+  onExportCombinedZip,
 }: HomeScreenProps) {
   const [dragging, setDragging] = useState(false);
   const [selectedMode, setSelectedMode] = useState<InterfaceMode>(defaultMode);
@@ -403,6 +407,8 @@ export function HomeScreen({
                     onClearTemplateQty={onClearTemplateQty}
                     onDeleteTemplate={onDeleteTemplate}
                     onClearAll={onClearAll}
+                    onExportSeparateXlsx={onExportSeparateXlsx}
+                    onExportCombinedZip={onExportCombinedZip}
                   />
                 )}
               </>

@@ -413,7 +413,7 @@ export function HomeScreen({
         {/* Bottom Panel */}
         <footer
           aria-label="Home bottom panel"
-          className="h-11 border-t border-[#e5e5e5] bg-[#ffffff] px-6 flex items-center justify-between gap-4 shrink-0 text-[11px]"
+          className="h-10 border-t border-[#e5e5e5] bg-[#e5e5e5]/40 px-6 flex items-center justify-between gap-4 shrink-0 text-[11px]"
         >
           <div className="flex items-center gap-2">
             <span className="inline-flex items-center px-2.5 py-0.5 rounded-full border border-[#e5e5e5] bg-[#ffffff] font-semibold text-[#111827]">

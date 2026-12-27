@@ -996,6 +996,7 @@ export default function App() {
         version={__APP_VERSION__}
       />
       <SecoTabBar
+        dark={secoViewMode === 'cmd'}
         templates={templates}
         activeTab={activeTemplate?.id ?? 'home'}
         onSelectHome={() => {

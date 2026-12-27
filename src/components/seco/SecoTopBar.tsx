@@ -28,7 +28,7 @@ export function SecoTopBar({
   version,
 }: SecoTopBarProps) {
   const stale = storeInfo ? isPeriodEnded(storeInfo) : false;
-  const dark: boolean = false;
+  const dark = viewMode === 'cmd';
 
   return (
     <header

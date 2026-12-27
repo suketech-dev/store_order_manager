@@ -19,21 +19,21 @@ export function SecoUtilityRail({
 }: SecoUtilityRailProps) {
   const items = [
     ...(cmdMode
-      ? [{ label: 'Ref', icon: HelpCircle, onClick: onOpenHelp, active: helpActive, title: 'Command reference (?)' }]
+      ? [{ label: 'Ref', code: '?', icon: HelpCircle, onClick: onOpenHelp, active: helpActive, title: 'Command reference (?)' }]
       : []),
-    { label: 'Preset', icon: Bookmark, onClick: onOpenPresets, active: false, title: 'Order presets (PR)' },
-    { label: 'Par', icon: Calculator, onClick: onOpenPar, active: false, title: 'Par stock targets (PA)' },
-    { label: 'Hist', icon: History, onClick: onOpenHistory, active: false, title: 'Saved snapshots (HI)' },
+    { label: 'Preset', code: 'PR', icon: Bookmark, onClick: onOpenPresets, active: false, title: 'Order presets (PR)' },
+    { label: 'Par', code: 'PA', icon: Calculator, onClick: onOpenPar, active: false, title: 'Par stock targets (PA)' },
+    { label: 'Hist', code: 'HI', icon: History, onClick: onOpenHistory, active: false, title: 'Saved snapshots (HI)' },
   ];
 
   return (
     <aside
       aria-label="Utility tools"
       className={`w-12 py-2.5 border-l flex flex-col items-center gap-1.5 shrink-0 select-none ${
-        cmdMode ? 'bg-[#111317] border-[#30363d]' : 'bg-[#ffffff] border-[#e5e5e5]'
+        cmdMode ? 'cmd-lock bg-[#000000] border-[#000000]' : 'bg-[#ffffff] border-[#e5e5e5]'
       }`}
     >
-      {items.map(({ label, icon: Icon, onClick, active, title }) => (
+      {items.map(({ label, code, icon: Icon, onClick, active, title }) => (
         <button
           key={label}
           type="button"
@@ -51,7 +51,7 @@ export function SecoUtilityRail({
                 : 'text-[#111827]/75 hover:bg-[#e5e5e5]/70 hover:text-[#111827]'
           }`}
         >
-          <Icon className="w-4 h-4" />
+          {cmdMode ? <span className="h-4 font-mono text-[14px] font-bold leading-4 text-[#f1f5f9]">[{code}]</span> : <Icon className="w-4 h-4" />}
           <span className="leading-none">{label}</span>
         </button>
       ))}

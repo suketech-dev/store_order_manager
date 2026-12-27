@@ -1131,7 +1131,7 @@ export function CommandDialog({
       </div>
 
       {/* Block 6: Fixed Bottom Status Bar — borderless fixed-width terminal slots */}
-      <div className="px-4 h-8 border-t border-[#30363d] bg-[#111317] flex items-center justify-between gap-3 text-[12px] font-mono text-[#94a3b8] select-none">
+      <div className="px-4 h-8 border-t border-[#000000] bg-[#000000] flex items-center justify-between gap-3 text-[12px] font-mono text-[#94a3b8] select-none">
         <div className="flex items-center gap-3 min-w-0">
           <span className="text-[#ededed] font-bold shrink-0">
             {exportMode ? 'Export' : 'Main Page'}

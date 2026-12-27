@@ -93,7 +93,7 @@ export function TerminalOpenMatrix({
           {/* Pinned Column Ruler */}
           <div
             className="term-row shrink-0 h-[36px] grid items-center gap-x-2.5 text-[12px] font-semibold uppercase text-[#94a3b8]"
-            style={{ '--term-compact': compactTemplate, gridTemplateColumns: gridTemplate, backgroundColor: '#1c2128', borderBottom: '1px solid #30363d' } as CSSProperties}
+            style={{ '--term-compact': compactTemplate, gridTemplateColumns: gridTemplate, backgroundColor: '#000000' } as CSSProperties}
           >
             <div className="text-center">LN</div>
             <div>Code</div>

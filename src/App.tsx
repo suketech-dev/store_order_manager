@@ -290,6 +290,17 @@ export default function App() {
   const hasQty = templates.some((t) => t.items.some((it) => itemTotal(it) > 0));
   const isOrderMode = flowStep === 'app' && interfaceMode === 'cryptic' && commandPaletteEnabled;
 
+  // CMD mode is keyboard-only: swallow mouse presses so the command line keeps focus
+  useEffect(() => {
+    if (!isOrderMode) return;
+    const block = (e: MouseEvent) => {
+      if ((e.target as Element).closest?.('.amadeus-terminal, .cmd-lock')) e.preventDefault();
+    };
+    const types = ['mousedown', 'contextmenu'] as const;
+    types.forEach((t) => document.addEventListener(t, block, true));
+    return () => types.forEach((t) => document.removeEventListener(t, block, true));
+  }, [isOrderMode]);
+
   // Keep commandOpen aligned with interfaceMode
   useEffect(() => {
     setCommandOpen(interfaceMode === 'cryptic');

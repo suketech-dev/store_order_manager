@@ -63,3 +63,23 @@
 .amadeus-terminal + * {
   border-color: transparent !important;
 }
+
+/* Keyboard only: cursor visible, mouse does nothing below the header in CMD mode */
+.amadeus-terminal,
+.amadeus-terminal *,
+.cmd-lock,
+.cmd-lock * {
+  cursor: default !important;
+  user-select: none !important;
+}
+.amadeus-terminal *,
+.cmd-lock * {
+  pointer-events: none !important;
+}
+
+/* CMD mode is all capitals */
+.amadeus-terminal,
+.amadeus-terminal *,
+.cmd-lock * {
+  text-transform: uppercase !important;
+}

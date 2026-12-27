@@ -192,6 +192,13 @@ export default function App() {
     }
   }, []); // eslint-disable-line react-hooks/exhaustive-deps
 
+  useEffect(() => {
+    const meta = document.querySelector('meta[name="theme-color"]');
+    if (meta) {
+      meta.setAttribute('content', secoViewMode === 'cmd' ? '#1c2128' : '#4495d4');
+    }
+  }, [secoViewMode]);
+
   const handleChangeSecoViewMode = useCallback((mode: SecoViewMode) => {
     setSecoViewMode(mode);
     try {

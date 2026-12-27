@@ -531,7 +531,7 @@ export function GuiMatrixView({
                               <Copy className="w-2.5 h-2.5" /> Copy
                             </button>
                           ) : (
-                            <span className="text-[12px] font-mono text-[#94a3b8] select-none">
+                            <span className="text-[12px] font-mono text-[#64748b] select-none">
                               {!isGlobal ? 'Day 1' : ' '}
                             </span>
                           )}

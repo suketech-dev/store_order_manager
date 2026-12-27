@@ -118,7 +118,7 @@ export function MatrixToolbar({
       <div className={`py-2 flex flex-wrap 2xl:flex-nowrap items-center justify-between gap-2.5`}>
         <div className="flex flex-wrap items-center gap-3 flex-1 min-w-0">
           <div className="relative flex-1 min-w-[180px] max-w-[260px]">
-            <Search className="w-3.5 h-3.5 text-[#94a3b8] absolute left-2.5 top-1/2 -translate-y-1/2 pointer-events-none" />
+            <Search className="w-3.5 h-3.5 text-[#64748b] absolute left-2.5 top-1/2 -translate-y-1/2 pointer-events-none" />
             <input
               ref={searchInputRef}
               value={search}
@@ -134,7 +134,7 @@ export function MatrixToolbar({
               }}
               type="text"
               placeholder="Search SKU or name..."
-              className="w-full h-8 pl-8 pr-7 text-xs rounded-full bg-[#ffffff] border border-[#e5e5e5] text-[#111827] placeholder-[#94a3b8] focus:outline-none focus:border-[#4495d4] focus:ring-2 focus:ring-[#4495d4]/20 transition-colors"
+              className="w-full h-8 pl-8 pr-7 text-xs rounded-full bg-[#ffffff] border border-[#e5e5e5] text-[#111827] placeholder-[#64748b] focus:outline-none focus:border-[#4495d4] focus:ring-2 focus:ring-[#4495d4]/20 transition-colors"
             />
             <span className="hidden sm:inline-block absolute right-3 top-1/2 -translate-y-1/2 text-[12px] font-mono text-[#111827]/50 pointer-events-none">
               /
@@ -192,7 +192,7 @@ export function MatrixToolbar({
               className="rounded border-[#e5e5e5] accent-[#de5833]"
             />
             Invalid Mult
-            <span className={`font-mono text-[12px] tabular-nums ${invalidCount > 0 ? 'text-[#de5833] font-semibold' : 'text-[#94a3b8]'}`}>
+            <span className={`font-mono text-[12px] tabular-nums ${invalidCount > 0 ? 'text-[#de5833] font-semibold' : 'text-[#64748b]'}`}>
               ({invalidCount})
             </span>
           </label>

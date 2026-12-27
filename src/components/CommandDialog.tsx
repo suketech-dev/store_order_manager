@@ -1136,7 +1136,6 @@ export function CommandDialog({
           <span className="text-[#ededed] font-bold shrink-0">
             {exportMode ? 'Export' : 'Main Page'}
           </span>
-          <span className="text-[#2e2e2e] shrink-0">|</span>
           <span className="w-[144px] text-[#9e9e9e] truncate shrink-0">
             CMD · {exportMode ? 'ALL' : template ? template.id : 'NONE'}
           </span>
@@ -1167,10 +1166,7 @@ export function CommandDialog({
           </span>
           </>
           )}
-          <span className="hidden md:inline-block text-[#2e2e2e]">|</span>
-          <span className="hidden md:inline-block shrink-0 whitespace-nowrap text-right text-[#d4d4d4] font-semibold">
-            Office ID: D365FO:LOCK
-          </span>
+          
         </div>
       </div>
     </section>

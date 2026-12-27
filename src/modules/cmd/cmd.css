@@ -1,12 +1,12 @@
-/* OrderDesk CMD Mode — Charcoal Dark (#111317 canvas, #1c2128 elevated) */
+/* OrderDesk CMD Mode — Black (#000000 canvas, #141414 elevated) */
 .amadeus-terminal {
-  background-color: #111317 !important;
+  background-color: #000000 !important;
   color: #f1f5f9 !important;
   font-variant-numeric: tabular-nums;
 }
 
 .amadeus-terminal .term-row {
-  background-color: #111317;
+  background-color: #000000;
 }
 
 .amadeus-terminal .text-white,
@@ -24,7 +24,7 @@
 .amadeus-terminal [class~="bg-[#000000]"],
 .amadeus-terminal [class~="bg-[#050505]"],
 .amadeus-terminal[class~="bg-[#000000]"] {
-  background-color: #111317 !important;
+  background-color: #000000 !important;
 }
 
 .amadeus-terminal [class~="bg-[#0a0a0a]"],
@@ -32,7 +32,7 @@
 .amadeus-terminal [class~="bg-[#111111]"],
 .amadeus-terminal [class~="bg-[#141414]"],
 .amadeus-terminal [class~="bg-[#171717]"] {
-  background-color: #1c2128 !important;
+  background-color: #141414 !important;
 }
 
 .amadeus-terminal [class~="border-[#262626]"],
@@ -55,4 +55,11 @@
   pointer-events: none !important;
   user-select: none !important;
   cursor: default !important;
+}
+
+/* Clean: no divider lines; dashed cell markers stay visible */
+.amadeus-terminal,
+.amadeus-terminal *:not(.border-dashed),
+.amadeus-terminal + * {
+  border-color: transparent !important;
 }

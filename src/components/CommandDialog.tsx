@@ -1131,12 +1131,11 @@ export function CommandDialog({
       </div>
 
       {/* Block 6: Fixed Bottom Status Bar — borderless fixed-width terminal slots */}
-      <div className="px-4 h-8 border-t border-[#30363d] bg-[#111317] flex items-center justify-between gap-3 text-[12px] font-mono text-[#94a3b8] select-none">
+      <div className="px-4 h-8 border-t border-[#000000] bg-[#000000] flex items-center justify-between gap-3 text-[12px] font-mono text-[#94a3b8] select-none">
         <div className="flex items-center gap-3 min-w-0">
           <span className="text-[#ededed] font-bold shrink-0">
             {exportMode ? 'Export' : 'Main Page'}
           </span>
-          <span className="text-[#2e2e2e] shrink-0">|</span>
           <span className="w-[144px] text-[#9e9e9e] truncate shrink-0">
             CMD · {exportMode ? 'ALL' : template ? template.id : 'NONE'}
           </span>
@@ -1167,10 +1166,7 @@ export function CommandDialog({
           </span>
           </>
           )}
-          <span className="hidden md:inline-block text-[#2e2e2e]">|</span>
-          <span className="hidden md:inline-block shrink-0 whitespace-nowrap text-right text-[#d4d4d4] font-semibold">
-            Office ID: D365FO:LOCK
-          </span>
+          
         </div>
       </div>
     </section>

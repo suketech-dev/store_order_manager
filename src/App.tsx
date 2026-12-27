@@ -290,6 +290,17 @@ export default function App() {
   const hasQty = templates.some((t) => t.items.some((it) => itemTotal(it) > 0));
   const isOrderMode = flowStep === 'app' && interfaceMode === 'cryptic' && commandPaletteEnabled;
 
+  // CMD mode is keyboard-only: swallow mouse presses so the command line keeps focus
+  useEffect(() => {
+    if (!isOrderMode) return;
+    const block = (e: MouseEvent) => {
+      if ((e.target as Element).closest?.('.amadeus-terminal, .cmd-lock')) e.preventDefault();
+    };
+    const types = ['mousedown', 'contextmenu'] as const;
+    types.forEach((t) => document.addEventListener(t, block, true));
+    return () => types.forEach((t) => document.removeEventListener(t, block, true));
+  }, [isOrderMode]);
+
   // Keep commandOpen aligned with interfaceMode
   useEffect(() => {
     setCommandOpen(interfaceMode === 'cryptic');
@@ -456,7 +467,7 @@ export default function App() {
       // Stay on Home Screen after import so user picks GUI or CMD directly
       const baseMsg = res.isJsonReplace
         ? `Imported ${res.importedCount} templates.`
-        : `Imported ${res.importedCount} Excel templates.`;
+        : `Imported ${res.importedCount} Excel ${res.importedCount === 1 ? 'template' : 'templates'}.`;
       addToast(res.failedFiles > 0 ? `${baseMsg} (skipped ${res.failedFiles} files)` : baseMsg, res.failedFiles > 0 ? 'warning' : 'success');
     },
     [templates, storeCode, storeName, addToast],
@@ -985,7 +996,6 @@ export default function App() {
         version={__APP_VERSION__}
       />
       <SecoTabBar
-        dark={secoViewMode === 'cmd'}
         templates={templates}
         activeTab={activeTemplate?.id ?? 'home'}
         onSelectHome={() => {
@@ -1283,7 +1293,6 @@ export default function App() {
       )}
 
       <PresetsModal
-        dark={secoViewMode === 'cmd'}
         open={presetsOpen}
         template={activeTemplate}
         presets={presets}
@@ -1293,7 +1302,6 @@ export default function App() {
         onDeletePreset={handleDeletePreset}
       />
       <ParModal
-        dark={secoViewMode === 'cmd'}
         open={parOpen}
         template={activeTemplate}
         parMap={parMap}
@@ -1302,7 +1310,6 @@ export default function App() {
         onApplyPar={handleApplyPar}
       />
       <HistoryModal
-        dark={secoViewMode === 'cmd'}
         open={historyOpen}
         snapshots={snapshots}
         onClose={() => setHistoryOpen(false)}

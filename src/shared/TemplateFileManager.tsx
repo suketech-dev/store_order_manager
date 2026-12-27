@@ -28,6 +28,7 @@ export function TemplateFileManager({
   if (templates.length === 0) return null;
 
   const sorted = sortTemplates(templates);
+  const hasQty = templates.some((t) => t.items.some((it) => itemTotal(it) > 0));
   const xmlReadyCount = sorted.filter((t) => Boolean(getOriginalWorkbookEntry(t.id))).length;
 
   return (
@@ -133,7 +134,9 @@ export function TemplateFileManager({
             <button
               type="button"
               onClick={onExportSeparateXlsx}
-              className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full text-xs font-semibold border border-[#5b9e4d] bg-[#ffffff] text-[#111827] hover:bg-[#5b9e4d]/10 transition-colors"
+              disabled={!hasQty}
+              title={hasQty ? undefined : 'ยังไม่มียอดสั่ง'}
+              className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full text-xs font-semibold border border-[#5b9e4d] bg-[#ffffff] text-[#111827] hover:bg-[#5b9e4d]/10 transition-colors disabled:opacity-35 disabled:pointer-events-none"
             >
               <Download className="w-3.5 h-3.5 text-[#5b9e4d]" />
               Export .xlsx (Separate)
@@ -143,7 +146,9 @@ export function TemplateFileManager({
             <button
               type="button"
               onClick={onExportCombinedZip}
-              className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full text-xs font-semibold border border-[#5b9e4d] bg-[#5b9e4d] text-[#111827] hover:opacity-90 transition-opacity"
+              disabled={!hasQty}
+              title={hasQty ? undefined : 'ยังไม่มียอดสั่ง'}
+              className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full text-xs font-semibold border border-[#5b9e4d] bg-[#5b9e4d] text-[#111827] hover:opacity-90 transition-opacity disabled:opacity-35 disabled:pointer-events-none"
             >
               <FileArchive className="w-3.5 h-3.5" />
               Export .zip (D365FO)

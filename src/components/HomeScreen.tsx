@@ -317,7 +317,7 @@ export function HomeScreen({
                   className={`flex-1 flex flex-col items-center justify-center rounded-2xl border-2 border-dashed p-12 text-center cursor-pointer transition space-y-3 bg-[#ffffff] ${
                     dragging
                       ? 'border-[#5b9e4d] bg-[#5b9e4d]/5'
-                      : 'border-[#4495d4] hover:border-[#de5833]'
+                      : 'border-[#4495d4] hover:bg-[#4495d4]/5'
                   }`}
                 >
                   <UploadCloud className="w-10 h-10 text-[#4495d4]" />
@@ -350,11 +350,13 @@ export function HomeScreen({
             )}
           </div>
 
+          {hasExisting && (
           <div className="flex items-center gap-2">
             <span className="inline-flex items-center px-2.5 py-0.5 rounded-full border border-[#e5e5e5] bg-[#ffffff] font-mono text-[#111827]">
               Enter Open
             </span>
           </div>
+          )}
         </footer>
       </div>
     </>

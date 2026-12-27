@@ -79,7 +79,7 @@ function Section({ title, rows }: { title: string; rows: Row[] }) {
       <div className="h-6 font-semibold text-[#94a3b8]">{title}</div>
       {rows.map(([cmd, desc]) => (
         <div key={cmd} className="h-6 grid grid-cols-[112px_1fr] items-center gap-3">
-          <code className="font-bold text-[#f1f5f9] whitespace-nowrap">{cmd}</code>
+          <code className="font-bold text-[#f1f5f9] whitespace-nowrap">{title === 'รหัสวัน' || /Cmd|Shift|\[/.test(cmd) ? cmd : `[${cmd}]`}</code>
           <span className="text-[#cbd5e1] truncate">{desc}</span>
         </div>
       ))}
@@ -91,7 +91,7 @@ export function CommandCheatsheetRail(_props: CommandCheatsheetRailProps) {
   return (
     <div
       aria-label="OrderDesk Command Reference"
-      className="terminal-mouse-lock flex-1 min-h-0 overflow-y-auto no-scrollbar px-4 py-3 bg-[#111317] text-[#f1f5f9] text-xs font-mono uppercase select-none print:hidden"
+      className="terminal-mouse-lock flex-1 min-h-0 overflow-y-auto no-scrollbar px-4 py-3 bg-[#000000] text-[#f1f5f9] text-xs font-mono uppercase select-none print:hidden"
     >
       <div className="pb-4 flex items-center justify-between gap-4 border-b border-[#30363d] mb-4">
         <span className="font-bold text-[#f1f5f9]">คู่มือคำสั่ง</span>

@@ -93,7 +93,7 @@ export function TerminalOpenMatrix({
           {/* Pinned Column Ruler */}
           <div
             className="term-row shrink-0 h-[36px] grid items-center gap-x-2.5 text-[12px] font-semibold uppercase text-[#94a3b8]"
-            style={{ '--term-compact': compactTemplate, gridTemplateColumns: gridTemplate, backgroundColor: '#1c2128', borderBottom: '1px solid #30363d' } as CSSProperties}
+            style={{ '--term-compact': compactTemplate, gridTemplateColumns: gridTemplate, backgroundColor: '#000000' } as CSSProperties}
           >
             <div className="text-center">LN</div>
             <div>Code</div>
@@ -203,7 +203,7 @@ export function TerminalOpenMatrix({
                         <HighlightText text={grp} query={cmdPreviewQuery} />
                       </span>
                     ) : (
-                      <span className="text-[#2f2f2f]">··</span>
+                      <span />
                     )}
                   </div>
 
@@ -253,7 +253,7 @@ export function TerminalOpenMatrix({
                                       : 'text-[#475569]'
                           }`}
                         >
-                          {displayVal === 0 && !isTargetCell ? '·' : `${displayVal.toLocaleString()}${cellBad ? '!' : ''}`}
+                          {displayVal === 0 && !isTargetCell ? '' : `${displayVal.toLocaleString()}${cellBad ? '!' : ''}`}
                         </span>
                       </div>
                     );
@@ -277,7 +277,7 @@ export function TerminalOpenMatrix({
                     {showPreviewTotal
                       ? previewRowTotal.toLocaleString()
                       : total === 0
-                        ? '·'
+                        ? ''
                         : total.toLocaleString()}
                   </div>
                 </div>
@@ -308,7 +308,7 @@ export function TerminalOpenMatrix({
                   key={idx}
                   className={`text-center tabular-nums ${v > 0 ? 'text-[#ededed] font-bold' : 'text-[#475569]'}`}
                 >
-                  {v === 0 ? '·' : v.toLocaleString()}
+                  {v === 0 ? '' : v.toLocaleString()}
                 </div>
               ))}
               {Array.from({ length: emptyDaySlots }).map((_, sIdx) => (

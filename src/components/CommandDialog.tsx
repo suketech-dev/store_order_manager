@@ -1097,7 +1097,7 @@ export function CommandDialog({
       )}
 
       {/* Razor-Thin Monochrome Amadeus Command Prompt (100% Keyboard) */}
-      <div className="px-4 py-2 border-t border-[#262626] bg-[#000000] flex items-center gap-2.5">
+      <div className="px-4 py-2 border-t border-[#30363d] bg-[#000000] flex items-center gap-2.5">
         {template && !exportMode && (
           <span className="text-[12px] font-bold text-white shrink-0 tabular-nums">
             {template.id}
@@ -1121,7 +1121,7 @@ export function CommandDialog({
           autoComplete="off"
           spellCheck={false}
           placeholder={exportMode ? 'ES · EZ · CL · OR' : '#5 10 AL'}
-          className="flex-1 bg-transparent text-xs font-mono text-white uppercase placeholder:uppercase placeholder:text-[#808080] focus:outline-none min-w-0 caret-white"
+          className="flex-1 bg-transparent text-xs font-mono text-white uppercase placeholder:uppercase placeholder:text-[#64748b] focus:outline-none min-w-0 caret-white"
         />
         {lastExecuted && lastExecuted !== 'TOGGLE REF' && !lastExecuted.startsWith('MODULE:') && parsed.kind === 'empty' ? (
           <span className="hidden lg:inline-flex items-center gap-1 text-[12px] text-zinc-300 tabular-nums shrink-0 max-w-[260px] truncate">

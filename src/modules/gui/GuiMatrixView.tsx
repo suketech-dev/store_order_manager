@@ -721,10 +721,10 @@ export function GuiMatrixView({
                 </tr>
               )}
             </tbody>
-            <tfoot className={`sticky bottom-0 z-10 border-t-2 text-xs font-semibold ${
+            <tfoot className={`sticky bottom-0 z-20 border-t text-xs font-semibold ${
               isFocusMode
                 ? 'bg-[#0a0a0a] text-white border-[#262626]'
-                : 'bg-[#ffffff] text-[#111827] border-[#e5e5e5]'
+                : 'bg-[#f7f7f7] text-[#111827] border-[#d1d5db]'
             }`}>
               <tr>
                 <td className={`sticky-col-1 px-2 ${isFocusMode ? 'bg-[#0a0a0a] py-1.5' : '!bg-[#f7f7f7] py-2.5'}`} />

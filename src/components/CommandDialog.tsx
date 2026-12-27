@@ -1120,7 +1120,7 @@ export function CommandDialog({
           }}
           autoComplete="off"
           spellCheck={false}
-          placeholder={exportMode ? 'ES · EZ · CL · OR' : '#5 10 AL'}
+          placeholder={exportMode ? 'CL · OR' : '#5 10 AL'}
           className="flex-1 bg-transparent text-xs font-mono text-white uppercase placeholder:uppercase placeholder:text-[#64748b] focus:outline-none min-w-0 caret-white"
         />
         {lastExecuted && lastExecuted !== 'TOGGLE REF' && !lastExecuted.startsWith('MODULE:') && parsed.kind === 'empty' ? (

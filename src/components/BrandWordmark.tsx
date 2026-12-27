@@ -1,16 +1,14 @@
 interface BrandWordmarkProps {
   dark?: boolean;
-  className?: string;
 }
 
-export function BrandWordmark({ dark = false, className = '' }: BrandWordmarkProps) {
+export function BrandWordmark(_props: BrandWordmarkProps) {
   return (
-    <span
-      className={`inline-flex items-center font-sans text-[16px] font-extrabold lowercase tracking-[-0.03em] leading-none select-none ${
-        dark ? 'text-[#f1f5f9]' : 'text-[#050a30]'
-      } ${className}`}
-    >
-      orderdesk
-    </span>
+    <img
+      src={`${import.meta.env.BASE_URL}logo/orderdesk-header.svg`}
+      alt="ORDERDESK"
+      className="h-[18px] w-auto block shrink-0 select-none"
+      draggable={false}
+    />
   );
 }

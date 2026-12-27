@@ -52,6 +52,12 @@ interface CommandDialogProps {
   cheatsheetOpen?: boolean;
   onCloseCheatsheetRail?: () => void;
   onToggleCheatsheetRail?: () => void;
+  modalOpen?: boolean;
+  activeModule?: 'OR' | 'REF' | 'PR' | 'PA' | 'HI';
+  onModuleCommand?: (raw: string) => string | void;
+  onOpenPresets?: () => void;
+  onOpenPar?: () => void;
+  onOpenHistory?: () => void;
   onRecordCommand?: (entry: { raw: string; summary: string }) => void;
 }
 
@@ -90,6 +96,12 @@ export function CommandDialog({
   cheatsheetOpen = false,
   onCloseCheatsheetRail,
   onToggleCheatsheetRail,
+  modalOpen = false,
+  activeModule = 'OR',
+  onModuleCommand,
+  onOpenPresets,
+  onOpenPar,
+  onOpenHistory,
   onRecordCommand,
 }: CommandDialogProps) {
   const [input, setInput] = useState('');
@@ -122,6 +134,7 @@ export function CommandDialog({
       requestAnimationFrame(() => inputRef.current?.focus());
 
       const keepFocus = () => {
+        if (modalOpen) return;
         if (document.activeElement !== inputRef.current) {
           inputRef.current?.focus();
         }
@@ -158,6 +171,9 @@ export function CommandDialog({
       parsed.kind === 'clearAll' ||
       parsed.kind === 'exitApp' ||
       parsed.kind === 'help' ||
+      parsed.kind === 'openPresets' ||
+      parsed.kind === 'openPar' ||
+      parsed.kind === 'openHistory' ||
       parsed.kind === 'undo' ||
       parsed.kind === 'redo' ||
       parsed.kind === 'autoRound' ||
@@ -431,6 +447,12 @@ export function CommandDialog({
     requestAnimationFrame(() => inputRef.current?.focus());
   };
 
+  useEffect(() => {
+    if (open && !modalOpen) {
+      requestAnimationFrame(() => inputRef.current?.focus());
+    }
+  }, [open, modalOpen]);
+
   const recordHistory = (raw: string, feedback: string) => {
     if (raw) {
       setCmdHistory((prev) => [raw, ...prev.filter((c) => c !== raw)].slice(0, MAX_CMD_HISTORY));
@@ -498,6 +520,31 @@ export function CommandDialog({
     if (parsed.kind === 'exitApp') {
       setInput('');
       onExitApp?.();
+      return;
+    }
+    if (parsed.kind === 'openPresets') {
+      onOpenPresets?.();
+      setInput('');
+      return;
+    }
+    if (parsed.kind === 'openPar') {
+      onOpenPar?.();
+      setInput('');
+      return;
+    }
+    if (parsed.kind === 'openHistory') {
+      onOpenHistory?.();
+      setInput('');
+      return;
+    }
+    if (
+      onModuleCommand &&
+      (activeModule === 'PA' || activeModule === 'PR' || activeModule === 'HI') &&
+      parsed.kind !== 'help'
+    ) {
+      const fb = onModuleCommand(raw);
+      recordHistory(raw, fb || `${activeModule}: ${raw}`);
+      setInput('');
       return;
     }
     if (parsed.kind === 'help') {
@@ -788,9 +835,8 @@ export function CommandDialog({
       return;
     }
 
-    // Allow free Thai typing inside "/<search>" queries after the leading "/"
-    const isSlashSearchBody = /^sr\s+/i.test(input) && (e.currentTarget.selectionStart ?? input.length) > 2;
-    if (!isSlashSearchBody && !e.ctrlKey && !e.metaKey && !e.altKey) {
+    // Always map physical keystrokes (including Thai layout letters & symbols) to EN
+    if (!e.ctrlKey && !e.metaKey && !e.altKey) {
       const mappedChar = codeToCrypticChar(e.code, e.shiftKey);
       if (mappedChar !== null && e.key !== mappedChar) {
         e.preventDefault();
@@ -798,7 +844,7 @@ export function CommandDialog({
         const start = el.selectionStart ?? input.length;
         const end = el.selectionEnd ?? input.length;
         const nextVal = input.slice(0, start) + mappedChar + input.slice(end);
-        setInput(nextVal);
+        setInput(nextVal.toUpperCase());
         setSelectedSku(undefined);
         setAmbiguousIdx(0);
         setHistoryIdx(-1);
@@ -882,6 +928,33 @@ export function CommandDialog({
                 [CL] Clear all quantities in active template (Undo: UD)
               </span>
               <span className="text-[12px] px-1.5 py-0.5 bg-[#0a0a0a] text-black font-semibold rounded-none">ENTER</span>
+            </div>
+          )}
+
+          {parsed.kind === 'openPresets' && (
+            <div className="flex items-center justify-between gap-2 text-white">
+              <span className="inline-flex items-center gap-2 font-bold">
+                [PR] Open Order Presets
+              </span>
+              <span className="text-[12px] px-1.5 py-0.5 bg-white text-black font-semibold rounded-none">ENTER</span>
+            </div>
+          )}
+
+          {parsed.kind === 'openPar' && (
+            <div className="flex items-center justify-between gap-2 text-white">
+              <span className="inline-flex items-center gap-2 font-bold">
+                [PA] Open Par Level Calculator
+              </span>
+              <span className="text-[12px] px-1.5 py-0.5 bg-white text-black font-semibold rounded-none">ENTER</span>
+            </div>
+          )}
+
+          {parsed.kind === 'openHistory' && (
+            <div className="flex items-center justify-between gap-2 text-white">
+              <span className="inline-flex items-center gap-2 font-bold">
+                [HI] Open Draft Snapshots / History
+              </span>
+              <span className="text-[12px] px-1.5 py-0.5 bg-white text-black font-semibold rounded-none">ENTER</span>
             </div>
           )}
 
@@ -1097,10 +1170,10 @@ export function CommandDialog({
       )}
 
       {/* Razor-Thin Monochrome Amadeus Command Prompt (100% Keyboard) */}
-      <div className="px-4 py-2 border-t border-[#30363d] bg-[#000000] flex items-center gap-2.5">
-        {template && !exportMode && (
+      <div className="px-4 py-2 border-t border-[#30363d] focus-within:border-[#f1f5f9] bg-[#000000] flex items-center gap-2.5 transition-colors">
+        {(activeModule !== 'OR' || (template && !exportMode)) && (
           <span className="text-[12px] font-bold text-white shrink-0 tabular-nums">
-            {template.id}
+            {activeModule !== 'OR' ? activeModule : template?.id}
           </span>
         )}
         <span className="font-bold text-white text-xs select-none shrink-0">&gt;</span>
@@ -1109,19 +1182,19 @@ export function CommandDialog({
           type="text"
           value={input}
           onChange={(e) => {
-            setInput(e.target.value.toUpperCase());
+            setInput(e.target.value.replace(/[\u0E00-\u0E7F]/g, '').toUpperCase());
             setSelectedSku(undefined);
             setAmbiguousIdx(0);
             setHistoryIdx(-1);
           }}
           onKeyDown={handleKeyDown}
           onBlur={() => {
-            if (open) requestAnimationFrame(() => inputRef.current?.focus());
+            if (open && !modalOpen) requestAnimationFrame(() => inputRef.current?.focus());
           }}
           autoComplete="off"
           spellCheck={false}
-          placeholder={exportMode ? 'CL · OR' : '#5 10 AL'}
-          className="flex-1 bg-transparent text-xs font-mono text-white uppercase placeholder:uppercase placeholder:text-[#64748b] focus:outline-none min-w-0 caret-white"
+          placeholder={activeModule === 'PA' ? '#5 10 2 · 1-4 10 · AP · OR' : activeModule === 'PR' ? 'SV NAME · LD 1 · DL 1 · OR' : activeModule === 'HI' ? 'SV LABEL · LD 1 · DL 1 · OR' : exportMode ? 'CL · OR' : '#5 10 AL'}
+          className="flex-1 bg-transparent text-xs font-mono text-white uppercase placeholder:uppercase placeholder:text-[#94a3b8] focus:outline-none min-w-0 caret-white"
         />
         {lastExecuted && lastExecuted !== 'TOGGLE REF' && !lastExecuted.startsWith('MODULE:') && parsed.kind === 'empty' ? (
           <span className="hidden lg:inline-flex items-center gap-1 text-[12px] text-zinc-300 tabular-nums shrink-0 max-w-[260px] truncate">
@@ -1134,7 +1207,7 @@ export function CommandDialog({
       <div className="px-4 h-8 border-t border-[#000000] bg-[#000000] flex items-center justify-between gap-3 text-[12px] font-mono text-[#94a3b8] select-none">
         <div className="flex items-center gap-3 min-w-0">
           <span className="text-[#ededed] font-bold shrink-0">
-            {exportMode ? 'Export' : 'Main Page'}
+            {exportMode ? 'Export' : activeModule === 'PA' ? 'Par Calc' : activeModule === 'PR' ? 'Presets' : activeModule === 'HI' ? 'Snapshots' : activeModule === 'REF' ? 'Reference' : 'Main Page'}
           </span>
           <span className="w-[144px] text-[#9e9e9e] truncate shrink-0">
             CMD · {exportMode ? 'ALL' : template ? template.id : 'NONE'}

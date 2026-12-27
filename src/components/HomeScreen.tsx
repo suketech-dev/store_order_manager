@@ -195,8 +195,8 @@ export function HomeScreen({
               </span>
             )}
             {status === 'unknown' && (
-              <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-[#ffffff] text-[#111827] font-semibold">
-                <AlertTriangle className="w-3 h-3" />
+              <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-[#0f172a]/15 border border-[#ffffff]/25 text-[#f8fafc] font-medium">
+                <AlertTriangle className="w-3 h-3 opacity-85" />
                 Update not checked
               </span>
             )}
@@ -270,9 +270,9 @@ export function HomeScreen({
                 {isStale && (
                   <div
                     role="alert"
-                    className="flex items-center gap-2 rounded-xl border border-[#e37151] bg-[#ffffff] px-4 py-2.5 text-xs font-semibold text-[#111827] shrink-0"
+                    className="flex items-center gap-2 rounded-xl border border-[#e37151]/40 bg-[#e37151]/10 px-4 py-2.5 text-xs font-medium text-[#7c2d12] shrink-0"
                   >
-                    <AlertTriangle className="w-4 h-4 shrink-0 text-[#e37151]" />
+                    <AlertTriangle className="w-4 h-4 shrink-0 text-[#de5833]" />
                     This order period has ended. Check that you loaded the latest template.
                   </div>
                 )}
@@ -293,10 +293,10 @@ export function HomeScreen({
                 )}
               </>
             ) : (
-              <div className="flex-1 flex flex-col gap-5">
+              <div className="flex-1 flex flex-col justify-center gap-6 py-4">
                 <div className="flex items-center justify-between gap-3">
                   <div>
-                    <h1 className="text-2xl font-bold tracking-tight text-[#111827]">Welcome to orderdesk</h1>
+                    <h1 className="text-2xl font-bold tracking-tight text-[#111827]">Welcome to OrderDesk</h1>
                     <p className="text-sm text-[#475569] mt-0.5">Import D365FO ExportSO templates (.xlsx) to start ordering.</p>
                   </div>
                   <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-[#e37151] text-[12px] font-mono font-semibold text-[#111827]">
@@ -314,15 +314,38 @@ export function HomeScreen({
                       onPickFiles();
                     }
                   }}
-                  className={`flex-1 flex flex-col items-center justify-center rounded-2xl border-2 border-dashed p-12 text-center cursor-pointer transition space-y-3 bg-[#ffffff] ${
+                  className={`flex flex-col items-center justify-center rounded-2xl border-2 border-dashed py-14 px-8 text-center cursor-pointer transition bg-[#ffffff] ${
                     dragging
                       ? 'border-[#5b9e4d] bg-[#5b9e4d]/5'
-                      : 'border-[#4495d4] hover:bg-[#4495d4]/5'
+                      : 'border-[#4495d4]/70 hover:border-[#4495d4] hover:bg-[#4495d4]/5'
                   }`}
                 >
-                  <UploadCloud className="w-10 h-10 text-[#4495d4]" />
+                  <div className="w-14 h-14 rounded-2xl bg-[#4495d4]/10 flex items-center justify-center mb-4">
+                    <UploadCloud className="w-7 h-7 text-[#4495d4]" />
+                  </div>
                   <div className="text-base font-bold text-[#111827]">Drop .xlsx files here</div>
-                  <p className="text-xs text-[#475569]">or click to browse D365FO ExportSO templates</p>
+                  <p className="text-xs text-[#64748b] mt-1 mb-4">D365FO ExportSO .xlsx · Offline-first · Zero upload</p>
+                  <span className="inline-flex items-center gap-2 px-4 py-2 rounded-lg bg-[#4495d4] text-white text-xs font-semibold shadow-sm">
+                    Browse .xlsx files
+                  </span>
+                </div>
+
+                <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
+                  <div className="rounded-xl border border-[#e5e5e5] bg-[#ffffff] px-4 py-3">
+                    <div className="font-mono text-[11px] font-bold text-[#4495d4] mb-1">01 · IMPORT</div>
+                    <div className="text-sm font-semibold text-[#111827]">Load weekly .xlsx</div>
+                    <p className="text-xs text-[#64748b] mt-0.5">Drop one or multiple ExportSO files locally in your browser.</p>
+                  </div>
+                  <div className="rounded-xl border border-[#e5e5e5] bg-[#ffffff] px-4 py-3">
+                    <div className="font-mono text-[11px] font-bold text-[#4495d4] mb-1">02 · EDIT QTY</div>
+                    <div className="text-sm font-semibold text-[#111827]">GUI or CMD Mode</div>
+                    <p className="text-xs text-[#64748b] mt-0.5">Toggle anytime with Cmd/Ctrl + K for spreadsheet or terminal speed.</p>
+                  </div>
+                  <div className="rounded-xl border border-[#e5e5e5] bg-[#ffffff] px-4 py-3">
+                    <div className="font-mono text-[11px] font-bold text-[#de5833] mb-1">03 · EXPORT</div>
+                    <div className="text-sm font-semibold text-[#111827]">D365FO XML Lock</div>
+                    <p className="text-xs text-[#64748b] mt-0.5">Patches only Qty &amp; Total while preserving original template XML.</p>
+                  </div>
                 </div>
               </div>
             )}

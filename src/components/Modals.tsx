@@ -228,16 +228,119 @@ export function PresetsModal({
   dark?: boolean;
 }) {
   const [name, setName] = useState('');
+  const [sel, setSel] = useState(0);
+  const list = template ? presets.filter((p) => p.templateId === template.id) : [];
+
+  useEffect(() => {
+    if (open && dark) setSel(0);
+  }, [open, dark]);
+
+  useEffect(() => {
+    if (!open || !dark) return;
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') {
+        e.preventDefault();
+        e.stopPropagation();
+        onClose();
+      } else if (e.key === 'ArrowDown') {
+        e.preventDefault();
+        setSel((i) => Math.min(Math.max(list.length - 1, 0), i + 1));
+      } else if (e.key === 'ArrowUp') {
+        e.preventDefault();
+        setSel((i) => Math.max(0, i - 1));
+      } else if (e.key === 'Delete' && !name && list[sel]) {
+        e.preventDefault();
+        onDeletePreset(list[sel].id);
+        setSel((i) => Math.max(0, i - 1));
+      }
+    };
+    window.addEventListener('keydown', onKey, true);
+    return () => window.removeEventListener('keydown', onKey, true);
+  }, [open, dark, list, sel, name, onClose, onDeletePreset]);
+
   if (!open || !template) return null;
 
-  const list = presets.filter((p) => p.templateId === template.id);
+  if (dark) {
+    const active = list[sel];
+    return (
+      <div
+        role="dialog"
+        aria-modal="true"
+        className="fixed top-[84px] bottom-[72px] left-0 right-14 z-40 flex flex-col bg-[#000000] text-[#f1f5f9] font-mono text-[13px] terminal-mouse-lock overflow-hidden"
+      >
+        <div className="px-4 py-2.5 border-b border-[#262626] flex items-center justify-between gap-4 shrink-0">
+          <div className="font-bold tracking-wide text-[#f1f5f9]">
+            [PR] ORDER PRESETS · {template.id}
+          </div>
+          <div className="text-[11px] text-[#94a3b8]">
+            ENTER บันทึก/โหลด · ↑↓ เลือก · DEL ลบ · ESC กลับ
+          </div>
+        </div>
+        <div className="px-4 py-2.5 border-b border-[#1c2128] flex items-center gap-2 shrink-0">
+          <span className="text-[#94a3b8] shrink-0">SAVE &gt;</span>
+          <input
+            autoFocus
+            value={name}
+            onChange={(e) => setName(e.target.value)}
+            onKeyDown={(e) => {
+              if (e.key === 'Enter') {
+                e.preventDefault();
+                if (name.trim()) {
+                  onSavePreset(name.trim());
+                  setName('');
+                  setSel(0);
+                } else if (active) {
+                  onLoadPreset(active);
+                }
+              } else if (e.key === 'Backspace' && !name && active) {
+                e.preventDefault();
+                onDeletePreset(active.id);
+                setSel((i) => Math.max(0, i - 1));
+              }
+            }}
+            type="text"
+            placeholder="พิมพ์ชื่อ PRESET แล้ว ENTER (ปล่อยว่างแล้ว ENTER = โหลดแถวที่เลือก)"
+            className="flex-1 bg-transparent border-0 text-[#f1f5f9] placeholder:text-[#475569] focus:outline-none text-[13px] font-mono"
+          />
+        </div>
+        <div className="flex-1 overflow-y-auto px-4 py-2 scrollbar-thin">
+          <div className="grid grid-cols-[20px_1fr_180px_90px] gap-3 py-1.5 text-[11px] text-[#64748b] uppercase border-b border-[#1c2128]">
+            <span></span>
+            <span>NAME</span>
+            <span>CREATED</span>
+            <span className="text-right">ITEMS</span>
+          </div>
+          {list.length === 0 ? (
+            <div className="py-10 text-[#475569] text-[13px]">
+              -- NO SAVED PRESETS FOR {template.id} --
+            </div>
+          ) : (
+            list.map((it, idx) => {
+              const isSel = idx === sel;
+              return (
+                <div
+                  key={it.id}
+                  className={`grid grid-cols-[20px_1fr_180px_90px] gap-3 py-2 text-[13px] ${isSel ? "bg-[#1c2128] text-[#f1f5f9]" : "text-[#94a3b8]"}`}
+                >
+                  <span className="font-bold text-[#f1f5f9] pl-1">{isSel ? ">" : ""}</span>
+                  <span className="truncate font-medium">{it.name}</span>
+                  <span className="tabular-nums text-[12px] text-[#64748b]">{it.createdAt}</span>
+                  <span className="text-right tabular-nums">{Object.keys(it.items).length}</span>
+                </div>
+              );
+            })
+          )}
+        </div>
+      </div>
+    );
+  }
 
   return (
-    <div role="dialog" aria-modal="true" className="fixed inset-0 z-50 flex items-center justify-center bg-[#111827]/40 backdrop-blur-sm p-4" onClick={onClose}>
-      <div className={(dark ? 'seco-modal-dark ' : '') + 'bg-[#ffffff] border border-[#e5e5e5] rounded-xl shadow-xl w-full max-w-lg overflow-hidden view-animate'} onClick={(e) => e.stopPropagation()}>
+    <div role="dialog" aria-modal="true" className={dark ? "fixed top-[84px] bottom-[72px] left-0 right-14 z-40 flex flex-col bg-[#000000]" : "fixed inset-0 z-50 flex items-center justify-center bg-[#111827]/40 backdrop-blur-sm p-4"} onClick={onClose}>
+      <div className={dark ? 'seco-modal-dark flex-1 flex flex-col w-full h-full bg-[#000000] text-[#f1f5f9] overflow-hidden' : 'bg-[#ffffff] border border-[#e5e5e5] rounded-xl shadow-xl w-full max-w-lg overflow-hidden view-animate'} onClick={(e) => e.stopPropagation()}>
         <div className="px-5 py-3.5 bg-[#e5e5e5]/40 border-b border-[#e5e5e5] flex items-center justify-between">
           <h3 className="text-base font-semibold text-[#111827] flex items-center gap-2">
-            <Bookmark className="w-4 h-4 text-[#4495d4]" /> Order Presets · {template.id}
+            {dark && <span className="font-mono text-[11px] font-bold px-1.5 py-0.5 border border-[#30363d] text-[#f1f5f9]">[PR]</span>}<Bookmark className="w-4 h-4 text-[#4495d4]" /> Order Presets · {template.id}
           </h3>
           <button type="button" onClick={onClose} aria-label="Close" className="p-1 rounded-lg hover:bg-[#f4f6f8] text-[#64748b] hover:text-[#111827]">
             <X className="w-4 h-4" />
@@ -314,17 +417,18 @@ export function ParModal({
   const [showAll, setShowAll] = useState(false);
   if (!open || !template) return null;
 
+
   const q = search.trim().toLowerCase();
   const matched = template.items.filter((it) => !q || `${it.c} ${it.d}`.toLowerCase().includes(q));
   const rows = showAll || q ? matched : matched.slice(0, 80);
   const hasMore = !showAll && !q && matched.length > rows.length;
 
   return (
-    <div role="dialog" aria-modal="true" className="fixed inset-0 z-50 flex items-center justify-center bg-[#111827]/40 backdrop-blur-sm p-4" onClick={onClose}>
-      <div className={(dark ? 'seco-modal-dark ' : '') + 'bg-[#ffffff] border border-[#e5e5e5] rounded-xl shadow-xl w-full max-w-3xl max-h-[85vh] flex flex-col overflow-hidden view-animate'} onClick={(e) => e.stopPropagation()}>
+    <div role="dialog" aria-modal="true" className={dark ? "fixed top-[84px] bottom-[72px] left-0 right-14 z-40 flex flex-col bg-[#000000]" : "fixed inset-0 z-50 flex items-center justify-center bg-[#111827]/40 backdrop-blur-sm p-4"} onClick={onClose}>
+      <div className={dark ? 'seco-modal-dark flex-1 flex flex-col w-full h-full bg-[#000000] text-[#f1f5f9] overflow-hidden' : 'bg-[#ffffff] border border-[#e5e5e5] rounded-xl shadow-xl w-full max-w-3xl max-h-[85vh] flex flex-col overflow-hidden view-animate'} onClick={(e) => e.stopPropagation()}>
         <div className="px-5 py-3.5 bg-[#e5e5e5]/40 border-b border-[#e5e5e5] flex items-center justify-between">
           <h3 className="text-base font-semibold text-[#111827] flex items-center gap-2">
-            <Calculator className="w-4 h-4 text-[#4495d4]" /> Par Level Calculator · {template.id}
+            {dark && <span className="font-mono text-[11px] font-bold px-1.5 py-0.5 border border-[#30363d] text-[#f1f5f9]">[PA]</span>}<Calculator className="w-4 h-4 text-[#4495d4]" /> Par Level Calculator · {template.id}
           </h3>
           <button type="button" onClick={onClose} aria-label="Close" className="p-1 rounded-lg hover:bg-[#f4f6f8] text-[#64748b] hover:text-[#111827]">
             <X className="w-4 h-4" />
@@ -430,14 +534,121 @@ export function HistoryModal({
   dark?: boolean;
 }) {
   const [label, setLabel] = useState('');
+  const [sel, setSel] = useState(0);
+
+  useEffect(() => {
+    if (open && dark) setSel(0);
+  }, [open, dark]);
+
+  useEffect(() => {
+    if (!open || !dark) return;
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') {
+        e.preventDefault();
+        e.stopPropagation();
+        onClose();
+      } else if (e.key === 'ArrowDown') {
+        e.preventDefault();
+        setSel((i) => Math.min(Math.max(snapshots.length - 1, 0), i + 1));
+      } else if (e.key === 'ArrowUp') {
+        e.preventDefault();
+        setSel((i) => Math.max(0, i - 1));
+      } else if (e.key === 'Delete' && !label && snapshots[sel]) {
+        e.preventDefault();
+        onDeleteSnapshot(snapshots[sel].id);
+        setSel((i) => Math.max(0, i - 1));
+      }
+    };
+    window.addEventListener('keydown', onKey, true);
+    return () => window.removeEventListener('keydown', onKey, true);
+  }, [open, dark, snapshots, sel, label, onClose, onDeleteSnapshot]);
+
   if (!open) return null;
 
+  if (dark) {
+    const active = snapshots[sel];
+    return (
+      <div
+        role="dialog"
+        aria-modal="true"
+        className="fixed top-[84px] bottom-[72px] left-0 right-14 z-40 flex flex-col bg-[#000000] text-[#f1f5f9] font-mono text-[13px] terminal-mouse-lock overflow-hidden"
+      >
+        <div className="px-4 py-2.5 border-b border-[#262626] flex items-center justify-between gap-4 shrink-0">
+          <div className="font-bold tracking-wide text-[#f1f5f9]">
+            [HI] DRAFT SNAPSHOTS (MAX 5)
+          </div>
+          <div className="text-[11px] text-[#94a3b8]">
+            ENTER บันทึก/กู้คืน · ↑↓ เลือก · DEL ลบ · ESC กลับ
+          </div>
+        </div>
+        <div className="px-4 py-2.5 border-b border-[#1c2128] flex items-center gap-2 shrink-0">
+          <span className="text-[#94a3b8] shrink-0">SAVE &gt;</span>
+          <input
+            autoFocus
+            value={label}
+            onChange={(e) => setLabel(e.target.value)}
+            onKeyDown={(e) => {
+              if (e.key === 'Enter') {
+                e.preventDefault();
+                if (label.trim()) {
+                  onSaveSnapshot(label.trim());
+                  setLabel('');
+                  setSel(0);
+                } else if (active) {
+                  onRestoreSnapshot(active);
+                } else {
+                  onSaveSnapshot(`Saved ${new Date().toLocaleTimeString("en-GB", { hour: "2-digit", minute: "2-digit" })}`);
+                  setSel(0);
+                }
+              } else if (e.key === 'Backspace' && !label && active) {
+                e.preventDefault();
+                onDeleteSnapshot(active.id);
+                setSel((i) => Math.max(0, i - 1));
+              }
+            }}
+            type="text"
+            placeholder="พิมพ์ชื่อ SNAPSHOT แล้ว ENTER (ปล่อยว่างแล้ว ENTER = กู้คืนแถวที่เลือก)"
+            className="flex-1 bg-transparent border-0 text-[#f1f5f9] placeholder:text-[#475569] focus:outline-none text-[13px] font-mono"
+          />
+        </div>
+        <div className="flex-1 overflow-y-auto px-4 py-2 scrollbar-thin">
+          <div className="grid grid-cols-[20px_1fr_170px_140px] gap-3 py-1.5 text-[11px] text-[#64748b] uppercase border-b border-[#1c2128]">
+            <span></span>
+            <span>LABEL</span>
+            <span>CREATED</span>
+            <span className="text-right">SKUS / UNITS</span>
+          </div>
+          {snapshots.length === 0 ? (
+            <div className="py-10 text-[#475569] text-[13px]">
+              -- NO SAVED SNAPSHOTS --
+            </div>
+          ) : (
+            snapshots.map((snap, idx) => {
+              const isSel = idx === sel;
+              return (
+                <div
+                  key={snap.id}
+                  className={`grid grid-cols-[20px_1fr_170px_140px] gap-3 py-2 text-[13px] ${isSel ? "bg-[#1c2128] text-[#f1f5f9]" : "text-[#94a3b8]"}`}
+                >
+                  <span className="font-bold text-[#f1f5f9] pl-1">{isSel ? ">" : ""}</span>
+                  <span className="truncate font-medium">{snap.label}</span>
+                  <span className="tabular-nums text-[12px] text-[#64748b]">{snap.createdAt}</span>
+                  <span className="text-right tabular-nums">{snap.orderedSkus} / {snap.totalUnits.toLocaleString()}</span>
+                </div>
+              );
+            })
+          )}
+        </div>
+      </div>
+    );
+  }
+
   return (
-    <div role="dialog" aria-modal="true" className="fixed inset-0 z-50 flex items-center justify-center bg-[#111827]/40 backdrop-blur-sm p-4" onClick={onClose}>
-      <div className={(dark ? 'seco-modal-dark ' : '') + 'bg-[#ffffff] border border-[#e5e5e5] rounded-xl shadow-xl w-full max-w-lg overflow-hidden view-animate'} onClick={(e) => e.stopPropagation()}>
+    <div role="dialog" aria-modal="true" className={dark ? "fixed top-[84px] bottom-[72px] left-0 right-14 z-40 flex flex-col bg-[#000000]" : "fixed inset-0 z-50 flex items-center justify-center bg-[#111827]/40 backdrop-blur-sm p-4"} onClick={onClose}>
+      <div className={dark ? 'seco-modal-dark flex-1 flex flex-col w-full h-full bg-[#000000] text-[#f1f5f9] overflow-hidden' : 'bg-[#ffffff] border border-[#e5e5e5] rounded-xl shadow-xl w-full max-w-lg overflow-hidden view-animate'} onClick={(e) => e.stopPropagation()}>
         <div className="px-5 py-3.5 bg-[#e5e5e5]/40 border-b border-[#e5e5e5] flex items-center justify-between">
           <h3 className="text-base font-semibold text-[#111827] flex items-center gap-2">
-            <History className="w-4 h-4 text-[#4495d4]" /> Draft Snapshots (up to 5)
+            {dark && <span className="font-mono text-[11px] font-bold px-1.5 py-0.5 border border-[#30363d] text-[#f1f5f9]">[HI]</span>}<History className="w-4 h-4 text-[#4495d4]" /> Draft Snapshots (up to 5)
           </h3>
           <button type="button" onClick={onClose} aria-label="Close" className="p-1 rounded-lg hover:bg-[#f4f6f8] text-[#64748b] hover:text-[#111827]">
             <X className="w-4 h-4" />

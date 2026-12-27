@@ -56,6 +56,12 @@ const GROUPS: { title: string; rows: Row[] }[] = [
     title: 'ระบบ / คีย์ลัด',
     rows: [
       ['?', 'เปิด / ปิดคู่มือ'],
+      ['PR', 'หน้า PRESETS'],
+      ['PA', 'หน้า PAR LEVEL'],
+      ['HI', 'หน้า SNAPSHOTS'],
+      ['PA: #5 10 2', 'ตั้ง PAR / ON HAND'],
+      ['PA: AP / D1-7', 'ลงวันเป้าหมาย'],
+      ['PR/HI: SV/LD/DL', 'บันทึก / โหลด / ลบ'],
       ['EX', 'กลับหน้า HOME'],
       ['Cmd/Ctrl+K', 'สลับ GUI ↔ CMD'],
       ['[ / ]', 'เทมเพลตก่อน / ถัดไป'],

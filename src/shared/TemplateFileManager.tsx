@@ -41,13 +41,9 @@ export function TemplateFileManager({
         <div className="flex items-center gap-2.5 text-sm text-[#111827] min-w-0">
           <FileSpreadsheet className="w-4 h-4 text-[#de5833] shrink-0" />
           <span className="font-semibold">Loaded Templates ({sorted.length})</span>
-          <span className="text-[12px] px-2 py-0.5 rounded-full bg-[#e5e5e5] text-[#111827] font-medium tabular-nums shrink-0">
+          <span className="text-[12px] px-2 py-0.5 rounded-full bg-[#f1f5f9] border border-[#e5e5e5] text-[#334155] font-medium tabular-nums shrink-0">
             XML {xmlReadyCount}/{sorted.length}
           </span>
-          {lastSavedAt && (
-            <span className="text-[12px] text-[#111827]/70 truncate">
-            </span>
-          )}
         </div>
 
         <button
@@ -63,8 +59,8 @@ export function TemplateFileManager({
       {/* Scrollable Table */}
       <div className="flex-1 min-h-0 overflow-auto">
         <table className="w-full text-xs border-collapse">
-          <thead className="sticky top-0 z-10 bg-[#e5e5e5]/60">
-            <tr className="border-b border-[#e5e5e5] text-[#111827]">
+          <thead className="sticky top-0 z-10 bg-[#f8fafc]">
+            <tr className="border-b border-[#e5e5e5] text-[#475569]">
               <th scope="col" className="px-4 py-2.5 text-left font-semibold">ID</th>
               <th scope="col" className="px-4 py-2.5 text-left font-semibold">File</th>
               <th scope="col" className="px-4 py-2.5 text-right font-semibold">SKUs</th>
@@ -79,16 +75,16 @@ export function TemplateFileManager({
               const units = tpl.items.reduce((sum, it) => sum + itemTotal(it), 0);
               const xmlOk = Boolean(getOriginalWorkbookEntry(tpl.id));
               return (
-                <tr key={tpl.id} className="border-b border-[#e5e5e5] last:border-b-0 bg-[#ffffff] hover:bg-[#e5e5e5]/25 transition-colors">
-                  <td className="px-4 py-2.5 font-semibold text-[#111827] whitespace-nowrap">{tpl.id}</td>
-                  <td className="px-4 py-2.5 text-[#111827]/85 truncate max-w-[340px]" title={tpl.file}>{tpl.file}</td>
-                  <td className="px-4 py-2.5 text-right tabular-nums text-[#111827] whitespace-nowrap">
+                <tr key={tpl.id} className="border-b border-[#e5e5e5]/80 last:border-b-0 bg-[#ffffff] hover:bg-[#f8fafc] transition-colors">
+                  <td className="px-4 py-3 font-semibold font-mono text-[#111827] whitespace-nowrap">{tpl.id}</td>
+                  <td className="px-4 py-3 text-[#475569] truncate max-w-[340px]" title={tpl.file}>{tpl.file}</td>
+                  <td className="px-4 py-3 text-right tabular-nums text-[#334155] whitespace-nowrap">
                     {orderedSkus}/{tpl.items.length}
                   </td>
-                  <td className="px-4 py-2.5 text-right tabular-nums font-semibold text-[#111827] whitespace-nowrap">
+                  <td className={`px-4 py-3 text-right tabular-nums whitespace-nowrap ${units > 0 ? 'font-semibold text-[#111827]' : 'text-[#94a3b8]'}`}>
                     {units.toLocaleString()}
                   </td>
-                  <td className="px-4 py-2.5 text-center whitespace-nowrap">
+                  <td className="px-4 py-3 text-center whitespace-nowrap">
                     <span
                       className={`inline-block px-2 py-0.5 rounded-full text-[12px] font-semibold ${
                         xmlOk ? 'bg-[#5b9e4d]/20 text-[#111827]' : 'bg-[#e37151]/25 text-[#111827]'

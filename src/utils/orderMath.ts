@@ -23,12 +23,9 @@ export function calcSuggestedQty(par: number, onHand: number, mult: number): num
 }
 
 export function sortTemplates(templates: OrderTemplate[]): OrderTemplate[] {
-  const order = ['F3', 'F1.6', 'F1.8', 'F1', 'A1.10', 'A1.5', 'A1.6'];
-  return [...templates].sort((a, b) => {
-    const ia = order.indexOf(a.id);
-    const ib = order.indexOf(b.id);
-    return (ia === -1 ? 99 : ia) - (ib === -1 ? 99 : ib);
-  });
+  return [...templates].sort((a, b) =>
+    a.id.localeCompare(b.id, undefined, { numeric: true, sensitivity: 'base' })
+  );
 }
 
 export function shiftTemplatesWeekDates(templates: OrderTemplate[], startDateStr: string): OrderTemplate[] {

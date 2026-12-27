@@ -11,20 +11,45 @@ export function codeToDigit(code: string): string | null {
 
 /**
  * Maps physical key codes to ASCII characters accepted by Cryptic Command Mode
- * (digits 0-9, letters a-z, '#', '+', '-', ',', ';', '.', '/', '?')
- * so Thai layout works without switching language.
+ * (letters, digits, and EN symbols) so Thai layout works without switching language.
  */
 export function codeToCrypticChar(code: string, shiftKey = false): string | null {
   if (/^Numpad[0-9]$/.test(code)) return code.slice(6);
-  if (code === 'NumpadAdd' || (shiftKey && code === 'Equal')) return '+';
-  if (code === 'NumpadSubtract' || (!shiftKey && code === 'Minus')) return '-';
-  if (code === 'NumpadDecimal' || (!shiftKey && code === 'Period')) return '.';
-  if (code === 'NumpadDivide' || (!shiftKey && code === 'Slash')) return '/';
-  if (shiftKey && code === 'Slash') return '?';
-  if (shiftKey && code === 'Digit3') return '#';
-  if (!shiftKey && /^Digit[0-9]$/.test(code)) return code.slice(5);
-  if (!shiftKey && code === 'Comma') return ',';
-  if (!shiftKey && code === 'Semicolon') return ';';
+  if (code === 'NumpadAdd') return '+';
+  if (code === 'NumpadSubtract') return '-';
+  if (code === 'NumpadMultiply') return '*';
+  if (code === 'NumpadDecimal') return '.';
+  if (code === 'NumpadDivide') return '/';
+  if (/^Digit[0-9]$/.test(code)) {
+    if (!shiftKey) return code.slice(5);
+    switch (code) {
+      case 'Digit1': return '!';
+      case 'Digit2': return '@';
+      case 'Digit3': return '#';
+      case 'Digit4': return '$';
+      case 'Digit5': return '%';
+      case 'Digit6': return '^';
+      case 'Digit7': return '&';
+      case 'Digit8': return '*';
+      case 'Digit9': return '(';
+      case 'Digit0': return ')';
+      default: return null;
+    }
+  }
+  switch (code) {
+    case 'Backquote': return shiftKey ? '~' : '`';
+    case 'Minus': return shiftKey ? '_' : '-';
+    case 'Equal': return shiftKey ? '+' : '=';
+    case 'BracketLeft': return shiftKey ? '{' : '[';
+    case 'BracketRight': return shiftKey ? '}' : ']';
+    case 'Backslash': return shiftKey ? '|' : '\\';
+    case 'Semicolon': return shiftKey ? ':' : ';';
+    case 'Quote': return shiftKey ? '"' : "'";
+    case 'Comma': return shiftKey ? '<' : ',';
+    case 'Period': return shiftKey ? '>' : '.';
+    case 'Slash': return shiftKey ? '?' : '/';
+    default: break;
+  }
   if (/^Key[A-Z]$/.test(code)) {
     const ch = code.slice(3);
     return shiftKey ? ch : ch.toLowerCase();

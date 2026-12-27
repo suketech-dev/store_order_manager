@@ -3,6 +3,9 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import type { QuantityPatch } from './application/setQuantities';
 import { useOrderStore } from './core/useOrderStore';
 import { CommandCheatsheetRail, type RecentCommandItem } from './components/CommandCheatsheetRail';
+import { CmdParModule } from './modules/cmd/CmdParModule';
+import { CmdPresetsModule } from './modules/cmd/CmdPresetsModule';
+import { CmdHistoryModule } from './modules/cmd/CmdHistoryModule';
 import { CommandDialog, type CommandFilterPayload, type CommandPreviewTarget } from './components/CommandDialog';
 import { ExportView } from './components/ExportView';
 import { TerminalExportView } from './components/matrix/TerminalExportView';
@@ -175,6 +178,39 @@ export default function App() {
   const [parOpen, setParOpen] = useState(false);
   const [commandOpen, setCommandOpen] = useState(false);
   const [showCheatsheetRail, setShowCheatsheetRail] = useState(false);
+  const [paSearch, setPaSearch] = useState('');
+  const [paDayIdx, setPaDayIdx] = useState(0);
+
+  const closeAllCmdPanels = useCallback(() => {
+    setShowCheatsheetRail(false);
+    setPresetsOpen(false);
+    setParOpen(false);
+    setHistoryOpen(false);
+  }, []);
+  const openPresetsPanel = useCallback(() => {
+    setShowCheatsheetRail(false);
+    setParOpen(false);
+    setHistoryOpen(false);
+    setPresetsOpen(true);
+  }, []);
+  const openParPanel = useCallback(() => {
+    setShowCheatsheetRail(false);
+    setPresetsOpen(false);
+    setHistoryOpen(false);
+    setParOpen(true);
+  }, []);
+  const openHistoryPanel = useCallback(() => {
+    setShowCheatsheetRail(false);
+    setPresetsOpen(false);
+    setParOpen(false);
+    setHistoryOpen(true);
+  }, []);
+  const toggleHelpPanel = useCallback(() => {
+    setPresetsOpen(false);
+    setParOpen(false);
+    setHistoryOpen(false);
+    setShowCheatsheetRail((v) => !v);
+  }, []);
   const [secoViewMode, setSecoViewMode] = useState<SecoViewMode>(() => {
     try {
       const raw = window.localStorage.getItem('orderdesk.seco.viewMode');
@@ -957,7 +993,7 @@ export default function App() {
           onSelectMode={(mode) => {
             setInterfaceMode(mode);
             setActiveTab('matrix');
-            if (mode === 'cryptic') setShowCheatsheetRail(false);
+            if (mode === 'cryptic') closeAllCmdPanels();
             setFlowStep('app');
           }}
         />
@@ -1014,9 +1050,16 @@ export default function App() {
       />
 
       <div className="flex-1 min-h-0 flex overflow-hidden print:block print:overflow-visible">
+        <div className="flex-1 min-w-0 min-h-0 flex flex-col">
         <main className={`flex-1 min-w-0 min-h-0 flex flex-col overflow-y-auto print:h-auto print:overflow-visible ${isOrderMode ? "amadeus-terminal px-2 sm:px-3 py-1.5" : "px-2 sm:px-3 py-1.5"}`}>
         {isOrderMode && showCheatsheetRail ? (
           <CommandCheatsheetRail recentCommands={recentCommands} />
+        ) : isOrderMode && presetsOpen && activeTemplate ? (
+          <CmdPresetsModule template={activeTemplate} presets={presets} />
+        ) : isOrderMode && historyOpen ? (
+          <CmdHistoryModule snapshots={snapshots} />
+        ) : isOrderMode && parOpen && activeTemplate ? (
+          <CmdParModule template={activeTemplate} parMap={parMap} search={paSearch} dayIdx={paDayIdx} />
         ) : (
         <>
         {activeTab === 'matrix' &&
@@ -1074,9 +1117,9 @@ export default function App() {
               onRedo={handleRedo}
               onAutoRound={handleAutoRound}
               onClearTemplate={handleClearTemplate}
-              onOpenPresets={() => setPresetsOpen(true)}
-              onOpenPar={() => setParOpen(true)}
-              onOpenHistory={() => setHistoryOpen(true)}
+              onOpenPresets={openPresetsPanel}
+              onOpenPar={openParPanel}
+              onOpenHistory={openHistoryPanel}
               onSetQuantities={setQuantities}
               onCopyPrevDay={handleCopyPrevDay}
               onFillRowWeek={handleFillRowWeek}
@@ -1128,9 +1171,9 @@ export default function App() {
               onRedo={handleRedo}
               onAutoRound={handleAutoRound}
               onClearTemplate={handleClearTemplate}
-              onOpenPresets={() => setPresetsOpen(true)}
-              onOpenPar={() => setParOpen(true)}
-              onOpenHistory={() => setHistoryOpen(true)}
+              onOpenPresets={openPresetsPanel}
+              onOpenPar={openParPanel}
+              onOpenHistory={openHistoryPanel}
               onSetQuantities={setQuantities}
               onCopyPrevDay={handleCopyPrevDay}
               onFillRowWeek={handleFillRowWeek}
@@ -1154,15 +1197,7 @@ export default function App() {
         </>
         )}
         </main>
-        <SecoUtilityRail
-          onOpenHelp={() => setShowCheatsheetRail((v) => !v)}
-          onOpenPresets={() => setPresetsOpen(true)}
-          onOpenPar={() => setParOpen(true)}
-          onOpenHistory={() => setHistoryOpen(true)}
-          cmdMode={secoViewMode === 'cmd'}
-          helpActive={showCheatsheetRail}
-        />
-      </div>
+
 
       {commandPaletteEnabled && interfaceMode === 'cryptic' && (
         <div className={isOrderMode ? "amadeus-terminal shrink-0" : "contents"}>
@@ -1172,7 +1207,62 @@ export default function App() {
           onPageNav={(direction) => setExternalPageNav({ direction, seq: Date.now() })}
           cheatsheetOpen={showCheatsheetRail}
           onCloseCheatsheetRail={() => setShowCheatsheetRail(false)}
-          onToggleCheatsheetRail={() => setShowCheatsheetRail((v) => !v)}
+          onToggleCheatsheetRail={toggleHelpPanel}
+          modalOpen={false}
+          activeModule={showCheatsheetRail ? 'REF' : parOpen ? 'PA' : presetsOpen ? 'PR' : historyOpen ? 'HI' : 'OR'}
+          onModuleCommand={(rawInput) => {
+            const raw = rawInput.trim();
+            const upper = raw.toUpperCase();
+            const parts = upper.split(/\s+/);
+            const first = parts[0];
+            if (parOpen && activeTemplate) {
+              if (first === 'FA') { setPaSearch(''); return 'FILTER CLEARED'; }
+              if (first === 'SR') { const kw = raw.slice(2).trim(); setPaSearch(kw); return kw ? `FILTER: ${kw}` : 'FILTER CLEARED'; }
+              if (first === 'CL') { activeTemplate.items.forEach((it) => handleUpdatePar(it.c, { par: 0, onHand: 0 })); return 'CLEARED ALL PAR'; }
+              if (first === 'AP') {
+                let t = paDayIdx;
+                if (parts[1] && /^[1-9]$/.test(parts[1])) { const d = Number(parts[1]) - 1; if (d >= 0 && d < activeTemplate.days.length) { t = d; setPaDayIdx(d); } }
+                handleApplyPar(t); return `APPLIED DAY ${t + 1}`;
+              }
+              const dm = /^D([1-9])$/.exec(first);
+              if (dm) { const d = Number(dm[1]) - 1; if (d >= 0 && d < activeTemplate.days.length) { setPaDayIdx(d); return `TARGET DAY ${d + 1}`; } return 'INVALID DAY'; }
+              const rm = /^#?(\d+)-(\d+)$/.exec(first); const sm = /^#?(\d+)$/.exec(first);
+              const lns: number[] = [];
+              if (rm) { const a = Math.max(1, Number(rm[1])); const b = Math.min(activeTemplate.items.length, Number(rm[2])); for (let i = Math.min(a,b); i <= Math.max(a,b); i++) lns.push(i); }
+              else if (sm) lns.push(Number(sm[1]));
+              if (lns.length) {
+                const a1 = parts[1]; const a2 = parts[2]; let n = 0;
+                for (const ln of lns) {
+                  const it = activeTemplate.items[ln - 1]; if (!it) continue;
+                  const cur = parMap[it.c] || { par: 0, onHand: 0 };
+                  if (a1 === 'C' || a1 === 'CR') { handleUpdatePar(it.c, { par: 0, onHand: 0 }); n++; }
+                  else if (a1 === 'P' && a2 && /^\d+$/.test(a2)) { handleUpdatePar(it.c, { par: Number(a2) }); n++; }
+                  else if (a1 === 'H' && a2 && /^\d+$/.test(a2)) { handleUpdatePar(it.c, { onHand: Number(a2) }); n++; }
+                  else if (a1 && /^[+-]\d+$/.test(a1)) { handleUpdatePar(it.c, { par: Math.max(0, cur.par + Number(a1)) }); n++; }
+                  else if (a1 && /^\d+$/.test(a1) && a2 && /^\d+$/.test(a2)) { handleUpdatePar(it.c, { par: Number(a1), onHand: Number(a2) }); n++; }
+                  else if (a1 && /^\d+$/.test(a1)) { handleUpdatePar(it.c, { par: Number(a1) }); n++; }
+                }
+                return n ? `UPDATED ${n} LINE(S)` : 'INVALID LINE CMD';
+              }
+              return `UNKNOWN PA CMD: ${first}`;
+            }
+            if (presetsOpen && activeTemplate) {
+              const list = presets.filter((x) => x.templateId === activeTemplate.id);
+              if (first === 'SV') { const nm = raw.slice(2).trim(); if (nm) { handleSavePreset(nm); return `SAVED: ${nm}`; } return 'USAGE: SV NAME'; }
+              if ((first === 'LD' || first === 'LOAD') && parts[1] && /^\d+$/.test(parts[1])) { const it = list[Number(parts[1]) - 1]; if (it) { handleLoadPreset(it); return `LOADED: ${it.name}`; } return 'NOT FOUND'; }
+              if ((first === 'DL' || first === 'DEL' || first === 'CR') && parts[1] && /^\d+$/.test(parts[1])) { const it = list[Number(parts[1]) - 1]; if (it) { handleDeletePreset(it.id); return `DELETED #${parts[1]}`; } return 'NOT FOUND'; }
+              handleSavePreset(raw); return `SAVED: ${raw}`;
+            }
+            if (historyOpen) {
+              if (first === 'SV') { const lb = raw.slice(2).trim() || `Saved ${new Date().toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit' })}`; handleSaveSnapshot(lb); return `SAVED: ${lb}`; }
+              if ((first === 'LD' || first === 'RESTORE') && parts[1] && /^\d+$/.test(parts[1])) { const sn = snapshots[Number(parts[1]) - 1]; if (sn) { handleRestoreSnapshot(sn); return `RESTORED #${parts[1]}`; } return 'NOT FOUND'; }
+              if ((first === 'DL' || first === 'DEL' || first === 'CR') && parts[1] && /^\d+$/.test(parts[1])) { const sn = snapshots[Number(parts[1]) - 1]; if (sn) { handleDeleteSnapshot(sn.id); return `DELETED #${parts[1]}`; } return 'NOT FOUND'; }
+              handleSaveSnapshot(raw); return `SAVED: ${raw}`;
+            }
+          }}
+          onOpenPresets={openPresetsPanel}
+          onOpenPar={openParPanel}
+          onOpenHistory={openHistoryPanel}
           onRecordCommand={(entry) =>
             setRecentCommands((prev) => [entry, ...prev].slice(0, 20))
           }
@@ -1212,7 +1302,7 @@ export default function App() {
             if (templates.length === 0) return;
             const ordered = sortTemplates(templates);
             if (target === 'id' && templateId) {
-              setShowCheatsheetRail(false);
+              closeAllCmdPanels();
               setActiveTemplateId(templateId);
               setActiveTab('matrix');
               addToast(`Switched to template ${templateId}.`, 'info');
@@ -1224,14 +1314,14 @@ export default function App() {
                 target === 'next'
                   ? (curIdx + 1) % ordered.length
                   : (curIdx - 1 + ordered.length) % ordered.length;
-              setShowCheatsheetRail(false);
+              closeAllCmdPanels();
               setActiveTemplateId(ordered[nextIdx].id);
               setActiveTab('matrix');
               addToast(`Switched to template ${ordered[nextIdx].id}.`, 'info');
             }
           }}
           onApplyFilter={(filter) => {
-            setShowCheatsheetRail(false);
+            closeAllCmdPanels();
             setActiveTab('matrix');
             setExternalFilter({ ...filter, seq: Date.now() });
             addToast(filter.label, 'info');
@@ -1245,7 +1335,7 @@ export default function App() {
             setActiveTab((prev) => (prev === 'export' ? 'matrix' : 'export'));
           }}
           onNavigateTab={(tab) => {
-            setShowCheatsheetRail(false);
+            closeAllCmdPanels();
             setCmdPreview(null);
             setActiveTab(tab);
           }}
@@ -1272,7 +1362,7 @@ export default function App() {
             }
           }}
           onExitApp={() => {
-            setShowCheatsheetRail(false);
+            closeAllCmdPanels();
             setCmdPreview(null);
             setActiveTab('matrix');
             setFlowStep('home');
@@ -1280,6 +1370,21 @@ export default function App() {
         />
         </div>
       )}
+        </div>
+        <SecoUtilityRail
+          onOpenOrder={() => { closeAllCmdPanels(); setActiveTab('matrix'); }}
+          orderActive={!showCheatsheetRail && !presetsOpen && !parOpen && !historyOpen && activeTab === 'matrix'}
+          onOpenHelp={toggleHelpPanel}
+          onOpenPresets={openPresetsPanel}
+          onOpenPar={openParPanel}
+          onOpenHistory={openHistoryPanel}
+          cmdMode={secoViewMode === 'cmd'}
+          helpActive={showCheatsheetRail}
+          presetsActive={presetsOpen}
+          parActive={parOpen}
+          historyActive={historyOpen}
+        />
+      </div>
 
       {dragOverlay && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-[#111827]/45 backdrop-blur-sm pointer-events-none p-6">
@@ -1294,7 +1399,8 @@ export default function App() {
       )}
 
       <PresetsModal
-        open={presetsOpen}
+        dark={false}
+        open={presetsOpen && !isOrderMode}
         template={activeTemplate}
         presets={presets}
         onClose={() => setPresetsOpen(false)}
@@ -1303,7 +1409,8 @@ export default function App() {
         onDeletePreset={handleDeletePreset}
       />
       <ParModal
-        open={parOpen}
+        dark={false}
+        open={parOpen && !isOrderMode}
         template={activeTemplate}
         parMap={parMap}
         onClose={() => setParOpen(false)}
@@ -1311,7 +1418,8 @@ export default function App() {
         onApplyPar={handleApplyPar}
       />
       <HistoryModal
-        open={historyOpen}
+        dark={false}
+        open={historyOpen && !isOrderMode}
         snapshots={snapshots}
         onClose={() => setHistoryOpen(false)}
         onSaveSnapshot={handleSaveSnapshot}

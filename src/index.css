@@ -218,3 +218,82 @@ html.dark .scrollbar-thin::-webkit-scrollbar-thumb:hover { background: #4495d4; 
 .seco-modal-dark [class*="bg-[#5b9e4d]"] {
   color: #111827 !important;
 }
+
+/* === CMD Modal Pure Terminal Spec === */
+.seco-modal-dark {
+  background-color: #000000 !important;
+  border: 0 !important;
+  box-shadow: none !important;
+  border-radius: 0 !important;
+  color: #f1f5f9 !important;
+  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace !important;
+}
+.seco-modal-dark > div:first-child {
+  background-color: #000000 !important;
+  border-bottom: 1px solid #262626 !important;
+}
+.seco-modal-dark thead {
+  background-color: #000000 !important;
+  border-bottom: 1px solid #262626 !important;
+}
+.seco-modal-dark th,
+.seco-modal-dark td,
+.seco-modal-dark tr {
+  background-color: #000000 !important;
+  border-color: transparent !important;
+}
+.seco-modal-dark input,
+.seco-modal-dark select {
+  background-color: #0a0a0a !important;
+  border: 1px solid #30363d !important;
+  border-radius: 0 !important;
+  color: #f1f5f9 !important;
+  box-shadow: none !important;
+}
+.seco-modal-dark button,
+.seco-modal-dark span {
+  border-radius: 0 !important;
+  box-shadow: none !important;
+}
+.seco-modal-dark > div:first-child svg {
+  color: #94a3b8 !important;
+}
+.seco-modal-dark * {
+  scrollbar-width: thin;
+  scrollbar-color: #262626 #000000;
+}
+.seco-modal-dark *::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+.seco-modal-dark *::-webkit-scrollbar-track {
+  background: #000000;
+}
+.seco-modal-dark *::-webkit-scrollbar-thumb {
+  background: #262626;
+}
+
+/* === CMD Inline Modules Dark Scrollbar === */
+.terminal-mouse-lock * {
+  scrollbar-width: thin;
+  scrollbar-color: #262626 #000000;
+}
+.terminal-mouse-lock *::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+.terminal-mouse-lock *::-webkit-scrollbar-track {
+  background: #000000;
+}
+.terminal-mouse-lock *::-webkit-scrollbar-thumb {
+  background: #262626;
+}
+
+/* === CMD Mode Uniform Font Size (12px) === */
+.amadeus-terminal,
+.amadeus-terminal *:not(svg):not(path),
+.cmd-lock,
+.cmd-lock *:not(svg):not(path) {
+  font-size: 12px !important;
+  line-height: 1.4 !important;
+}
